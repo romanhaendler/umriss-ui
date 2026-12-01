@@ -1473,3 +1473,35 @@ test.describe("the palette's close", () => {
     });
   });
 });
+
+/* Its place of the last time is not where it opens now: focus taken there
+   scrolled the page. */
+test("A panel opened again after the page scrolled leaves the page where it is", async ({ page }) => {
+  await openExample(page, "datepicker", "pick-a-day");
+  const trigger = page.getByRole("button", { name: "Delivery date" }).first();
+  for (const block of ["center", "end"] as const) {
+    await trigger.evaluate((element, at) => element.scrollIntoView({ block: at }), block);
+    const before = await page.evaluate(() => window.scrollY);
+    const rect = (await trigger.boundingBox())!;
+    await page.mouse.click(rect.x + rect.width / 2, rect.y + rect.height / 2);
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator(":focus[data-active]")).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toBeHidden();
+  }
+});
+
+/* The German words are longer than the English: two surfaces then stand on two lines. */
+test("The colour panel names its surfaces whole in German", async ({ page }) => {
+  await page.addInitScript(() => window.localStorage.setItem("umriss-ui:language", "de"));
+  await openExample(page, "colorpicker", "states");
+  await page.locator('[data-example="states"]').getByRole("button", { name: "Tag" }).first().click();
+  const name = page.getByRole("dialog").getByText("Dunkel", { exact: true });
+  await expect(name).toBeVisible();
+  for (const text of ["Hell", "Dunkel"]) {
+    const cut = await page.getByRole("dialog").getByText(text, { exact: true }).evaluate((element) => element.scrollWidth > element.clientWidth);
+    expect(cut).toBe(false);
+  }
+  await expect(page.getByRole("dialog").getByText(/^\d+,\d:1$/).first()).toBeVisible();
+});

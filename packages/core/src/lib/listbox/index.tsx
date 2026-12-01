@@ -39,9 +39,9 @@ export interface ListboxProps {
   /** A line that stands below the options - or in place of the empty text -
       and marks the list busy: "Loading" while results are on their way. */
   busyText?: ReactNode;
-  /** The narrowest the panel may be, in px; the field's width wins above it.
-      @default 200 */
-  minWidth?: number;
+  /** The panel is as wide as the field, and wider where an option asks for it;
+      without it as wide as the field and at least 200 px. */
+  grows?: boolean;
 }
 
 /** A list of more than this many options is drawn through a window. */
@@ -63,7 +63,7 @@ export function Listbox({
   onChoose,
   emptyText,
   busyText,
-  minWidth = 200,
+  grows = false,
 }: ListboxProps) {
   /* The list's element as state: on the first opening the popover finds its
      portal only after this render, and the list arrives a render later than
@@ -114,7 +114,7 @@ export function Listbox({
     >
       <span className={styles.optionLabel}>{item.label}</span>
       {item.selected && (
-        <svg viewBox="0 0 10 8" width="10" height="8" aria-hidden="true">
+        <svg className={styles.check} viewBox="0 0 10 8" width="10" height="8" aria-hidden="true">
           <path d="M1 4l2.5 2.5L9 1" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
@@ -152,11 +152,13 @@ export function Listbox({
       anchorRef={anchorRef}
       insideRefs={insideRefs}
       role="none"
-      width="anchor"
-      /* As wide as the field, and never narrower than `minWidth`: a field of
-         six characters would otherwise cut every option to an ellipsis. */
-      minWidth={minWidth}
-      className={styles.panel}
+      /* A windowed list draws some options only: grown with them, it would
+         change its width under the scroll. */
+      width={grows && !windowed ? "auto" : "anchor"}
+      /* As wide as the field, and where it does not grow never narrower than
+         200 px: a field of six characters would break every option. */
+      minWidth={grows ? undefined : 200}
+      className={cx(styles.panel, grows && !windowed && styles.grows)}
     >
       {windowed ? (
         <WindowedList

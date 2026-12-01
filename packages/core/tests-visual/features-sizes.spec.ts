@@ -106,6 +106,29 @@ test("A select is as wide as its natural width, not as its longest option", asyn
   expect(await box(status)).toEqual(before);
 });
 
+test("A select's list is as wide as its field, wider for a long option, and never leaves the window", async ({ page }) => {
+  await openExample(page, "sizes", "a-row-that-holds-still");
+  const status = example(page, "a-row-that-holds-still").getByLabel("Status");
+  const list = page.getByRole("listbox", { name: "Status" });
+  const long = list.getByRole("option", { name: "Held at customs until the papers of origin are checked" });
+  await status.selectOption("Held at customs until the papers of origin are checked");
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    await status.click();
+    await expect(long.locator("svg")).toBeVisible();
+    const panel = list.locator("..");
+    await panel.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+    const rect = await box(panel);
+    expect(rect.x).toBeGreaterThanOrEqual(0);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(width);
+    expect(rect.width).toBeGreaterThanOrEqual(Math.floor((await box(status)).width));
+    const cut = await long.evaluate((option) => option.firstElementChild!.scrollWidth > option.firstElementChild!.clientWidth);
+    if (width === 1280) expect(cut).toBe(false);
+    await page.keyboard.press("Escape");
+    await expect(list).toBeHidden();
+  }
+});
+
 test("chars fixes a field at the width of its value", async ({ page }) => {
   await openExample(page, "sizes", "sized-to-the-value");
   const stage = example(page, "sized-to-the-value");
@@ -467,4 +490,25 @@ test("without touch a md control stays 32 and a sm control 26", async ({ page })
   expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(false);
   expect(small).toEqual([26, 26, 26, 26, 26]);
   expect(save).toBe(32);
+});
+
+/* The word of a tight share is cut only where no air is left to give. */
+test("A filling segmented control shows its words whole on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await openExample(page, "segmentedcontrol", "a-theme-switch");
+  for (const name of ["Light", "Dark", "System"]) {
+    const word = example(page, "a-theme-switch").getByRole("radiogroup").getByText(name, { exact: true });
+    expect(await word.evaluate((element) => element.scrollWidth > element.clientWidth), name).toBe(false);
+  }
+});
+
+test("A bar with a search keeps its fields on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await openExample(page, "sizes", "a-bar-with-a-search");
+  const stage = example(page, "a-bar-with-a-search");
+  for (const field of [stage.getByLabel("Search"), stage.getByLabel("Status"), stage.getByLabel("Region")]) {
+    const rect = await box(field);
+    expect(rect.width).toBeGreaterThan(80);
+    expect(rect.x + rect.width).toBeLessThanOrEqual(320);
+  }
 });

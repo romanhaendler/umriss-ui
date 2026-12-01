@@ -38,6 +38,9 @@
   .fill .segment {
     flex: 1 1 0;
     justify-content: center;
+    /* Centred, a word has its air from the share; this is only what a tight
+       share keeps of it, so the word is cut as late as it can be. */
+    padding-inline: var(--u-space-2);
   }
 
   /* An invalid field's edge, as the select's. */

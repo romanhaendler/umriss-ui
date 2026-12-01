@@ -11,6 +11,13 @@
     padding: var(--u-space-1);
   }
 
+  /* From the field's width on, as wide as the widest option - not shrunk to the
+     room beside its place, which is found after. */
+  .grows {
+    width: max-content;
+    min-width: var(--_anchor);
+  }
+
   .list {
     composes: scroll from "#own-styles";
     max-height: 240px;
@@ -52,10 +59,21 @@
     opacity: 0.5;
   }
 
+  /* An option wider than the list wraps: nothing else would show the rest of it. */
   .optionLabel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* A windowed list counts in rows of one height: there it is one line. */
+  .option[data-row] .optionLabel {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .check {
+    flex: none;
   }
 
   /* An <optgroup>'s label: the native list's heading, quiet and not an

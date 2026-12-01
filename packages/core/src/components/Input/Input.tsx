@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../lib/cx";
-import { isControlled } from "../../lib/useFieldValue";
+import { isControlled, useFormReset } from "../../lib/useFieldValue";
 import { mergeRefs } from "../../lib/mergeRefs";
 import { warnDeprecated } from "../../lib/dev";
 import { useFormField } from "../FormField";
@@ -74,6 +74,7 @@ export function Input(props: InputProps) {
   const [typed, setTyped] = useState(String(rest.defaultValue ?? ""));
   const hasContent = (controlled ? String(value ?? "") : typed).length > 0;
   const inputRef = useRef<HTMLInputElement>(null);
+  useFormReset(inputRef, () => setTyped(String(rest.defaultValue ?? "")));
   /* The cross does what typing the empty text would: the native value is set and `input` is dispatched, so that
      `onChange`, `onValueChange` and a form's listeners see it, and a controlled field is put back by React unless its owner follows. */
   const clear = () => {

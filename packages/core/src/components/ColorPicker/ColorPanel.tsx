@@ -4,7 +4,7 @@ import { Button, IconButton } from "../Button";
 import { Input } from "../Input";
 import { NumberInput } from "../NumberInput";
 import { DropperGlyph } from "../../lib/glyphs";
-import { useWording } from "../../lib/language";
+import { useFormats, useWording } from "../../lib/language";
 import { contrast, hexToHsv, hexToRgb, hsvToHex, luminance, normalizeHex, rgbToHex } from "./color";
 import { ColorSquare, HueStrip } from "./ColorSurfaces";
 import type { Hsv } from "./color";
@@ -50,6 +50,7 @@ export interface ColorPanelProps {
 /** The panel's content. It keeps its own HSB state while it stands and hands out hex: a grey or black colour has no hue of its own, and deriving the state back from the hex would throw the hue the reader left. */
 export function ColorPanel({ start, current, swatches, contrastAgainst, onColor, onDone, onCancel, onClear }: ColorPanelProps) {
   const wording = useWording();
+  const formats = useFormats();
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(start ?? "#000000"));
   /* A colour set from outside moves the square and the strip too; a grey keeps the hue it had. */
   if (current && current !== hsvToHex(hsv)) setHsv(hexToHsv(current, hsv));
@@ -163,7 +164,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
               <span key={name} className={styles.contrast}>
                 <span className={styles.chip} style={{ "--_surface": value, "--_color": current } as CSSProperties} aria-hidden />
                 <span className={styles.surface}>{name}</span>
-                <span className={styles.ratio}>{ratio.toFixed(1)}:1</span>
+                <span className={styles.ratio}>{formats.number(ratio, 1)}:1</span>
                 <span className={pass ? styles.pass : styles.fail}>{pass ? wording.colorPass : wording.colorFail}</span>
               </span>
             );

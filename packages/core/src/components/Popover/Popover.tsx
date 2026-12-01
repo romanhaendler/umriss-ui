@@ -153,6 +153,14 @@ export function Popover({
   /* Closed, it stays for its exit - inert, and no longer listening. */
   const present = usePresence(open, panelRef, "--u-duration-exit-fast");
   const closing = present && !open;
+  /* Every opening starts anew, also one during the exit: its content mounts and
+     takes the focus as on the first, and the panel has no place until it is
+     measured - at its last one, that focus would scroll the page there. */
+  const [opening, setOpening] = useState({ open, count: 0 });
+  if (opening.open !== open) {
+    setOpening({ open, count: opening.count + (open ? 1 : 0) });
+    if (open) setPosition(null);
+  }
 
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
@@ -188,6 +196,9 @@ export function Popover({
        page that is narrower than the 100vw the stylesheet limits it to. */
     const viewport = visibleViewport();
     panel.style.maxWidth = `${viewport.width - 16}px`;
+    /* For a stylesheet that grows its panel from the anchor's width on; capped
+       as well, because a minimum wins over the maximum. */
+    panel.style.setProperty("--_anchor", `${Math.min(anchorRect.width, viewport.width - 16)}px`);
     /* The previous cut goes first, or a panel cut to its room measures as if
        it fitted: back to the visible part of the window (the stylesheet's
        100dvh is the layout viewport's). Set by hand like the width: it must
@@ -367,6 +378,7 @@ export function Popover({
 
   return createPortal(
     <div
+      key={opening.count}
       ref={panelRef}
       id={panelId}
       role={role}

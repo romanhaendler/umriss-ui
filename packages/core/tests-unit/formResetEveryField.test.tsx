@@ -11,10 +11,12 @@ import {
   DateRangePicker,
   DateTimePicker,
   DateTimeRangePicker,
+  Input,
   MultiSelect,
   NumberInput,
   RadioGroup,
   SegmentedControl,
+  Select,
   Textarea,
 } from "../src";
 
@@ -160,5 +162,19 @@ describe("Textarea in a form that resets", () => {
     expect(container.textContent).toContain("4");
     reset(container);
     expect(container.textContent).toContain("7");
+  });
+});
+
+describe("A clearable field in a form that resets", () => {
+  it.each([
+    ["Select", <Select key="s" aria-label="f" clearable><option value="">None</option><option value="a">Alpha</option></Select>],
+    ["Input", <Input key="i" aria-label="f" clearable />],
+  ])("takes its cross away when it empties: %s", (_name, field) => {
+    const { container } = render(<form>{field}</form>);
+    fireEvent.change(screen.getByLabelText("f"), { target: { value: "a" } });
+    expect(container.querySelector("button")).not.toBeNull();
+    reset(container);
+    expect(screen.getByLabelText("f")).toHaveProperty("value", "");
+    expect(container.querySelector("button")).toBeNull();
   });
 });
