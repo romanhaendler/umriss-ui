@@ -317,3 +317,53 @@ test("a Shift-click range in the selection column ticks the rows between and lea
   await expect(example(page, "selection").locator("tbody tr[data-selected]")).toHaveCount(5);
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe("");
 });
+
+/* ---------------- The page size's list cuts no option ---------------- */
+
+for (const id of ["page-through-shipments", "fill-a-pane"]) {
+  test(`the page size's list shows every size whole beside its check, ${id}`, async ({ page }) => {
+    await openExample(page, "pagination", id);
+    const field = example(page, id).getByRole("combobox", { name: "Rows per page" });
+    const listbox = page.getByRole("listbox", { name: "Rows per page" });
+    const count = await field.locator("option").count();
+    for (let index = 0; index < count; index++) {
+      await field.click();
+      await listbox.getByRole("option").nth(index).click();
+      await expect(listbox).toBeHidden();
+      await field.click();
+      await expect(listbox.getByRole("option").nth(index)).toHaveAttribute("aria-selected", "true");
+      await expect(listbox.locator("svg")).toHaveCount(1);
+      const cut = await listbox.getByRole("option").evaluateAll((options) =>
+        options.filter((option) => option.firstElementChild!.scrollWidth > option.firstElementChild!.clientWidth).map((option) => option.textContent),
+      );
+      expect(cut).toEqual([]);
+      await page.keyboard.press("Escape");
+      await expect(listbox).toBeHidden();
+    }
+  });
+}
+
+/* ---------------- Actions wider than their card wrap in its head ---------------- */
+
+test("a card's head wraps actions that are wider than the card", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await openExample(page, "first-table", "search-and-page-from-a-header-of-your-own");
+  const stage = example(page, "search-and-page-from-a-header-of-your-own");
+  const card = (await stage.locator("section").first().boundingBox())!;
+  const button = (await stage.getByRole("button", { name: "Show all" }).boundingBox())!;
+  expect(button.x + button.width).toBeLessThanOrEqual(card.x + card.width);
+});
+
+/* ---------------- The head's two buttons keep to themselves ---------------- */
+
+test("a sort button ends where its filter button begins", async ({ page }) => {
+  await openExample(page, "filter", "list-filter");
+  const overlaps = await example(page, "list-filter").locator("thead th").evaluateAll((heads) =>
+    heads.flatMap((head) => {
+      const [sort, filter] = [...head.querySelectorAll("button")];
+      return filter ? [sort!.getBoundingClientRect().right - filter.getBoundingClientRect().left] : [];
+    }),
+  );
+  expect(overlaps.length).toBeGreaterThan(0);
+  for (const by of overlaps) expect(by).toBeLessThanOrEqual(0.5);
+});

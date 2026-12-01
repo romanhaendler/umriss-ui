@@ -553,6 +553,12 @@
     padding-right: var(--u-space-3);
   }
 
+  /* Beside a filter button it ends where that begins, not at the cell's edge. */
+  .th .thFlex > .sortButton {
+    margin-right: calc(-1 * var(--u-space-1));
+    padding-right: var(--u-space-1);
+  }
+
   /* Drawn inside the button: the scroll area cuts what lies outside the table's
      first head, and the ring of its first sort button was cut with it. */
   .sortButton:focus-visible {
