@@ -6,7 +6,7 @@ import type { RefObject } from "react";
 import { blocksThatStick } from "./model/pinning";
 import type { PinBlocks } from "./model/pinning";
 import { markBeyond, markUnder } from "./scrollMarks";
-import { columnRow } from "./pinned";
+import { columnRow, layoutHeight } from "./pinned";
 
 /* Where the pinned cells stick: each at the sum of the widths before it in
    its block, read off the head row - after every render and whenever a cell
@@ -101,6 +101,39 @@ export function ViewWidth({ table: tableRef }: { table: RefObject<HTMLTableEleme
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     return () => observer.disconnect();
+  }, [tableRef]);
+  return null;
+}
+
+/* The lines a page holds without showing them keep the pager still; a scroll
+   area of bounded height does that by itself, and held lines beyond its edge
+   would be blank surface to scroll over. How much lies beyond is measured with
+   all of them standing, and the held cell gives that up - it never goes below
+   zero, so rows that do not fit still scroll. A filler that gave up everything
+   leaves: its cell would keep the pixel of the line above it, and rows that
+   fit exactly would scroll by that. */
+export function HeldHeight({ table: tableRef }: { table: RefObject<HTMLTableElement | null> }) {
+  const place = () => {
+    const table = tableRef.current;
+    const scroller = table?.parentElement;
+    if (!table || !scroller) return;
+    table.style.removeProperty("--_table-held-beyond");
+    table.removeAttribute("data-held-none");
+    const beyond = () => layoutHeight(table) - layoutHeight(scroller) + scroller.offsetHeight - scroller.clientHeight;
+    const all = beyond();
+    if (all <= 0) return;
+    table.style.setProperty("--_table-held-beyond", `${all}px`);
+    const filler = table.querySelector<HTMLElement>("tr[data-filler] > td");
+    if (filler && filler.offsetHeight <= 1 && beyond() > 0) table.setAttribute("data-held-none", "");
+  };
+  useLayoutEffect(place);
+  useEffect(() => {
+    const scroller = tableRef.current?.parentElement;
+    if (!scroller || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `place` reads the table afresh
   }, [tableRef]);
   return null;
 }

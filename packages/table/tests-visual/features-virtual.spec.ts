@@ -352,6 +352,23 @@ test.describe("a table fills a pane of fixed height", () => {
     expect(await pane(page).locator("tbody tr:not([data-filler])").evaluate((tr) => tr.contains(document.activeElement))).toBe(false);
   });
 
+  test("rows a search leaves scroll only while they do not fit, and the pager stands still", { tag: "@quick" }, async ({ page }) => {
+    await toggle(page, "100 rows").click();
+    await toggle(page, "maxHeight 200 px").click();
+    const area = pane(page).locator("table").locator("..");
+    const beyond = () => area.evaluate((el) => el.scrollHeight - el.clientHeight);
+    const pager = async () => (await pane(page).getByRole("navigation", { name: "Pagination" }).boundingBox())!.y;
+    await expect.poll(beyond, { message: "a page of five lines is taller than the bound" }).toBeGreaterThan(0);
+    const before = await pager();
+    for (const [term, message] of [["ST-0001", "one row"], ["nothing like it", "no row"]] as const) {
+      await pane(page).getByPlaceholder("Stop or dock").fill(term);
+      await expect.poll(beyond, { message }).toBeLessThanOrEqual(0);
+      expect(Math.abs((await pager()) - before), message).toBeLessThanOrEqual(1);
+    }
+    await pane(page).getByPlaceholder("Stop or dock").fill("");
+    await expect.poll(beyond, { message: "the whole page again" }).toBeGreaterThan(0);
+  });
+
   test("with maxHeight the table is as tall as its rows, as before", { tag: "@quick" }, async ({ page }) => {
     await toggle(page, "5 rows").click();
     await toggle(page, "maxHeight 200 px").click();

@@ -111,3 +111,5 @@ table at one pitch in Chromium, Firefox and WebKit, and "Next" on one pixel
 over a short last page and an empty result.
 
 *Amended 2026-10-30 (ADR-0080):* in a filled frame the held height is the frame's: the scroll area takes what the toolbar and the pager leave, and the held lines are what the table asks of its parent, never its rows. A page-size change keeps the anchor row on the page instead of going back to page one.
+
+*Amended 2026-12-01:* the filler and the empty result hold a page's height up to the edge of the scroll area, never beyond it: where `maxHeight` or a frame bounds the area, it stands still by itself, and lines held past its edge would only be blank surface to scroll over.

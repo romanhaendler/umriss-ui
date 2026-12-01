@@ -39,6 +39,10 @@ export interface BodyContext {
   filler: ReactNode;
 }
 
+/** The height of `count` lines a page holds and does not show, less what of it
+    lies beyond the scroll area (`HeldHeight`). */
+const linesHeight = (count: number) => `calc(var(--_table-pitch) * ${count} - var(--_table-held-beyond, 0px))`;
+
 /** The ARIA row number of the line at `index` of the page or window: its place in the whole set, the head counted. */
 const ariaRow = (layout: FrameLayout, index: number) =>
   layout.numbered ? (layout.virtual ? index : layout.pageStart + index) + 1 + layout.headRows : undefined;
@@ -145,7 +149,7 @@ export function errorBody(ctx: BodyContext, message: string, retry: (() => void)
         <td
           colSpan={ctx.layout.columnCount}
           className={styles.emptyCell}
-          style={ctx.pageSize && ctx.heldLines ? { height: `calc(var(--_table-pitch) * ${ctx.heldLines})`, verticalAlign: "top" } : undefined}
+          style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines), verticalAlign: "top" } : undefined}
         >
           <div className={styles.empty}>
             <p role="alert" className={styles.emptyTitle}>
@@ -172,7 +176,7 @@ function emptyBody(ctx: BodyContext) {
           className={styles.emptyCell}
           /* The height the page last had; the message at its top, where the
              rows began. */
-          style={ctx.pageSize && ctx.heldLines ? { height: `calc(var(--_table-pitch) * ${ctx.heldLines})`, verticalAlign: "top" } : undefined}
+          style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines), verticalAlign: "top" } : undefined}
         >
           <div className={styles.empty}>
             {(snapshot.server || hook.admitted.length > 0) && layout.restricted ? (
@@ -261,7 +265,7 @@ function groupedBody(ctx: BodyContext, lines: readonly Line<unknown>[]) {
 /** The page's pitch filler, for a page shorter than the height it holds. */
 export function pageFiller(heldLines: number, shownLines: number, pageSize: number, columnCount: number) {
   return pageSize && shownLines > 0 && shownLines < heldLines ? (
-    <FillerRow height={`calc(var(--_table-pitch) * ${heldLines - shownLines})`} colSpan={columnCount} />
+    <FillerRow height={linesHeight(heldLines - shownLines)} colSpan={columnCount} />
   ) : null;
 }
 

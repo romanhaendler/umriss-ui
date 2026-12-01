@@ -36,7 +36,7 @@ import { awaitsFit, useFit } from "./fit";
 import { linePitch } from "./pinned";
 import { FootRow, HeadRow } from "./headFoot";
 import { MatchOffer } from "./matchOffer";
-import { Beyond, PinPlacement, ViewWidth } from "./scrollArea";
+import { Beyond, HeldHeight, PinPlacement, ViewWidth } from "./scrollArea";
 import { markBeyond, markStuck, markUnder } from "./scrollMarks";
 import styles from "./Table.module.css";
 
@@ -324,6 +324,7 @@ export function Frame({
         </table>
         </ControlSizeProvider>
         {shown.empty && <ViewWidth table={tableRef} />}
+        {pageSize > 0 && <HeldHeight table={tableRef} />}
         <Beyond table={tableRef} blocks={blocks} />
         <CutValueTip table={tableRef} />
         <PinPlacement

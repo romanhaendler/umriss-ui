@@ -1924,6 +1924,10 @@
     border: 0;
   }
 
+  .table[data-held-none] .fillerRow td {
+    display: none;
+  }
+
   /* The editor lies over its cell at the cell's size, and the value stays
      beneath it, unseen, to hold that size: nothing in the table shifts while
      a cell is edited. A pinned cell sticks, which places
