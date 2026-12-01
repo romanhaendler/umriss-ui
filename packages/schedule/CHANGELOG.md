@@ -18,6 +18,10 @@ moves from here under the rule above.
 
 ---
 
+## 0.58.3 – Released in step with core and the table (Dec. 2026)
+
+No change of its own; the number moves with core, whose popovers leave the page where it is when they open again and whose lists show their options whole.
+
 ## 0.58.2 – Released in step with the table (Dec. 2026)
 
 No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.

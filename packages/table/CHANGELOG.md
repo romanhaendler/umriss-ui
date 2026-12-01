@@ -26,6 +26,13 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.58.3 – The page size's list shows its sizes whole (Dec. 2026)
+
+### Fixed
+
+- **The list of page sizes shows the chosen size whole beside its check**, through core's `Select`.
+- **A sort button ends where its filter button begins.** Its hit area and its focus ring reached up to 8 px into it; nothing else moves.
+
 ## 0.58.2 – A search that leaves few rows leaves no scrollbar (Dec. 2026)
 
 ### Fixed

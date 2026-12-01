@@ -14,6 +14,10 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.58.3 – Released in step with core and the table (Dec. 2026)
+
+No change of its own; the number moves with core, whose popovers leave the page where it is when they open again and whose lists show their options whole.
+
 ## 0.58.2 – Released in step with the table (Dec. 2026)
 
 No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.

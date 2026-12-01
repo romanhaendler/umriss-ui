@@ -27,6 +27,18 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.58.3 – A popover opened again leaves the page where it is; a list shows its options whole (Dec. 2026)
+
+### Fixed
+
+- **A popover opened again after the page scrolled leaves the page where it is.** The panel stood at its last place until it was measured, and the focus its content took there scrolled the page, by up to several hundred pixels in a `DatePicker` or a `Menu`. Opened again during its exit, its content takes the focus as on the first opening; it stayed on the trigger.
+- **The `Select`'s list is as wide as its field, and wider where an option with its check does not fit**, up to the window. In a small select - the page size under a table - the check cut the chosen value.
+- **An option wider than the list wraps**, in the `Select` and the `Combobox`; it ended in an ellipsis that nothing completed. A list of more than 500 options keeps the field's width and one line per option.
+- **A `Card`'s actions wrap where they are wider than the card.** On a phone the last ones were cut at its edge.
+- **The `ColorPicker`'s panel names its surfaces whole:** two that do not fit beside each other stand on two lines - in German the panel read "H.." and "D.." - and the contrast is written in the language's figures ("5,2:1").
+- **The cross of a clearable, uncontrolled `Select` or `Input` goes when its form resets.**
+- **A `SegmentedControl` with `fill` gives the air in a segment before it cuts its word.** The shares stay equal.
+
 ## 0.58.2 – Released in step with the table (Dec. 2026)
 
 No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.
