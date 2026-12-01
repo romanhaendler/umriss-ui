@@ -15,8 +15,8 @@ export default function States() {
       <FormField label="Set by the theme" hint="Locked.">
         <ColorPicker value="#059669" onValueChange={() => {}} disabled />
       </FormField>
-      <FormField label="Accent" hint="Empty, with its own placeholder, ten characters wide.">
-        <ColorPicker placeholder="Theme colour" chars={10} />
+      <FormField label="Accent" hint="Empty, with its own placeholder, twelve characters wide.">
+        <ColorPicker placeholder="Theme colour" chars={12} />
       </FormField>
       <FormField label="Border">
         <ColorPicker aria-label="Border colour" invalid />

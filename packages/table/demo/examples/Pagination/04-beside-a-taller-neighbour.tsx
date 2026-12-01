@@ -20,7 +20,7 @@ export default function BesideATallerNeighbour() {
 
   return (
     <div style={{ display: "grid", gap: "var(--u-space-3)" }}>
-      <div style={{ display: "flex", gap: "var(--u-space-2)" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--u-space-2)" }}>
         {HEIGHTS.map((h) => (
           <Button key={h} size="sm" variant={h === height ? "primary" : "secondary"} onClick={() => setHeight(h)}>
             {`Neighbour ${h} px`}

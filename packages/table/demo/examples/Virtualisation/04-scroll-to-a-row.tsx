@@ -23,7 +23,7 @@ export default function ScrollToARow() {
 
   return (
     <Stack gap={2}>
-      <Stack direction="row" gap={1}>
+      <Stack direction="row" gap={1} wrap>
         {ALARMS.map((id) => (
           <Button
             key={id}

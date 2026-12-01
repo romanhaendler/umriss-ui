@@ -21,7 +21,7 @@ export default function AnotherViewChooses() {
 
   return (
     <Stack gap={2} align="start">
-      <Stack direction="row" gap={2}>
+      <Stack direction="row" gap={2} wrap>
         <Button onClick={() => setCurrent("P-1500")}>Choose parcel 1,500</Button>
         <Button onClick={() => setCurrent("P-0001")}>Choose parcel 1</Button>
       </Stack>

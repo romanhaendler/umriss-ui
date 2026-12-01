@@ -21,7 +21,7 @@ const ROWS = [
   { name: "Freya Olsen", booked: 12, available: 24 },
 ].map((row) => ({ ...row, share: row.booked / row.available }));
 
-const CELL = { padding: "var(--u-space-2) var(--u-space-3)", borderBottom: "1px solid var(--u-edge-color)" };
+const CELL = { padding: "var(--u-space-2)", borderBottom: "1px solid var(--u-edge-color)" };
 
 export default function TeamCapacity() {
   return (
