@@ -18,6 +18,10 @@ moves from here under the rule above.
 
 ---
 
+## 0.58.2 – Released in step with the table (Dec. 2026)
+
+No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.
+
 ## 0.58.1 – `API.md` gives functions their signatures (Nov. 2026)
 
 ### Added

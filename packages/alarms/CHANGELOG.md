@@ -12,6 +12,10 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.58.2 – Released in step with the table (Dec. 2026)
+
+No change of its own; the number moves with the table, where a search that leaves few rows on a paged table no longer leaves a scrollbar over blank surface.
+
 ## 0.58.1 – `API.md` gives functions their signatures (Nov. 2026)
 
 ### Added

@@ -13,6 +13,10 @@ one section before an upgrade reads that one.
 
 The dashboard joins the other five packages' one number at its first version: they are released together, and a package without a change of its own still gets a heading for it.
 
+## 0.58.2 – Released in step with the table (Dec. 2026)
+
+No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.
+
 ## 0.58.1 – The editing outline keeps clear of the bar's last button (Nov. 2026)
 
 ### Added

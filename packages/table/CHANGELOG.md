@@ -26,6 +26,12 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.58.2 – A search that leaves few rows leaves no scrollbar (Dec. 2026)
+
+### Fixed
+
+- **A paged table scrolls only while its rows do not fit.** A page keeps its height when a search, a condition or a short last page leaves few rows or none, so that the pager stands still; under a `maxHeight`, or with a page size chosen by the reader or the view in a frame of definite height, that blank height reached past the scroll area, and a scrollbar stayed over nothing. It now ends at the area's edge: the pager and the totals footer stand where they stood, and rows that do not fit still scroll.
+
 ## 0.58.1 – After a re-sort the focus in a grid follows its row (Nov. 2026)
 
 ### Added

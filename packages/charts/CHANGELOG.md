@@ -30,6 +30,10 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.58.2 – Released in step with the table (Dec. 2026)
+
+No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.
+
 ## 0.58.1 – `API.md` gives functions their signatures; a reference window is named by indices (Nov. 2026)
 
 ### Added

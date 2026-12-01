@@ -27,6 +27,10 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.58.2 – Released in step with the table (Dec. 2026)
+
+No change of its own; the number moves with the table, whose paged scroll area no longer keeps a scrollbar over blank surface.
+
 ## 0.58.1 – `API.md` gives functions their signatures; what the palette's `onClose` reports (Nov. 2026)
 
 ### Added
