@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/logo.svg" alt="The umriss-ui logo: an axolotl, sketched on the left, outlined in the middle, coloured in on the right" width="200"></p>
+
 # umriss-ui
 
 React components, canvas charts, a data table, alarm management, a Gantt-style schedule, a calculation view and a dashboard readers arrange for
