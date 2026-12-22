@@ -30,7 +30,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { days, fineStep, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits } from "./timeAxis";
+import { coarseUnit, fineStep, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -43,6 +43,26 @@ export type ScheduleHit =
   | { readonly kind: "milestone"; readonly milestone: Milestone }
   | { readonly kind: "lane"; readonly lane: string }
   | { readonly kind: "nothing" };
+
+/** A day, or a run of months, as it lies in the plot. */
+export interface BandSpan {
+  readonly start: number;
+  readonly x: number;
+  readonly width: number;
+}
+
+export interface Bands {
+  readonly days: readonly BandSpan[];
+  /** Every how many days a date is written. */
+  readonly daysPerDate: number;
+  /** The runs of months in view; empty while the bands show days. */
+  readonly months: readonly BandSpan[];
+  /** How many months a run holds, 0 while the bands show days. */
+  readonly monthRun: number;
+  /** The ticks of the fine band, and the step they stand on. */
+  readonly ticks: readonly { readonly wallClock: number; readonly x: number }[];
+  readonly step: number;
+}
 
 export interface SceneOptions {
   readonly laneHeight: number;
@@ -207,19 +227,26 @@ export class SceneView {
     }
   }
 
-  /** The days of the coarse band and the ticks of the fine band, in pixels. */
-  bands(): { days: { start: number; x: number; width: number }[]; ticks: { wallClock: number; x: number }[]; step: number } {
+  /** What the two bands mark, in pixels: the days of the coarse band and the
+      ticks of the fine band, or the months of both. */
+  bands(): Bands {
     const step = this.step();
-    if (this.width <= 0) return { days: [], ticks: [], step };
+    const none = { days: [], daysPerDate: 1, months: [], monthRun: 0, ticks: [], step };
+    if (this.width <= 0) return none;
     const scale = this.viewport().scale;
     const calendar = this.options.calendar;
+    const unit = coarseUnit(this.domain, this.width, this.fontScale, calendar, this.options.timeZone);
+    const place = (spans: readonly Day[]) =>
+      spans.map((span) => {
+        const x = Math.round(scale.toPx(span.from));
+        return { start: span.start, x, width: Math.round(scale.toPx(span.to)) - x };
+      });
+    if ("months" in unit) return { ...none, months: place(unit.months), monthRun: unit.monthRun };
     return {
-      days: days(this.domain, calendar, this.options.timeZone).map((day) => {
-        const x = Math.round(scale.toPx(day.from));
-        return { start: day.start, x, width: Math.round(scale.toPx(day.to)) - x };
-      }),
+      ...none,
+      days: place(unit.days),
+      daysPerDate: unit.daysPerDate,
       ticks: fineTicks(this.domain, step, calendar, this.options.timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) })),
-      step,
     };
   }
 

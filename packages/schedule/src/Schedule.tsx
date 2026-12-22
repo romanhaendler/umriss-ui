@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { dayRun, fontScaleOf, opensRun, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, MONTH_ROOM, fontScaleOf, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -97,6 +97,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       @default [] */
   calendar?: CalendarInput;
   /** The narrowest and widest time span zoom may reach, in milliseconds.
+      Widened, the bands go on from days to months, quarters and years.
       @default one hour to 28 days */
   zoomLimits?: ZoomLimits;
   /** The raster a drag lands on: `"ticks"` - the fine band's current step -, a
@@ -203,8 +204,6 @@ const DEFAULT_LIMITS = { min: HOUR, max: 28 * DAY };
 const WALL_CLOCK: CalendarInput = [];
 /** Half the width of a time label, and a little more. */
 const LABEL_MARGIN = 20;
-/** The room the shortest date of the day band needs. */
-const DATE_ROOM = 44;
 /** The widths from which a day's date is written in its medium and long forms. */
 const DATE_ROOM_MEDIUM = 84;
 const DATE_ROOM_LONG = 200;
@@ -382,11 +381,13 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
 
   /* Where a day is too narrow for its date, one date speaks for a run of days,
      and the same run in both bands: two runs of different length named
-     different days above and below the plot. The widest day is the measure:
-     a calendar collapses the days it removes to nothing. */
-  const widestDay = snapshot.days.reduce((widest, day) => Math.max(widest, day.width), 0);
-  const daysPerDate = dayRun(widestDay, dateRoom);
+     different days above and below the plot. */
+  const { daysPerDate, months, monthRun } = snapshot;
   const daysPerTick = snapshot.step >= DAY ? daysPerDate : 1;
+  const monthRoom = (monthRun >= 12 ? DATE_ROOM : MONTH_ROOM) * fontScale;
+  /* The first month label in view names its year, whichever month it is. */
+  const monthShown = (month: { x: number; width: number }) => Math.min(month.x + month.width, snapshot.width) - Math.max(month.x, 0);
+  const firstMonth = months.findIndex((month) => monthShown(month) >= monthRoom);
 
   /* While the plan's table lies over them, the headers and the plot are out of
      the picture, the tab order and the accessibility tree. */
@@ -522,6 +523,13 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           )}
         </div>
         <div className={styles.dayBand} aria-hidden="true" data-schedule-days="" data-schedule-clip="day band">
+          {months.map((month, index) => (
+            <span key={month.start} className={styles.day} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
+              <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
+                {monthShown(month) >= monthRoom ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
+              </span>
+            </span>
+          ))}
           {snapshot.days.map((day, index) => {
             /* A day that opens its run carries the date, and so does the first
                day in view, whose run began before it. The run's width is the
@@ -710,6 +718,15 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         <div className={`${styles.corner} ${styles.cornerBottom}`} />
         <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band">
           {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
+          {months.map((month) => (
+            <span key={month.start} className={styles.tick} style={{ left: `${month.x}px` }}>
+              {month.x >= monthRoom / 2 && month.x <= snapshot.width - monthRoom / 2 && (
+                <span className={styles.tickLabel} data-schedule-overlay="time label">
+                  {monthText(formats, month.start, monthRun)}
+                </span>
+              )}
+            </span>
+          ))}
           {snapshot.ticks.map((tick) => (
             <span key={tick.wallClock} className={styles.tick} style={{ left: `${tick.x}px` }}>
               {/* A label that would be cut by the band's edge is left out, and

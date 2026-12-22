@@ -195,6 +195,14 @@ pointer's tooltip names it by label (or id) and time; the keys walk to it in
 time order among the work of its lane, and the live region reads its lane,
 label and time.
 
+## Months and years
+
+The axis goes from quarter hours to days. Where a day is too narrow for a date even once a fortnight, both bands
+name months instead, then quarters, years and every second, fourth ... year, as the width allows; marks stand on
+the first of the month at the zone's midnight, and day lines, hours and calendar seams are not drawn. `zoomLimits`
+ends at 28 days by default; widen it (`zoomLimits={{ min: 3_600_000, max: 5 * 365 * 86_400_000 }}`) to let a reader
+zoom out that far.
+
 ## The plant's time zone
 
 The schedule follows the `timeZone` of core's formats (`<LanguageProvider formats={{ timeZone: "Europe/Berlin" }}>`);

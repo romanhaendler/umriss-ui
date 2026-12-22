@@ -5,8 +5,9 @@
    calendar that is the wall clock itself - and pan and zoom exchange the domain
    and nothing else. The stepping, the calendar mapping and the tick placement
    are @umriss-ui/charts' (ADR-0022); what is the schedule's own is the choice
-   between them: a fine band from the quarter hour to the day, and a coarse band
-   of the zone's days.
+   between them: a fine band from the quarter hour to the day, a coarse band of
+   the zone's days, and, where a day is too narrow to be named, the zone's
+   months in both.
 
    Deliberately free of the DOM and of the scene. */
 
@@ -30,6 +31,12 @@ const WALL_CLOCK: CalendarInput = [];
 
 /** Smallest distance between two labels of the fine band, in pixels. */
 export const TICK_SPACING = 56;
+
+/** The room the shortest date of the day band needs, and a year alone. */
+export const DATE_ROOM = 44;
+
+/** The room a month with its year needs ("Sept 2025"). */
+export const MONTH_ROOM = 68;
 
 /** How much larger than the default 16 px the root font size is, never below 1:
     lanes and label spacing grow by it, and shrink never. */
@@ -96,14 +103,85 @@ export function days(domain: readonly [number, number], calendar: CalendarInput 
 
 /* How many days one date may speak for once a day is too narrow for its own:
    every day, every other day, then whole weeks. */
-const DAY_RUNS: readonly number[] = [1, 2, 7, 14, 28];
+const DAY_RUNS: readonly number[] = [1, 2, 7, 14];
 
 /** Every how many days a date is written, where a day is `dayWidth` pixels wide
-    and a date needs `room`: the shortest run of days that holds one. A phone
-    showing ten days gives each about eighteen pixels, and a date written on
-    every one of them ran into the next. */
-export function dayRun(dayWidth: number, room: number): number {
-  return DAY_RUNS.find((run) => run * dayWidth >= room) ?? (DAY_RUNS[DAY_RUNS.length - 1] as number);
+    and a date needs `room`: the shortest run of days that holds one, or `null`
+    where none does and the axis names months instead. A phone showing ten days
+    gives each about eighteen pixels, and a date written on every one of them
+    ran into the next. */
+export function dayRun(dayWidth: number, room: number): number | null {
+  return DAY_RUNS.find((run) => run * dayWidth >= room) ?? null;
+}
+
+/** Every how many months the axis is marked, where the shortest month is
+    `monthWidth` pixels wide: each month, each quarter, each year, and, so that
+    the labels never run into each other, every second, fourth ... year. */
+export function monthRun(monthWidth: number, fontScale = 1): number {
+  const found = [1, 3].find((run) => run * monthWidth >= MONTH_ROOM * fontScale);
+  if (found !== undefined) return found;
+  let run = 12;
+  while (run * monthWidth < DATE_ROOM * fontScale) run *= 2;
+  return run;
+}
+
+/** The runs of `run` months a domain touches, each from the zone's midnight on
+    its first day. Counted from January (and, above a year, from the year 0),
+    not from the view, so the marks hold still while the plot pans. */
+export function months(domain: readonly [number, number], run: number, calendar: CalendarInput = WALL_CLOCK, timeZone?: string): Day[] {
+  const [from, to] = wallExtentWithin(domain, calendar);
+  const { year, month } = zoneFields(from, timeZone);
+  let index = Math.floor((year * 12 + month) / run) * run;
+  const startOf = (i: number) => zoneInstant({ year: Math.floor(i / 12), month: ((i % 12) + 12) % 12, day: 1 }, timeZone).getTime();
+  const found: Day[] = [];
+  for (let start = startOf(index); start < to; ) {
+    const end = startOf((index += run));
+    found.push({ start, from: toWorkingTimeClamped(start, calendar), to: toWorkingTimeClamped(end, calendar) });
+    start = end;
+  }
+  return found;
+}
+
+/* Core's formats have no short month, so these are built here, once per set. */
+const monthFormats = new Map<string, Intl.DateTimeFormat>();
+
+/** The label of the run of `run` months that begins at `start`: the month's
+    name, with the year where a year begins or `withYear` asks for it; from a
+    run of a year on, the year alone. */
+export function monthText(formats: Formats, start: number, run: number, withYear = false): string {
+  const { locale, timeZone } = formats;
+  const month = run >= 12 ? undefined : "short";
+  const year = run >= 12 || withYear || zoneFields(start, timeZone).month === 0 ? "numeric" : undefined;
+  const key = `${locale}|${timeZone}|${month}|${year}`;
+  let format = monthFormats.get(key);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone, month, year });
+    monthFormats.set(key, format);
+  }
+  return format.format(start);
+}
+
+/** What the two bands mark: days and ticks, or, where the widest day is too
+    narrow for a date even once a fortnight, months. */
+export function coarseUnit(
+  domain: readonly [number, number],
+  width: number,
+  fontScale: number,
+  calendar: CalendarInput = WALL_CLOCK,
+  timeZone?: string,
+): { days: Day[]; daysPerDate: number } | { months: Day[]; monthRun: number } {
+  const [from, to] = wallExtentWithin(domain, calendar);
+  /* Beyond what `days` holds, they are not walked at all. */
+  if (to - from <= 398 * DAY) {
+    const found = days(domain, calendar, timeZone);
+    const widest = found.reduce((most, day) => Math.max(most, day.to - day.from), 0);
+    const daysPerDate = dayRun((widest * width) / (domain[1] - domain[0]), DATE_ROOM * fontScale);
+    if (daysPerDate !== null) return { days: found, daysPerDate };
+  }
+  /* Measured on the shortest month and on the span, not on the months in view,
+     so that the run does not change while the plot pans. */
+  const run = monthRun((width * 28 * DAY) / (to - from), fontScale);
+  return { months: months(domain, run, calendar, timeZone), monthRun: run };
 }
 
 /** Whether the day that begins at `start` opens a run of `run` days.

@@ -29,7 +29,7 @@ import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, wor
 import { barLabelBox, inView } from "./geometry";
 import { SceneGestures, type GhostSummary, type PlacingItem, type SceneHandlers } from "./sceneGestures";
 import { SceneKeys, type Spoken } from "./sceneKeys";
-import { SceneView, type SceneOptions } from "./sceneView";
+import { SceneView, type SceneOptions, type Bands } from "./sceneView";
 import { wallClockWithin } from "./timeAxis";
 import { defaultSpan, onlyKnown, validSpan, viewKey, type ScheduleView } from "./view";
 
@@ -61,7 +61,7 @@ export interface ScheduleHeader {
   readonly height: number;
 }
 
-export interface ScheduleSnapshot {
+export interface ScheduleSnapshot extends Bands {
   readonly width: number;
   readonly height: number;
   readonly scrollY: number;
@@ -69,11 +69,6 @@ export interface ScheduleSnapshot {
       an open group's head, or a folded group's one row. What a header shows
       and where it sits follows from this and from nothing else. */
   readonly headers: readonly ScheduleHeader[];
-  /** The days of the coarse band: where they lie and what they are. */
-  readonly days: readonly { readonly start: number; readonly x: number; readonly width: number }[];
-  /** The ticks of the fine band, and the step they stand on. */
-  readonly ticks: readonly { readonly wallClock: number; readonly x: number }[];
-  readonly step: number;
   /** The root font size over 16 px, 1 at the default size and below. */
   readonly fontScale: number;
   /** The ghost's label while a drag is in flight. */
@@ -126,6 +121,9 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   scrollY: 0,
   headers: [],
   days: [],
+  daysPerDate: 1,
+  months: [],
+  monthRun: 0,
   ticks: [],
   step: HOUR,
   fontScale: 1,

@@ -7,8 +7,9 @@
    clock change of 29.03.2026 is the real one. */
 
 import { describe, expect, it } from "vitest";
+import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE } from "@umriss-ui/charts";
-import { dayRun, days, fineStep, fineTicks, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, MONTH_ROOM, monthRun, months, monthText, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -106,9 +107,9 @@ describe("dayRun", () => {
     expect(dayRun(18, 56)).toBe(7);
   });
 
-  it("stops at four weeks, and at a day with no width at all", () => {
-    expect(dayRun(1, 44)).toBe(28);
-    expect(dayRun(0, 44)).toBe(28);
+  it("gives no run past a fortnight, nor for a day with no width at all", () => {
+    expect(dayRun(1, 44)).toBeNull();
+    expect(dayRun(0, 44)).toBeNull();
   });
 });
 
@@ -165,5 +166,74 @@ describe("zoomDomain", () => {
 describe("panDomain", () => {
   it("moves both ends by the same amount", () => {
     expect(panDomain([10 * MINUTE, 70 * MINUTE], -5 * MINUTE)).toEqual([5 * MINUTE, 65 * MINUTE]);
+  });
+});
+
+describe("months", () => {
+  const span: [number, number] = [t("2025-01-01T00:00:00+01:00"), t("2027-01-01T00:00:00+01:00")];
+
+  it("marks months, quarters and years as the width allows, then every second year and up", () => {
+    expect(monthRun(MONTH_ROOM)).toBe(1);
+    expect(monthRun(MONTH_ROOM / 2)).toBe(3);
+    expect(monthRun(MONTH_ROOM / 4)).toBe(12);
+    expect(monthRun(DATE_ROOM / 24)).toBe(24);
+    expect(monthRun(MONTH_ROOM, 2)).toBe(3);
+  });
+
+  it.each([270, 390, 900, 1800, 3000])("gives each label of 24 months its room at %d px", (width) => {
+    for (const scale of [1, 1.5]) {
+      const unit = coarseUnit(span, width, scale);
+      if (!("months" in unit)) throw new Error("days over two years");
+      const room = (unit.monthRun >= 12 ? DATE_ROOM : MONTH_ROOM) * scale;
+      for (const m of unit.months) expect(((m.to - m.from) * width) / (span[1] - span[0])).toBeGreaterThanOrEqual(room);
+    }
+  });
+
+  it.each([
+    ["Europe/Berlin", "2026-03-01T00:00:00+01:00", "2026-04-01T00:00:00+02:00", "2026-11-01T00:00:00+01:00"],
+    ["America/New_York", "2026-03-01T00:00:00-05:00", "2026-04-01T00:00:00-04:00", "2026-11-01T00:00:00-04:00"],
+  ])("stands on the first of the month at %s's midnight across both clock changes", (zone, march, april, november) => {
+    const starts = months([t(march), t("2026-11-15T00:00:00Z")], 1, undefined, zone).map((m) => m.start);
+    expect(starts).toHaveLength(9);
+    expect([starts[0], starts[1], starts[8]]).toEqual([t(march), t(april), t(november)]);
+  });
+
+  it("keeps months their unequal lengths and counts quarters from January", () => {
+    const zone = "Europe/Berlin";
+    const lengths = months([t("2026-01-01T00:00:00+01:00"), t("2026-04-01T00:00:00+02:00")], 1, undefined, zone).map((m) => Math.round((m.to - m.from) / DAY));
+    expect(lengths).toEqual([31, 28, 31]);
+    const quarters = months([t("2026-05-20T00:00:00+02:00"), t("2026-08-01T00:00:00+02:00")], 3, undefined, zone);
+    expect(quarters.map((m) => m.start)).toEqual([t("2026-04-01T00:00:00+02:00"), t("2026-07-01T00:00:00+02:00")]);
+  });
+
+  it("names the month, the year where one begins, and past a year the year alone", () => {
+    const formats = formatsFor("en-GB", "Europe/Berlin");
+    const january = t("2026-01-01T00:00:00+01:00");
+    const april = t("2026-04-01T00:00:00+02:00");
+    expect(monthText(formats, january, 1)).toBe("Jan 2026");
+    expect(monthText(formats, april, 3)).toBe("Apr");
+    expect(monthText(formats, april, 3, true)).toBe("Apr 2026");
+    expect(monthText(formats, january, 12)).toBe("2026");
+  });
+
+  it("passes from years down to hours with no empty band", () => {
+    let domain: [number, number] = span;
+    const seen: string[] = [];
+    while (domain[1] - domain[0] > 2 * HOUR) {
+      const unit = coarseUnit(domain, 900, 1);
+      const [name, marks] = "months" in unit ? [`m${unit.monthRun}`, unit.months] : [`d${unit.daysPerDate}`, unit.days];
+      expect(marks.length).toBeGreaterThan(0);
+      expect(marks[0]!.from).toBeLessThanOrEqual(domain[0]);
+      expect(marks[marks.length - 1]!.to).toBeGreaterThanOrEqual(domain[1]);
+      if (seen[seen.length - 1] !== name) seen.push(name);
+      domain = zoomDomain(domain, (domain[0] + domain[1]) / 2, 0.9, { min: HOUR, max: 800 * DAY });
+    }
+    expect(seen).toEqual(["m3", "m1", "d14", "d7", "d2", "d1"]);
+  });
+
+  it("does not walk the days of a long range, with a working calendar either", () => {
+    const calendar = [{ from: span[0], to: span[1] }];
+    const unit = coarseUnit([0, span[1] - span[0]], 900, 1, calendar);
+    expect("months" in unit && unit.months[0]!.from).toBe(0);
   });
 });

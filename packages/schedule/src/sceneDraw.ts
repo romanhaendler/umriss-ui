@@ -168,7 +168,7 @@ export interface DrawInput extends SelectionColouring {
   readonly data: SceneData;
   readonly view: SceneView;
   readonly colours: Colours;
-  readonly bands: { readonly days: readonly { x: number }[]; readonly ticks: readonly { x: number }[] };
+  readonly bands: { readonly days: readonly { x: number }[]; readonly months: readonly { x: number }[]; readonly ticks: readonly { x: number }[] };
   readonly hover: ScheduleHit;
   readonly ghost: GhostDrawing | null;
 }
@@ -302,14 +302,15 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
   ctx.stroke();
   ctx.strokeStyle = colours.lineStrong;
   ctx.beginPath();
-  for (const day of bands.days) {
+  for (const day of [...bands.days, ...bands.months]) {
     ctx.moveTo(day.x + 0.5, 0);
     ctx.lineTo(day.x + 0.5, height);
   }
   ctx.stroke();
   /* A seam of the working calendar: time was taken out here, and the plot
-     says so as the axis does. */
-  const seams = removedIntervals(view.options.calendar);
+     says so as the axis does. Over months the seams would be a hatching, so
+     none is drawn. */
+  const seams = bands.months.length > 0 ? [] : removedIntervals(view.options.calendar);
   if (seams.length > 0) {
     ctx.strokeStyle = colours.muted;
     ctx.setLineDash([2, 3]);
