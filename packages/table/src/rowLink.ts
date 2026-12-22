@@ -63,8 +63,10 @@ export function followRow(event: ReactMouseEvent<HTMLTableElement>) {
   window.removeEventListener("click", openTab);
 }
 
-/** Shift would stretch a text selection to the click and the middle button
-    would start autoscrolling: neither happens where the row is a link. */
+/** Shift would stretch a text selection to the click, Ctrl and Cmd select the
+    whole cell in Firefox, and the middle button would start autoscrolling: none
+    of it happens where the row is a link. */
 export function holdRowPress(event: ReactMouseEvent<HTMLTableElement>) {
-  if ((event.button === 1 || (event.button === 0 && event.shiftKey)) && linkOfClick(event)) event.preventDefault();
+  const held = event.button === 0 && (event.shiftKey || event.ctrlKey || event.metaKey);
+  if ((event.button === 1 || held) && linkOfClick(event)) event.preventDefault();
 }

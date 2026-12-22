@@ -55,6 +55,13 @@ describe("rowHref", () => {
     expect(screen.getByText("draft").closest("tr")!.hasAttribute("data-link")).toBe(false);
   });
 
+  it("holds the press that would select: with Shift, Ctrl or Cmd and in a row with an address only", () => {
+    render(<Orders />);
+    for (const key of ["shiftKey", "ctrlKey", "metaKey"]) expect(fireEvent.mouseDown(cell(), { [key]: true })).toBe(false);
+    expect(fireEvent.mouseDown(cell())).toBe(true);
+    expect(fireEvent.mouseDown(screen.getByText("draft"), { ctrlKey: true })).toBe(true);
+  });
+
   it("passes a click elsewhere in the row on to the link, with its modifiers", () => {
     render(<Orders />);
     const clicks = followed();
