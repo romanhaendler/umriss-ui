@@ -399,7 +399,8 @@ function Cell({
   if (isAbsent(value)) {
     /* children is not called for an absent value - that is what its parameter
        is typed without null for. */
-    content = <Absent wording={wording} />;
+    const own = typeof spec.absent === "function" ? (spec.absent as (z: unknown) => ReactNode)(row) : spec.absent;
+    content = own ?? <Absent wording={wording} />;
   } else if (spec.presentation) {
     content = (spec.presentation as (w: unknown, z: unknown) => ReactNode)(value, row);
   } else {

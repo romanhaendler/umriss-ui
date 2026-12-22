@@ -27,6 +27,8 @@ export interface ColumnSpec {
   /** A field name or a function of the row. */
   value: string | ((row: never) => unknown);
   presentation?: (value: never, row: never) => ReactNode;
+  /** What stands in place of an absent value. */
+  absent?: ReactNode | ((row: never) => ReactNode);
   format?: Format;
   /** What the values come to - in the footer and in a group's header. */
   aggregate?: AggregateKind | ((values: readonly never[], rows: readonly never[]) => unknown);

@@ -239,6 +239,7 @@ export class Registry {
       }
       if (
         old.presentation !== spec.presentation ||
+        old.absent !== spec.absent ||
         old.ownExportValue !== spec.ownExportValue ||
         old.aggregate !== spec.aggregate ||
         old.aggregateLabel !== spec.aggregateLabel

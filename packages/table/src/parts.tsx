@@ -44,6 +44,7 @@ interface RuntimeColumnProps {
   value: string | ((row: never) => unknown);
   label: string;
   children?: unknown;
+  absent?: ColumnSpec["absent"];
   format?: ColumnSpec["format"];
   aggregate?: ColumnSpec["aggregate"];
   aggregateLabel?: string;
@@ -116,6 +117,7 @@ function specFrom(props: RuntimeColumnProps, heading: Heading | null): ColumnSpe
     heading: heading ?? undefined,
     value: props.value,
     presentation: typeof props.children === "function" ? (props.children as ColumnSpec["presentation"]) : undefined,
+    absent: props.absent,
     format: props.format,
     aggregate: props.aggregate,
     aggregateLabel: typeof props.aggregate === "function" ? props.aggregateLabel : undefined,

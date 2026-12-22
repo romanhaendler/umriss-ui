@@ -127,7 +127,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "How a value looks in its cell: a standard format, a presentation of its own, an absent value and a long one.",
         about: [
           "A format or a presentation changes what the cell shows and nothing else: sorting, search, export and totals keep working on the value.",
-          "`null`, `undefined` and `NaN` are an absent value: a muted dash, last in either sort direction, counted in no total. The presentation is never called for it.",
+          "`null`, `undefined` and `NaN` are an absent value: a muted dash, last in either sort direction, counted in no total. The presentation is never called for it; `absent` puts something else in the dash's place.",
         ],
         keysOf: ["first-table"],
         accessibility: [

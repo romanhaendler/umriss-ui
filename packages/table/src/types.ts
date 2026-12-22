@@ -100,12 +100,14 @@ export type IsDisplayable<W> = [Present<W>] extends [never]
 type ChildrenFor<W, Z> = IsDisplayable<W> extends true
   ? {
       /** How the value appears: `(value, row)`. Never called for an absent
-          value. Required where the value has no text form. */
+          value - `absent` says what stands there. Required where the value has
+          no text form. */
       children?: Presentation<W, Z>;
     }
   : {
       /** How the value appears: `(value, row)`. Never called for an absent
-          value. Required where the value has no text form. */
+          value - `absent` says what stands there. Required where the value has
+          no text form. */
       children: Presentation<W, Z>;
     };
 
@@ -249,6 +251,16 @@ export interface ColumnBase {
   groupable?: boolean;
 }
 
+/** What a column shows where its value is absent. */
+interface AbsentContent<Z> {
+  /** What stands in place of an absent value (`null`, `undefined`, `NaN`):
+      a node, or a function of the row. Presentation only - the value stays
+      absent in sort, filters, search, totals, groups, copy and export. Where
+      it gives `null` or `undefined`, the muted dash stands.
+      @default the muted dash */
+  absent?: ReactNode | ((row: Z) => ReactNode);
+}
+
 /** How a value that does not sort or export itself does so after all. */
 export interface ValuePaths<W> {
   /** What is sorted by, when not by the value itself. */
@@ -268,6 +280,7 @@ export type GroupFor<W> = [Present<W>] extends [Date] ? DatePeriod : never;
     takes, and what the field's value decides - its format, filter, grouping,
     aggregate and editing. */
 export type FieldColumn<Z, K extends Field<Z>> = ColumnBase &
+  AbsentContent<Z> &
   ValuePaths<Z[K]> & {
     /** A field of the row. Supplies the column's `id` at the same time. */
     value: K;
@@ -292,6 +305,7 @@ export type FieldColumn<Z, K extends Field<Z>> = ColumnBase &
 /** A computed column's props: its value is a function of the row, so it needs
     an `id`. */
 export type Computed<Z, W> = ColumnBase &
+  AbsentContent<Z> &
   ValuePaths<W> & {
     /** The id is required where the value is a function. */
     id: string;
