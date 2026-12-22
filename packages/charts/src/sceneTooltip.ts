@@ -2,6 +2,7 @@
    chip, a box's numbers and outliers, and the tooltip's position. Functions
    over the scene. */
 
+import { paintColor, paintHatch, withVerdict } from "./barPaint";
 import { formatValue } from "./format";
 import { hatchFor, type Hatch } from "./marks";
 import { BOX_KEYS } from "./materialize";
@@ -55,7 +56,7 @@ export function tooltipRow(s: ChartScene, k: Candidate, headerXAxisId: string): 
   const written = formatY(s, k.entry, k.level ?? k.yValue);
   // A series with a baseline of its own reads "baseline – value", as its table does.
   const edges = k.baseline === undefined ? written : `${formatY(s, k.entry, k.baseline)} – ${written}`;
-  const value = label !== undefined && label !== "" ? label : edges;
+  const value = label !== undefined && label !== "" ? label : withVerdict(s, k.entry, k.index, edges);
   const ownX = config.xAxisId === headerXAxisId ? "" : s.xLabel(config.xAxisId, k.xValue);
   // A cell in a named row says which: its level alone would not.
   const named = config.kind === "matrix" && s.categoriesAt("y", config.yAxisId) !== undefined;
@@ -113,7 +114,12 @@ export function tooltipChip(s: ChartScene, k: Candidate, theme: ResolvedTheme): 
   if (config.kind === "state") return swatch(s.stateHatches().get(k.segment?.label ?? "") ?? "none");
   if (config.kind === "matrix") return swatch(hatchFor(k.entry.buckets?.[k.index] ?? 0));
   const mark = legendMark(s, k.entry, theme);
-  return mark === null ? null : { color: colorFor(s, k.entry), mark };
+  if (mark === null) return null;
+  const paintIndex = k.entry.paint?.of[k.index] ?? 0;
+  if (paintIndex === 0) return { color: colorFor(s, k.entry), mark };
+  // A bar with a paint of its own wears that bar's colour and hatch.
+  const color = paintColor(s, k.entry, paintIndex);
+  return { color, mark: { ...mark, swatches: [{ color, hatch: paintHatch(s, k.entry, paintIndex) }] } };
 }
 
 /** 12 px to the right of the crosshair, flipping at the right edge,

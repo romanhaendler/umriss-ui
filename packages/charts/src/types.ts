@@ -139,6 +139,10 @@ export interface BarSeriesConfig<T = unknown> extends SeriesBase<T>, Stackable {
   kind: "bar";
   /** Lower edge; without a value the fixed baseline 0. */
   baseline?: ValueFunction<T>;
+  /** A colour per row; `color` is then not set. Compared as an accessor is. */
+  colorOfRow?: (row: T, index: number) => string | undefined;
+  /** A verdict per row; `tone` is then not set. Compared as an accessor is. */
+  verdictOfRow?: (row: T, index: number) => "ok" | "warning" | "alarm" | undefined;
   /** Width as a fraction of the step; the group shares this fraction. */
   barWidth: number;
 }

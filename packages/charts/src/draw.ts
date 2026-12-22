@@ -74,6 +74,9 @@ export interface BarDrawItem extends DrawBase {
   /** A stacked member: a line in the ground's colour along each foot parts
       it from the bar below. */
   edges?: boolean;
+  /** Bars with a colour of their own: per bar the index into `colors` and,
+      under encoding by marks, `hatches`. */
+  paints?: { of: Uint32Array; colors: readonly string[]; hatches: readonly Hatch[] | null };
 }
 
 export interface BoxDrawItem extends DrawBase {
@@ -440,7 +443,8 @@ function drawArea(ctx: CanvasRenderingContext2D, item: AreaDrawItem, plot: Rect,
 
    Offset and width come in in domain units and are turned into pixels with the
    slope of the x scale - a distance, not a place, hence without the intercept.
-   One Path2D for the whole series, one fill(). */
+   One Path2D and one fill() for the whole series, or per colour where the bars
+   have their own. */
 
 function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, ground: string): void {
   const n = item.length;
@@ -455,7 +459,9 @@ function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, 
   const edgePx = item.offset * xm;
   const widthPx = item.width * xm;
 
-  const path = new Path2D();
+  // One path per paint; a series without its own has the one.
+  const of = item.paints?.of;
+  const paths = [new Path2D()];
   // A stacked bar's foot where it stands on another bar - not on zero.
   const feet = item.edges === true && us !== null ? new Path2D() : null;
   for (let i = 0; i < n; i++) {
@@ -465,15 +471,18 @@ function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, 
     const py = value * ym + yb;
     const footPx = us === null ? baselinePx : (us[i] as number) * ym + yb;
     if (Number.isNaN(footPx)) continue; // a gap in the baseline leaves it out too
-    path.rect(px, py, widthPx, footPx - py);
+    (paths[of?.[i] ?? 0] ??= new Path2D()).rect(px, py, widthPx, footPx - py);
     if (feet !== null && us?.[i] !== 0) {
       feet.moveTo(px, footPx);
       feet.lineTo(px + widthPx, footPx);
     }
   }
-  ctx.fillStyle = item.color;
-  ctx.fill(path);
-  drawHatch(ctx, path, plot, item.hatch ?? "none", ground);
+  // forEach passes over the paints no bar in the window has.
+  paths.forEach((path, k) => {
+    ctx.fillStyle = item.paints?.colors[k] ?? item.color;
+    ctx.fill(path);
+    drawHatch(ctx, path, plot, item.paints?.hatches?.[k] ?? item.hatch ?? "none", ground);
+  });
   if (feet !== null) {
     ctx.strokeStyle = ground;
     ctx.lineWidth = 1;

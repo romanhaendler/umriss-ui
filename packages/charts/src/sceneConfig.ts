@@ -119,6 +119,10 @@ export function listEqual(a: readonly number[] | undefined, b: readonly number[]
   return true;
 }
 
+/** A bar's functions of the row for its colour and verdict. */
+const rowPaintOf = (config: SeriesConfig): readonly unknown[] =>
+  config.kind === "bar" ? [config.colorOfRow, config.verdictOfRow] : [];
+
 /** Everything materialisation reads: the y accessor, the data reference, the
     baseline and the series kind - the kind, because it decides about the
     baseline and the step. If any of that changes, the channels are stale and
@@ -131,6 +135,7 @@ export function materialEqual(previous: SeriesConfig, next: SeriesConfig, rows?:
     fnEqual(previous.accessor, next.accessor) &&
     previous.data === next.data &&
     fnEqual(baselineOf(previous), baselineOf(next)) &&
+    rowPaintOf(previous).every((fn, i) => fnEqual(fn, rowPaintOf(next)[i])) &&
     fnEqual(valueChannelOf(previous), valueChannelOf(next)) &&
     boxChannelsEqual(boxChannelsOf(previous), boxChannelsOf(next))
   );
@@ -141,6 +146,7 @@ export function materialEqual(previous: SeriesConfig, next: SeriesConfig, rows?:
     const pairs: Array<[unknown, unknown]> = [
       [previous.accessor, next.accessor],
       [baselineOf(previous), baselineOf(next)],
+      ...rowPaintOf(previous).map((fn, i): [unknown, unknown] => [fn, rowPaintOf(next)[i]]),
       [valueChannelOf(previous), valueChannelOf(next)],
       ...(a === undefined || b === undefined
         ? []

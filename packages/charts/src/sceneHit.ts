@@ -2,12 +2,13 @@
    pointer, how hits of several series are grouped into one tooltip, and the
    Active point they set. Functions over the scene. */
 
+import { colorAt } from "./barPaint";
 import { type BarPlacement } from "./bars";
 import { cellSize, cellIndex } from "./cells";
 import { nearestIndex, nearestPoint } from "./hit";
 import { type AxisLayout } from "./layout";
 import type { ChartScene } from "./scene";
-import { matrixColors, matrixBuckets, colorFor, nameFor } from "./sceneColors";
+import { matrixColors, matrixBuckets, nameFor } from "./sceneColors";
 import { boxAt } from "./sceneConfig";
 import { placements, lastEnd, lanePx } from "./sceneDraw";
 import { centreOf, releaseKey } from "./sceneKeys";
@@ -135,7 +136,7 @@ export function hitTest(
     candidates.push({
       entry,
       index: hit.index,
-      color: hit.color ?? colorFor(s, entry),
+      color: hit.color ?? colorAt(s, entry, hit.index),
       name: nameFor(s, entry, i),
       px: hit.px,
       py: hit.py,

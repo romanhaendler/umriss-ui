@@ -39,12 +39,19 @@ export interface BarProps<T> {
   /** The value as the tooltip writes it, as a function or `NumberOptions`.
       @default the y axis' `tickFormat`, else the built-in number format */
   format?: ValueFormat;
-  /** Any CSS colour value.
+  /** Any CSS colour value, or a function of the row for a colour per bar:
+      `undefined` falls back to the series' own colour. The legend keeps one
+      entry in that colour, so say beside the chart what the others mean. A
+      function is compared by its source text, as `ValueFunction` is.
       @default the palette's `--uc-series-N` */
-  color?: string;
+  color?: string | ((row: T, index: number) => string | undefined);
   /** A role instead of a colour value; the theme resolves it. `color` beats
-      it. */
-  verdict?: "ok" | "warning" | "alarm";
+      it. As a function of the row each bar has its own, `undefined` falls
+      back to the series' colour, and the tooltip, the readout and the data
+      table say the verdict in words. The legend keeps one entry, so say beside
+      the chart what the colours mean. A function is compared by its source
+      text, as `ValueFunction` is. */
+  verdict?: "ok" | "warning" | "alarm" | ((row: T, index: number) => "ok" | "warning" | "alarm" | undefined);
   /** The stack this series stands in: every Bar and Area with the same id on
       the same x and y axis stands on the ones registered before it. A gap
       stacks as zero; negative values stack downward from zero. The tooltip
@@ -81,12 +88,15 @@ export function Bar<T>(props: BarProps<T>): null {
     data,
     name,
     format,
-    color,
     stack,
     normalize,
     barWidth = 0.8,
   } = props;
   const verdict = verdictOf(props.verdict, props.tone, "Bar");
+  const color = typeof props.color === "string" ? props.color : undefined;
+  const colorOfRow = typeof props.color === "function" ? props.color : undefined;
+  const tone = typeof verdict === "string" ? verdict : undefined;
+  const verdictOfRow = typeof verdict === "function" ? verdict : undefined;
   const accessor = readerOf<ValueFunction<T>>(props.value);
 
   const config = useMemo<BarSeriesConfig>(
@@ -101,12 +111,14 @@ export function Bar<T>(props: BarProps<T>): null {
         name,
         format,
         color,
-        tone: verdict,
+        tone,
+        colorOfRow,
+        verdictOfRow,
         stack,
         normalize,
         barWidth,
       }) as BarSeriesConfig,
-    [accessor, baseline, xAxisId, yAxisId, data, name, format, color, verdict, stack, normalize, barWidth],
+    [accessor, baseline, xAxisId, yAxisId, data, name, format, color, tone, colorOfRow, verdictOfRow, stack, normalize, barWidth],
   );
 
   useSeries("Bar", config);

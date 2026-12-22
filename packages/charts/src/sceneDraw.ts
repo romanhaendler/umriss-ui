@@ -2,6 +2,7 @@
    visible series, with its colours, placement and marks - and the two layer
    passes themselves. Functions over the scene. */
 
+import { paintColor, paintHatch } from "./barPaint";
 import { barGroups, barPlacement, type BarPlacement, effectiveStep } from "./bars";
 import { cellSize } from "./cells";
 import { downsample, type Course } from "./downsample";
@@ -103,6 +104,11 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
           width: placement.width,
           hatch: marks?.hatch,
           edges: entry.stacked !== null,
+          paints: entry.paint == null ? undefined : {
+            of: entry.paint.of.subarray(seen.from, seen.from + seen.length),
+            colors: entry.paint.list.map((_, k) => paintColor(s, entry, k)),
+            hatches: marks === null ? null : entry.paint.list.map((_, k) => paintHatch(s, entry, k)),
+          },
         });
         break;
       }
@@ -191,12 +197,13 @@ function ascends(x: Float64Array, n: number): boolean {
 /** The points of a series that can show in its x axis' span, as views onto its
     channels (hit.ts, visibleWindow). Bars and state segments have ascending x
     as lines do. */
-function windowOf(mat: MaterializedSeries, xAxis: AxisLayout, reach: number): Course {
+function windowOf(mat: MaterializedSeries, xAxis: AxisLayout, reach: number): Course & { from: number } {
   /* A series whose x does not ascend is drawn whole: a window found by
      bisection would drop marks of it. */
-  if (!ascends(mat.x, mat.length)) return { x: mat.x, y: mat.y, y0: mat.y0, length: mat.length };
+  if (!ascends(mat.x, mat.length)) return { x: mat.x, y: mat.y, y0: mat.y0, length: mat.length, from: 0 };
   const [lo, hi] = visibleWindow(mat.x, mat.length, xAxis.scale.domain[0], xAxis.scale.domain[1], reach);
   return {
+    from: lo,
     x: mat.x.subarray(lo, hi),
     y: mat.y.subarray(lo, hi),
     y0: mat.y0 === null ? null : mat.y0.subarray(lo, hi),

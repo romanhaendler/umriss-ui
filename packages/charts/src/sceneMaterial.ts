@@ -2,6 +2,7 @@
    the channels every series is read into, and the stacks summed over them.
    Functions over the scene. */
 
+import { paintRows } from "./barPaint";
 import { measureStep } from "./bars";
 import { measureSpacing } from "./cells";
 import { DEV, asRows, warnOnce } from "./dev";
@@ -224,6 +225,7 @@ export function materialize(s: ChartScene): void {
       },
     );
     entry.materialized = material.series;
+    entry.paint = paintRows(config, data, entry.rows, material.series.length);
     entry.own = stackOf(config) === undefined ? null : material.series.y;
     entry.stacked = null;
     points += material.series.length;

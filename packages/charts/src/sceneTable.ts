@@ -1,6 +1,7 @@
 /* The data table's content: one table per x axis and one per matrix, every
    cell as text in the format the tooltip writes. */
 
+import { withVerdict } from "./barPaint";
 import { type Course } from "./downsample";
 import { lowerBound } from "./hit";
 import type { ChartScene } from "./scene";
@@ -114,6 +115,15 @@ export function boxCells(s: ChartScene, entry: SeriesEntry, course: Course, i: n
   return s.boxParts(entry, v).map((p) => p.value);
 }
 
+/** The series' point behind a course's: a window is a view onto its channels
+    and says where it lies; a thinned course is found by its x.
+    ponytail: as in boxCells, two bars at one x read the first's when thinned. */
+function pointOf(entry: SeriesEntry, course: Course, i: number): number {
+  const mat = entry.materialized as MaterializedSeries;
+  if (course.x.buffer !== mat.x.buffer) return lowerBound(mat.x, mat.length, course.x[i] as number);
+  return (course.x.byteOffset - mat.x.byteOffset) / mat.x.BYTES_PER_ELEMENT + i;
+}
+
 /** One cell: empty where the series has no reading there or a gap; a
     state's name; a corridor's two edges; every other value as the tooltip
     writes it. */
@@ -124,8 +134,11 @@ export function cellText(s: ChartScene, entry: SeriesEntry, course: Course, i: n
   const config = entry.config;
   if (config.kind === "state") return config.states[v | 0]?.label ?? "";
   const lower = course.y0?.[i];
-  if (lower !== undefined && !Number.isNaN(lower)) return `${formatY(s, entry, lower)} – ${formatY(s, entry, v)}`;
-  return formatY(s, entry, v);
+  if (lower !== undefined && !Number.isNaN(lower)) {
+    const edges = `${formatY(s, entry, lower)} – ${formatY(s, entry, v)}`;
+    return entry.paint == null ? edges : withVerdict(s, entry, pointOf(entry, course, i), edges);
+  }
+  return entry.paint == null ? formatY(s, entry, v) : withVerdict(s, entry, pointOf(entry, course, i), formatY(s, entry, v));
 }
 
 /** A matrix' table: its cells inside the visible x domain, by column and

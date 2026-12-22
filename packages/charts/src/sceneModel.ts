@@ -1,6 +1,7 @@
 /* The shapes ChartScene holds and hands out: registration entries, a series'
    hit, the snapshots the HTML layer reads, and the data table's groups. */
 
+import type { BarPaint } from "./barPaint";
 import type { SilhouetteKind } from "./Silhouette";
 import type { BarEdge } from "./colourBar";
 import { EMPTY_LAYOUT, type LayoutResult } from "./layout";
@@ -23,6 +24,8 @@ import type {
 
 
 export interface SeriesEntry {
+  /** Set by materialisation for a bar that paints by row (barPaint.ts). */
+  paint?: BarPaint | null;
   order: number;
   config: SeriesConfig;
   /** The place in the palette, assigned on the first registration of the name.

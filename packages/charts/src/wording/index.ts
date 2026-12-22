@@ -30,6 +30,12 @@ export interface ChartsWording {
   /** The last row of a stack in the tooltip and the readout: the sum of its
       members at the point. */
   stackTotal: string;
+  /** A bar's verdict in words, where its row gives one (`Bar`'s `verdict` as
+      a function): after its value in the tooltip, the readout and the data
+      table. */
+  verdictOk: string;
+  verdictWarning: string;
+  verdictAlarm: string;
   /** A share in a normalised stack, its number already formatted. */
   percent: (value: string) => string;
   /** The keys that walk the chart. */
@@ -98,6 +104,9 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   limitList: (limits) => `Limits: ${limits.map((l) => `${l.name} ${l.value}`).join(", ")}.`,
   readout: (x, rows) => [`${x}.`, ...rows.map((r) => `${r.name} ${r.value}${r.x === "" ? "" : ` at ${r.x}`}.`)].join(" "),
   stackTotal: "Total",
+  verdictOk: "OK",
+  verdictWarning: "Warning",
+  verdictAlarm: "Alarm",
   percent: (value) => `${value}%`,
   walkHelp:
     "Left and right arrows move through the values, up and down change the series, Home and End go to the first and the last, Escape clears.",
