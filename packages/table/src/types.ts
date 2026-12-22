@@ -220,7 +220,9 @@ export interface ColumnBase {
       dragged by hand, ends the flex of that column.
       @default none: the column is as wide as its content */
   flex?: number;
-  /** The least width of a column with `flex`, in pixels. */
+  /** The least width of a column with `flex`, in pixels: it shrinks to it
+      before the table scrolls sideways, and its values end in an ellipsis there.
+      @default the width of its label */
   minWidth?: number;
   /** Shows the drag grip on the header cell.
       @default false */

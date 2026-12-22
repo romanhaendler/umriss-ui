@@ -411,10 +411,11 @@ function Cell({
   const text = typeof content === "string";
   content = (
     <div
-      className={cx(styles.value, text && styles.valueText, width !== undefined && styles.sized, editor && styles.editingValue)}
+      className={cx(styles.value, text && styles.valueText, (width !== undefined || spec.flex !== undefined) && styles.sized, editor && styles.editingValue)}
       /* Contained, the box answers the layout with the column's width less its
          cell's padding (Table.module.css, `.sized`): the value neither widens
-         the column nor lets a narrow page squeeze it. */
+         the column nor lets a narrow page squeeze it. A flex column's share is
+         its head's alone (flexWidths.ts): its values answer with nothing. */
       style={width !== undefined ? ({ "--_table-width": `${width}px` } as CSSProperties) : undefined}
       aria-hidden={editor ? true : undefined}
     >

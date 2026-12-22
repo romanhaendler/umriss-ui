@@ -72,3 +72,17 @@ test("fitting an already fitted column leaves its width as it is", { tag: "@quic
   await fit();
   expect(await widthOf(page, "Customer")).toBe(once);
 });
+
+test("a flex column's value uses the whole column when it is wide and gives way to `minWidth` when it is narrow", { tag: "@quick" }, async ({ page }) => {
+  const table = example(page, "columns-that-share-the-width");
+  /* The longest note needs more than the 20rem an unsized column stops at. */
+  const value = table.getByText("Leave with the neighbour");
+  const cut = () => value.evaluate((el) => ({ needs: el.scrollWidth, has: el.clientWidth }));
+  expect((await cut()).needs).toBeGreaterThan(320);
+  expect((await cut()).needs).toBeLessThanOrEqual((await cut()).has);
+
+  await page.setViewportSize({ width: 420, height: 800 });
+  await expect.poll(() => widthOf(page, "Note")).toBeLessThan(162);
+  expect(await widthOf(page, "Customer")).toBeLessThan(142);
+  expect((await cut()).needs).toBeGreaterThan((await cut()).has);
+});

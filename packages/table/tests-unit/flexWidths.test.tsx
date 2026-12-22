@@ -54,6 +54,22 @@ describe("flexShares", () => {
 });
 
 describe("a flex column", () => {
+  it("cuts its values at the column's edge, as a column with a width does; one with neither keeps the cap", () => {
+    function Mixed() {
+      const { Table: Frame, Column } = useTable(ROWS, { rowKey: (r) => r.id });
+      return (
+        <Frame>
+          <Column value="a" label="A" width={150} />
+          <Column value="b" label="B" flex={1} />
+          <Column value="c" label="C" />
+        </Frame>
+      );
+    }
+    render(<Mixed />);
+    const sized = (text: string) => /sized/.test(screen.getByText(text).className);
+    expect([sized("x"), sized("y"), sized("z")]).toEqual([true, true, false]);
+  });
+
   it("marks its head with the share and the minimum; a column with a width has none", () => {
     const { container } = render(<Grid />);
     const b = container.querySelector<HTMLElement>('th[data-column="b"]')!;

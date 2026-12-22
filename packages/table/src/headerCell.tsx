@@ -162,7 +162,7 @@ export function HeaderCell({
       tabIndex={spec.resizable && !sortable ? 0 : undefined}
       onKeyDown={handleKeyDown}
       data-flex={flexing ? spec.flex : undefined}
-      className={cx(styles.th, rightAligned && styles.numeric, sideClass(sideOf(kind, spec.rightAligned, spec.align)), width !== undefined && styles.sized, pin.className)}
+      className={cx(styles.th, rightAligned && styles.numeric, sideClass(sideOf(kind, spec.rightAligned, spec.align)), (width !== undefined || (flexing && spec.minWidth !== undefined)) && styles.sized, pin.className)}
       style={{
         ...(width !== undefined ? { width } : {}),
         ...(flexing && spec.minWidth !== undefined ? { minWidth: spec.minWidth } : {}),
