@@ -1,6 +1,6 @@
 # Charts are bound to their rows by the hook
 
-Status: accepted
+Status: accepted, amended by ADR-0085 (a y axis may read the rows, for horizontal bars)
 Date:   2026-10
 
 The table is declared through `useTable(rows, …)`, which binds the row type and

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-/* ADR-0052: categories on y. A y axis reads no
-   value; it becomes a category axis through what stands on it - a matrix
+/* ADR-0052: categories on y. A y axis without a
+   `value` reads no row; it becomes a category axis through what stands on it - a matrix
    whose rows are named by the data, a state band that names its lane. The
    first category stands at the top. */
 

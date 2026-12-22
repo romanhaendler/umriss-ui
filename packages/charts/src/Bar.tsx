@@ -17,7 +17,7 @@ import type { ValueFormat } from "./format";
 
 /** The props of `Bar`. */
 export interface BarProps<T> {
-  /** Height - a number field of the row or a function of it;
+  /** How far the bar reaches along the axis that measures - a number field of the row or a function of it;
       null/undefined/NaN/±Infinity means a gap. */
   value: Value<T>;
   /** Lower edge - a number field of the row or a function of it: the bar
@@ -37,7 +37,7 @@ export interface BarProps<T> {
       @default "Series n", after its place in the chart */
   name?: string;
   /** The value as the tooltip writes it, as a function or `NumberOptions`.
-      @default the y axis' `tickFormat`, else the built-in number format */
+      @default the `tickFormat` of the axis that measures, else the built-in number format */
   format?: ValueFormat;
   /** Any CSS colour value, or a function of the row for a colour per bar:
       `undefined` falls back to the series' own colour. The legend keeps one
@@ -58,7 +58,7 @@ export interface BarProps<T> {
       names each series' own value and the stack's total. */
   stack?: string;
   /** On any member of a stack, every x of the stack sums to 100 %: each value
-      becomes its share, and the y axis reads in percent unless it has a
+      becomes its share, and the axis that measures reads in percent unless it has a
       `tickFormat`. The total stays the readings' own sum, written in the
       series' `format`. */
   normalize?: boolean;

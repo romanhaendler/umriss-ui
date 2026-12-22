@@ -9,7 +9,7 @@ import { widthOf } from "./sceneConfig";
 import type { AxisOrientation, SeriesConfig } from "./types";
 import { saysTime } from "./sceneMaterial";
 import { fieldOf } from "./value";
-import { asSeen, turnSeries } from "./roles";
+import { asSeen, stands, turnSeries } from "./roles";
 
 
 
@@ -67,7 +67,7 @@ export function validate(s: ChartScene): void {
   }
   const bound = new Set<string>();
   for (const entry of s.series.values()) {
-    const config = s.turned ? turnSeries(entry.config) : entry.config;
+    const config = turnSeries(s, entry.config);
     invariant(
       seen.has(`x:${config.xAxisId}`),
       `Series "${config.name ?? "?"}" refers to the unknown x axis "${config.xAxisId}" (R-4.12).`,
@@ -155,7 +155,7 @@ function checkRoles(s: ChartScene): void {
   }
   if (!s.turned) return;
   for (const { order, config } of s.series.values()) {
-    if (config.kind === "bar") continue;
+    if (stands(s, config) || config.kind === "bar") continue;
     const kind = { line: "Line", area: "Area", scatter: "Scatter", state: "StateBand", matrix: "Matrix", box: "BoxPlot" }[config.kind];
     warnOnce(
       `turned-kind-${order}`,

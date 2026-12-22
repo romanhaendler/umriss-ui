@@ -604,8 +604,15 @@ _Avoid_: row, Zeile, track, swimlane
 **Level channel**:
 The third number per point that only the matrix uses, given as its `level`;
 named rather than smuggled into the baseline channel (ADR-0011). `value` stays
-the y position, on the matrix as on every kind. Not a tree node's **Level**.
+the y position, on the matrix as on every kind - except bars under a `YAxis`
+with a `value`, which is **Turned**. Not a tree node's **Level**.
 _Avoid_: value channel, z, weight, y0 reused
+
+**Turned**:
+The chart whose rows stand along y, because its `YAxis` has a `value`: the names
+on the left, bars growing along x, which the x axis measures (ADR-0085). Only
+`Bar` is drawn there.
+_Avoid_: horizontal (as a prop or a kind), rotated, transposed, flipped
 
 **Cell**:
 One value of a matrix, centred on its pair of axis values. Its edges come from

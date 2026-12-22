@@ -21,7 +21,7 @@ import { checkField, checkNumbers, checkValues } from "./sceneChecks";
 import { categoriesFrom, laneOf, forget, sameNames, boxChannelsOf, stackOf, normalizes, valueChannelOf, baselineOf } from "./sceneConfig";
 import { type SeriesEntry } from "./sceneModel";
 import { isHidden } from "./sceneView";
-import { asSeen } from "./roles";
+import { asSeen, stands } from "./roles";
 import { stackSeries, type Stacked } from "./stack";
 import { medianStep } from "./state";
 import type { AxisConfig, MaterializedSeries, SeriesConfig } from "./types";
@@ -57,7 +57,7 @@ export function rowsOfSeries(s: ChartScene, config: SeriesConfig): readonly unkn
     every series on it lies somewhere else and is materialised again. */
 export function readCategories(s: ChartScene): void {
   // A kind that does not stand on a turned chart brings no category to it.
-  const all = s.seriesInOrder().filter((e) => !s.turned || e.config.kind === "bar");
+  const all = s.seriesInOrder().filter((e) => stands(s, e.config));
   const live = new Set<string>();
   for (const { config: axis } of s.axes.values()) {
     const alongX = axis.orientation === "x";
@@ -88,7 +88,8 @@ export function broughtAlongX(s: ChartScene, axis: AxisConfig, bound: readonly S
     warnOnce(
       `category-instants-${axis.id}`,
       `The ${asSeen(s, "x")} axis "${axis.id}" reads its rows' strings as categories, and every one is an ISO 8601 instant. ` +
-        "If they are moments, say \`time\` on the axis: a string is an instant only there (ADR-0052).",
+        // A turned chart's rows stand on the y axis, which takes no `time`.
+        (s.turned ? "" : "If they are moments, say \`time\` on the axis: a string is an instant only there (ADR-0052)."),
     );
   }
   return names;
@@ -142,7 +143,7 @@ export function placeOnX(s: ChartScene, config: SeriesConfig, data: readonly unk
   return (d, i) => instantOf(accessor(d, i));
 }
 
-/** A y axis reads no value (ADR-0048): its categories are the lanes its
+/** A y axis without a `value` reads no row (ADR-0048, ADR-0085): its categories are the lanes its
     state bands name and the rows its matrices read, in the series' order. */
 export function broughtAlongY(s: ChartScene, bound: readonly SeriesEntry[]): string[] | null {
   const names = new Set<string>();
@@ -165,7 +166,7 @@ export function materialize(s: ChartScene): void {
     }
     const config = entry.config;
     // Only bars stand on a turned chart; validate() names any other kind.
-    if (s.turned && config.kind !== "bar") continue;
+    if (!stands(s, config)) continue;
     const data = rowsOfSeries(s, config);
     const xAxis = s.findAxisConfig("x", config.xAxisId);
     if (xAxis?.accessor === undefined) continue; // validate() reports a missing axis in DEV

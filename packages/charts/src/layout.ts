@@ -346,9 +346,10 @@ export const LIMIT_SHARE = 0.2;
     one ends in an ellipsis. */
 export const NAME_SHARE = 0.4;
 
-/** Does the axis stand upright, at the left or the right of the plot? Its
-    `orientation` is its role (roles.ts), not its side. */
-export const upright = (axis: Pick<AxisLayout, "position">): boolean => axis.position === "left" || axis.position === "right";
+/** The side an axis stands on: "y" upright, at the left or the right of the
+    plot, "x" above or below it. Its `orientation` is its role (roles.ts). */
+export const sideOf = (axis: Pick<AxisLayout, "position">): AxisOrientation =>
+  axis.position === "left" || axis.position === "right" ? "y" : "x";
 
 /** Room between two x labels; closer, and two read as one word. */
 export const LABEL_GAP = 8;

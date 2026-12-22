@@ -12,7 +12,7 @@
 
 import { hatchLines, markerPath, type Hatch, type MarkerShape } from "./marks";
 import { segmentEnd } from "./state";
-import { upright, type AxisLayout } from "./layout";
+import { sideOf, type AxisLayout } from "./layout";
 import type { ResolvedTheme } from "./theme";
 import type { BoxChannels, HoverState, Rect, Scale } from "./types";
 
@@ -68,7 +68,7 @@ export interface BarDrawItem extends DrawBase {
   /** Left edge relative to the x value, in domain units (ADR-0002). */
   offset: number;
   /** The x scale runs down the plot and the y scale across it (roles.ts). */
-  across?: boolean;
+  turned?: boolean;
   /** Bar width in domain units. */
   width: number;
   /** Lines across the bars, in the background's colour. */
@@ -193,7 +193,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: SeriesLayerInput): void 
         const isZero = axis.orientation === "y" && tick.value === 0;
         if (isZero !== zeroLine) continue;
         any = true;
-        if (upright(axis)) {
+        if (sideOf(axis) === "y") {
           const py = crisp(tick.px);
           ctx.moveTo(x1, py);
           ctx.lineTo(x2, py);
@@ -931,7 +931,7 @@ export function drawSeriesLayer(
         drawArea(ctx, item, plot, input.theme.colorBg);
         break;
       case "bar":
-        (item.across === true ? drawBarsAcross : drawBars)(ctx, item, plot, input.theme.colorBg);
+        (item.turned === true ? drawBarsAcross : drawBars)(ctx, item, plot, input.theme.colorBg);
         break;
       case "box":
         drawBoxes(ctx, item, plot);
@@ -972,7 +972,7 @@ export interface OverlayLayerInput {
       hover wins. */
   syncPx: number | null;
   /** The rows stand along y: the crosshair lies level (roles.ts). */
-  across?: boolean;
+  turned?: boolean;
   /** The stretch a reader is marking, in pixels - drawn while the pointer is
       down and never kept (ADR-0074). */
   band?: readonly [number, number] | null;
@@ -1003,16 +1003,16 @@ export function drawOverlayLayer(
     ctx.strokeRect(crisp(x), plot.y + 0.5, w, plot.height - 1);
     ctx.restore();
   }
-  const across = input.across === true;
-  const at = (across ? hover?.hit.yPx : hover?.hit.xPx) ?? input.syncPx;
+  const turned = input.turned === true;
+  const at = (turned ? hover?.hit.yPx : hover?.hit.xPx) ?? input.syncPx;
   if (at === null || plot.width <= 0 || plot.height <= 0) return;
 
   // Crosshair at the snapped pixel position of the place.
   const line = crisp(at);
-  const start = across ? plot.y : plot.x;
-  if (line >= start && line <= start + (across ? plot.height : plot.width)) {
+  const start = turned ? plot.y : plot.x;
+  if (line >= start && line <= start + (turned ? plot.height : plot.width)) {
     ctx.beginPath();
-    if (across) {
+    if (turned) {
       ctx.moveTo(plot.x, line);
       ctx.lineTo(plot.x + plot.width, line);
     } else {

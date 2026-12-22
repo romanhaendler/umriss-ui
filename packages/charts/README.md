@@ -98,7 +98,8 @@ On a touch screen a tap shows the tooltip, and a tap on empty plot or outside
 the chart takes it away; a finger swiping over the chart scrolls the page.
 
 **By keyboard and screen reader**, a chart with a `<Tooltip>` is one tab stop:
-the arrows walk its values, ↑/↓ choose the series read first, and a screen
+the arrows walk its values, ↑/↓ choose the series read first (on horizontal
+bars ↓/↑ walk the rows and ←/→ choose the series), and a screen
 reader hears each value once the keys rest and a summary of the whole. A chart
 with a zoomable x axis is one as well, without a tooltip: there is nothing to
 walk, and plus, minus, Shift with an arrow and 0 zoom and pan it. `onSelect` on

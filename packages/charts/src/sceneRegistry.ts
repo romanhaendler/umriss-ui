@@ -67,7 +67,7 @@ function warnIfRepeatsPlace(s: ChartScene, entry: SeriesEntry): void {
 }
 
 export function registerSeries(s: ChartScene, given: SeriesConfig): number {
-  const config = s.turned ? turnSeries(given) : given;
+  const config = turnSeries(s, given);
   const id = nextRegistration++;
   const entry: SeriesEntry = {
     order: id,
@@ -98,7 +98,7 @@ export function registerSeries(s: ChartScene, given: SeriesConfig): number {
 }
 
 export function updateSeries(s: ChartScene, id: number, given: SeriesConfig): void {
-  const config = s.turned ? turnSeries(given) : given;
+  const config = turnSeries(s, given);
   const entry = s.series.get(id);
   if (entry === undefined) return;
   const previous = entry.config;
@@ -144,7 +144,7 @@ export function updateSeries(s: ChartScene, id: number, given: SeriesConfig): vo
 }
 
 export function registerAxis(s: ChartScene, given: AxisConfig): number {
-  const config = s.turned ? turnOriented(given) : given;
+  const config = turnOriented(s, given);
   const id = nextRegistration++;
   s.axes.set(id, { order: id, config });
   readRoles(s);
@@ -154,7 +154,7 @@ export function registerAxis(s: ChartScene, given: AxisConfig): number {
 }
 
 export function updateAxis(s: ChartScene, id: number, given: AxisConfig): void {
-  const config = s.turned ? turnOriented(given) : given;
+  const config = turnOriented(s, given);
   const entry = s.axes.get(id);
   if (entry === undefined) return;
   const previous = entry.config;
@@ -190,7 +190,7 @@ export function updateAxis(s: ChartScene, id: number, given: AxisConfig): void {
 }
 
 export function registerLimit(s: ChartScene, given: LimitConfig): number {
-  const config = s.turned ? turnOriented(given) : given;
+  const config = turnOriented(s, given);
   const id = nextRegistration++;
   s.limits.set(id, { order: id, config });
   markLayoutDirty(s);
@@ -198,7 +198,7 @@ export function registerLimit(s: ChartScene, given: LimitConfig): number {
 }
 
 export function updateLimit(s: ChartScene, id: number, given: LimitConfig): void {
-  const config = s.turned ? turnOriented(given) : given;
+  const config = turnOriented(s, given);
   const entry = s.limits.get(id);
   if (entry === undefined) return;
   const previous = entry.config;

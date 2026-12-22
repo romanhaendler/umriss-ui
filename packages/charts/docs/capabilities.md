@@ -28,7 +28,7 @@ Screenshot pages carry their name in brackets.
 | `padding` as a number and as an object | 4.1 | Unit (layout), Screenshot (`configuration`) |
 | `role="img"` + `aria-label` on the plot area, the legend beside it rather than inside it; canvas `aria-hidden` | R-7.6 | Unit (jsdom) |
 | With a tooltip, or a zoomable x axis, the plot area is one tab stop: `role="application"`, `aria-roledescription`, its ring on `:focus-visible`; without a tooltip there is no walk, the summary names the zoom keys only and the live region reads the span in view after a zoom key | ADR-0030 | Unit (jsdom keyboard), Interaction, Screenshot (`focused-active-point`) |
-| ←/→, Home/End, PageUp/PageDown walk the Active point over the visible positions, gaps skipped; ↑/↓ change the emphasised series; a matrix walks cell by cell; Escape clears, blur clears | charts-a11y Q2, R1-R7 | Unit (walk), Unit (jsdom keyboard), Interaction |
+| ←/→, Home/End, PageUp/PageDown walk the Active point over the visible positions, gaps skipped; ↑/↓ change the emphasised series (on horizontal bars the two exchange, ADR-0085); a matrix walks cell by cell; Escape clears, blur clears | charts-a11y Q2, R1-R7 | Unit (walk), Unit (jsdom keyboard), Interaction |
 | One Active point for pointer and keyboard, the last input winning; a pointer's leave keeps the keyboard's; it travels over `syncId` | ADR-0030 | Unit (jsdom keyboard), Interaction |
 | A polite readout after a key, never after the pointer, once the keys rest 150 ms; the emphasised series first | charts-a11y Q4, R11 | Unit (jsdom readout) |
 | A summary the plot is described by: series, visible stretch, each series' range there, the keys | charts-a11y R10 | Unit (jsdom readout) |
@@ -37,7 +37,7 @@ Screenshot pages carry their name in brackets.
 | `encoding="marks"`: each series a dash and a marker shape (line, area outline, scatter) or a hatch (bar, area fill) by its palette place - the first plain -, a caller's `dash` winning; a state hatched by its name, alike in every band that lists it, a matrix step by index, a limit band hatched in its colour; the legend's chips show the same, an area's its dash over its hatched fill; default off | charts-alternatives C3, 04 | Unit (marks, draw, jsdom encoding), Screenshot (`told-apart-without-colour`, `marks-on-every-kind`, `bands-limits-and-cells`) |
 | DEV warning without `aria-label` | R-7.6 | Manual |
 | Series kinds can be mixed in one chart | ADR-0002 | Screenshot (`mixed`), Interaction |
-| Every series kind can be bound to every axis | R-4.12 | Unit (scene) |
+| Every series kind can be bound to every axis - under a `YAxis` with a `value` only `Bar` is drawn (ADR-0085) | R-4.12 | Unit (scene) |
 | SSR: `renderToString` does not throw | R-7.4 | Unit (SSR) |
 | `onPerf` instrumentation | R-5.1 | Manual (benchmark page) |
 | `syncId`: the pointer's x position, in domain units, shared by every chart of the id - a crosshair in each, the tooltip only under the pointer, cleared when the pointer leaves; zoom is not shared by it | Q21 | Interaction (cursor sync) |

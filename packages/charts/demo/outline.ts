@@ -63,6 +63,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Tab", action: "Moves into the plot; the active point starts at the newest value." },
           { key: "← →", action: "Walk the values of the series read first; in a matrix, move from cell to cell (↑ ↓ too)." },
           { key: "↑ ↓", action: "Choose which series is read first." },
+          { key: "↓ ↑ and ← →", action: "Where the y axis says `value` (horizontal bars), exchanged: ↓ ↑ walk the rows, ← → choose the series." },
           { key: "Page Up Page Down", action: "Jump a page of values back or on." },
           { key: "Home End", action: "Go to the first or the last value." },
           { key: "+ −", action: "Zoom in and out, where the x axis is `zoomable`." },

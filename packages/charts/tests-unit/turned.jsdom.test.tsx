@@ -8,7 +8,7 @@ import { DataTable, LimitLine, Tooltip, useChart } from "../src";
 import { computeLayout } from "../src/layout";
 import { drawSeriesLayer, type BarDrawItem } from "../src/draw";
 import { LinearScale } from "../src/scale";
-import { turnSeries } from "../src/roles";
+import { swapSeries } from "../src/roles";
 import { FALLBACK_THEME } from "../src/theme";
 import { focusPlot, frame, press, renderChart, sizePlot, tooltipOf } from "./renderChart";
 
@@ -53,8 +53,8 @@ function Ranking() {
 describe("a turned chart", () => {
   it("swaps a series' two axis ids, and twice gives them back", () => {
     const config = { xAxisId: "a", yAxisId: "b" };
-    expect(turnSeries(config)).toEqual({ xAxisId: "b", yAxisId: "a" });
-    expect(turnSeries(turnSeries(config))).toEqual(config);
+    expect(swapSeries(config)).toEqual({ xAxisId: "b", yAxisId: "a" });
+    expect(swapSeries(swapSeries(config))).toEqual(config);
   });
 
   it("bands the names on the left, cut at their share, the first row at the top", () => {
@@ -86,7 +86,7 @@ describe("a turned chart", () => {
       lineTo() {}
     });
     const item: BarDrawItem = {
-      kind: "bar", across: true, x: Float64Array.of(1), y: Float64Array.of(5), y0: null, length: 1, baseline: 0, offset: -0.4, width: 0.8,
+      kind: "bar", turned: true, x: Float64Array.of(1), y: Float64Array.of(5), y0: null, length: 1, baseline: 0, offset: -0.4, width: 0.8,
       xScale: new LinearScale([-0.5, 1.5], [0, 200]), yScale: new LinearScale([0, 10], [50, 150]), color: "red", alpha: 1,
     };
     const ctx = new Proxy({}, { get: () => () => {}, set: () => true }) as CanvasRenderingContext2D;

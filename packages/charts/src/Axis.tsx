@@ -188,8 +188,8 @@ export function XAxis<T>(props: XAxisProps<T>): null {
   return null;
 }
 
-/** A vertical axis: the scale series draw their values on, its ticks, title
-    and grid. A chart may have several; series bind to one by its `id`. */
+/** A vertical axis: the scale series draw their values on - or, with `value`,
+    the axis the rows stand on -, its ticks, title and grid. A chart may have several; series bind to one by its `id`. */
 export function YAxis<T>(props: YAxisProps<T>): null {
   const {
     id = "y",

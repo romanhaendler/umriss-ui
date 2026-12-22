@@ -118,6 +118,6 @@ Nothing: the last patch became "The releases up to 1.0".
 
 ## Out of scope
 
-- **The chart navigator and the unbuilt rest of the roadmap's package C** (horizontal bars, stacked overlap
+- **The chart navigator and the unbuilt rest of the roadmap's package C** (stacked overlap
   in the schedule, the utilisation line, a timeline, saved views, Sankey and bullet graph): capabilities, and
   each can be added after 1.0 without a break ([What `.scratch` still holds](issues/14-what-scratch-still-holds.md)).

@@ -9,13 +9,13 @@ import { type CSSProperties, type ReactNode } from "react";
 import { useLayoutPart } from "./useLayoutPart";
 import type { ChartScene, LimitLabel } from "./scene";
 import { Silhouette, type SilhouetteState } from "./Silhouette";
-import { TICK_GAP, TICK_LEN, upright, type AxisLayout } from "./layout";
+import { TICK_GAP, TICK_LEN, sideOf, type AxisLayout } from "./layout";
 import type { Rect } from "./types";
 
 function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect, ticksShown: boolean): ReactNode {
   const { band, position } = axis;
   // The side it stands on, which is not its role (roles.ts).
-  const orientation = upright(axis) ? "y" : "x";
+  const orientation = sideOf(axis);
   const bandStyle: CSSProperties = {
     left: `${band.x}px`,
     top: `${band.y}px`,

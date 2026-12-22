@@ -1,6 +1,6 @@
 # Horizontal bars are bars whose y axis reads their place
 
-Status: accepted
+Status: accepted, amends ADR-0048
 Date:   2026-12
 
 ADR-0059 names horizontal bars as the first kind to come. Its five points:

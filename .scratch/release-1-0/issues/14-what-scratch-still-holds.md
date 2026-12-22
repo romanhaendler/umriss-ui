@@ -29,7 +29,7 @@ package's `API.md`, `CHANGELOG.md` and `docs/adr/`. Proposals, not decisions.
   are cited from `docs/` (ADR-0081, `docs/README.md`, `docs/agents/shakedown/`, two research reports): the
   pointers are set right first, and three reference matrices and one page study may move to `docs/research/`.
 - **After 1.0, capabilities that can be added without a break**: the chart navigator (the one unbuilt spec),
-  and the unbuilt rest of the roadmap's package C (horizontal bars, stacked overlap in the schedule, the
+  and the unbuilt rest of the roadmap's package C (stacked overlap in the schedule, the
   utilisation line, a timeline, saved views, Sankey and bullet graph). "Line colour by limit" may already be
   covered by the limit's `color`.
 - **Candidates it turned up**: no `SECURITY.md`; two undecided design notes in `straighten-0-49` (should the
