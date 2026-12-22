@@ -137,7 +137,8 @@ Each of these is argued somewhere; the link is the argument, not the rule.
   ([ADR-0066](docs/adr/0066-one-number-peers-over-the-minor-a-rename-lives-one-minor.md)).
   The old name carries `@deprecated since 0.<N> - use <new>.` (N is the minor that
   renames; while developing it, the next one), and `check:dist` fails a marker
-  older than the package's own minor, so the next release removes it. By kind:
+  older than the package's own minor, so the next release removes it - except the names deprecated from `0.58` on,
+  which stay until `1.0.0`. By kind:
   * **Prop**: the component reads `new ?? old` and calls `warnDeprecated` (the
     package's `dev.ts`) when the old one is given; the old prop keeps its type,
     marked, and stands in `demo/unshown.json` as "(g) deprecated alias".

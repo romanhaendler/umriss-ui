@@ -18,8 +18,13 @@ export function peerProblems(version: string, peers: Record<string, string> = {}
     .map(([peer, range]) => `peer ${peer} reads ${range}, expected ${expected}`);
 }
 
+/* From this minor on, an old name of `0.x` lives until `1.0.0`: the changelogs of
+   0.58.0 and the migration guide promise its removal there and nowhere earlier. */
+const KEPT_UNTIL_1_0 = 58;
+
 /* `0.x`: a marker names `since 0.<N>`, N the package's minor or the next, so the
-   release of the minor after N cannot go out while the old name stands. From
+   release of the minor after N cannot go out while the old name stands - except
+   from `0.58` on, whose names stay until `1.0.0`. From
    `1.0.0` a renamed name lives to the next major: a marker names
    `since <major>.<minor>` of the package's major, and one of an earlier major
    (`since 0.<N>` included) is removed. */
@@ -30,8 +35,8 @@ export function markerProblem(version: string, line: string): string | undefined
   if (!since) return `@deprecated names no "since ${major}.<N>"`;
   const [markerMajor, markerMinor] = [Number(since[1]), Number(since[2])];
   if (markerMajor !== major) return `deprecated since ${markerMajor}.${markerMinor}, the package is ${version}; remove it`;
-  if (major === 0 ? markerMinor !== minor && markerMinor !== minor + 1 : markerMinor > minor + 1) {
-    return `deprecated since ${markerMajor}.${markerMinor}, the package is ${version}; ${major === 0 ? "remove it" : "a marker cannot name a later minor"}`;
+  if (markerMinor > minor + 1 || (major === 0 && markerMinor < Math.min(minor, KEPT_UNTIL_1_0))) {
+    return `deprecated since ${markerMajor}.${markerMinor}, the package is ${version}; ${markerMinor > minor ? "a marker cannot name a later minor" : "remove it"}`;
   }
   return undefined;
 }

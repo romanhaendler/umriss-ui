@@ -39,6 +39,13 @@ describe("deprecation markers", () => {
     expect(markerProblem("0.57.0", "/** @deprecated since 0.56 - use x. */")).toMatch(/remove it/);
     expect(markerProblem("0.57.0", "/** @deprecated use x. */")).toMatch(/names no/);
   });
+  it("0.59.0 keeps the names of 0.58, which 1.0.0 removes, and refuses older and later ones", () => {
+    expect(markerProblem("0.59.0", "/** @deprecated since 0.58 - use x. */")).toBeUndefined();
+    expect(markerProblem("0.60.0", "/** @deprecated since 0.58 - use x. */")).toBeUndefined();
+    expect(markerProblem("0.59.0", "/** @deprecated since 0.57 - use x. */")).toMatch(/remove it/);
+    expect(markerProblem("0.59.0", "/** @deprecated since 0.61 - use x. */")).toMatch(/later minor/);
+    expect(markerProblem("1.0.0", "/** @deprecated since 0.58 - use x. */")).toMatch(/remove it/);
+  });
   it("1.0.0 and 1.1.0 keep a marker of their major and refuse since 0.N", () => {
     expect(markerProblem("1.0.0", "/** @deprecated since 1.0 - use x. */")).toBeUndefined();
     expect(markerProblem("1.1.0", "/** @deprecated since 1.0 - use x. */")).toBeUndefined();

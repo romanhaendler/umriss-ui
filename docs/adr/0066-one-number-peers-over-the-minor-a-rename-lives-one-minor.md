@@ -51,7 +51,9 @@ its patches keep it, and N+1 removes it.
     names an old token that the application's CSS uses.
 
   `check:dist` refuses a marker older than the package's own minor. The release
-  N+1 therefore cannot go out with a name deprecated in N.
+  N+1 therefore cannot go out with a name deprecated in N. The names deprecated
+  from `0.58` on are the exception: their changelogs promise the removal in
+  `1.0.0`, so they stay until then, through every `0.x` minor in between.
 - **What cannot keep an old form** is a break: where a ref lands, or a behaviour.
   It says so under "Changed".
 - **The migration line.** Every entry under "Changed" carries an item
