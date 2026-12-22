@@ -130,6 +130,53 @@ describe("rowHref", () => {
     expect(warn.mock.calls.filter((c) => String(c[0]).includes("both given"))).toHaveLength(1);
   });
 
+  it("does not report a row that gained an address", () => {
+    const on = vi.fn();
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const { rerender } = render(<Orders rowHref={() => undefined} onCurrentRowChange={on} />);
+    rerender(<Orders onCurrentRowChange={on} />);
+    const clicks = followed();
+    fireEvent.click(cell());
+    expect(clicks).toHaveLength(1);
+    expect(on).not.toHaveBeenCalled();
+  });
+
+  it("leaves rows plain where their header is grouped by", () => {
+    function Grouped() {
+      const { Table, Column } = useTable(ORDERS, { rowKey: (o) => o.id, defaultGrouping: ["name"] });
+      return (
+        <Table aria-label="Orders" rowHref={href}>
+          <Column value="name" label="Name" rowHeader groupable />
+          <Column value="state" label="State" />
+        </Table>
+      );
+    }
+    const { container } = render(<Grouped />);
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(container.querySelector("[data-link]")).toBeNull();
+  });
+
+  it("in an editable header Enter goes to the link and F2 edits", () => {
+    function Editable() {
+      const { Table, Column } = useTable(ORDERS, { rowKey: (o) => o.id });
+      return (
+        <Table aria-label="Orders" grid rowHref={href} onCellEdit={() => undefined}>
+          <Column value="name" label="Name" rowHeader edit="text" />
+          <Column value="state" label="State" />
+        </Table>
+      );
+    }
+    render(<Editable />);
+    const link = screen.getByRole("link", { name: "Alpha" });
+    const header = link.closest("th")!;
+    header.focus();
+    fireEvent.keyDown(header, { key: "Enter" });
+    expect(document.activeElement).toBe(link);
+    fireEvent.keyDown(link, { key: "Escape" });
+    fireEvent.keyDown(header, { key: "F2" });
+    expect(screen.getByLabelText("Edit Name: Alpha")).toBeTruthy();
+  });
+
   it("warns without a row header", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     render(<Orders header={false} />);

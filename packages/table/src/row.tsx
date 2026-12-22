@@ -102,7 +102,9 @@ export function Row({
   const current = useContext(CurrentRowContext);
   const snapshot = hook.publicSnapshot;
   const key = fresh ? NEW_LINE : hook.rowKey(row);
-  const href = fresh ? undefined : addressOf(current.rowHref, row);
+  /* The link stands in the row header: grouped by it or with it hidden, the row
+     has none and is a plain one. */
+  const href = fresh || !columns.some((e) => e.spec.rowHeader) ? undefined : addressOf(current.rowHref, row);
   const name = fresh ? wording.newRow : rowName(row, header, hook, formats, wording);
   const gridLine = fresh ? NEW_LINE : rowLine(key);
   const editing = useContext(GridContext)?.editing;
@@ -131,7 +133,12 @@ export function Row({
     <>
       <tr
         {...data}
-        ref={current.report && !fresh && href === undefined ? (el) => void (el && rowOfElement.set(el, row)) : undefined}
+        ref={(el) => {
+          if (!el) return;
+          /* The element outlives a change of the row's address. */
+          if (current.report && !fresh && href === undefined) rowOfElement.set(el, row);
+          else rowOfElement.delete(el);
+        }}
         aria-selected={grid && selectable && !fresh ? hook.isPicked(key) : undefined}
         aria-current={!fresh && current.key === key ? "true" : undefined}
         data-current={!fresh && current.key === key ? "" : undefined}
@@ -156,7 +163,7 @@ export function Row({
         aria-busy={branchState === null ? true : undefined}
         data-branch={opens ? (entry.expanded ? "open" : "closed") : undefined}
         tabIndex={virtual && !grid ? (absolute === tabStop ? 0 : -1) : undefined}
-        data-link={href !== undefined && header ? "" : undefined}
+        data-link={href !== undefined ? "" : undefined}
         data-grid-line={grid ? gridLine : undefined}
         data-draft={draft ? "" : undefined}
         data-even={virtual && absolute % 2 === 1 ? "" : undefined}

@@ -587,8 +587,9 @@ export interface TableProps<Z, Key extends RowKey = string> extends Omit<HTMLAtt
       row-header cell becomes a link, and a click elsewhere in the row does what
       a click on that link does, with its modifier keys and the middle button.
       `undefined`: the row leads nowhere. An address other than http, https,
-      mailto, tel or relative is dropped. Needs a `rowHeader` column; a row
-      with an address does not report to `onCurrentRowChange`. */
+      mailto, tel or relative is dropped. Needs a `rowHeader` column in
+      the row: hidden or grouped by, it leaves the rows plain. A row with an
+      address does not report to `onCurrentRowChange`. */
   rowHref?: (row: Z) => string | undefined;
   /** Renders the link of `rowHref`, for a client-side router. Render one `<a>`
       with all of `props`, its `href` and `className` too. */

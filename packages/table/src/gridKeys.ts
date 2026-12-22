@@ -210,7 +210,9 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     return;
   }
   if (event.key === "Enter" || event.key === "F2") {
-    if (editable(here)) {
+    /* In the header of a row with an address, Enter goes to the link and F2 edits. */
+    const toLink = event.key === "Enter" && place.cell.matches('tr[data-link] > th[scope="row"]');
+    if (!toLink && editable(here)) {
       event.preventDefault();
       startEdit(here);
       return;

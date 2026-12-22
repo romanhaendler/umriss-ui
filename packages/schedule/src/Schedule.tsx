@@ -720,7 +720,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
           {months.map((month) => (
             <span key={month.start} className={styles.tick} style={{ left: `${month.x}px` }}>
-              {month.x >= roomPerMonth / 2 && month.x <= snapshot.width - roomPerMonth / 2 && (
+              {/* A month a calendar removes keeps its line and gives up its label. */}
+              {month.width >= roomPerMonth && month.x >= roomPerMonth / 2 && month.x <= snapshot.width - roomPerMonth / 2 && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">
                   {monthText(formats, month.start, monthRun)}
                 </span>

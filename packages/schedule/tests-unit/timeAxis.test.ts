@@ -231,6 +231,18 @@ describe("months", () => {
     expect(seen).toEqual(["m3", "m1", "d14", "d7", "d2", "d1"]);
   });
 
+  it("measures the run on the part of the width a calendar covers, and leaves a removed month none", () => {
+    const at = (month: string) => t(`${month}-01T00:00:00Z`);
+    // Half a year of work in a view five years wide: a month has some 15 px, not 150.
+    const half = coarseUnit([0, 5 * 365 * DAY], 900, 1, [{ from: at("2025-01"), to: at("2025-07") }]);
+    expect("months" in half && half.monthRun).toBe(12);
+    const gap = [{ from: at("2025-01"), to: at("2025-07") }, { from: at("2025-09"), to: at("2027-01") }];
+    const unit = coarseUnit([0, 668 * DAY], 1800, 1, gap, "UTC");
+    if (!("months" in unit)) throw new Error("days over two years");
+    const july = unit.months.find((m) => m.start === at("2025-07"))!;
+    expect(july.to - july.from).toBe(0);
+  });
+
   it("does not walk the days of a long range, with a working calendar either", () => {
     const calendar = [{ from: span[0], to: span[1] }];
     const unit = coarseUnit([0, span[1] - span[0]], 900, 1, calendar);

@@ -128,7 +128,7 @@ export function monthRun(monthWidth: number, fontScale = 1): number {
   const found = [1, 3].find((run) => run * monthWidth >= MONTH_ROOM * fontScale);
   if (found !== undefined) return found;
   let run = 12;
-  while (run * monthWidth < DATE_ROOM * fontScale) run *= 2;
+  while (monthWidth > 0 && run * monthWidth < DATE_ROOM * fontScale) run *= 2;
   return run;
 }
 
@@ -186,8 +186,10 @@ export function coarseUnit(
     if (daysPerDate !== null) return { days: found, daysPerDate };
   }
   /* Measured on the shortest month and on the span, not on the months in view,
-     so that the run does not change while the plot pans. */
-  const run = monthRun((width * 28 * DAY) / (to - from), fontScale);
+     so that the run does not change while the plot pans; a calendar that ends
+     inside the view leaves the span only a part of the width. */
+  const share = (toWorkingTimeClamped(to, calendar) - toWorkingTimeClamped(from, calendar)) / (domain[1] - domain[0]);
+  const run = monthRun((width * share * 28 * DAY) / (to - from), fontScale);
   return { months: months(domain, run, calendar, timeZone), monthRun: run };
 }
 

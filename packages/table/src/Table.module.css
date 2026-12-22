@@ -1547,8 +1547,11 @@
     padding-left: calc(var(--_table-tree-level, 0) * var(--_table-tree-indent));
   }
 
-  /* The text beside the fold may shrink, so that its value can cut. */
+  /* The text beside the fold takes the rest of the cell - a contained value
+     (`.sized`) brings no width of its own - and may shrink, so that its value
+     can cut. */
   .treeText {
+    flex: 1 1 auto;
     min-width: 0;
   }
 

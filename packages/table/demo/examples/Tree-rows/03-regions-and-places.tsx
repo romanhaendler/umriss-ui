@@ -46,7 +46,7 @@ export default function RegionsAndPlaces() {
   const { Table, Column } = useTable(PLACES, { rowKey: (p) => p.id, childRows: (p) => p.children, defaultBranches: 2 });
   return (
     <Table aria-label="Sites by region">
-      <Column value="name" label="Region" rowHeader />
+      <Column value="name" label="Region" rowHeader flex={1} minWidth={180} />
       <Column value="sites" label="Sites" />
       <Column value="postcode" label="Postcode" />
     </Table>

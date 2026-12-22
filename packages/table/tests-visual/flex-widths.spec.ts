@@ -86,3 +86,11 @@ test("a flex column's value uses the whole column when it is wide and gives way 
   expect(await widthOf(page, "Customer")).toBeLessThan(142);
   expect((await cut()).needs).toBeGreaterThan((await cut()).has);
 });
+
+test("a flex column that carries the tree shows its values whole", { tag: "@quick" }, async ({ page }) => {
+  await openExample(page, "tree-rows", "regions-and-places");
+  const value = example(page, "regions-and-places").getByText("Netherlands", { exact: true });
+  const { needs, has } = await value.evaluate((el) => ({ needs: el.scrollWidth, has: el.clientWidth }));
+  expect(has).toBeGreaterThan(100);
+  expect(needs).toBeLessThanOrEqual(has);
+});
