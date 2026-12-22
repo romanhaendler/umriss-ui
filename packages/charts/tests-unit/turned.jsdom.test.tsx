@@ -4,8 +4,8 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
-import { DataTable, LimitLine, Tooltip, useChart } from "../src";
-import { computeLayout } from "../src/layout";
+import { DataTable, Legend, LimitBand, LimitLine, Tooltip, useChart } from "../src";
+import { clearAlong, computeLayout } from "../src/layout";
 import { drawSeriesLayer, type BarDrawItem } from "../src/draw";
 import { LinearScale } from "../src/scale";
 import { swapSeries } from "../src/roles";
@@ -172,5 +172,75 @@ describe("a turned chart", () => {
     }
     await expect(mount(<Both />)).rejects.toThrow("`value` stands on an x axis and on a y axis");
     unmount = null;
+  });
+
+  it("moves a limit label along x only where it would cover another", () => {
+    const at = (...lefts: number[]) => lefts.map((labelLeft) => ({ labelLeft, width: 40 }));
+    expect(clearAlong(at(10), 200)).toEqual([10]);
+    expect(clearAlong(at(10, 100), 200)).toEqual([10, 100]);
+    expect(clearAlong(at(100, 100), 200)).toEqual([100, 140]);
+    expect(clearAlong(at(160, 160), 200)).toEqual([120, 160]);
+  });
+
+  it("stretches no category axis to a limit, and names the orientation", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    function Forgot() {
+      const c = useChart(ROWS);
+      return (
+        <c.Chart aria-label="Forgot" height={300}>
+          <c.YAxis value="page" />
+          <c.XAxis />
+          <c.Bar value="views" name="Views" />
+          <LimitLine value={500} label="Target" />
+          <LimitBand from={400} to={600} label="Goal" />
+        </c.Chart>
+      );
+    }
+    const host = await mount(<Forgot />);
+    const tops = [...host.querySelectorAll<HTMLElement>(".uc-axis-y .uc-tick")].map((t) => parseFloat(t.style.top));
+    expect((tops[1] as number) - (tops[0] as number)).toBeGreaterThan(50);
+    expect(host.querySelector(".uc-limit-label")).toBeNull();
+    expect(warn.mock.calls.map((c) => String(c[0])).join("\n")).toContain('A limit on a value takes orientation="x"');
+  });
+
+  it("names an axis without `value` that a series stands on, and the x axis by its name in the width warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    function Second() {
+      const c = useChart(ROWS);
+      return (
+        <c.Chart aria-label="Second" height={300}>
+          <c.YAxis value="page" />
+          <c.YAxis id="y2" />
+          <c.XAxis />
+          <c.Bar value="views" name="Views" />
+          <c.Bar value="visits" name="Visits" barWidth={0.5} />
+          <c.Bar value="visits" name="Lost" yAxisId="y2" />
+        </c.Chart>
+      );
+    }
+    await mount(<Second />);
+    const said = warn.mock.calls.map((c) => String(c[0])).join("\n");
+    expect(said).toContain('Series "Lost" is bound to the y axis "y2", which says no `value`');
+    expect(said).toContain('Bars and boxes on the y axis "y"');
+  });
+
+  it("gives a kind it does not draw no legend entry", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    function Mixed() {
+      const c = useChart(ROWS);
+      return (
+        <c.Chart aria-label="Mixed" height={300}>
+          <c.YAxis value="page" />
+          <c.XAxis />
+          <c.Bar value="views" name="Views" />
+          <c.Line value="visits" name="Visits" />
+          <Legend />
+        </c.Chart>
+      );
+    }
+    const host = await mount(<Mixed />);
+    await frame();
+    expect(host.textContent).toContain("Views");
+    expect(host.querySelector(".uc-legend")?.textContent).not.toContain("Visits");
   });
 });

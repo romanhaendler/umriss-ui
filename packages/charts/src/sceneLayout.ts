@@ -2,7 +2,7 @@
    it, and the pass that hands the axes and series to computeLayout. Functions
    over the scene. */
 
-import { warnOnce } from "./dev";
+import { DEV, warnOnce } from "./dev";
 import { computeLayout, type AxisInput, type AxisLayout } from "./layout";
 import { axisExtent, visibleExtent, type Extent } from "./materialize";
 import type { ChartScene } from "./scene";
@@ -13,7 +13,7 @@ import { yTickFormat } from "./sceneSpeech";
 import { publishView, isHidden, zooms, domainOf, ownDomainOf, hasZoom } from "./sceneView";
 import type { AxisConfig, LimitConfig, AxisOrientation } from "./types";
 import { sameSpan } from "./view";
-import { asSeen } from "./roles";
+import { asSeen, otherWay } from "./roles";
 import { differsFromReader, zoneName } from "./zone";
 import { inRemovedTime, toWorkingTimeClamped } from "./workingTime";
 
@@ -62,7 +62,15 @@ export function axisExtentOf(
     const from = -0.5;
     const to = categories.names.length - 0.5;
     const span = { xMin: from, xMax: to, yMin: from, yMax: to };
-    return axisExtent(orientation, id, [{ xAxisId: id, yAxisId: id, extent: span }], limitValues(s, orientation, id));
+    // Nor does a limit stretch it: a value far outside would press the categories together.
+    if (DEV && categories.names.length > 0 && limitValues(s, orientation, id).some((v) => v < from || v > to)) {
+      warnOnce(
+        `limit-outside-categories-${orientation}-${id}`,
+        `A limit on the ${asSeen(s, orientation)} axis "${id}" lies outside its categories; the axis does not stretch to it. ` +
+          `A limit on a value takes orientation="${otherWay(asSeen(s, orientation))}".`,
+      );
+    }
+    return axisExtent(orientation, id, [{ xAxisId: id, yAxisId: id, extent: span }], []);
   }
   const visible = orientation === "y" && s.findAxisConfig("y", id)?.domain === "visible";
   const bindings = [...s.series.values()].map((entry) => ({

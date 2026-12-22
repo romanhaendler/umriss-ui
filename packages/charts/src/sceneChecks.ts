@@ -105,7 +105,7 @@ export function validate(s: ChartScene): void {
     } else if (first !== widthOf(config)) {
       warnOnce(
         `bar-width-${config.xAxisId}`,
-        `Bars and boxes on the x axis "${config.xAxisId}" give different barWidth or boxWidth. ` +
+        `Bars and boxes on the ${asSeen(s, "x")} axis "${config.xAxisId}" give different barWidth or boxWidth. ` +
           `A group shares one width fraction; that of the first (${first}) applies (ADR-0002).`,
       );
     }
@@ -152,6 +152,17 @@ function checkRoles(s: ChartScene): void {
   );
   if (readers.length === 0 && s.series.size > 0 && s.axes.size > 0) {
     warnOnce("no-axis-value", "No axis says `value`, so the rows have no place and nothing is drawn. Give it to the XAxis - or to the YAxis for bars that grow along x.");
+  }
+  if (readers.length > 0) {
+    for (const { config } of s.series.values()) {
+      const axis = stands(s, config) ? s.findAxisConfig("x", config.xAxisId) : null;
+      if (axis === null || axis.accessor !== undefined) continue;
+      warnOnce(
+        `axis-no-value-${config.xAxisId}`,
+        `Series "${config.name ?? "?"}" is bound to the ${asSeen(s, "x")} axis "${config.xAxisId}", which says no \`value\` ` +
+          "where another axis does: its rows have no place there and it is not drawn.",
+      );
+    }
   }
   if (!s.turned) return;
   for (const { order, config } of s.series.values()) {

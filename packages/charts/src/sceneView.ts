@@ -9,6 +9,7 @@ import { stackOf } from "./sceneConfig";
 import { say } from "./sceneSpeech";
 import { calendarFrom, toWallClock, toWorkingTimeClamped } from "./workingTime";
 import type { AxisConfig, ChartRange, MaterializedSeries, SeriesConfig } from "./types";
+import { stands } from "./roles";
 import {
   defaultLimits,
   hidesAll,
@@ -59,9 +60,9 @@ export function hideSome(s: ChartScene, next: string[]): void {
   setHidden(s, next);
 }
 
-/** The name of every series declared, `undefined` for one without. */
+/** The name of every series that stands on the chart, `undefined` for one without. */
 export function seriesNames(s: ChartScene): (string | undefined)[] {
-  return [...s.series.values()].map(({ config }) => config.name);
+  return [...s.series.values()].filter(({ config }) => stands(s, config)).map(({ config }) => config.name);
 }
 
 export function setHidden(s: ChartScene, next: string[]): void {

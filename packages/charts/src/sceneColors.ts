@@ -6,7 +6,8 @@ import { barEdges } from "./colourBar";
 import { warnOnce } from "./dev";
 import { formatFn, formatValue } from "./format";
 import { type LimitDrawItem } from "./draw";
-import { CLASS_TICK, insideContainer, sideOf, spread } from "./layout";
+import { CLASS_TICK, clearAlong, insideContainer, sideOf, spread } from "./layout";
+import { stands } from "./roles";
 import { assess } from "./limit";
 import { hatchFor } from "./marks";
 import type { ChartScene } from "./scene";
@@ -203,6 +204,8 @@ export function legendItems(s: ChartScene): LegendItem[] {
   const hatches = s.marked() ? s.stateHatches() : null;
   s.seriesInOrder().forEach((entry, i) => {
     const config = entry.config;
+    // What is not drawn has no entry; validate() names it.
+    if (!stands(s, config)) return;
     if (config.kind === "state") {
       // A state series does not explain itself but its colours.
       config.states.forEach((z, k) => {
@@ -353,6 +356,9 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
       config.kind === "line"
         ? s.limitAt(config, config.value)
         : (s.limitAt(config, config.from) + s.limitAt(config, config.to)) / 2;
+    // A category axis does not stretch to a limit; one outside it has no label either.
+    const categories = s.categoriesAt(config.orientation, axis.id);
+    if (categories !== undefined && categories.names.length > 0 && (value < -0.5 || value > categories.names.length - 0.5)) continue;
     const size = s.measurer?.measure(config.label, CLASS_TICK);
     const height = size?.height ?? 0;
     const px = axis.scale.toPx(value);
@@ -380,6 +386,11 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
     if (labels.length === 0) continue;
     const height = Math.max(...labels.map((l) => l.height));
     spread(labels.map((l) => l.px), height).forEach((px, i) => ((labels[i] as LimitLabel).px = px));
+  }
+  // Along x a label starts at its limit; one that would cover its neighbour moves on.
+  for (const { key } of s.layout.axes.filter((a) => sideOf(a) === "x")) {
+    const labels = out.filter((l) => l.axisKey === key);
+    clearAlong(labels, s.cssWidth).forEach((left, i) => ((labels[i] as LimitLabel).labelLeft = left));
   }
   return out;
 }

@@ -51,7 +51,9 @@ band as wide as the longest, cut with an ellipsis at 40 % of the chart's width.
 - `value` on an x and on a y axis of one chart is an error.
 - `XAxis`' `value` is optional in the type, since the x axis of such a chart has
   none; a chart where no axis says `value` is warned in development.
-- A `LimitLine` or `LimitBand` keeps its `orientation`: the axis one sees.
+- A `LimitLine` or `LimitBand` keeps its `orientation`: the axis one sees. It
+  stretches no category axis; one outside the categories is named in
+  development.
 
 ## Considered Options
 

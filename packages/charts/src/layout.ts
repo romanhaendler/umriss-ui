@@ -388,6 +388,25 @@ export function spread(wanted: readonly number[], size: number): number[] {
   return out;
 }
 
+/** Left edges moved so that labels of the given widths along one line do not
+    overlap, inside a container of `width`; one that stands clear stays. */
+export function clearAlong(labels: readonly { labelLeft: number; width: number }[], width: number): number[] {
+  const order = labels.map((_, i) => i).sort((a, b) => (labels[a] as { labelLeft: number }).labelLeft - (labels[b] as { labelLeft: number }).labelLeft);
+  const out = labels.map((l) => l.labelLeft);
+  let end = 0;
+  for (const i of order) {
+    out[i] = Math.max(out[i] as number, end);
+    end = (out[i] as number) + (labels[i] as { width: number }).width;
+  }
+  // What was pushed past the edge moves back, and takes its neighbours along.
+  let start = width;
+  for (const i of order.reverse()) {
+    out[i] = Math.max(0, Math.min(out[i] as number, start - (labels[i] as { width: number }).width));
+    start = out[i] as number;
+  }
+  return out;
+}
+
 /** Complete layout calculation; derivable and testable purely from the inputs. */
 export function computeLayout(input: LayoutInput): LayoutResult {
   // Named x ticks that only fit on two lines need a band two lines high, and

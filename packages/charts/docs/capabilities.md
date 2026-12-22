@@ -308,6 +308,7 @@ axis with the map kept by the library: every promise above holds on it.
 | Without `axisId` the axis its orientation names; an unknown axis is a DEV error, as for a series | R-4.12 | Unit (limit line, scene) |
 | The label of an x limit stands in the row of the tick labels, set as they are | — | Unit (layout) |
 | The summary names each labelled limit with its value in its axis' format, a band's edges as one value | — | Unit (jsdom tooltip limits) |
+| Along x a limit's label that would cover another moves on; a limit stretches no category axis, and one outside the categories has no label and is named in development | ADR-0085 | Unit (jsdom turned) |
 
 ## `ControlChart`
 
