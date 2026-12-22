@@ -18,6 +18,14 @@ moves from here under the rule above.
 
 ---
 
+## 0.59.0 – The axis goes on to months and years (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **Zoomed out past a fortnight per date, both bands name months, then quarters, years and every second, fourth ... year,** as the width allows, on the first of the month at the zone's midnight; day lines, hours and calendar seams are then not drawn. `zoomLimits` still ends at 28 days by default: widen it to let a reader zoom out that far.
+
 ## 0.58.3 – Released in step with core and the table (Dec. 2026)
 
 No change of its own; the number moves with core, whose popovers leave the page where it is when they open again and whose lists show their options whole.

@@ -27,6 +27,14 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.59.0 – A disabled plain button reads as disabled (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Fixed
+
+- **A disabled `Button` with `variant="plain"` reads as disabled.** Its label is the muted colour at 70 %, weaker than an enabled one in both themes and still 3:1 on the surface; the two looked alike, most of all in a table's pager on the first and the last page.
+
 ## 0.58.3 – A popover opened again leaves the page where it is; a list shows its options whole (Dec. 2026)
 
 ### Fixed

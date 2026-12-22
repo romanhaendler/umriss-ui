@@ -26,6 +26,30 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.59.0 – A row leads to a page, a limit per row, and a flex column that keeps its width (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **`rowHref` on `Table` makes a row lead to a page of its own (ADR-0084).** The row header holds a real link - one tab stop, named by the row, its address there to copy - and a click anywhere else in the row follows it, outside the row's controls and not at the end of a text selection; Ctrl, Cmd or Shift with a click and the middle button open a new tab. `undefined` leaves a row plain, and so does a row header that is hidden or grouped by. `renderRowLink` hands the link to a client-side router (type `RowLinkProps`). `currentRow` stays the way for views on one screen that follow a row.
+- **`limits` and `format` of a `VerdictColumn` also take a function of the row,** for a table whose rows are different measures. A row whose `limits` gives `undefined` has no rule: its value stands alone, it sorts last by verdict and `aggregate="worst"` leaves it out. The function is held by its source text, as an inline `value` is: one that reads a changed outer variable reads as unchanged - carry the variable in the row, or give the column a `key` that changes with it.
+- **`absent` on a column says what stands in place of an absent value** - a node or a function of the row; where it gives nothing, the muted dash stays. Presentation only: the value is still absent in sort, filters, search, totals, groups, copy and export.
+- **`firstSort="desc"` on a column makes its first sort descending,** for counts, costs and durations; the next one turns it. `VerdictColumn` takes it too.
+
+### Changed
+
+- **A column with `flex` is no longer held open by its values.** They use its whole width - they were cut at 20rem - and give way to its `minWidth`; without one the label is the least width.
+  - Migration: Give a flex column the `minWidth` its values need, where a narrow window now cuts them.
+- **In a right-aligned head the sort arrow and the rank stand before the label, and the label ends where the values end.** The hidden arrow's slot held the label off their edge. A column with a filter keeps its funnel at the edge, and the label before it.
+  - Migration: Nothing in code; a screenshot test sees the labels of right-aligned columns move by the arrow's width.
+
+### Fixed
+
+- **`flex` and `minWidth` on a `VerdictColumn` take effect;** the types offered both and the column passed neither on.
+- **A `VerdictColumn` follows `limits` and `sortBy` that change after the first render.** It went on reading the first ones.
+- **The docs name what shares a stretched `Card` with a table:** a pager's note or a caption beneath a table with `maxHeight="fill"` needs a body that is a flex column, or one plain element around both; the README and an example show it.
+
 ## 0.58.3 – The page size's list shows its sizes whole (Dec. 2026)
 
 ### Fixed

@@ -1,12 +1,12 @@
 # From 0.56 to 1.0
 
 What a caller changes on the way from `0.56.0` to `1.0.0`, assembled from the packages' changelogs: every entry
-under "Changed" of `0.57.0` and `0.58.0` with its migration line. Whoever comes from an older version reads the
+under "Changed" of `0.57.0`, `0.58.0` and `0.59.0` with its migration line. Whoever comes from an older version reads the
 changelogs up to `0.56.0` first.
 
-**The way.** Move to `0.58.0`, the last minor before `1.0.0`. There every renamed prop, value, type, field,
+**The way.** Move to `0.59.0`. There every renamed prop, value, type, field,
 export and token still works under its old name and warns once in development, naming the new one. Work
-through the warnings until none is left; an application that runs on `0.58.0` without a warning runs on
+through the warnings until none is left; an application that runs on `0.59.0` without a warning runs on
 `1.0.0`, which removes the old names and changes nothing else. The seven packages move together under one
 number, so they are raised together.
 
@@ -15,7 +15,7 @@ old name is used, not when the page loads: a menu item's tone when the menu open
 pressed, `t.asCsv()`, `t.foldAll()` and `catalogue()` when they are called. So click through the application
 once on the development server, with the console open, before calling it clean. A renamed type (`Key`, `Side`,
 `Align`, `Direction`, `GroupByBase`, `GroupByComponent`, `OwnAggregate`) warns nowhere and still compiles on
-`0.58.0`: search for it.
+`0.59.0`: search for it.
 
 **What needs a look although nothing warns** stands under its package below: a type that became narrower, an
 export that is gone, a default that reads differently. Each line says what to do.
@@ -77,6 +77,13 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **The pure model (`tableModel`**, `TableProjection`, `TableInput`, `TreeInput`, `ModelColumn`, `AggregateColumn`, `AggregateKind`, `GroupLevel`, `RowGroup`, `Line`) is experimental; a model column's unset `searchable` follows the column (text is searched); `OwnAggregate` is `AggregateFunction`.
   - Migration: Nothing in a table built with `useTable`; a direct caller of `tableModel` says `searchable: false` on a text column it does not want searched.
 
+### In 0.59.0
+
+- **A column with `flex` is no longer held open by its values.** They use its whole width - they were cut at 20rem - and give way to its `minWidth`; without one the label is the least width.
+  - Migration: Give a flex column the `minWidth` its values need, where a narrow window now cuts them.
+- **In a right-aligned head the sort arrow and the rank stand before the label, and the label ends where the values end.** The hidden arrow's slot held the label off their edge. A column with a filter keeps its funnel at the edge, and the label before it.
+  - Migration: Nothing in code; a screenshot test sees the labels of right-aligned columns move by the arrow's width.
+
 ## `@umriss-ui/charts`
 
 ### In 0.57.0
@@ -100,6 +107,11 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
   - Migration: Give a limit with `role="zone"` the role `"control"` or `"specification"`.
 - **A `Chart` must be given `aria-label` or `aria-labelledby` by type.**
   - Migration: Name every chart that compiled without a name. At run time nothing changes: a chart without a name is drawn, and warns in development as it did before.
+
+### In 0.59.0
+
+- **`ChartsWording` has four new required keys,** `verdictOk`, `verdictWarning`, `verdictAlarm` and `walkHelpRows`, in English and German.
+  - Migration: A wording written out in full adds them; one built on the shipped wording needs nothing.
 
 ## `@umriss-ui/schedule`
 

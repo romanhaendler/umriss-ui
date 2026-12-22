@@ -14,6 +14,10 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.59.0 – Released in step with charts, the table and the schedule (Dec. 2026)
+
+No change of its own; the number moves with charts, whose bars grow along x and take a colour per row, the table, whose rows lead to a page, and the schedule, whose axis goes on to months and years.
+
 ## 0.58.3 – Released in step with core and the table (Dec. 2026)
 
 No change of its own; the number moves with core, whose popovers leave the page where it is when they open again and whose lists show their options whole.

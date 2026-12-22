@@ -30,6 +30,27 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.59.0 – Horizontal bars, and a colour per bar (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **Horizontal bars, for a ranking by name (ADR-0085).** Give the `YAxis` the `value` in place of the `XAxis`: the names stand on the left, unrotated, in the order of the rows with the first at the top, and the bars grow along x. `stack`, `normalize`, `baseline`, groups, limits, the tooltip and the data table work as on upright bars; down and up walk the rows, left and right change the series. A limit on a value takes `orientation="x"`. Only `Bar` is drawn on such a chart, and it neither zooms nor marks a range. A name wider than 40 % of the chart ends in an ellipsis; the tooltip and the data table have it whole.
+- **`color` and `verdict` of a `Bar` also take a function of the row,** for a waterfall or a bar out of its limits; `undefined` falls back to the series' colour. The tooltip's chip wears the bar's own colour; a verdict from a row is said in words in the tooltip, the readout and the data table, and hatched apart under `encoding="marks"`. The legend keeps one entry per series, so say beside the chart what the colours mean.
+- **Two development warnings:** a `baseline` on a stacked `Bar` or `Area`, which is not read, and a series whose value reads text and never a number, which draws nothing.
+
+### Changed
+
+- **`ChartsWording` has four new required keys,** `verdictOk`, `verdictWarning`, `verdictAlarm` and `walkHelpRows`, in English and German.
+  - Migration: A wording written out in full adds them; one built on the shipped wording needs nothing.
+
+### Fixed
+
+- **Two limit labels close together on an x axis stand side by side.** They printed on top of each other; a label with room around it stays where it was.
+- **A limit outside the categories of an axis no longer stretches it.** It pressed the categories together at one end; the limit is now left out, and a development warning names the other `orientation`.
+- **A series on an axis without a `value`, where another axis has one, is named by a development warning;** it is not drawn.
+
 ## 0.58.3 – Released in step with core and the table (Dec. 2026)
 
 No change of its own; the number moves with core, whose popovers leave the page where it is when they open again and whose lists show their options whole.

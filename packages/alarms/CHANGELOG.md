@@ -12,6 +12,10 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.59.0 – Released in step with charts, the table and the schedule (Dec. 2026)
+
+No change of its own; the number moves with charts, whose bars grow along x and take a colour per row, the table, whose rows lead to a page, and the schedule, whose axis goes on to months and years. The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
 ## 0.58.3 – Released in step with core and the table (Dec. 2026)
 
 No change of its own; the number moves with core, whose popovers leave the page where it is when they open again and whose lists show their options whole.
