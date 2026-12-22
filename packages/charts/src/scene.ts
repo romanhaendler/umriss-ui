@@ -109,6 +109,7 @@ import {
   markLayoutDirty,
 } from "./sceneBinding";
 import { newSyncState, setSyncId, setLoading, share, syncedPx } from "./sceneSync";
+import { readRoles } from "./roles";
 import { pushLayoutSnapshot, pushHoverSnapshot } from "./sceneSnapshots";
 import { registerSeries, updateSeries, registerAxis, updateAxis, registerLimit, updateLimit } from "./sceneRegistry";
 
@@ -167,6 +168,10 @@ export class ChartScene {
   private encoding: "color" | "marks" = "color";
   /** @internal */
   limits = new Map<number, LimitEntry>();
+
+  /** The rows stand along y and the bars grow along x (roles.ts).
+      @internal */
+  turned = false;
 
   /* ---------- Data and layout inputs ----------
       @internal */
@@ -351,6 +356,7 @@ export class ChartScene {
 
   unregisterAxis(id: number): void {
     if (this.axes.delete(id)) {
+      readRoles(this);
       this.materialsDirty = true;
       markLayoutDirty(this);
     }
@@ -729,8 +735,17 @@ export class ChartScene {
   get hasTooltip(): boolean {
     return this.tooltip !== null;
   }
-  /** Who hears the range the reader marked; `useChart` sets it. */
-  onRange: ((range: ChartRange<number | string>) => void) | null = null;
+  /** The handler `useChart` was given for a marked range.
+      @internal */
+  givenRange: ((range: ChartRange<number | string>) => void) | null = null;
+  /** Who hears the range the reader marked; `useChart` sets it. None where
+      the rows stand along y: a range is a stretch of an x axis. */
+  get onRange(): ((range: ChartRange<number | string>) => void) | null {
+    return this.turned ? null : this.givenRange;
+  }
+  set onRange(handler: ((range: ChartRange<number | string>) => void) | null) {
+    this.givenRange = handler;
+  }
   /** The range being marked, in pixels, while the pointer is down: `live` once
       the press became a drag, and the band is drawn.
       @internal */

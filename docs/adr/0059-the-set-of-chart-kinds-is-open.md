@@ -39,6 +39,7 @@ nobody measured), a log scale (every scale is affine, ADR-0001).
   category axis of ADR-0052 on y), stacking and data table unchanged. This
   supersedes ADR-0032's exclusion ("bars grow along the y axis"): a kind named
   as the first to come cannot also stand under "never".
+  *Built (ADR-0085): a `Bar` under a `YAxis` with a `value`.*
 - **Sankey, a case of its own.** What flows where: material from stage to
   stage, rejects by cause. Today a stacked bar per stage, which loses the
   links. Must show: conservation (in equals out, or the gap named as a

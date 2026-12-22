@@ -6,7 +6,7 @@ import { barEdges } from "./colourBar";
 import { warnOnce } from "./dev";
 import { formatFn, formatValue } from "./format";
 import { type LimitDrawItem } from "./draw";
-import { CLASS_TICK, insideContainer, spread } from "./layout";
+import { CLASS_TICK, insideContainer, spread, upright } from "./layout";
 import { assess } from "./limit";
 import { hatchFor } from "./marks";
 import type { ChartScene } from "./scene";
@@ -319,7 +319,7 @@ export function limitItems(s: ChartScene, band: boolean): LimitDrawItem[] {
     const dash = limitDash(s, config);
     if (config.kind === "band") {
       out.push({
-        orientation: config.orientation,
+        orientation: upright(axis) ? "y" : "x",
         fromPx: axis.scale.toPx(s.limitAt(config, config.from)),
         toPx: axis.scale.toPx(s.limitAt(config, config.to)),
         color,
@@ -330,7 +330,7 @@ export function limitItems(s: ChartScene, band: boolean): LimitDrawItem[] {
     } else {
       const px = axis.scale.toPx(s.limitAt(config, config.value));
       out.push({
-        orientation: config.orientation,
+        orientation: upright(axis) ? "y" : "x",
         fromPx: px,
         toPx: px,
         color,
@@ -375,9 +375,9 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
   }
   // A y label stands centred on its limit; two limits closer than a line
   // move apart, so each stays readable.
-  for (const key of new Set(out.map((l) => l.axisKey))) {
-    if (!key.startsWith("y:")) continue;
+  for (const { key } of s.layout.axes.filter(upright)) {
     const labels = out.filter((l) => l.axisKey === key);
+    if (labels.length === 0) continue;
     const height = Math.max(...labels.map((l) => l.height));
     spread(labels.map((l) => l.px), height).forEach((px, i) => ((labels[i] as LimitLabel).px = px));
   }

@@ -109,6 +109,7 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
             colors: entry.paint.list.map((_, k) => paintColor(s, entry, k)),
             hatches: marks === null ? null : entry.paint.list.map((_, k) => paintHatch(s, entry, k)),
           },
+          across: s.turned,
         });
         break;
       }
@@ -216,7 +217,8 @@ function windowOf(mat: MaterializedSeries, xAxis: AxisLayout, reach: number): Co
     not over the points. Step and fraction come from the group, not from
     the series, so members of differing density do not overlap. */
 export function placements(s: ChartScene): Map<number, BarPlacement> {
-  const series = s.seriesInOrder().filter((e) => !isHidden(s, e.config));
+  // On a turned chart only bars are drawn, so only they take a place.
+  const series = s.seriesInOrder().filter((e) => !isHidden(s, e.config) && (!s.turned || e.config.kind === "bar"));
   const groups = barGroups(
     series.map((e) => ({
       order: e.order,
@@ -310,6 +312,7 @@ export function paintOverlayLayer(s: ChartScene): void {
     theme,
     hover: s.hover,
     syncPx: s.syncedPx(),
+    across: s.turned,
     band: s.range?.live === true ? [s.range.from, s.range.to] : null,
   });
   s.positionTooltip();

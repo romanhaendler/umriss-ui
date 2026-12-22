@@ -58,7 +58,7 @@ export function pointerMove(s: ChartScene, x: number, y: number): void {
   if (s.tooltip === null) {
     // No hit to snap to - the pointer's own x is what a synced chart shows.
     const axis = s.layout.axes.find((a) => a.orientation === "x");
-    if (axis !== undefined) s.share({ axisId: axis.id, value: axis.scale.fromPx(x) });
+    if (axis !== undefined) s.share({ axisId: axis.id, value: axis.scale.fromPx(s.turned ? y : x) });
     return;
   }
   if (!showAt(s, x, y)) {
@@ -80,7 +80,7 @@ export function showAt(s: ChartScene, x: number, y: number): boolean {
   s.hover.mouseY = y;
   s.markOverlayDirty(); // a hover never touches the series layer
   const xAxis = s.findAxis("x", hit.primary.entry.config.xAxisId);
-  if (xAxis !== null) s.share({ axisId: xAxis.id, value: xAxis.scale.fromPx(hit.state.hit.xPx) });
+  if (xAxis !== null) s.share({ axisId: xAxis.id, value: xAxis.scale.fromPx(s.turned ? hit.state.hit.yPx : hit.state.hit.xPx) });
   if (key !== s.hoverKey) {
     // Written out once per hit, not per movement: a format is not free.
     const xAxisId = hit.primary.entry.config.xAxisId;
@@ -119,6 +119,10 @@ export function hitTest(
   mouseY: number,
 ): { key: string; state: HoverState; primary: Candidate; chosen: readonly Candidate[] } | null {
   const mode = s.tooltip?.mode ?? "x";
+  // Candidates and their pixels stand in roles: `px` runs along the place,
+  // `py` along the value - on a turned chart down and across the screen.
+  const along = s.turned ? mouseY : mouseX;
+  const across = s.turned ? mouseX : mouseY;
   const candidates: Candidate[] = [];
   let placed: Map<number, BarPlacement> | undefined;
   s.seriesInOrder().forEach((entry, i) => {
@@ -129,8 +133,8 @@ export function hitTest(
     const yAxis = s.findAxis("y", config.yAxisId);
     if (xAxis === null || yAxis === null) return;
     // Mouse position in the axis space of this series.
-    const targetX = xAxis.scale.fromPx(mouseX);
-    const targetY = yAxis.scale.fromPx(mouseY);
+    const targetX = xAxis.scale.fromPx(along);
+    const targetY = yAxis.scale.fromPx(across);
     const hit = hitIn(s, entry, mat, xAxis, yAxis, mouseY, targetX, targetY, mode);
     if (hit === null) return;
     candidates.push({
@@ -169,8 +173,8 @@ export function hitTest(
     const covering = pointLike.filter((k) => k.covers);
     for (const k of covering.length > 0 ? covering : pointLike) {
       // A grouped box is near where it is drawn, not at its x value.
-      const dx = (k.markX ?? k.px) - mouseX;
-      const dy = k.py - mouseY;
+      const dx = (k.markX ?? k.px) - along;
+      const dy = k.py - across;
       const d = dx * dx + dy * dy; // Euclidean comparison in pixel space
       // Two stacked segments meet where one's top is the other's foot; a
       // tie there goes to the upper one, which a segment of zero height is -
@@ -194,7 +198,7 @@ export function hitTest(
   } else {
     let best = Number.POSITIVE_INFINITY;
     for (const k of comparable) {
-      const d = Math.abs(k.px - mouseX);
+      const d = Math.abs(k.px - along);
       if (d < best) {
         best = d;
         primary = k;
@@ -233,14 +237,14 @@ export function hitTest(
     points,
     // An area's px is the beginning of its section; the crosshair and the
     // tooltip stay with the pointer instead.
-    xPx: primary.areal ? mouseX : primary.px,
-    yPx: primary.py,
+    xPx: s.turned ? primary.py : primary.areal ? mouseX : primary.px,
+    yPx: s.turned ? primary.px : primary.py,
   };
   const state: HoverState = {
     hit,
     marker: chosen
       .filter((k) => k.marked)
-      .map((k) => ({ x: k.markX ?? k.px, y: k.py, color: k.color })),
+      .map((k) => (s.turned ? { x: k.py, y: k.px, color: k.color } : { x: k.markX ?? k.px, y: k.py, color: k.color })),
     mouseX,
     mouseY,
   };

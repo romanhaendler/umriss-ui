@@ -31,6 +31,14 @@ export const MOVES: Readonly<Record<string, Move>> = {
   PageUp: "pagePrevious",
 };
 
+/** Where the rows stand along y, ↓/↑ walk them and ←/→ change the series. */
+const TURNED_KEYS: Readonly<Record<string, string>> = {
+  ArrowDown: "ArrowRight",
+  ArrowUp: "ArrowLeft",
+  ArrowRight: "ArrowDown",
+  ArrowLeft: "ArrowUp",
+};
+
 /** The keys that walk a matrix. */
 export const CELL_STEPS: Readonly<Record<string, "left" | "right" | "up" | "down">> = {
   ArrowLeft: "left",
@@ -113,13 +121,14 @@ export function key(s: ChartScene, event: KeyboardEvent): boolean {
   const emph = emphasised(s);
   if (emph === null) return false;
   if (emph.config.kind === "matrix") return cellKey(s, event.key, emph);
-  const move = event.shiftKey ? undefined : MOVES[event.key];
+  const pressed = (s.turned ? TURNED_KEYS[event.key] : undefined) ?? event.key;
+  const move = event.shiftKey ? undefined : MOVES[pressed];
   if (move !== undefined) {
     walk(s, move);
     return true;
   }
-  if (!event.shiftKey && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
-    changeSeries(s, event.key === "ArrowDown" ? 1 : -1);
+  if (!event.shiftKey && (pressed === "ArrowDown" || pressed === "ArrowUp")) {
+    changeSeries(s, pressed === "ArrowDown" ? 1 : -1);
     return true;
   }
   return false;
@@ -271,7 +280,8 @@ export function showPosition(s: ChartScene, emph: SeriesEntry, x: number, speak 
     py = (lane.top + lane.bottom) / 2;
   } else {
     const v = mat.y[nearestIndex(mat.x, mat.length, x)] as number;
-    py = Number.isNaN(v) ? s.layout.plot.y + s.layout.plot.height / 2 : yAxis.scale.toPx(v);
+    const plot = s.layout.plot;
+    py = !Number.isNaN(v) ? yAxis.scale.toPx(v) : s.turned ? plot.x + plot.width / 2 : plot.y + plot.height / 2;
   }
   // A grouped box is asked for at its own centre, so that "nearest" picks it.
   const centre = emph.config.kind === "box" ? centreOf(s, s.placements().get(emph.order), xAxis) : 0;
@@ -279,7 +289,8 @@ export function showPosition(s: ChartScene, emph: SeriesEntry, x: number, speak 
 }
 
 export function moveKey(s: ChartScene, x: number, px: number, py: number, speak = true): void {
-  if (!s.showAt(px, py)) return;
+  // `px` runs along the place and `py` along the value, as in the hit test.
+  if (!(s.turned ? s.showAt(py, px) : s.showAt(px, py))) return;
   s.activeBy = "keyboard";
   s.keyX = x;
   if (speak) scheduleReadout(s);

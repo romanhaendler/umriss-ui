@@ -250,10 +250,12 @@ export interface AxisConfig<T = unknown> {
   id: string;
   orientation: AxisOrientation;
   position: AxisPosition;
-  /** Where a row lies along the axis; an x axis' only - along y the series
-      place their rows. A number is a position or an instant, a string a
+  /** Where a row lies along the axis. On a y axis it turns the chart: the
+      rows stand along y and the bars grow along x (roles.ts). A number is a position or an instant, a string a
       category, a `Date` an instant (ADR-0052). */
   accessor?: (d: T, index: number) => AxisValue;
+  /** A y axis given a `value`: what says the chart is turned. */
+  readsRows?: boolean;
   label?: string;
   tickCount?: number;
   tickFormat?: ValueFormat;
@@ -481,6 +483,7 @@ export interface ChartRange<V extends number | string = number> {
 /** What the pointer hit: the x value under it and one point per series there.
     A custom tooltip's `render` receives it. */
 export interface TooltipHit<T = unknown> {
+  /** Where the hit rows stand: along x, or along y where the y axis says `value`. */
   xValue: number;
   points: readonly TooltipPoint<T>[];
   /** Pixel position of the crosshair (snapped to the data point). */

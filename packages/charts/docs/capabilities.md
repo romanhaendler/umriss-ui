@@ -226,6 +226,8 @@ axis with the map kept by the library: every promise above holds on it.
 | A Bar and an Area with the same id stack on each other - the key is the id and the two axes, not the kind | charts-stacking K1 | Unit (stack) |
 | Between two stacked bars a 1px line in the ground's colour - `Canvas` under forced colours -, in both encodings; none on the baseline | charts-stacking 04 | Unit (draw), Screenshot (`stacked`, `percent`) |
 | Under forced colours and `encoding="marks"` a stack's members are told apart by their hatches | C3, C4 | Manual (both stacked examples, forced colours emulated) |
+| Under a `YAxis` with a `value` the bars grow along x: names on the left, unrotated, the first at the top, cut with an ellipsis at 40 % of the width; groups, stacks, limits, tooltip, keys and data table as on upright bars | ADR-0085 | Unit (jsdom turned), Screenshot (`ranking`, `stacked-ranking`), Interaction (`ranking`) |
+| Any other kind there is named in development and not drawn; `zoomable` and `onRange` do not apply; `value` on both axes is an error | ADR-0085 | Unit (jsdom turned) |
 
 ## `BoxPlot`
 
@@ -518,8 +520,6 @@ Wanted, not yet built (charts-review Q12). The entries pointing at a spec are no
   a `LimitBand` and the ControlChart's violations say the same.
 * **A navigator.** A small overview of the whole course under the plot, its
   window the span in view. It waits for a design session of its own (`docs/research/after-1-0/chart-navigator.md` in the repository).
-* **Horizontal bars.** The next kind: a ranking with long names, read by name
-  (ADR-0059).
 * **Sankey.** What flows where, from stage to stage (ADR-0059).
 * **A bullet graph.** One value against a target and bands; a component of core
   beside `Meter` (ADR-0059).

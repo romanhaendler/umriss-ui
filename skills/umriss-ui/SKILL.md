@@ -48,7 +48,7 @@ Do not look for these, and do not build them on the library's internals. Do the 
 |---|---|
 | Pie, donut, radar, candlestick | `pareto()` with `Bar` and `Line` for a share; a `Line` per axis for a profile |
 | Log scale | the logarithm computed in the accessor and named in `tickFormat` |
-| WebGL, smoothing, animation, chart export, horizontal bars | `Line step` for what was held; `toPng()` for a picture |
+| WebGL, smoothing, animation, chart export | `Line step` for what was held; `toPng()` for a picture |
 | Pivot | compute the pivoted rows and declare their columns; use grouping with aggregates |
 | Cell range selection, undo | select rows; undo in the application's state |
 | Dependency types, critical path, auto-scheduling | the application's planning system decides; the schedule shows the result and its findings |

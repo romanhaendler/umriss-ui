@@ -9,6 +9,7 @@ import { widthOf } from "./sceneConfig";
 import type { AxisOrientation, SeriesConfig } from "./types";
 import { saysTime } from "./sceneMaterial";
 import { fieldOf } from "./value";
+import { asSeen, turnSeries } from "./roles";
 
 
 
@@ -56,8 +57,8 @@ export function validate(s: ChartScene): void {
   if (!DEV) return;
   const seen = new Set<string>();
   for (const { config } of s.axesInOrder()) {
-    const key = `${config.orientation}:${config.id}`;
-    const name = config.orientation === "x" ? "XAxis" : "YAxis";
+    const key = `${asSeen(s, config.orientation)}:${config.id}`;
+    const name = asSeen(s, config.orientation) === "x" ? "XAxis" : "YAxis";
     invariant(
       !seen.has(key),
       `Two <${name}> with the same id "${config.id}". A second ${name} needs an own id (R-4.12).`,
@@ -65,7 +66,8 @@ export function validate(s: ChartScene): void {
     seen.add(key);
   }
   const bound = new Set<string>();
-  for (const { config } of s.series.values()) {
+  for (const entry of s.series.values()) {
+    const config = s.turned ? turnSeries(entry.config) : entry.config;
     invariant(
       seen.has(`x:${config.xAxisId}`),
       `Series "${config.name ?? "?"}" refers to the unknown x axis "${config.xAxisId}" (R-4.12).`,
@@ -79,8 +81,8 @@ export function validate(s: ChartScene): void {
   }
   for (const { config } of s.limits.values()) {
     invariant(
-      seen.has(`${config.orientation}:${s.limitAxisId(config)}`),
-      `A limit refers to the unknown ${config.orientation} axis "${s.limitAxisId(config)}" (R-4.12).`,
+      seen.has(`${asSeen(s, config.orientation)}:${s.limitAxisId(config)}`),
+      `A limit refers to the unknown ${asSeen(s, config.orientation)} axis "${s.limitAxisId(config)}" (R-4.12).`,
     );
   }
   for (const key of seen) {
@@ -91,6 +93,7 @@ export function validate(s: ChartScene): void {
       );
     }
   }
+  checkRoles(s);
   // A bar group calculates with one width fraction - that of the first member.
   // Boxes stand in the same group.
   const fractions = new Map<string, number>();
@@ -138,6 +141,35 @@ export function validate(s: ChartScene): void {
   }
 }
 
+/** DEV: the axes say which way the rows are read (ADR-0085), and a turned
+    chart draws bars alone. */
+function checkRoles(s: ChartScene): void {
+  const readers = s.axesInOrder().filter(({ config }) => config.accessor !== undefined);
+  invariant(
+    !s.turned || readers.every(({ config }) => config.readsRows === true),
+    "`value` stands on an x axis and on a y axis of one chart. The rows are read along one of the two: " +
+      "give `value` to the XAxis for upright bars, to the YAxis for bars that grow along x.",
+  );
+  if (readers.length === 0 && s.series.size > 0 && s.axes.size > 0) {
+    warnOnce("no-axis-value", "No axis says `value`, so the rows have no place and nothing is drawn. Give it to the XAxis - or to the YAxis for bars that grow along x.");
+  }
+  if (!s.turned) return;
+  for (const { order, config } of s.series.values()) {
+    if (config.kind === "bar") continue;
+    const kind = { line: "Line", area: "Area", scatter: "Scatter", state: "StateBand", matrix: "Matrix", box: "BoxPlot" }[config.kind];
+    warnOnce(
+      `turned-kind-${order}`,
+      `${kind} "${config.name ?? "?"}" stands on a chart whose y axis says \`value\`. Only Bar is drawn there; this series is not.`,
+    );
+  }
+  if (s.axesInOrder().some(({ config }) => config.zoomable === true)) {
+    warnOnce("turned-zoom", "`zoomable` does not apply where the y axis says `value`: the chart neither zooms nor pans.");
+  }
+  if (s.givenRange !== null) {
+    warnOnce("turned-range", "`onRange` does not apply where the y axis says `value`: no range is marked or reported.");
+  }
+}
+
 /** One axis has one kind (ADR-0052): DEV names the series that brings
     another - a category among numbers, a number or a `Date` among
     categories -, the one that brings a category its axis does not list,
@@ -150,7 +182,7 @@ export function checkValues(
   accessor: (d: unknown, index: number) => unknown,
 ): void {
   const name = config.name ?? "?";
-  const axis = `${where.orientation} axis "${where.id}"`;
+  const axis = `${asSeen(s, where.orientation)} axis "${where.id}"`;
   const key = `${where.orientation}-${where.id}-${name}`;
   const other = (what: string, reads: string): void =>
     warnOnce(

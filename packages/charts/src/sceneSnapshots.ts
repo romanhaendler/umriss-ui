@@ -41,7 +41,8 @@ export function pushLayoutSnapshot(s: ChartScene): void {
     limits: limitLabels(s),
     empty,
     loading: s.loading,
-    silhouette: s.loading && empty ? (s.seriesInOrder()[0]?.config.kind ?? "none") : null,
+    // The silhouettes stand upright; a turned chart waits without one.
+    silhouette: s.loading && empty ? ((s.turned ? undefined : s.seriesInOrder()[0]?.config.kind) ?? "none") : null,
     dataTable: s.dataTable,
   };
   for (const notify of s.layoutSubscribers) notify();

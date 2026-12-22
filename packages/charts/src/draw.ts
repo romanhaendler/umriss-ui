@@ -12,7 +12,7 @@
 
 import { hatchLines, markerPath, type Hatch, type MarkerShape } from "./marks";
 import { segmentEnd } from "./state";
-import type { AxisLayout } from "./layout";
+import { upright, type AxisLayout } from "./layout";
 import type { ResolvedTheme } from "./theme";
 import type { BoxChannels, HoverState, Rect, Scale } from "./types";
 
@@ -67,6 +67,8 @@ export interface BarDrawItem extends DrawBase {
   baseline: number;
   /** Left edge relative to the x value, in domain units (ADR-0002). */
   offset: number;
+  /** The x scale runs down the plot and the y scale across it (roles.ts). */
+  across?: boolean;
   /** Bar width in domain units. */
   width: number;
   /** Lines across the bars, in the background's colour. */
@@ -191,7 +193,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: SeriesLayerInput): void 
         const isZero = axis.orientation === "y" && tick.value === 0;
         if (isZero !== zeroLine) continue;
         any = true;
-        if (axis.orientation === "y") {
+        if (upright(axis)) {
           const py = crisp(tick.px);
           ctx.moveTo(x1, py);
           ctx.lineTo(x2, py);
@@ -478,6 +480,50 @@ function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, 
     }
   }
   // forEach passes over the paints no bar in the window has.
+  paths.forEach((path, k) => {
+    ctx.fillStyle = item.paints?.colors[k] ?? item.color;
+    ctx.fill(path);
+    drawHatch(ctx, path, plot, item.paints?.hatches?.[k] ?? item.hatch ?? "none", ground);
+  });
+  if (feet !== null) {
+    ctx.strokeStyle = ground;
+    ctx.lineWidth = 1;
+    ctx.setLineDash([]);
+    ctx.stroke(feet);
+  }
+}
+
+/** As drawBars, with the place running down the plot and the value across it:
+    a loop of its own, so that neither branches per point. */
+function drawBarsAcross(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, ground: string): void {
+  const n = item.length;
+  const xm = item.xScale.m;
+  const xb = item.xScale.b;
+  const ym = item.yScale.m;
+  const yb = item.yScale.b;
+  const xs = item.x;
+  const ys = item.y;
+  const us = item.y0;
+  const baselinePx = item.baseline * ym + yb;
+  const edgePx = item.offset * xm;
+  const heightPx = item.width * xm;
+
+  const of = item.paints?.of;
+  const paths = [new Path2D()];
+  const feet = item.edges === true && us !== null ? new Path2D() : null;
+  for (let i = 0; i < n; i++) {
+    const value = ys[i] as number;
+    if (Number.isNaN(value)) continue;
+    const py = (xs[i] as number) * xm + xb + edgePx;
+    const px = value * ym + yb;
+    const footPx = us === null ? baselinePx : (us[i] as number) * ym + yb;
+    if (Number.isNaN(footPx)) continue;
+    (paths[of?.[i] ?? 0] ??= new Path2D()).rect(footPx, py, px - footPx, heightPx);
+    if (feet !== null && us?.[i] !== 0) {
+      feet.moveTo(footPx, py);
+      feet.lineTo(footPx, py + heightPx);
+    }
+  }
   paths.forEach((path, k) => {
     ctx.fillStyle = item.paints?.colors[k] ?? item.color;
     ctx.fill(path);
@@ -885,7 +931,7 @@ export function drawSeriesLayer(
         drawArea(ctx, item, plot, input.theme.colorBg);
         break;
       case "bar":
-        drawBars(ctx, item, plot, input.theme.colorBg);
+        (item.across === true ? drawBarsAcross : drawBars)(ctx, item, plot, input.theme.colorBg);
         break;
       case "box":
         drawBoxes(ctx, item, plot);
@@ -925,6 +971,8 @@ export interface OverlayLayerInput {
   /** The crosshair another chart's pointer asks for (`syncId`); the own
       hover wins. */
   syncPx: number | null;
+  /** The rows stand along y: the crosshair lies level (roles.ts). */
+  across?: boolean;
   /** The stretch a reader is marking, in pixels - drawn while the pointer is
       down and never kept (ADR-0074). */
   band?: readonly [number, number] | null;
@@ -955,15 +1003,22 @@ export function drawOverlayLayer(
     ctx.strokeRect(crisp(x), plot.y + 0.5, w, plot.height - 1);
     ctx.restore();
   }
-  const at = hover?.hit.xPx ?? input.syncPx;
+  const across = input.across === true;
+  const at = (across ? hover?.hit.yPx : hover?.hit.xPx) ?? input.syncPx;
   if (at === null || plot.width <= 0 || plot.height <= 0) return;
 
-  // Crosshair at the snapped x pixel position.
-  const px = crisp(at);
-  if (px >= plot.x && px <= plot.x + plot.width) {
+  // Crosshair at the snapped pixel position of the place.
+  const line = crisp(at);
+  const start = across ? plot.y : plot.x;
+  if (line >= start && line <= start + (across ? plot.height : plot.width)) {
     ctx.beginPath();
-    ctx.moveTo(px, plot.y);
-    ctx.lineTo(px, plot.y + plot.height);
+    if (across) {
+      ctx.moveTo(plot.x, line);
+      ctx.lineTo(plot.x + plot.width, line);
+    } else {
+      ctx.moveTo(line, plot.y);
+      ctx.lineTo(line, plot.y + plot.height);
+    }
     ctx.lineWidth = 1;
     ctx.strokeStyle = theme.colorAxis;
     ctx.setLineDash([]);

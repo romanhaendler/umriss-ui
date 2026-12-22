@@ -21,6 +21,7 @@ import { checkField, checkNumbers, checkValues } from "./sceneChecks";
 import { categoriesFrom, laneOf, forget, sameNames, boxChannelsOf, stackOf, normalizes, valueChannelOf, baselineOf } from "./sceneConfig";
 import { type SeriesEntry } from "./sceneModel";
 import { isHidden } from "./sceneView";
+import { asSeen } from "./roles";
 import { stackSeries, type Stacked } from "./stack";
 import { medianStep } from "./state";
 import type { AxisConfig, MaterializedSeries, SeriesConfig } from "./types";
@@ -55,7 +56,8 @@ export function rowsOfSeries(s: ChartScene, config: SeriesConfig): readonly unkn
 /** Reads the categories of every axis anew. Where an axis' list changed,
     every series on it lies somewhere else and is materialised again. */
 export function readCategories(s: ChartScene): void {
-  const all = s.seriesInOrder();
+  // A kind that does not stand on a turned chart brings no category to it.
+  const all = s.seriesInOrder().filter((e) => !s.turned || e.config.kind === "bar");
   const live = new Set<string>();
   for (const { config: axis } of s.axes.values()) {
     const alongX = axis.orientation === "x";
@@ -85,7 +87,7 @@ export function broughtAlongX(s: ChartScene, axis: AxisConfig, bound: readonly S
   if (DEV && names !== null && names.every((name) => ISO_WITH_TIME.test(name) && !Number.isNaN(Date.parse(name)))) {
     warnOnce(
       `category-instants-${axis.id}`,
-      `The x axis "${axis.id}" reads its rows' strings as categories, and every one is an ISO 8601 instant. ` +
+      `The ${asSeen(s, "x")} axis "${axis.id}" reads its rows' strings as categories, and every one is an ISO 8601 instant. ` +
         "If they are moments, say \`time\` on the axis: a string is an instant only there (ADR-0052).",
     );
   }
@@ -162,6 +164,8 @@ export function materialize(s: ChartScene): void {
       continue;
     }
     const config = entry.config;
+    // Only bars stand on a turned chart; validate() names any other kind.
+    if (s.turned && config.kind !== "bar") continue;
     const data = rowsOfSeries(s, config);
     const xAxis = s.findAxisConfig("x", config.xAxisId);
     if (xAxis?.accessor === undefined) continue; // validate() reports a missing axis in DEV
@@ -192,7 +196,7 @@ export function materialize(s: ChartScene): void {
       if (misplaced && !unlisted) {
         warnOnce(
           `axis-kind-y-${config.yAxisId}-${config.name ?? "?"}`,
-          `Series "${config.name ?? "?"}" brings numbers to the y axis "${config.yAxisId}", which reads categories. ` +
+          `Series "${config.name ?? "?"}" brings numbers to the ${asSeen(s, "y")} axis "${config.yAxisId}", which reads categories. ` +
             "One axis has one kind: a number is no place there and is not drawn (ADR-0052).",
         );
       }

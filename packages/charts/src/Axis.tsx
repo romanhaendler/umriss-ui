@@ -57,8 +57,9 @@ export interface XAxisProps<T> extends CommonProps {
       is a category, `2024` a number - and a row without a value has no
       place. The axis reads the rows
       of every series bound to it; where those bring their own `data`, name
-      their row: `<XAxis<HourCount> value="hour" />`. */
-  value: AxisField<T> | ((d: T, index: number) => AxisValue);
+      their row: `<XAxis<HourCount> value="hour" />`. Left out where the y
+      axis says it: the x axis measures the values then. */
+  value?: AxisField<T> | ((d: T, index: number) => AxisValue);
   /** `"nice"` widens the data's extent to ticks - to named `ticks` where
       there are any, on a time axis to whole units of a step of hours or
       longer -, `"data"` keeps it, a pair is fixed: numbers, on a time axis
@@ -103,14 +104,20 @@ export interface XAxisProps<T> extends CommonProps {
   zoomLimits?: ZoomLimits;
 }
 
-/** The props of `YAxis`. It reads no value of its own: where a row lies
-    along y is its series' `value`. It has categories where a `Matrix` reads
-    its rows from a string or a `StateBand` names its `lane`; the first stands
-    at the top (ADR-0052). */
-export interface YAxisProps extends CommonProps {
+/** The props of `YAxis`. Without `value` it measures the series' values, and
+    has categories where a `Matrix` reads its rows from a string or a
+    `StateBand` names its `lane`; with one it is the axis the rows stand on.
+    The first category stands at the top (ADR-0052). */
+export interface YAxisProps<T = unknown> extends CommonProps {
   /** Axis id, through which series bind themselves.
       @default "y" */
   id?: string;
+  /** Where a row lies on this axis, as `XAxis`' `value`: a field of the row
+      or a function of it. With it the rows stand along y, the first at the
+      top, and the bars grow along x, which the x axis measures - a ranking by
+      name. Only `Bar` is drawn on such a chart, and it neither zooms nor
+      marks a range. */
+  value?: AxisField<T> | ((d: T, index: number) => AxisValue);
   /** As on the x axis, and `"visible"`: what the series show inside their x
       axis' domain - a zoomed hour gets the hour's range, not the week's -,
       widened to ticks as `"nice"` is. Where the x domain is not fixed that is
@@ -183,7 +190,7 @@ export function XAxis<T>(props: XAxisProps<T>): null {
 
 /** A vertical axis: the scale series draw their values on, its ticks, title
     and grid. A chart may have several; series bind to one by its `id`. */
-export function YAxis(props: YAxisProps): null {
+export function YAxis<T>(props: YAxisProps<T>): null {
   const {
     id = "y",
     position = "left",
@@ -197,6 +204,7 @@ export function YAxis(props: YAxisProps): null {
     categoryLabel,
     alignTicks,
   } = props;
+  const accessor = readerOf<(d: T, index: number) => AxisValue>(props.value);
 
   const config = useMemo<AxisConfig>(
     () =>
@@ -204,6 +212,8 @@ export function YAxis(props: YAxisProps): null {
         id,
         orientation: "y",
         position,
+        accessor,
+        readsRows: accessor !== undefined,
         label,
         tickCount,
         tickFormat,
@@ -214,7 +224,7 @@ export function YAxis(props: YAxisProps): null {
         categoryLabel,
         alignTicks,
       }) as AxisConfig,
-    [id, position, label, tickCount, tickFormat, domain, grid, ticks, categories, categoryLabel, alignTicks],
+    [id, position, accessor, label, tickCount, tickFormat, domain, grid, ticks, categories, categoryLabel, alignTicks],
   );
 
   useAxis("YAxis", config);

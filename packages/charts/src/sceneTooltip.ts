@@ -134,6 +134,15 @@ export function positionTooltip(s: ChartScene): void {
   }
   const width = el.offsetWidth;
   const height = el.offsetHeight;
+  if (s.turned) {
+    // The same, turned: 12 px under the crosshair, flipping at the bottom.
+    const left = Math.min(Math.max(hover.mouseX - width / 2, 0), Math.max(0, s.cssWidth - width));
+    let top = hover.hit.yPx + 12;
+    if (top + height > s.cssHeight) top = Math.max(0, hover.hit.yPx - 12 - height);
+    el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
+    el.style.opacity = "1";
+    return;
+  }
   let x = hover.hit.xPx + 12;
   if (x + width > s.cssWidth) x = hover.hit.xPx - 12 - width;
   if (x < 0) x = 0;

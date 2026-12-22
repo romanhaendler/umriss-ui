@@ -65,7 +65,7 @@ hands back `Chart`, the axes and every series kind, typed at the row, so that
 `value` is a field name the compiler checks - or a function where a field does
 not suffice. A series with its own `data` is typed by that data instead, and
 an x axis that reads such rows names their type: `<XAxis<Row> value="t" />`.
-A y axis reads no value: its series place the rows along y. `Tooltip`, `Legend`, `DataTable`, `LimitLine` and `LimitBand` read no row and
+A y axis reads no value unless it is the axis the rows stand on (horizontal bars): otherwise its series place the rows along y. `Tooltip`, `Legend`, `DataTable`, `LimitLine` and `LimitBand` read no row and
 are imported as they are (ADR-0048).
 
 **In a generic wrapper** the row type is a parameter, and TypeScript cannot tell which of its keys hold numbers.
@@ -219,8 +219,9 @@ What it deliberately cannot do — animations, a log scale, pie, donut and
 radar — stands in the same record, with the reason,
 and across all seven packages in
 [ADR-0032](https://github.com/romanhaendler/umriss-ui/blob/main/docs/adr/0032-what-umriss-is-not.md). Stacking is not among
-them: bars and areas stack (`stack`, `normalize`). Horizontal bars are the
-next kind to come (ADR-0059).
+them: bars and areas stack (`stack`, `normalize`). Neither are horizontal
+bars: give the `YAxis` the `value` in place of the `XAxis`, and the names stand
+on the left, the first at the top, with the bars growing along x (ADR-0085).
 
 ## Time zone
 

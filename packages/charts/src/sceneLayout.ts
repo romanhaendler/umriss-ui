@@ -13,6 +13,7 @@ import { yTickFormat } from "./sceneSpeech";
 import { publishView, isHidden, zooms, domainOf, ownDomainOf, hasZoom } from "./sceneView";
 import type { AxisConfig, LimitConfig, AxisOrientation } from "./types";
 import { sameSpan } from "./view";
+import { asSeen } from "./roles";
 import { differsFromReader, zoneName } from "./zone";
 import { inRemovedTime, toWorkingTimeClamped } from "./workingTime";
 
@@ -179,7 +180,7 @@ export function updateLayout(s: ChartScene): void {
     if (categories !== undefined && (c.tickFormat !== undefined || c.ticks !== undefined || c.tickCount !== undefined)) {
       warnOnce(
         `category-ticks-${c.orientation}-${c.id}`,
-        `The ${c.orientation} axis "${c.id}" reads categories: tickFormat, ticks and tickCount do not apply - ` +
+        `The ${asSeen(s, c.orientation)} axis "${c.id}" reads categories: tickFormat, ticks and tickCount do not apply - ` +
           "every category has its tick, and is its own label (ADR-0052).",
       );
     }

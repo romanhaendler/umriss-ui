@@ -64,7 +64,7 @@ export interface ChartParts<Z> {
   /** An x axis reads the rows of every series bound to it: the hook's, or
       with `<XAxis<Row>>` those the series bring as their own `data`. */
   XAxis: <T = Z>(props: XAxisProps<T>) => null;
-  YAxis: (props: YAxisProps) => null;
+  YAxis: <T = Z>(props: YAxisProps<T>) => null;
   Line: <T = Z>(props: LineProps<T>) => null;
   Area: <T = Z>(props: AreaProps<T>) => null;
   Bar: <T = Z>(props: BarProps<T>) => null;

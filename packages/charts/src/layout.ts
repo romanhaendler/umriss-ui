@@ -342,6 +342,14 @@ export function shortened(label: string, max: number, width: (text: string) => n
     beyond it they stand inside the plot. */
 export const LIMIT_SHARE = 0.2;
 
+/** The most of the chart's width the names of rows along y may take; a longer
+    one ends in an ellipsis. */
+export const NAME_SHARE = 0.4;
+
+/** Does the axis stand upright, at the left or the right of the plot? Its
+    `orientation` is its role (roles.ts), not its side. */
+export const upright = (axis: Pick<AxisLayout, "position">): boolean => axis.position === "left" || axis.position === "right";
+
 /** Room between two x labels; closer, and two read as one word. */
 export const LABEL_GAP = 8;
 
@@ -450,6 +458,28 @@ interface Interim {
   limitsInside: boolean;
 }
 
+/** The names of rows along y: unrotated, cut at their share of the width, and
+    every k-th where a row is lower than a line. */
+function nameInterim(
+  { width, measure }: LayoutInput,
+  axis: AxisInput,
+  locale: string,
+  plotHeight: number,
+  tickCount: number,
+): Interim {
+  const domain = domainOf(axis, tickCount);
+  const all = tickValuesFor(axis, domain, tickCount);
+  const rowPx = all.length > 1 ? (((all[1] as number) - (all[0] as number)) * plotHeight) / (domain[1] - domain[0]) : plotHeight;
+  const lineHeight = Math.ceil(measure("0", CLASS_TICK).height) || 14;
+  const keep = rowPx > 0 ? Math.max(1, Math.ceil(lineHeight / rowPx)) : 1;
+  const values = all.filter((_, i) => i % keep === 0);
+  const format = formatterFor(axis, domain, tickCount, locale);
+  const widthOf = (t: string): number => measure(t, CLASS_TICK).width;
+  const labels = labelsFor(axis, domain, tickCount, values, format, locale).map((l) => shortened(l, width * NAME_SHARE, widthOf));
+  // A limit on this axis labels inside the plot: the band is the names'.
+  return { axis, domain, values, labels, widths: labels.map(widthOf), format, limitsInside: true };
+}
+
 /** Step 3: the y ticks, their labels and band widths, out of the plot height. */
 function yInterims(
   input: LayoutInput,
@@ -469,6 +499,14 @@ function yInterims(
   const firstY = axes.find((a) => a.orientation === "y");
   for (const axis of [...left, ...right].sort((a, b) => (a === firstY ? -1 : b === firstY ? 1 : 0))) {
     const tickCount = axis.tickCount ?? Math.max(2, Math.round(plotHeight / 50));
+    const title = titles.get(axis.key)?.band ?? 0;
+    // An x axis stands upright where the rows are read along y: it names them.
+    if (axis.orientation === "x") {
+      const z = nameInterim(input, axis, locale, plotHeight, tickCount);
+      yInterim.set(axis.key, z);
+      yWidth.set(axis.key, stabilize(axis.key, TICK_LEN + TICK_GAP + Math.max(0, ...z.widths) + title, hysteresis));
+      continue;
+    }
     const grid = firstY === undefined ? undefined : yInterim.get(firstY.key);
     // A fixed domain is widened from itself, any other from the extent.
     const [min, max] = Array.isArray(axis.domainMode) ? domainOf(axis, tickCount) : axis.extent;
@@ -487,7 +525,6 @@ function yInterims(
     // A limit label carries 2px padding on either side (its background covers a tick).
     let limitWidth = 0;
     for (const l of axis.limitLabels ?? []) limitWidth = Math.max(limitWidth, measure(l, CLASS_TICK).width + 4);
-    const title = titles.get(axis.key)?.band ?? 0;
     // "Objective 300 ms" beside the ticks took a third of a phone's chart and
     // left the course a strip; inside the plot it costs no width.
     const limitsInside = limitWidth > maxWidth && TICK_LEN + TICK_GAP + limitWidth + title > width * LIMIT_SHARE;
@@ -514,8 +551,10 @@ function buildY(
     offset += size + BAND_GAP;
     const domain = z?.domain ?? ([0, 1] as const);
     const format = z?.format ?? ((v: number) => String(v));
-    // The y range is inverted: the domain minimum lies at the bottom.
-    const scale = new LinearScale(domain, [plot.top + plot.height, plot.top]);
+    // The y range is inverted: the domain minimum lies at the bottom. Rows
+    // along y read downwards, the first at the top.
+    const ends = [plot.top, plot.top + plot.height] as const;
+    const scale = new LinearScale(domain, axis.orientation === "x" ? ends : [ends[1], ends[0]]);
     const ticks: TickLayout[] = (z?.values ?? []).map((value, i) => ({
       value,
       label: z?.labels[i] ?? "",
@@ -526,7 +565,7 @@ function buildY(
     result.push({
       key: axis.key,
       id: axis.id,
-      orientation: "y",
+      orientation: axis.orientation,
       position: axis.position,
       label: axis.label,
       grid: axis.grid,
@@ -679,7 +718,7 @@ function buildX(
     result.push({
       key: axis.key,
       id: axis.id,
-      orientation: "x",
+      orientation: axis.orientation,
       position: axis.position,
       label: axis.label,
       grid: axis.grid,

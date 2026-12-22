@@ -40,6 +40,8 @@ export interface ChartsWording {
   percent: (value: string) => string;
   /** The keys that walk the chart. */
   walkHelp: string;
+  /** The same keys where the rows stand along y: down and up move through them. */
+  walkHelpRows: string;
   /** The key that reports the Active point - only where `onSelect` is given. */
   selectHelp: string;
   /** Said when the keyboard sets the start of a range; the x value is written in the axis' format. */
@@ -110,6 +112,8 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   percent: (value) => `${value}%`,
   walkHelp:
     "Left and right arrows move through the values, up and down change the series, Home and End go to the first and the last, Escape clears.",
+  walkHelpRows:
+    "Down and up arrows move through the values, left and right change the series, Home and End go to the first and the last, Escape clears.",
   selectHelp: "Enter chooses the point.",
   rangeStarted: (from) => `Range from ${from} started.`,
   rangeMade: (from, to) => `Range from ${from} to ${to}.`,

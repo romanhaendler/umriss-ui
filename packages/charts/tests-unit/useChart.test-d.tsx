@@ -64,8 +64,10 @@ export function Fields() {
       <XAxis value="host" categories={[1, 2]} />
       {/* @ts-expect-error a label is text */}
       <XAxis value="host" categoryLabel={(category) => category.length} />
-      {/* @ts-expect-error a y axis reads no value: its series place the rows */}
-      <YAxis value="p95" />
+      {/* A y axis reads the rows where they stand along y (ADR-0085). */}
+      <YAxis value="host" />
+      {/* @ts-expect-error a field the row does not have */}
+      <YAxis value="p96" />
       {/* @ts-expect-error a series names its value */}
       <Line name="p95" />
       {/* @ts-expect-error the old accessor is gone */}

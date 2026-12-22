@@ -22,6 +22,7 @@ import {
 } from "./sceneConfig";
 import { type SeriesEntry } from "./sceneModel";
 import { isHidden, zooms } from "./sceneView";
+import { readRoles, turnOriented, turnSeries } from "./roles";
 import { FALLBACK_THEME } from "./theme";
 import type { AxisConfig, LimitConfig, SeriesConfig } from "./types";
 
@@ -65,7 +66,8 @@ function warnIfRepeatsPlace(s: ChartScene, entry: SeriesEntry): void {
   );
 }
 
-export function registerSeries(s: ChartScene, config: SeriesConfig): number {
+export function registerSeries(s: ChartScene, given: SeriesConfig): number {
+  const config = s.turned ? turnSeries(given) : given;
   const id = nextRegistration++;
   const entry: SeriesEntry = {
     order: id,
@@ -95,7 +97,8 @@ export function registerSeries(s: ChartScene, config: SeriesConfig): number {
   return id;
 }
 
-export function updateSeries(s: ChartScene, id: number, config: SeriesConfig): void {
+export function updateSeries(s: ChartScene, id: number, given: SeriesConfig): void {
+  const config = s.turned ? turnSeries(given) : given;
   const entry = s.series.get(id);
   if (entry === undefined) return;
   const previous = entry.config;
@@ -140,15 +143,18 @@ export function updateSeries(s: ChartScene, id: number, config: SeriesConfig): v
   markLayoutDirty(s);
 }
 
-export function registerAxis(s: ChartScene, config: AxisConfig): number {
+export function registerAxis(s: ChartScene, given: AxisConfig): number {
+  const config = s.turned ? turnOriented(given) : given;
   const id = nextRegistration++;
   s.axes.set(id, { order: id, config });
+  readRoles(s);
   s.materialsDirty = true; // x materialisation depends on axis accessors
   markLayoutDirty(s);
   return id;
 }
 
-export function updateAxis(s: ChartScene, id: number, config: AxisConfig): void {
+export function updateAxis(s: ChartScene, id: number, given: AxisConfig): void {
+  const config = s.turned ? turnOriented(given) : given;
   const entry = s.axes.get(id);
   if (entry === undefined) return;
   const previous = entry.config;
@@ -179,17 +185,20 @@ export function updateAxis(s: ChartScene, id: number, config: AxisConfig): void 
     for (const entry of s.series.values()) forget(entry);
     s.materialsDirty = true;
   }
+  readRoles(s);
   markLayoutDirty(s);
 }
 
-export function registerLimit(s: ChartScene, config: LimitConfig): number {
+export function registerLimit(s: ChartScene, given: LimitConfig): number {
+  const config = s.turned ? turnOriented(given) : given;
   const id = nextRegistration++;
   s.limits.set(id, { order: id, config });
   markLayoutDirty(s);
   return id;
 }
 
-export function updateLimit(s: ChartScene, id: number, config: LimitConfig): void {
+export function updateLimit(s: ChartScene, id: number, given: LimitConfig): void {
+  const config = s.turned ? turnOriented(given) : given;
   const entry = s.limits.get(id);
   if (entry === undefined) return;
   const previous = entry.config;
