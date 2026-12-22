@@ -70,8 +70,9 @@ const RULES: Rule[] = [
     return out;
   },
 
-  /* A left-aligned head's label starts where its values start; a right-aligned head's last part ends where they end;
-     a centred head's parts, as a group, and its values stand on the cell's centre line. */
+  /* A left-aligned head's label starts where its values start; a right-aligned head's label, or the funnel after it,
+     ends where they end, so that at rest no hidden arrow holds the label off that edge; a centred head's parts, as a
+     group, and its values stand on the cell's centre line. */
   ({ parts, align, content }) => {
     if (!align?.labelInk) return [];
     if (align.side === "center") {
@@ -89,9 +90,8 @@ const RULES: Rule[] = [
       const d = align.labelInk.left - align.valueInk.left;
       return Math.abs(d) > TOLERANCE ? [`label starts ${d.toFixed(1)}px off the values' left edge`] : [];
     }
-    const end = Math.max(...[parts.label, parts.rank, parts.arrow, parts.funnel].flatMap((b) => (b ? [b.right] : [])));
-    const d = end - align.valueInk.right;
-    return Math.abs(d) > TOLERANCE ? [`last part ends ${d.toFixed(1)}px off the values' right edge`] : [];
+    const d = (parts.funnel ?? parts.label)!.right - align.valueInk.right;
+    return Math.abs(d) > TOLERANCE ? [`${parts.funnel ? "funnel" : "label"} ends ${d.toFixed(1)}px off the values' right edge`] : [];
   },
 
   /* A group's label ink stands in the centre of its cell. */

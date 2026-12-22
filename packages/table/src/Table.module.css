@@ -619,15 +619,29 @@
     gap: var(--u-space-1);
   }
 
-  /* Every head reads the same way - label, arrow, funnel - so each tool
-     sits beside its own label. An aligned head sets that group on the
-     column's side: it ends or centres where the values below it do. */
+  /* A head reads label, arrow, funnel, so each tool sits beside its own
+     label. An aligned head sets that group on the column's side: it ends or
+     centres where the values below it do. */
   .alignEnd .thFlex {
     justify-content: flex-end;
   }
 
   .alignCenter .thFlex {
     justify-content: center;
+  }
+
+  /* At the end side the arrow and the rank stand before the label: the arrow
+     keeps its slot while it is hidden, and after the label that slot would
+     hold the label off the values' edge. The funnel, always shown, stays
+     last - before the label it would stand beside the previous column's. The
+     direction turns the row in a flex line and in a sized head's grid alike;
+     the text keeps its own. */
+  .alignEnd .headLine {
+    direction: rtl;
+  }
+
+  .alignEnd .headLine > * {
+    direction: ltr;
   }
 
   /* A head with a width (ADR-0042): the column is that wide, whatever its
@@ -650,7 +664,6 @@
     grid-template-columns: minmax(0, max-content);
   }
 
-  .sized.alignEnd .headLine,
   .sized.alignEnd .thFlex {
     justify-content: end;
   }
