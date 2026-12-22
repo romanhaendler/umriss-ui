@@ -134,7 +134,10 @@ export interface CardBodyProps extends HTMLAttributes<HTMLDivElement>, RefProp<H
 /* Collapsible, the body stands inside the two wrappers of the fold; the ref
    goes with the class to the body itself, the element a caller dresses. */
 /** The content of a `Card`; the part that folds away in a collapsible card.
-    `flush` removes the padding for a table or a log. */
+    `flush` removes the padding for a table or a log. In a card its grid row
+    stretches, a chart or a table takes the body's whole height; with other
+    content beside it, make the body a flex column through `style`, so that it
+    takes what the rest leaves. */
 export function CardBody({ ref, flush = false, className, children, ...rest }: CardBodyProps) {
   const card = useContext(CardContext);
 

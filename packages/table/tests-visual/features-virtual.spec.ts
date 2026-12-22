@@ -406,6 +406,22 @@ test.describe("a table in a stretched grid row", () => {
   });
 });
 
+test("a note beneath a table stays inside a stretched Card, whether the table fills or flows", { tag: "@quick" }, async ({ page }) => {
+  await openExample(page, "pagination", "with-a-note-beneath-in-a-stretched-card");
+  const demo = page.locator('[data-example="with-a-note-beneath-in-a-stretched-card"]');
+  const heights: number[] = [];
+  for (const way of ["fills", "flows"]) {
+    const card = demo.locator(`[data-way="${way}"]`);
+    const outer = (await card.boundingBox())!;
+    const frame = (await card.locator("table").locator("..").locator("..").boundingBox())!;
+    const note = (await card.getByText("Docks in service today.").boundingBox())!;
+    expect(note.y).toBeGreaterThanOrEqual(frame.y + frame.height);
+    expect(note.y + note.height).toBeLessThanOrEqual(outer.y + outer.height);
+    heights.push(frame.height);
+  }
+  expect(heights[0]).toBeGreaterThan(heights[1]! + 50);
+});
+
 /* ---------------- Another view chooses a row ---------------- */
 
 test("a current row set from outside is rendered, in view and marked", async ({ page }) => {

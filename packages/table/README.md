@@ -89,7 +89,11 @@ with `height: 100%`. Where the parent has no definite height, or with
 filling. `framed` on what `useTable` returns says whether the table fills its
 parent. A Card of fixed height smaller than the table's held page needs
 `min-height: 0` on its body to shrink it; a stretched Card and a dashboard
-widget need nothing.
+widget that hold the table alone need nothing. Whatever shares that body with the
+table - a note, a button - runs over the Card's edge, because the table takes
+the whole height: make the body a flex column (`<CardBody style={{ display:
+"flex", flexDirection: "column" }}>`) and the table fills what the rest leaves,
+or put both into one plain `<div>` and the table is as tall as its rows.
 
 ## Grouped, in one option
 

@@ -116,4 +116,9 @@ name the way out, `maxHeight` or a flowing parent. "Page 3" is no longer the sam
 rows for two colleagues on different screens; the range, the search and row keys
 carry what the page number did. A Card of fixed height smaller than the table's
 held page does not shrink its body (a flex item with `min-height: auto`); give
-the body `min-height: 0`. The Card stays as it is.
+the body `min-height: 0`. The Card stays as it is. Content that shares a
+stretched Card's body with the table runs over the Card's edge, because the
+table takes the whole height; a body that is a flex column gives the table what
+the rest leaves, and a plain element around both makes the table as tall as its
+rows. The Card's body does not become a flex column by itself: that would lay
+out the content of every Card anew.

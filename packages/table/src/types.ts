@@ -526,7 +526,9 @@ export interface TableProps<Z, Key extends RowKey = string> extends Omit<HTMLAtt
   /** How tightly the rows stand.
       @default the density of the `UmrissProvider`, else `"regular"` */
   density?: "regular" | "compact";
-  /** Height of the scroll area, e.g. "480px". A virtualised table needs it. */
+  /** Height of the scroll area, e.g. "480px". A virtualised table needs it. Without it the table
+      takes the whole of a parent of definite height, a stretched Card's body included: beside
+      other content there, make that parent a flex column, or wrap table and content in a `<div>`. */
   maxHeight?: string;
   /** What stands in the body when there are no rows. Empty because of a filter
       the table shows itself – with the way back. */
