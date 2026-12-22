@@ -17,6 +17,7 @@
    tokens.css changes, this import changes with it. */
 import STYLESHEET from "../src/styles/tokens.css?raw";
 import ALERT_CSS from "../src/components/Alert/Alert.module.css?raw";
+import BUTTON_CSS from "../src/components/Button/Button.module.css?raw";
 import TAG_CSS from "../src/components/Tag/Tag.module.css?raw";
 import README from "../README.md?raw";
 import CHARTS_CSS from "../../charts/src/styles/charts.css?raw";
@@ -603,6 +604,17 @@ function brandProblems(readme: string): string[] {
   }
   return problems;
 }
+
+describe("A disabled plain button", () => {
+  const share = Number(/\.plain:disabled \{\s*color: color-mix\(in srgb, var\(--u-color-text-muted\) (\d+)%/.exec(BUTTON_CSS)?.[1]) / 100;
+
+  it.each(THEMES)("%s: is far weaker than an enabled one and still 3:1 on the surface", (_, theme) => {
+    const surface = colour(theme, "--u-color-surface");
+    const disabled = mix(colour(theme, "--u-color-text-muted"), surface, share);
+    expect(contrast(disabled, surface)).toBeGreaterThanOrEqual(LARGE_TEXT);
+    expect(contrast(colour(theme, "--u-color-text-secondary"), disabled)).toBeGreaterThanOrEqual(1.8);
+  });
+});
 
 describe("The brand file of the README", () => {
   it("passes", () => {
