@@ -1,6 +1,6 @@
 /* `limits` and `format` of a verdict column as functions of the row. */
 
-import { act, render } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_WORDING } from "@umriss-ui/core";
 import type { LimitSet, NumberFormat } from "@umriss-ui/core";
@@ -83,7 +83,7 @@ describe("a verdict column with limits per row", () => {
 });
 
 describe("a verdict column's inputs", () => {
-  const ROWS = [{ id: "a", now: 3 }];
+  const ROWS = [{ id: "a", now: 3 }, { id: "b", now: 9 }, { id: "c", now: 1 }];
   function Fixed({ limit, by }: { limit: number; by: "verdict" | "value" }) {
     const { Table: Frame, VerdictColumn } = useTable(ROWS, { rowKey: (r) => r.id });
     return (
@@ -97,5 +97,14 @@ describe("a verdict column's inputs", () => {
     const { rerender, container } = render(<Fixed limit={5} by="verdict" />);
     rerender(<Fixed limit={2} by="verdict" />);
     expect(container.querySelector("[data-verdict]")!.getAttribute("data-verdict")).toBe("alarm");
+  });
+
+  it("takes a sortBy that changed", () => {
+    const shown = () => screen.getAllByRole("row").slice(1).map((r) => Number.parseInt(r.textContent!.replace(/^\D+/, ""), 10));
+    const { rerender } = render(<Fixed limit={5} by="verdict" />);
+    fireEvent.click(screen.getByRole("button", { name: /Now/ }));
+    expect(shown()).toEqual([3, 1, 9]);
+    rerender(<Fixed limit={5} by="value" />);
+    expect(shown()).toEqual([1, 3, 9]);
   });
 });

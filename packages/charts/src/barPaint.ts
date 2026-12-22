@@ -5,9 +5,8 @@
 
 import { hatchFor, type Hatch } from "./marks";
 import type { ChartScene } from "./scene";
-import { colorFor, paint, paletteSlot } from "./sceneColors";
+import { colorFor, paint, paletteSlot, verdictColor } from "./sceneColors";
 import type { SeriesEntry } from "./sceneModel";
-import { FALLBACK_THEME } from "./theme";
 import type { SeriesConfig } from "./types";
 
 export interface RowPaint {
@@ -59,10 +58,7 @@ export function paintRows(
 export function paintColor(s: ChartScene, entry: SeriesEntry, k: number): string {
   const own = entry.paint?.list[k];
   if (own?.color !== undefined) return paint(s, own.color);
-  if (own?.verdict !== undefined && entry.config.color === undefined) {
-    const theme = s.theme ?? FALLBACK_THEME;
-    return own.verdict === "alarm" ? theme.colorAlarm : own.verdict === "warning" ? theme.colorWarning : theme.colorOk;
-  }
+  if (own?.verdict !== undefined && entry.config.color === undefined) return verdictColor(s, own.verdict);
   return colorFor(s, entry);
 }
 

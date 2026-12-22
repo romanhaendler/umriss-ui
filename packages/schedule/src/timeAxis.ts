@@ -38,6 +38,13 @@ export const DATE_ROOM = 44;
 /** The room a month with its year needs ("Sept 2025"). */
 export const MONTH_ROOM = 68;
 
+/** The room the label of a run of `run` months needs: from a year on, the year
+    alone. */
+export const monthRoom = (run: number): number => (run >= 12 ? DATE_ROOM : MONTH_ROOM);
+
+/** The most days `days` walks. */
+const MAX_DAYS = 400;
+
 /** How much larger than the default 16 px the root font size is, never below 1:
     lanes and label spacing grow by it, and shrink never. */
 export function fontScaleOf(rootPx: number): number {
@@ -89,7 +96,7 @@ export function days(domain: readonly [number, number], calendar: CalendarInput 
   const { year, month, day } = zoneFields(from, timeZone);
   let date = day;
   let end = zoneInstant({ year, month, day: date }, timeZone).getTime();
-  while (end < to && found.length < 400) {
+  while (end < to && found.length < MAX_DAYS) {
     const start = end;
     end = zoneInstant({ year, month, day: ++date }, timeZone).getTime();
     found.push({
@@ -171,8 +178,8 @@ export function coarseUnit(
   timeZone?: string,
 ): { days: Day[]; daysPerDate: number } | { months: Day[]; monthRun: number } {
   const [from, to] = wallExtentWithin(domain, calendar);
-  /* Beyond what `days` holds, they are not walked at all. */
-  if (to - from <= 398 * DAY) {
+  /* Beyond what `days` holds, with a day cut at either end, they are not walked at all. */
+  if (to - from <= (MAX_DAYS - 2) * DAY) {
     const found = days(domain, calendar, timeZone);
     const widest = found.reduce((most, day) => Math.max(most, day.to - day.from), 0);
     const daysPerDate = dayRun((widest * width) / (domain[1] - domain[0]), DATE_ROOM * fontScale);

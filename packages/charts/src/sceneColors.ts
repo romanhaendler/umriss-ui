@@ -142,6 +142,12 @@ export function paint(s: ChartScene, color: string): string {
   return resolved;
 }
 
+/** The theme's colour of a verdict. */
+export function verdictColor(s: ChartScene, verdict: "ok" | "warning" | "alarm"): string {
+  const theme = s.theme ?? FALLBACK_THEME;
+  return verdict === "alarm" ? theme.colorAlarm : verdict === "warning" ? theme.colorWarning : theme.colorOk;
+}
+
 export function colorFor(s: ChartScene, entry: SeriesEntry): string {
   if (entry.config.color !== undefined) return paint(s, entry.config.color);
   // A band's colours come from its states, a cell's from its colouring.
@@ -150,10 +156,7 @@ export function colorFor(s: ChartScene, entry: SeriesEntry): string {
   // no CSS variables - a "var(--uc-color-alarm)" in the color prop would
   // silently go black.
   const tone = entry.config.tone;
-  if (tone !== undefined) {
-    const theme = s.theme ?? FALLBACK_THEME;
-    return tone === "alarm" ? theme.colorAlarm : tone === "warning" ? theme.colorWarning : theme.colorOk;
-  }
+  if (tone !== undefined) return verdictColor(s, tone);
   // Before the theme has been read for the first time, the built-in palette
   // carries, so that series never all briefly get the same colour.
   const palette = s.theme?.series ?? FALLBACK_THEME.series;

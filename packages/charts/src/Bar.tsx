@@ -95,7 +95,7 @@ export function Bar<T>(props: BarProps<T>): null {
   const verdict = verdictOf(props.verdict, props.tone, "Bar");
   const color = typeof props.color === "string" ? props.color : undefined;
   const colorOfRow = typeof props.color === "function" ? props.color : undefined;
-  const tone = typeof verdict === "string" ? verdict : undefined;
+  const fixedVerdict = typeof verdict === "string" ? verdict : undefined;
   const verdictOfRow = typeof verdict === "function" ? verdict : undefined;
   const accessor = readerOf<ValueFunction<T>>(props.value);
 
@@ -111,14 +111,14 @@ export function Bar<T>(props: BarProps<T>): null {
         name,
         format,
         color,
-        tone,
+        tone: fixedVerdict,
         colorOfRow,
         verdictOfRow,
         stack,
         normalize,
         barWidth,
       }) as BarSeriesConfig,
-    [accessor, baseline, xAxisId, yAxisId, data, name, format, color, tone, colorOfRow, verdictOfRow, stack, normalize, barWidth],
+    [accessor, baseline, xAxisId, yAxisId, data, name, format, color, fixedVerdict, colorOfRow, verdictOfRow, stack, normalize, barWidth],
   );
 
   useSeries("Bar", config);

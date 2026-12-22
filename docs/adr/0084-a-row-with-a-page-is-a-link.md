@@ -1,6 +1,6 @@
 # A row with a page of its own is a link
 
-Status: accepted
+Status: accepted, amends ADR-0071
 Date:   2026-12
 
 In a list whose rows each have a page, the whole row should be the target, and

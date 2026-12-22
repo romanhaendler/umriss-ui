@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, MONTH_ROOM, fontScaleOf, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -384,10 +384,10 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      different days above and below the plot. */
   const { daysPerDate, months, monthRun } = snapshot;
   const daysPerTick = snapshot.step >= DAY ? daysPerDate : 1;
-  const monthRoom = (monthRun >= 12 ? DATE_ROOM : MONTH_ROOM) * fontScale;
+  const roomPerMonth = monthRoom(monthRun) * fontScale;
   /* The first month label in view names its year, whichever month it is. */
   const monthShown = (month: { x: number; width: number }) => Math.min(month.x + month.width, snapshot.width) - Math.max(month.x, 0);
-  const firstMonth = months.findIndex((month) => monthShown(month) >= monthRoom);
+  const firstMonth = months.findIndex((month) => monthShown(month) >= roomPerMonth);
 
   /* While the plan's table lies over them, the headers and the plot are out of
      the picture, the tab order and the accessibility tree. */
@@ -526,7 +526,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {months.map((month, index) => (
             <span key={month.start} className={styles.day} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
               <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
-                {monthShown(month) >= monthRoom ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
+                {monthShown(month) >= roomPerMonth ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
               </span>
             </span>
           ))}
@@ -720,7 +720,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
           {months.map((month) => (
             <span key={month.start} className={styles.tick} style={{ left: `${month.x}px` }}>
-              {month.x >= monthRoom / 2 && month.x <= snapshot.width - monthRoom / 2 && (
+              {month.x >= roomPerMonth / 2 && month.x <= snapshot.width - roomPerMonth / 2 && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">
                   {monthText(formats, month.start, monthRun)}
                 </span>

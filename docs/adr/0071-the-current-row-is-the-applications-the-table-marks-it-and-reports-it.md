@@ -1,6 +1,6 @@
 # The current row is the application's; the table marks it and reports it
 
-Status: accepted
+Status: accepted, amended by ADR-0084 (a row with an address is a link and is not reported)
 Date:   2026-10
 
 A screen that links views - a table, a chart, a schedule - follows one row the

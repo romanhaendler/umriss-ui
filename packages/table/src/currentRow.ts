@@ -1,5 +1,6 @@
-/* The current row (ADR-0071): the application's key, marked on its row, and
-   the one click handler that reports a choice. */
+/* What the rows read from the table's frame about being chosen: the current row
+   (ADR-0071) - the application's key, marked on its row, and the click that
+   reports a choice - and the rows' addresses, which rowLink.ts follows. */
 
 import { createContext } from "react";
 import type { MouseEvent, ReactNode } from "react";

@@ -3,6 +3,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useTable } from "../src";
+import { addressOf } from "../src/rowLink";
 import type { TableProps } from "../src";
 
 interface Order {
@@ -101,6 +102,15 @@ describe("rowHref", () => {
     render(<Orders rowHref={() => "javascript:alert(1)"} />);
     expect(screen.queryByRole("link")).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("unsafe scheme"));
+  });
+
+  /* The same two lists as core's own test of its links: the two filters agree. */
+  it.each(["https://a.test/x", "http://a.test", "mailto:a@b.test", "tel:+4930", "/path", "../up", "#frag", "page.html"])("follows %s", (to) => {
+    expect(addressOf(() => to, {})).toBe(to);
+  });
+  it.each(["javascript:alert(1)", "JaVaScRiPt:alert(1)", " javascript:alert(1)", "java\tscript:alert(1)", "vbscript:x", "data:text/html,<b>x</b>"])("refuses %s", (to) => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    expect(addressOf(() => to, {})).toBeUndefined();
   });
 
   it("hands the link to renderRowLink", () => {

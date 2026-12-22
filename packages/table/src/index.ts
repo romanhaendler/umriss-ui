@@ -102,7 +102,8 @@ export type { Line } from "./model/grouping";
 export { ColumnGroup } from "./columnGroup";
 export type { ColumnGroupProps } from "./columnGroup";
 
-/* Old names, kept for this minor. */
+/* Old names, kept until 1.0.0. */
 export type { GroupByBase, GroupByComponent } from "./types";
 export type { OwnAggregate } from "./model/grouping";
+/* What `renderRowLink` hands to a router's link. */
 export type { RowLinkProps } from "./types";
