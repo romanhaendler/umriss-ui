@@ -431,11 +431,19 @@ export type ColumnPreset<P, K extends Field<P> = Field<P>> = FieldColumn<P, K>;
 
 /** What every verdict column takes, whether its value is a field or a
     function. */
-export interface VerdictBase extends Pick<ColumnBase, "label" | "width" | "flex" | "minWidth" | "resizable" | "pin" | "firstSort"> {
-  /** The limit set every value is read against. */
-  limits: LimitSet;
-  /** How the value and its excess are written. */
-  format?: NumberFormat;
+export interface VerdictBase<Z = never> extends Pick<ColumnBase, "label" | "width" | "flex" | "minWidth" | "resizable" | "pin" | "firstSort"> {
+  /** The limit set every value is read against, or a function of the row that
+      gives the row's own. Where it gives `undefined` there is no rule: the value
+      stands without a glyph and without a verdict, sorting by verdict puts the
+      row last and `"worst"` leaves it out. A function is held like an inline
+      `value`, by its source text: a closure over a changed outer variable reads
+      as unchanged - carry the variable in the row, or give the column a `key`
+      that changes with it. */
+  limits: LimitSet | ((row: Z) => LimitSet | undefined);
+  /** How the value and its excess are written, or a function of the row that
+      gives the row's own.
+      @default a plain number, also where the function gives `undefined` */
+  format?: NumberFormat | ((row: Z) => NumberFormat | undefined);
   /** What the column sorts by: by the weight of the verdict (with equal
       weight the existing order stays) – or by the value.
       @default "verdict" */
@@ -456,8 +464,8 @@ export interface VerdictBase extends Pick<ColumnBase, "label" | "width" | "flex"
     function with an `id`, whose value is read against `limits` and shown with
     its verdict. */
 export interface VerdictColumnComponent<Z> {
-  (props: VerdictBase & { id: string; value: (row: Z) => number | Absent }): ReactNode;
-  <K extends NumberField<Z>>(props: VerdictBase & { value: K; id?: string }): ReactNode;
+  (props: VerdictBase<Z> & { id: string; value: (row: Z) => number | Absent }): ReactNode;
+  <K extends NumberField<Z>>(props: VerdictBase<Z> & { value: K; id?: string }): ReactNode;
 }
 
 /* --- Row trimmings -------------------------------------------------------- */

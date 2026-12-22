@@ -5,32 +5,40 @@
    a `Column` from the hook, `assess`, `verdictWeight`, the formats and the
    wording; it imports only @umriss-ui/core and React.
 
+   - `limits` and `format` may be functions of the row. A row with no limits has
+     no verdict: the value stands alone, sorting by verdict and `"worst"` leave
+     it out, and without a value either it is absent like any other.
    - Sorting is by the weight of the verdict (ascending ok, unknown, warning,
      alarm), so the worst stands at one end; `sortBy="value"` sorts by the
      value instead. With equal weight the existing order stays (stable sort).
    - The export carries the value, not the verdict, which is a function of
      value and limit set.
    - An unknown verdict is a verdict (glossary: Verdict), not an absent value:
-     the column's value is never absent - it is the pair of measured value and
-     assessment - and `children` is called for `null` and `NaN` as well. */
+     where the row has limits, the column's value is the pair of measured value
+     and assessment, and `children` is called for `null` and `NaN` as well. */
 
 import { VisuallyHidden, assess, verdictWeight, useFormats, useWording, writeNumber } from "@umriss-ui/core";
 import type { Assessment, LimitSet, NumberFormat, Verdict, Wording } from "@umriss-ui/core";
-import { useCallback, useMemo } from "react";
+import { useMemo } from "react";
 import type { ReactNode } from "react";
 import styles from "./VerdictColumn.module.css";
 
 interface Reading {
+  row: never;
   measured: number | null;
-  assessment: Assessment;
+  /** Absent where the row has no limits. */
+  assessment?: Assessment;
 }
+
+type RowLimits = (row: never) => LimitSet | undefined;
+type RowFormat = (row: never) => NumberFormat | undefined;
 
 export interface VerdictColumnProps {
   id?: string;
   value: string | ((row: never) => number | null | undefined);
   label: string;
-  limits: LimitSet;
-  format?: NumberFormat;
+  limits: LimitSet | RowLimits;
+  format?: NumberFormat | RowFormat;
   sortBy?: "verdict" | "value";
   align?: "start" | "center" | "end";
   width?: number;
@@ -61,19 +69,22 @@ const GLYPHS: Record<Verdict, string> = {
   alarm: "■",
 };
 
-function VerdictCell({ reading, format }: { reading: Reading; format: NumberFormat | undefined }) {
+function VerdictCell({ reading, format }: { reading: Reading; format: NumberFormat | RowFormat | undefined }) {
   const formats = useFormats();
   const wording = useWording();
-  const { measured, assessment } = reading;
+  const { row, measured, assessment } = reading;
+  const written = typeof format === "function" ? format(row) : format;
+  const value = <span className={styles.value}>{measured === null ? wording.statAbsentValue : writeNumber(formats, measured, written)}</span>;
+  if (!assessment) return <span className={styles.verdict}>{value}</span>;
   const word = verdictWord(assessment.verdict, wording);
   return (
     <span className={styles.verdict} data-verdict={assessment.verdict} title={word}>
       <span aria-hidden="true" className={styles.glyph}>
         {GLYPHS[assessment.verdict]}
       </span>
-      <span className={styles.value}>{measured === null ? wording.statAbsentValue : writeNumber(formats, measured, format)}</span>
+      {value}
       {assessment.excess !== undefined && (
-        <span className={styles.excess}>+{writeNumber(formats, assessment.excess, format)}</span>
+        <span className={styles.excess}>+{writeNumber(formats, assessment.excess, written)}</span>
       )}
       <VisuallyHidden>{word}</VisuallyHidden>
     </span>
@@ -83,10 +94,25 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
 /** Builds the verdict column on top of a hook's `Column`. */
 const onlyTheValue = (reading: Reading) => reading.measured;
 
-/* The worst verdict among the readings; with equal weight the first. */
+/* Without a verdict there is no weight: such a row sorts last in either direction. */
+const weightOf = (reading: Reading) => (reading.assessment ? verdictWeight(reading.assessment.verdict) : null);
+
+/* The table's own rule for an accessor: a function written in the call is held
+   while its source text stays the same, a native or bound one only by identity.
+   Anything else is compared as text, because a set usually stands as a literal
+   at the call site. */
+function useHeld<T>(next: T): T {
+  const source = String(next);
+  const key = typeof next !== "function" ? JSON.stringify(next) : source.includes("[native code]") ? next : source;
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `next` is held for as long as its key is
+  return useMemo(() => next, [key]);
+}
+
+/* The worst verdict among the readings; with equal weight the first. A reading
+   without a verdict takes no part. */
 const worst = (readings: readonly Reading[]): Reading | undefined =>
   readings.reduce<Reading | undefined>(
-    (found, r) => (!found || verdictWeight(r.assessment.verdict) > verdictWeight(found.assessment.verdict) ? r : found),
+    (found, r) => (r.assessment && (!found || weightOf(r)! > weightOf(found)!) ? r : found),
     undefined,
   );
 
@@ -96,7 +122,7 @@ export function buildVerdictColumn(
        development - the types at the call site require it anyway. */
     id: string | undefined;
     label: string;
-    value: (row: never) => Reading;
+    value: (row: never) => Reading | null;
     numeric: boolean;
     align?: "start" | "center" | "end";
     width?: number;
@@ -113,27 +139,25 @@ export function buildVerdictColumn(
   }) => ReactNode,
 ) {
   return function VerdictColumn({ id, value, label, limits, format, sortBy = "verdict", align, width, flex, minWidth, resizable, pin, firstSort, aggregate, aggregateLabel }: VerdictColumnProps) {
-    /* The functions stay stable as long as field, limits and sort kind are:
-       a new value function on every render would make the table recalculate
-       its model every time. The limits are compared as text, because a set
-       usually stands as a literal at the call site. */
-    const limitsKey = JSON.stringify(limits);
-    const read = useMemo(() => {
-      const set = JSON.parse(limitsKey) as LimitSet;
-      return (row: never): Reading => {
-        const raw =
-          typeof value === "string"
-            ? ((row as Record<string, unknown> | null)?.[value] as number | null | undefined)
-            : value(row);
-        return {
-          measured: typeof raw === "number" && Number.isFinite(raw) ? raw : null,
-          assessment: assess(raw, set),
-        };
-      };
-    }, [value, limitsKey]);
-    const sortValueOf = useCallback(
-      (reading: Reading) => (sortBy === "value" ? reading.measured : verdictWeight(reading.assessment.verdict)),
-      [sortBy],
+    /* The table holds a value function by its source text, and `read` has the
+       same text whatever it closes over. Bound, it counts by identity: it is new
+       exactly when the field, the value function or the limits are, so the
+       model is not recalculated on every render. */
+    const heldValue = useHeld(value);
+    const heldLimits = useHeld(limits);
+    const read = useMemo(
+      () =>
+        ((row: never): Reading | null => {
+          const raw =
+            typeof heldValue === "string"
+              ? ((row as Record<string, unknown> | null)?.[heldValue] as number | null | undefined)
+              : heldValue(row);
+          const measured = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
+          const set = typeof heldLimits === "function" ? heldLimits(row) : heldLimits;
+          if (!set && measured === null) return null;
+          return { row, measured, assessment: set ? assess(raw, set) : undefined };
+        }).bind(null),
+      [heldValue, heldLimits],
     );
     return (
       <Column
@@ -148,7 +172,7 @@ export function buildVerdictColumn(
         pin={pin}
         firstSort={firstSort}
         value={read}
-        sortValue={sortValueOf}
+        sortValue={sortBy === "value" ? onlyTheValue : weightOf}
         exportValue={onlyTheValue}
         aggregate={aggregate === "worst" ? worst : undefined}
         aggregateLabel={aggregateLabel}
