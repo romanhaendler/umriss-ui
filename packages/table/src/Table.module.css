@@ -227,9 +227,11 @@
     font-weight: var(--u-weight-medium);
   }
 
-  /* The row header of a table that reports the current row: a button that
-     looks like the text around it and draws the focus ring only. */
-  .rowButton {
+  /* The row header of a table that reports the current row, or of a row with an
+     address: a button or a link that looks like the text around it and draws
+     the focus ring only. */
+  .rowButton,
+  .rowLink {
     all: unset;
     /* `all: unset` drops the base's border-box, which every own element keeps (ADR-0021). */
     box-sizing: border-box;
@@ -239,9 +241,19 @@
     border-radius: var(--u-radius-sm);
   }
 
-  .rowButton:focus-visible {
+  .rowButton:focus-visible,
+  .rowLink:focus-visible {
     outline: 2px solid transparent;
     box-shadow: var(--u-focus-ring);
+  }
+
+  /* A row that leads to a page says so under the pointer. */
+  .table tbody tr[data-link] {
+    cursor: pointer;
+  }
+
+  .table tbody tr[data-link]:hover .rowLink {
+    text-decoration: underline;
   }
 
   /* A new row stands in a body of its own above the rows: it is last there,
@@ -1834,14 +1846,16 @@
     .fold,
     .expander,
     .filterButton,
-    .rowButton {
+    .rowButton,
+    .rowLink {
       position: relative;
     }
 
     .fold::after,
     .expander::after,
     .filterButton::after,
-    .rowButton::after {
+    .rowButton::after,
+    .rowLink::after {
       content: "";
       position: absolute;
       inset: -4px;
@@ -1852,7 +1866,8 @@
       inset: -2px;
     }
 
-    .rowButton::after {
+    .rowButton::after,
+    .rowLink::after {
       inset: -4px 0;
     }
 

@@ -23,6 +23,7 @@ import { TreeCellContent, detailOf } from "./tree";
 import type { TreeDetail, TreeSetup } from "./tree";
 import { TabStopContext } from "./virtualBody";
 import { CurrentRowContext, rowOfElement } from "./currentRow";
+import { addressOf } from "./rowLink";
 import styles from "./Table.module.css";
 
 /** The name of a row: the text of its row header. Without a row header its key
@@ -101,6 +102,7 @@ export function Row({
   const current = useContext(CurrentRowContext);
   const snapshot = hook.publicSnapshot;
   const key = fresh ? NEW_LINE : hook.rowKey(row);
+  const href = fresh ? undefined : addressOf(current.rowHref, row);
   const name = fresh ? wording.newRow : rowName(row, header, hook, formats, wording);
   const gridLine = fresh ? NEW_LINE : rowLine(key);
   const editing = useContext(GridContext)?.editing;
@@ -129,7 +131,7 @@ export function Row({
     <>
       <tr
         {...data}
-        ref={current.report && !fresh ? (el) => void (el && rowOfElement.set(el, row)) : undefined}
+        ref={current.report && !fresh && href === undefined ? (el) => void (el && rowOfElement.set(el, row)) : undefined}
         aria-selected={grid && selectable && !fresh ? hook.isPicked(key) : undefined}
         aria-current={!fresh && current.key === key ? "true" : undefined}
         data-current={!fresh && current.key === key ? "" : undefined}
@@ -154,6 +156,7 @@ export function Row({
         aria-busy={branchState === null ? true : undefined}
         data-branch={opens ? (entry.expanded ? "open" : "closed") : undefined}
         tabIndex={virtual && !grid ? (absolute === tabStop ? 0 : -1) : undefined}
+        data-link={href !== undefined && header ? "" : undefined}
         data-grid-line={grid ? gridLine : undefined}
         data-draft={draft ? "" : undefined}
         data-even={virtual && absolute % 2 === 1 ? "" : undefined}
@@ -221,6 +224,7 @@ export function Row({
             wording={wording}
             line={gridLine}
             isCurrent={!fresh && current.key === key}
+            href={href}
             rowName={name}
             width={snapshot.widths[e.spec.id]}
             tree={
@@ -362,10 +366,13 @@ function Cell({
   wording,
   line,
   isCurrent,
+  href,
   rowName,
   tree,
   width,
 }: {
+  /** The row's address: the row header's content is then a link to it. */
+  href: string | undefined;
   /** The row is the application's current row. */
   isCurrent: boolean;
   /** Tree rows: this cell carries the indent and the fold. */
@@ -423,11 +430,20 @@ function Cell({
       {content}
     </div>
   );
-  /* A native table reaches the row by the keyboard through its header, which
+  /* A row with an address has a link in its header, in a grid too. Otherwise
+     a native table reaches the row by the keyboard through its header, which
      is then a button; a grid walks its cells and Enter reports instead. The
      table's own controls of the cell - a tree's fold - stand beside it. */
-  const report = useContext(CurrentRowContext).report;
-  if (spec.rowHeader && report && !gridMode) {
+  const { report, renderRowLink } = useContext(CurrentRowContext);
+  if (spec.rowHeader && href !== undefined) {
+    content = renderRowLink ? (
+      renderRowLink({ href, className: styles.rowLink!, children: content }, row)
+    ) : (
+      <a href={href} className={styles.rowLink}>
+        {content}
+      </a>
+    );
+  } else if (spec.rowHeader && report && !gridMode) {
     content = (
       <button type="button" className={styles.rowButton} aria-current={isCurrent ? "true" : undefined} onClick={() => report(row)}>
         {content}

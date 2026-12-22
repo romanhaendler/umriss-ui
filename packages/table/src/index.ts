@@ -105,3 +105,4 @@ export type { ColumnGroupProps } from "./columnGroup";
 /* Old names, kept for this minor. */
 export type { GroupByBase, GroupByComponent } from "./types";
 export type { OwnAggregate } from "./model/grouping";
+export type { RowLinkProps } from "./types";

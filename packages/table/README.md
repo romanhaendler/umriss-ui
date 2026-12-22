@@ -197,6 +197,15 @@ and `t.setSearch` change them, and they travel inside the view. `defaultSort`,
 `defaultGrouping` and `defaultBranches` are not start values: they are the baseline
 that `t.view` leaves out, so a view that equals it stays empty.
 
+## A row that leads somewhere, or one the screen follows
+
+- **`rowHref`** when the row has a page of its own:
+  `<Table rowHref={(o) => `/orders/${o.id}`}>`. The row header holds a real link,
+  so the address can be copied and opened in a new tab; a click anywhere else in
+  the row follows it. A client-side router comes in through `renderRowLink`.
+- **`currentRow` and `onCurrentRowChange`** when views on one screen follow a row
+  and there is no address to go to.
+
 ## Styles
 
 Nothing to import. `dist/table.js` loads its own stylesheet, and

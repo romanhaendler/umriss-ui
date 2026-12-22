@@ -24,6 +24,29 @@ test.beforeEach(async ({ page }) => {
 
 const example = (page: Page, id: string) => page.locator(`[data-example="${id}"]`);
 
+/* ---------------- A row with a page of its own (ADR-0084) ---------------- */
+
+test("A row with an address: Ctrl or Cmd with a click opens a new page, selecting text does not navigate", { tag: "@quick" }, async ({ page, context }) => {
+  await openExample(page, "selection", "a-row-with-a-page");
+  const table = example(page, "a-row-with-a-page").getByRole("table", { name: "Orders", exact: true });
+  const cell = table.getByRole("cell", { name: "Northfold" });
+  const before = page.url();
+
+  const box = (await cell.getByText("Northfold").boundingBox())!;
+  await page.mouse.move(box.x + 1, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 1, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  expect(await page.evaluate(() => window.getSelection()!.toString())).not.toBe("");
+  expect(page.url()).toBe(before);
+
+  await page.evaluate(() => window.getSelection()!.removeAllRanges());
+  const opened = context.waitForEvent("page");
+  await cell.click({ modifiers: ["ControlOrMeta"] });
+  expect((await opened).url()).toContain("#order-A-1041");
+  expect(page.url()).toBe(before);
+});
+
 /* ---------------- The position guard: Scenarios › find a late shipment ---------------- */
 
 test("The head of the table stays put while one searches, filters and resets", { tag: "@both-themes" }, async ({ page }) => {

@@ -28,7 +28,7 @@ import styles from "./Table.module.css";
    rest (ADR-0068). */
 const OWN = [
   "selectable", "stickyHeader", "stickyRowHeader", "striped", "density", "maxHeight", "empty", "loading",
-  "rowProps", "groupable", "grid", "onCellEdit", "editMode", "onRowSave", "onRowAdd", "newRow", "onRowDelete", "currentRow", "onCurrentRowChange",
+  "rowProps", "groupable", "grid", "onCellEdit", "editMode", "onRowSave", "onRowAdd", "newRow", "onRowDelete", "currentRow", "onCurrentRowChange", "rowHref", "renderRowLink",
 ] as const satisfies readonly (keyof TableProps<unknown, RowKey>)[];
 
 /* A prop that is neither listed above nor a div attribute, the ref, the

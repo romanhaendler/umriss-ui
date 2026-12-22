@@ -2,6 +2,7 @@
    walk with a new row spliced in, the head row's column ids, and the
    handlers over them. Not a hook - it runs after the frame's early return. */
 
+import { addressOf } from "./rowLink";
 import type { HookSnapshot, Registry } from "./registry";
 import type { RowKey, TableProps } from "./types";
 import { gridLines, rowLine } from "./model/gridWalk";
@@ -127,7 +128,9 @@ export function frameGrid({
               if (!hook.publicSnapshot.selection.allSelected) hook.pickAll();
             }
           : undefined,
-        report: props.onCurrentRowChange && ((row) => props.onCurrentRowChange!(hook.rowKey(row), row)),
+        report: props.onCurrentRowChange && ((row) => {
+          if (addressOf(props.rowHref, row) === undefined) props.onCurrentRowChange!(hook.rowKey(row), row);
+        }),
       })
     : undefined;
   return { lines: gridLinesNow, fresh, ids: gridIds, events };

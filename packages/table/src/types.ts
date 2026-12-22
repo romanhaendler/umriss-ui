@@ -538,6 +538,13 @@ export type RowAttributes = { className?: string } & {
   [data: `data-${string}`]: string | undefined;
 };
 
+/** What `renderRowLink` puts on the link it renders. */
+export interface RowLinkProps {
+  href: string;
+  className: string;
+  children: ReactNode;
+}
+
 /** The props of `Table`: how the table looks and behaves. Its state comes from
     `useTable`, its columns from the JSX inside it. */
 export interface TableProps<Z, Key extends RowKey = string> extends Omit<HTMLAttributes<HTMLDivElement>, "children">, RefProp<HTMLDivElement> {
@@ -576,6 +583,16 @@ export interface TableProps<Z, Key extends RowKey = string> extends Omit<HTMLAtt
       grid mode Enter on a cell with nothing to edit or enter. Without a
       `rowHeader` column the keyboard cannot choose a row. */
   onCurrentRowChange?: (key: Key, row: Z) => void;
+  /** The address of a row that has a page of its own. The content of its
+      row-header cell becomes a link, and a click elsewhere in the row does what
+      a click on that link does, with its modifier keys and the middle button.
+      `undefined`: the row leads nowhere. An address other than http, https,
+      mailto, tel or relative is dropped. Needs a `rowHeader` column; a row
+      with an address does not report to `onCurrentRowChange`. */
+  rowHref?: (row: Z) => string | undefined;
+  /** Renders the link of `rowHref`, for a client-side router. Render one `<a>`
+      with all of `props`, its `href` and `className` too. */
+  renderRowLink?: (props: RowLinkProps, row: Z) => ReactNode;
   /** `false`: the user cannot group this table - the column menu offers no
       grouping, and a grouping handed in is passed over. */
   groupable?: boolean;

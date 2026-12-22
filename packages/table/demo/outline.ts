@@ -333,6 +333,8 @@ export const OUTLINE: readonly Rubric[] = [
         keysOf: ["first-table", core("Checkbox"), core("Input")],
         keys: [
           { key: "Shift + click, Shift + Space", action: "On a row's checkbox: ticks the rows from the one toggled last to this one, or clears them when this row is ticked." },
+          { key: "Enter", action: "On the row header of a row with an address (`rowHref`): follow the link. In grid mode the first Enter on the cell moves to the link, the second follows it." },
+          { key: "Ctrl / Cmd + click", action: "Anywhere in a row with an address, outside its controls: open its page in a new tab, as the middle button does." },
         ],
         limits: [
           "In [server mode](#/server-mode) “select all” selects the page, and with the page ticked the table offers all that match: a state that a bulk action receives as `{ request, except }`, since the table holds no rows for it.",

@@ -16,6 +16,7 @@ import { rowLine } from "./model/gridWalk";
 import { frameGrid } from "./frameGrid";
 import { copyKeyHandler } from "./copyKey";
 import { CurrentRowContext, chooseRow } from "./currentRow";
+import { followRow, holdRowPress } from "./rowLink";
 import { DEV, warnOnce } from "./dev";
 import { CutValueTip } from "./cutValueTip";
 import {
@@ -64,6 +65,8 @@ export function Frame({
     rowProps,
     currentRow,
     onCurrentRowChange,
+    rowHref,
+    renderRowLink,
     grid: gridMode = false,
   } = props;
 
@@ -203,6 +206,13 @@ export function Frame({
     warnOnce("currentRowHeader", "The keyboard cannot choose a row without a row header; mark a column `rowHeader` for `onCurrentRowChange`. The pointer still can.");
   }
 
+  if (rowHref && !registry.rowHeader()) {
+    warnOnce("rowHrefHeader", "`rowHref` puts its link into the row header; mark a column `rowHeader`. Without one no row is a link.");
+  }
+  if (rowHref && onCurrentRowChange) {
+    warnOnce("rowHrefAndCurrentRow", "`rowHref` and `onCurrentRowChange` are both given: a row with an address is a link and is not reported; only a row without one is.");
+  }
+
   /* A page holds its height (ADR-0042). Every line is one pitch, so a page
      of the table is `pageSize` pitches whatever it shows: with a pagination
      bar, a page keeps the most lines it has shown, up to `pageSize` - a short
@@ -294,7 +304,10 @@ export function Frame({
           onClick={(event) => {
             gridEvents?.onClick(event);
             if (onCurrentRowChange) chooseRow(event, hook.rowKey, onCurrentRowChange);
+            if (rowHref) followRow(event);
           }}
+          onAuxClick={rowHref && followRow}
+          onMouseDown={rowHref && holdRowPress}
           onBlur={gridEvents?.onBlur}
           data-depth={lines ? grouping.length : undefined}
           style={lines ? ({ "--_table-header-levels": grouping.length - 1 } as CSSProperties) : undefined}
@@ -315,7 +328,7 @@ export function Frame({
         >
           <HeadRow registry={registry} hook={hook} layout={layout} props={props} wording={wording} />
           <GridContext value={gridEvents ? { ...gridEvents.context, hook, wording } : null}>
-            <CurrentRowContext value={{ key: currentRow, report: onCurrentRowChange && ((row) => onCurrentRowChange(hook.rowKey(row), row)) }}>
+            <CurrentRowContext value={{ key: currentRow, report: onCurrentRowChange && ((row) => onCurrentRowChange(hook.rowKey(row), row)), rowHref, renderRowLink }}>
               {fresh && newRowBody(body, fresh)}
               {shown.body}
             </CurrentRowContext>
