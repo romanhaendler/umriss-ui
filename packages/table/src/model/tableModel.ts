@@ -31,6 +31,9 @@ export interface ModelColumn<Z, K extends string = string> {
   /** The value for sorting and searching. `null`, `undefined` and `NaN` are
       absent: they stand last in both directions and match no search. */
   value?: (row: Z) => string | number | null | undefined;
+  /** The direction the first toggle of this column's sort takes.
+      @default "asc" */
+  firstSort?: SortDirection;
   /** A comparison of one's own; otherwise by the kind of the value. */
   compare?: (a: Z, b: Z) => number;
   /** The text the free-text search reads instead of `value`, where the shown

@@ -57,6 +57,7 @@ interface RuntimeColumnProps {
   pin?: ColumnSpec["pin"];
   resizable?: boolean;
   sortable?: boolean;
+  firstSort?: ColumnSpec["firstSort"];
   searchable?: boolean;
   filter?: ColumnSpec["filter"];
   sortValue?: (value: never) => unknown;
@@ -128,6 +129,7 @@ function specFrom(props: RuntimeColumnProps, heading: Heading | null): ColumnSpe
     pin: props.pin === "start" || props.pin === "end" ? props.pin : undefined,
     resizable: props.resizable === true,
     sortable: props.sortable,
+    firstSort: props.firstSort,
     searchable: props.searchable,
     filter: props.filter,
     ownSortValue: props.sortValue,

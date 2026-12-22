@@ -36,6 +36,7 @@ export interface VerdictColumnProps {
   width?: number;
   resizable?: boolean;
   pin?: "start" | "end";
+  firstSort?: "asc" | "desc";
   aggregate?: "worst";
   aggregateLabel?: string;
 }
@@ -99,6 +100,7 @@ export function buildVerdictColumn(
     width?: number;
     resizable?: boolean;
     pin?: "start" | "end";
+    firstSort?: "asc" | "desc";
     sortValue: (reading: Reading) => number | null;
     exportValue: (reading: Reading) => number | null;
     children: (reading: Reading) => ReactNode;
@@ -106,7 +108,7 @@ export function buildVerdictColumn(
     aggregateLabel?: string;
   }) => ReactNode,
 ) {
-  return function VerdictColumn({ id, value, label, limits, format, sortBy = "verdict", align, width, resizable, pin, aggregate, aggregateLabel }: VerdictColumnProps) {
+  return function VerdictColumn({ id, value, label, limits, format, sortBy = "verdict", align, width, resizable, pin, firstSort, aggregate, aggregateLabel }: VerdictColumnProps) {
     /* The functions stay stable as long as field, limits and sort kind are:
        a new value function on every render would make the table recalculate
        its model every time. The limits are compared as text, because a set
@@ -138,6 +140,7 @@ export function buildVerdictColumn(
         width={width}
         resizable={resizable}
         pin={pin}
+        firstSort={firstSort}
         value={read}
         sortValue={sortValueOf}
         exportValue={onlyTheValue}

@@ -73,6 +73,7 @@ const signatureOf = (a: ColumnSpec): string =>
     a.pin,
     a.resizable,
     a.sortable,
+    a.firstSort,
     a.searchable,
     /* A filter of one's own counts as a kind, not as an object: written in the
        call it is a new one on every render. */
@@ -606,6 +607,7 @@ export class Registry {
             : undefined,
         searchable,
         hideable: !spec.rowHeader,
+        firstSort: spec.firstSort,
         resizable: spec.resizable,
         width: spec.width,
       };

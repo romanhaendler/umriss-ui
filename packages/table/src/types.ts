@@ -7,7 +7,7 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import type { Formats, LimitSet, NumberOptions, RefProp, Wording } from "@umriss-ui/core";
 import type { TableRequest, TableView } from "./model/view";
-import type { SortLevel } from "./model/tableModel";
+import type { SortDirection, SortLevel } from "./model/tableModel";
 import type { TableSelection } from "./model/useTableSelection";
 import type { ColumnFilter } from "./columnFilter";
 import type { RowFilter } from "./rowFilter";
@@ -236,6 +236,10 @@ export interface ColumnBase {
   /** Whether the column can be sorted by.
       @default `true` when the value is text, a number, a point in time or a boolean */
   sortable?: boolean;
+  /** The direction the column's first sort takes; the next one turns it.
+      `"desc"` where the largest value is the one looked for.
+      @default "asc" */
+  firstSort?: SortDirection;
   /** Takes part in the search.
       @default `true` for text, `false` otherwise */
   searchable?: boolean;
@@ -413,7 +417,7 @@ export type ColumnPreset<P, K extends Field<P> = Field<P>> = FieldColumn<P, K>;
 
 /** What every verdict column takes, whether its value is a field or a
     function. */
-export interface VerdictBase extends Pick<ColumnBase, "label" | "width" | "flex" | "minWidth" | "resizable" | "pin"> {
+export interface VerdictBase extends Pick<ColumnBase, "label" | "width" | "flex" | "minWidth" | "resizable" | "pin" | "firstSort"> {
   /** The limit set every value is read against. */
   limits: LimitSet;
   /** How the value and its excess are written. */
@@ -871,7 +875,9 @@ export interface TableSnapshot<Z, Key extends RowKey = string> {
   setSearch: (search: string) => void;
   /** The sort levels, the first one first – only over columns that registered. */
   sort: readonly SortLevel[];
-  /** Sorts by a column. With `additive` a level is added instead of replacing the sort. */
+  /** Sorts by a column, in its `firstSort` direction first; called again, it
+      turns. With `additive` a level is added instead of replacing the sort,
+      turned on the second call and taken out on the third. */
   toggleSort: (column: string, additive?: boolean) => void;
   /** The ids of the hidden columns. */
   hidden: readonly string[];

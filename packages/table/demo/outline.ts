@@ -69,7 +69,7 @@ export const OUTLINE: readonly Rubric[] = [
           "No pivot: compute the pivoted rows and map one computed column per key from the data, as in [a matrix with row and column totals](#/aggregate) (ADR-0032).",
         ],
         keys: [
-          { key: "Enter / Space", action: "On a sortable header: sorts by the column, ascending; pressed again, descending." },
+          { key: "Enter / Space", action: "On a sortable header: sorts by the column, in its `firstSort` direction (ascending unless the column says `\"desc\"`); pressed again, the other way." },
           { key: "Escape", action: "Closes the tip that shows a cut value whole." },
         ],
         accessibility: [

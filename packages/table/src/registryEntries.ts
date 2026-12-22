@@ -5,7 +5,7 @@
 import type { ReactNode } from "react";
 import type { Formats, Wording } from "@umriss-ui/core";
 import type { RowFilter } from "./rowFilter";
-import type { ModelColumn, TableInput } from "./model/tableModel";
+import type { ModelColumn, SortDirection, TableInput } from "./model/tableModel";
 import type { TableState } from "./model/tableState";
 import type { RowKey, TableSnapshot } from "./types";
 import type { Format } from "./values";
@@ -45,6 +45,7 @@ export interface ColumnSpec {
   pin?: Pin;
   resizable: boolean;
   sortable?: boolean;
+  firstSort?: SortDirection;
   searchable?: boolean;
   filter?: FilterSpec;
   ownSortValue?: (value: never) => unknown;

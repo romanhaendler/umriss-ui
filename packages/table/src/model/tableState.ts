@@ -84,10 +84,11 @@ export interface TableState<Z, K extends string> extends TableProjection<Z, K> {
   /**
    * Toggles the sort of this column.
    *
-   * Without `additive` it replaces the whole list and turns between up and
-   * down – the previous behaviour. With `additive` it appends a level, turns
-   * it the second time and takes it out again the third; the remaining levels
-   * stay untouched by that.
+   * The first toggle takes the column's `firstSort` (ascending unless it says
+   * otherwise), the next the other direction. Without `additive` it replaces
+   * the whole list and goes on turning. With `additive` it appends a level,
+   * turns it the second time and takes it out again the third; the remaining
+   * levels stay untouched by that.
    */
   toggleSort: (column: K, additive?: boolean) => void;
   setPage: (page: number) => void;
@@ -288,9 +289,9 @@ export function useTableState<Z, K extends string = string>(
   /* The page that keeps the anchor row on a page of `size` lines: the row
      with focus, else the current row if this page shows it, else the top row.
      Read at the moment of the change, from the projection last rendered. */
-  const latest = useRef({ projection, chosen: pageSize, size: fitted ?? pageSize });
+  const latest = useRef({ projection, columns, chosen: pageSize, size: fitted ?? pageSize });
   useLayoutEffect(() => {
-    latest.current = { projection, chosen: pageSize, size: fitted ?? pageSize };
+    latest.current = { projection, columns, chosen: pageSize, size: fitted ?? pageSize };
   });
   const anchorKey = useRef<() => { focus: string | null; current: RowKey | null | undefined }>(() => ({ focus: null, current: null }));
   const pageKeeping = useCallback((size: number) => {
@@ -333,25 +334,24 @@ export function useTableState<Z, K extends string = string>(
   }, [pageKeeping]);
 
   const toggleSort = useCallback((column: K, additive = false) => {
+    const first: SortDirection = latest.current.columns.find((c) => c.id === column)?.firstSort ?? "asc";
+    const turned: SortDirection = first === "asc" ? "desc" : "asc";
     setSort((current) => {
       const existing = current.find((level) => level.column === column);
 
       /* Without the modifier key: one level, and it turns between up and down.
-         Deliberately no off state - that was already so before. */
+         Deliberately no off state. */
       if (!additive) {
-        const direction: SortDirection =
-          current.length === 1 && existing?.direction === "asc" ? "desc" : "asc";
+        const direction = current.length === 1 && existing?.direction === first ? turned : first;
         return [{ column, direction }];
       }
 
       /* With the modifier key: append, turn, take out. The cycle has three
          positions here, otherwise a second level could not be got rid of
          without losing the first. */
-      if (!existing) return [...current, { column, direction: "asc" }];
-      if (existing.direction === "asc") {
-        return current.map((level) =>
-          level.column === column ? { column, direction: "desc" as SortDirection } : level,
-        );
+      if (!existing) return [...current, { column, direction: first }];
+      if (existing.direction === first) {
+        return current.map((level) => (level.column === column ? { column, direction: turned } : level));
       }
       return current.filter((level) => level.column !== column);
     });
