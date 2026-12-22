@@ -16,7 +16,7 @@ import {
   firstDisorderedBox,
 } from "./materialize";
 import type { ChartScene } from "./scene";
-import { checkField, checkValues } from "./sceneChecks";
+import { checkField, checkNumbers, checkValues } from "./sceneChecks";
 import { categoriesFrom, laneOf, forget, sameNames, boxChannelsOf, stackOf, normalizes, valueChannelOf, baselineOf } from "./sceneConfig";
 import { type SeriesEntry } from "./sceneModel";
 import { isHidden } from "./sceneView";
@@ -183,6 +183,10 @@ export function materialize(s: ChartScene): void {
       checkField(data, config.accessor, config.name);
       checkField(data, xAxis.accessor, config.name);
       checkValues(s, config, data, xAxis, xAxis.accessor);
+      // A state band's value is its state and a matrix' its row: both may be text.
+      if (alongY === undefined && config.kind !== "matrix" && config.kind !== "state") {
+        checkNumbers(data, rowOf, config.name);
+      }
       if (config.kind === "matrix") checkValues(s, config, data, { orientation: "y", id: config.yAxisId }, rowOf);
       if (misplaced && !unlisted) {
         warnOnce(

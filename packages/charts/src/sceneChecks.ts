@@ -29,6 +29,28 @@ export function checkField(data: readonly unknown[], accessor: unknown, seriesNa
   );
 }
 
+/** DEV: a series whose value reads text and never a number - every row is a gap and the chart shows
+    nothing. For the kinds whose value is a number, on a y axis without categories. */
+export function checkNumbers(
+  data: readonly unknown[],
+  accessor: (d: unknown, index: number) => unknown,
+  seriesName: string | undefined,
+): void {
+  let text = false;
+  for (let i = 0; i < data.length; i++) {
+    const v = accessor(data[i], i);
+    if (typeof v === "number") return;
+    if (typeof v === "string") text = true;
+  }
+  if (!text) return;
+  const field = fieldOf(accessor);
+  warnOnce(
+    `reads-text-${seriesName ?? ""}-${field ?? ""}`,
+    `${seriesName === undefined ? "A series" : `Series "${seriesName}"`} reads text${field === undefined ? "" : ` from "${field}"`}. ` +
+      "A series' value is a number; every row is a gap. Categories stand on the x axis (ADR-0052).",
+  );
+}
+
 /** Called from the Chart after the child effects; DEV only. */
 export function validate(s: ChartScene): void {
   if (!DEV) return;
@@ -92,6 +114,17 @@ export function validate(s: ChartScene): void {
     warnOnce(
       `box-notch-${order}`,
       `BoxPlot "${name}" gives only one of notchLower and notchUpper. A notch needs both bounds; none is drawn.`,
+    );
+  }
+  for (const { order, config } of s.series.values()) {
+    if ((config.kind !== "bar" && config.kind !== "area") || config.baseline === undefined || config.stack === undefined) {
+      continue;
+    }
+    const name = config.name ?? "?";
+    warnOnce(
+      `baseline-stack-${order}`,
+      `${config.kind === "bar" ? "Bar" : "Area"} "${name}" gives baseline and stack. ` +
+        "In a stack the stack below is the lower edge; baseline is not read.",
     );
   }
   let gridAxes = 0;
