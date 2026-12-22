@@ -1,6 +1,6 @@
 /* A row that leads to a page of its own (ADR-0084). */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useTable } from "../src";
 import { addressOf } from "../src/rowLink";
@@ -175,6 +175,26 @@ describe("rowHref", () => {
     fireEvent.keyDown(link, { key: "Escape" });
     fireEvent.keyDown(header, { key: "F2" });
     expect(screen.getByLabelText("Edit Name: Alpha")).toBeTruthy();
+  });
+
+  it("on a tree's branch Enter reaches the fold and leaves the link a tab stop beside it", () => {
+    const tree = [{ ...ORDERS[0]!, parts: [ORDERS[1]!] }];
+    function Tree() {
+      const { Table, Column } = useTable<Order & { parts?: Order[] }>(tree, { rowKey: (o) => o.id, childRows: (o) => o.parts });
+      return (
+        <Table aria-label="Orders" grid rowHref={href} onCellEdit={() => undefined}>
+          <Column value="name" label="Name" rowHeader edit="text" />
+          <Column value="state" label="State" />
+        </Table>
+      );
+    }
+    render(<Tree />);
+    const link = screen.getByRole("link", { name: "Alpha" });
+    const header = link.closest("th")!;
+    act(() => header.focus());
+    fireEvent.keyDown(header, { key: "Enter" });
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: /under Alpha/ }));
+    expect(link.tabIndex).toBe(0);
   });
 
   it("warns without a row header", () => {

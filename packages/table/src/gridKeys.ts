@@ -210,9 +210,10 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     return;
   }
   if (event.key === "Enter" || event.key === "F2") {
-    /* In the header of a row with an address, Enter goes to the link and F2 edits. */
-    const toLink = event.key === "Enter" && place.cell.matches('tr[data-link] > th[scope="row"]');
-    if (!toLink && editable(here)) {
+    /* In the header of a row with an address, Enter goes to the cell's controls
+       - the link, on a branch its fold and with Tab the link - and F2 edits. */
+    const toControls = event.key === "Enter" && place.cell.matches('tr[data-link] > th[scope="row"]');
+    if (!toControls && editable(here)) {
       event.preventDefault();
       startEdit(here);
       return;

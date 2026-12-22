@@ -39,7 +39,7 @@ function Shipments({ caption, density }: { caption: string; density?: "regular" 
         </Toolbar>
         <Column value="id" label="Shipment" rowHeader pin="start" width={130} />
         <ColumnGroup label="Consignee">
-          <Column value="customer" label="Customer" filter="list" flex={1} minWidth={160} />
+          <Column value="customer" label="Customer" filter="list" flex={1} minWidth={184} />
           <Column value="city" label="City" />
         </ColumnGroup>
         <ColumnGroup label="Load">

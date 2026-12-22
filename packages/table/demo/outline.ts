@@ -333,7 +333,7 @@ export const OUTLINE: readonly Rubric[] = [
         keysOf: ["first-table", core("Checkbox"), core("Input")],
         keys: [
           { key: "Shift + click, Shift + Space", action: "On a row's checkbox: ticks the rows from the one toggled last to this one, or clears them when this row is ticked." },
-          { key: "Enter", action: "On the row header of a row with an address (`rowHref`): follow the link. In grid mode the first Enter on the cell moves to the link, the second follows it; F2 edits the cell where it can be edited." },
+          { key: "Enter", action: "On the row header of a row with an address (`rowHref`): follow the link. In grid mode the first Enter on the cell moves to the link, the second follows it; on a branch of a tree the first Enter reaches the fold, and Tab the link. F2 edits the cell where it can be edited." },
           { key: "Ctrl / Cmd + click", action: "Anywhere in a row with an address, outside its controls: open its page in a new tab, as the middle button does." },
         ],
         limits: [
