@@ -327,3 +327,32 @@ describe("Hover coupling", () => {
     expect(marks()).toEqual([]);
   });
 });
+
+describe("What an unusual prop does to the statement", () => {
+  it("ties a disclosure to its derivation where the key holds a space", () => {
+    render(
+      <Calculation aria-label="c">
+        <Sum label="Total">
+          {["Raw material"].map((label) => (
+            <Sum key={label} label={label}>
+              <Given label="a" value={1} />
+              <Given label="b" value={2} />
+            </Sum>
+          ))}
+        </Sum>
+      </Calculation>,
+    );
+    const button = screen.getByRole("button");
+    expect(document.getElementById(button.getAttribute("aria-controls")!)?.tagName).toBe("UL");
+    expect(document.getElementById(button.getAttribute("aria-describedby")!)).not.toBeNull();
+  });
+
+  it("renders a given whose time cannot be read", () => {
+    render(
+      <Calculation aria-label="c">
+        <Given label="A" value={1} asOf={new Date("")} />
+      </Calculation>,
+    );
+    expect(screen.getByRole("list").textContent).toContain("A");
+  });
+});
