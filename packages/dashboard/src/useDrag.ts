@@ -16,6 +16,9 @@ export interface Dragged {
 
 interface Gesture {
   id: string;
+  title: string;
+  /** The widgets the drag was started over. */
+  over: string;
   from: number;
   x0: number;
   y0: number;
@@ -37,12 +40,16 @@ export interface DragOptions {
   drop: (id: string, onto: string) => void;
   /** A drag that had started was cancelled. */
   cancelled: (title: string) => void;
+  /** Whether the heads can be dragged: the editing mode. */
+  active: boolean;
 }
+
+const idsOf = (shown: ReadonlyArray<Dragged>) => shown.map((one) => one.id).join("\n");
 
 /** A drag shows the candidate order; the elements stay in the document in the
     stored order (a move in the DOM would end the pointer's capture), so the
     order the list form draws is the CSS `order`. */
-export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
+export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOptions) {
   const [drag, setDrag] = useState<{ id: string; target: number } | null>(null);
   const gesture = useRef<Gesture | null>(null);
   const running = useRef<{ timer?: number; escape?: (event: globalThis.KeyboardEvent) => void }>({});
@@ -92,15 +99,21 @@ export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
     setDrag({ id: g.id, target });
   };
 
+  /* What a drag leaves running outside React. */
+  const stop = () => {
+    window.clearInterval(running.current.timer);
+    if (running.current.escape) document.removeEventListener("keydown", running.current.escape);
+  };
+  useLayoutEffect(() => stop, []);
+
   const finish = (keep: boolean) => {
     const g = gesture.current;
     gesture.current = null;
-    window.clearInterval(running.current.timer);
-    if (running.current.escape) document.removeEventListener("keydown", running.current.escape);
+    stop();
     if (g) cards.get(g.id)?.style.removeProperty("transform");
     setDrag(null);
     if (!g?.started) return;
-    if (!keep) return cancelled(shown[g.from]!.title);
+    if (!keep) return cancelled(g.title);
     drop(g.id, shown[g.target]!.id);
   };
 
@@ -108,11 +121,19 @@ export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
     latest.current = { update, finish };
   });
 
+  /* A drag ends with the mode, silently, and with the widgets it was started over, which is announced. */
+  useLayoutEffect(() => {
+    const g = gesture.current;
+    if (!g) return;
+    if (!active) g.started = false;
+    if (!active || g.over !== idsOf(shown)) finish(false);
+  });
+
   const take = (id: string, from: number) => (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     if (event.button > 0 || target.closest("button") || !event.currentTarget.contains(target)) return;
     const card = cards.get(id)!.getBoundingClientRect();
-    gesture.current = { id, from, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
+    gesture.current = { id, from, title: shown[from]!.title, over: idsOf(shown), x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 

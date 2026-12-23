@@ -142,6 +142,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       moveTo(id, titleOf(one.type, one.widget.options), view.widgets.findIndex((widget) => widget.id === onto));
     },
     cancelled: (title) => announce(wording.dashboardDragCancelled(title)),
+    active: editing,
   });
 
   const held = drag ? shown.findIndex((one) => one.widget.id === drag.id) : -1;
