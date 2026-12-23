@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The names that changed in 0.58: the new one works, the old one works and
    warns once, and where both are given the new one wins. */
 

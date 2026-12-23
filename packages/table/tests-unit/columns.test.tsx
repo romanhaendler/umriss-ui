@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Columns: binding, registration, value and presentation.
 
    The table now renders itself, so rendering gets component tests - the reverse

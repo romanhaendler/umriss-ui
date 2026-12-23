@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* One size, one name, one scope (ADR-0041).
 
    Every control with two heights takes `size`; a `ControlSizeProvider` around

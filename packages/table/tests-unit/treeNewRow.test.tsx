@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A new row in a table that is a tree: its placeholder has as many cells as the head has columns. */
 
 import { fireEvent, render, screen } from "@testing-library/react";

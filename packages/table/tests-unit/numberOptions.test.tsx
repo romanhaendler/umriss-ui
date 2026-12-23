@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A column's `format` as Intl's options: the year that reads 2024 in German
    in the cell, the list filter, the range filter's fields and a group line,
    a currency, a percent with a decimal, and a verdict column. */

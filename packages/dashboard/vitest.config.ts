@@ -33,7 +33,7 @@ export default defineConfig({
     dedupe: ["react", "react-dom"],
   },
   test: {
-    environment: "jsdom",
+    environment: "node", // jsdom tests annotate themselves with // @vitest-environment jsdom
     include: ["tests-unit/**/*.test.{ts,tsx}"],
     setupFiles: ["../demo/tests-support/setup.ts"],
     css: true,

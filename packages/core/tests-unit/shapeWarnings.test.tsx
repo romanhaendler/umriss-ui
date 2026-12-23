@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A wrong shape on a field warns once per instance in development - the
    component, the prop and the shape expected - and renders as empty. */
 

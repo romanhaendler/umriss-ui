@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A time zone named in the formats: both sets write the instant in it, a
    replaced entry stays its own, an unknown zone throws, and the label of the
    zone appears only where the reader's is another.

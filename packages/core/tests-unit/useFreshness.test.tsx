@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The hook re-reads the wall clock on every tick, so a clock step shows up
    within one cadence. The fake clock keeps its timers running while the wall
    time is set - the way a real clock steps - which is what these cases rely on. */

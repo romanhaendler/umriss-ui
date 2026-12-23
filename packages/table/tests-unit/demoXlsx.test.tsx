@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The demo's Excel example downloads a workbook: a ZIP, which begins `PK`. */
 
 import { act } from "react";

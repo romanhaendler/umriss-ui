@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Tree rows under live data: `rows` is a fresh array of fresh objects every
    tick. Open branches, the selection by key and the focused cell must outlive
    the ticks - for a loaded tree, and for a lazy one whose children arrive

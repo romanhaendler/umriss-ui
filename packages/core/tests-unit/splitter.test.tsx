@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The splitter at the seam a caller has: the APG
    window splitter - a focusable `role="separator"` whose value is the first
    pane's share in per cent, arrows that move it, Enter that collapses the

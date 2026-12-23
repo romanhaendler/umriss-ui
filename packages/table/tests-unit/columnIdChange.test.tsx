@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A column keeps its accessor only while it keeps its id: columns mapped from
    the data with the index as `key` show the numbers of the year in the header. */
 

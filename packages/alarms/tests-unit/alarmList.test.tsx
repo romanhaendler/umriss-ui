@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The alarm list as an interface. Pulled from
    @umriss-ui/core to @umriss-ui/table: what changed were the
    import paths and the names of the props on <AlarmList> -

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A table with a Date column on a server: the markup holds no formatted
    instant, so a reader in another zone hydrates it without an error, and the
    dates show afterwards. */

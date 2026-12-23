@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Options handed over while results are still on their way start the cursor
    again at the first; the count waits for the loading to end. */
 

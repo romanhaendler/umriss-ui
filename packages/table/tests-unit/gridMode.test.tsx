@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Grid mode: `<Table grid>` at the table's public
    interface - one tab stop, the Active cell walked by every key, a cell's own
    controls behind Enter and Escape, the Active cell surviving a sort, a

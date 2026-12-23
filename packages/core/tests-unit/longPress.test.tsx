@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The long press under a finger: the Tooltip's name and the context menu's opening. */
 
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";

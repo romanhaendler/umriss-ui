@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The priority mark: what an operator can tell from it - its name, its number,
    whether it calls for attention - and what its stylesheet promises where jsdom
    cannot compute a media query. */

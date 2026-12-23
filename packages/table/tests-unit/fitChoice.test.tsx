@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* "Fit" is the absence of a chosen page size: offered first in a filled
    frame, never written to the view; a number picked wins and is kept. The
    layout stubs are those of fittedPage.test.tsx. */

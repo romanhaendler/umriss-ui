@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `clearable` governs clearing as a whole: without it no picker offers a way to empty its value,
    neither the trigger's cross nor the panel's Clear. */
 

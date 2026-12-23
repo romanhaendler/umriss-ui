@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pickers' keyboard and voice: the focus follows a day into another month, a pasted
    time is taken, the time fields are spinbuttons, Tab leaves an open panel, the value is
    described and said, and an Invalid Date is shown as empty. The workspace runs at Europe/Berlin. */

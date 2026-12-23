@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The demos and scenarios of the alarms mount without a deprecation warning: a core field
    that still gets its old `onChange(value)` names the new one in development (ADR-0081). */
 

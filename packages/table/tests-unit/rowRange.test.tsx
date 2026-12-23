@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A range of rows: Shift-click or Shift+Space on a row's checkbox, Shift+Space
    on a cell in grid mode. The range runs over the rows a reader reaches by
    paging, in reading order. */

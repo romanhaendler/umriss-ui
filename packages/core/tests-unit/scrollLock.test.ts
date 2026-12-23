@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The scroll lock makes up the scrollbar's width in padding, except where the root's scrollbar gutter is stable. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";

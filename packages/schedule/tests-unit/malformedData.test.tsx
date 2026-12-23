@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A schedule in development says what is wrong with the data it is given. A
    warning appears once per kind and id for the life of the module, so every
    test uses ids of its own. */

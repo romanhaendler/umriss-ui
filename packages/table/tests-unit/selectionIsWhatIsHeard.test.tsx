@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What is selected is what the application hears: rows that leave `rows` leave
    the selection, and count, callback, toolbar and bulk actions speak of the
    rows a reader can see. */

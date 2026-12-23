@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The row-actions trigger draws the "more" glyph, not a character. */
 
 import { render, screen } from "@testing-library/react";

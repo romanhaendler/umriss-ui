@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The keyboard a NumberInput asks for: the text keyboard while a negative value
    is allowed (it has the minus key a phone's number pad lacks), the number pad
    otherwise, and a caller's own inputMode over both. */

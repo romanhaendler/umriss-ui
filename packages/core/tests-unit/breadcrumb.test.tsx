@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The breadcrumb at the seam a caller has: a navigation
    landmark with an ordered list, the current page marked, links and buttons
    as the caller gives them - and the fold of the middle levels into a menu,

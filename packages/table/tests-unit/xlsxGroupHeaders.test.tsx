@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The workbook of a grouped table: read from the produced file's bytes, the
    header cells of grouped columns say "<group> · <column>". */
 

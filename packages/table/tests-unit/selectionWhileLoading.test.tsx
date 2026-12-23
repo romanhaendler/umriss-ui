@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A row that leaves `rows` leaves the selection - but not while the table is `loading`: the application
    says the rows are not settled, as when a refetch empties them for a moment. */
 

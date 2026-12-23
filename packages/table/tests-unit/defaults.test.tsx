@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Defaults by value type, `format`, `footer`.
 
    Rendered under a UmrissProvider with formats that differ from the German

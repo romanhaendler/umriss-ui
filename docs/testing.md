@@ -49,7 +49,9 @@ kind is for.
 * **Unit tests (vitest, jsdom)** prove logic and behaviour that needs no layout:
   the pure modules, model and hook behaviour, roles, focus and dismissal, the
   demo shell's tooling (props reader, generated text for agents, addresses).
-  They run per package. The charts' range is proved there: the pointer in
+  They run per package, in node: a file that needs a DOM says so in its first
+  line, `// @vitest-environment jsdom`. `pnpm check` ends with the ten slowest
+  files and does not fail for them. The charts' range is proved there: the pointer in
   `tests-unit/range.jsdom.test.tsx`, the axes in `rangeAxes.jsdom.test.tsx`, the
   keys and the readout in `rangeKeys.jsdom.test.tsx`; its band is drawn by one
   Playwright test (`charts/tests-visual/features-interaction.spec.ts`, an Alt drag)

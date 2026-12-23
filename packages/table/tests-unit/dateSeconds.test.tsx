@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A Date column whose format says so shows seconds: the two names with seconds
    write the same text in the cell, in the list filter's entries, and keep the
    CSV's ISO timestamp. */

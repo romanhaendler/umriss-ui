@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A body cell under a column group is announced with its group: the headers a
    screen reader reads for it are the group cell (scope "colgroup", spanning the
    cell's column) and the column cell (scope "col"), "Q1, Jan". */

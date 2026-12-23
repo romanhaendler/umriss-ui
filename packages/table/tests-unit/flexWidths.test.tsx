@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Flex widths and "Fit all columns". The layout itself - that two flex columns
    split what the fixed one leaves - is measured in the browser
    (tests-visual/flex-widths.spec.ts); here stands the share arithmetic and

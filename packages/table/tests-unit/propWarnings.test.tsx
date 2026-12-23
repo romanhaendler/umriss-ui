@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A missing or non-function rowKey and a column field no row has say so in development, once, and do not throw. */
 
 import { render, waitFor } from "@testing-library/react";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The outer panel keeps its place in the Escape order when it re-renders
    while a nested list is open. */
 

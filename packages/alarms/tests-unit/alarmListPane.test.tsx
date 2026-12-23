@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* In a pane of definite height the list pages with a fitted page; with a bound
    it windows its rows; in flow it shows every row. jsdom lays nothing out: the
    table's frame answers the framed probe when the test says it is in a pane, a

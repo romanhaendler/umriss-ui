@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The old names of the renamed props and values still work, warn once in
    development and lose to the new one where both are given. */
 

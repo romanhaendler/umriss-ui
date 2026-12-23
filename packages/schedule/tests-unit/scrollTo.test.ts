@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* scrollToLane, scrollToSubtask and focusSubtask through the scene, and
    through the hook before a schedule is mounted: what a host's list reaches
    for. jsdom's plot lies at the origin. */

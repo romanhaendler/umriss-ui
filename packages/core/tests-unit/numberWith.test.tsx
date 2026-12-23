@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Intl's options as a number format: `numberWith` in both sets, the mapping of
    `writeNumber`, and NumberInput without grouping. Expected texts are the
    notation rules (symbol and separators), not the implementation. */

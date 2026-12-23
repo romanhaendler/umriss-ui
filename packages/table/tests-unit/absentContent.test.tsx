@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `absent` changes what an absent value looks like, and nothing else. */
 
 import { fireEvent, render, screen } from "@testing-library/react";

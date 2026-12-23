@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The list under flood volume, driven by a host that ticks the as-of time once
    a second. What the operator holds - the focused control, the ticked rows -
    must survive every tick and every re-sort. jsdom has no layout, so the scroll

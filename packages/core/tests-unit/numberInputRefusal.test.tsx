@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A character the NumberInput cannot read: the text stays, the field says why
    once and shows itself invalid for a moment. */
 

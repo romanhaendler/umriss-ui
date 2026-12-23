@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A Stat's as-of time is a Date, a number of milliseconds or null. An ISO string
    reads as no connection, so it warns in development and names the shape. */
 

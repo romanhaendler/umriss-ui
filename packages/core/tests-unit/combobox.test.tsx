@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A disabled option reacts to nothing: the pointer
    does not move the list's cursor onto it. The arrow keys still reach it, so
    the list reads through in order. */

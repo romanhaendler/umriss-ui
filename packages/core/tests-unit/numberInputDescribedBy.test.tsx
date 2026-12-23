@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A caller's aria-describedby is joined with the unit's description, not replacing it. */
 
 import { describe, expect, it } from "vitest";

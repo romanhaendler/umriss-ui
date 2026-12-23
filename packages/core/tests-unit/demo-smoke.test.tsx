@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Smoke test: the demo must mount in jsdom without throwing - ToastProvider
    and StrictMode double mount included.
 

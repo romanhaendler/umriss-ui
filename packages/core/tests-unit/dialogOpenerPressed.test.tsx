@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* WebKit does not focus a button a mouse pressed. The dialog gives the focus
    back to that button all the same - also the first time anything opens it, so
    the press must have been noticed before the dialog was ever shown. */

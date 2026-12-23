@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The size of a table toolbar: `Toolbar` says it once, and every control the
    table puts into it stands at it, unless the control says its own. */
 

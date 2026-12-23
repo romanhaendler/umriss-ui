@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An aggregate is computed once for a set of rows: a render that changes
    nothing reads only the cells of the page, not all the rows again. */
 

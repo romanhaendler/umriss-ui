@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Smoke test of the demo of @umriss-ui/calculation: it mounts in jsdom, every
    page renders, every example renders and has a title.
 

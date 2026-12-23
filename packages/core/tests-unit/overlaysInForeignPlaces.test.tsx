@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Overlays outside the page's own body: a foreign modal dialog (Radix, Headless
    UI), a shadow root, an iframe; one Escape for one layer; a panel with a role
    and a name; a panel whose anchor was scrolled away; the visual viewport. */

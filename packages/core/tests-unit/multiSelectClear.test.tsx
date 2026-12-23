@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `clearable` on the multiselect, as on Select and Combobox: one cross that
    empties the whole selection - and only the selection, the panel stays shut. */
 

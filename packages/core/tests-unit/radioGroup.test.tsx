@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Radio group. What is checked is what a person
    observes: where the tab stop sits, where the arrow keys lead, what is
    chosen and what the screen reader is told.

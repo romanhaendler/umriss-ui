@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `limits` and `format` of a verdict column as functions of the row. */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

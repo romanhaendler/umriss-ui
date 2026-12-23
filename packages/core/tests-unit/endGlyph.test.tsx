@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* EndGlyph: a chevron against a bar, drawn to the glyph specification. */
 
 import { render } from "@testing-library/react";

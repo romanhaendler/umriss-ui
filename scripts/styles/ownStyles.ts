@@ -9,12 +9,20 @@
 
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
+import type {} from "vitest/config";
 import { foldOwnCopies } from "./fold.ts";
 import { ownBox, ownCorners } from "./ownBox.ts";
 
 export function ownStyles(): Plugin {
   return {
     name: "umriss-own-styles",
+    /* Vitest keeps transformed modules on disk, and a glob's file list with them:
+       a new example or component stayed out of the tests until the file with
+       the glob changed. It leaves out `import.meta.glob(` itself, but not a
+       call with a type argument. */
+    configureVitest({ defineCacheKeyGenerator }) {
+      defineCacheKeyGenerator(({ sourceCode }) => (sourceCode.includes("import.meta.glob<") ? false : undefined));
+    },
     /* The copies of `#own-styles` are folded into one in every build
        (`fold.ts` says why that moves no picture). */
     generateBundle: {

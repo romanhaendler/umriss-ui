@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Dialogs hold together: a nested one closes alone, a hidden one gives the
    page back, focus returns to the opener, a confirmation fires once. */
 

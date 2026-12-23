@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pass-through guard of the table (ADR-0068): the table is a composite -
    ref, class, style and the rest reach its frame, the three names reach the
    <table> - and its parts are elements, `Search` a field. The `Table` and the

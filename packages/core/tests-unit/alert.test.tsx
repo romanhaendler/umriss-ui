@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The resting message.
 
    The point of it: the role follows the tone and is not the caller's decision.

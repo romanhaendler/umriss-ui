@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What the shakedown found in the schedule: wrong-typed props that crashed the
    tree, a tooltip without date and duration, a window over the empty middle, a
    drop with a stale id, a dependency without lag read as "0 min", and the lane

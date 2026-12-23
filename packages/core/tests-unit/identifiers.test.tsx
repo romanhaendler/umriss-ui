@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Ids the library builds out of the caller's values.
 
    A caller's value may contain anything, whitespace included - an id may not,

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The offer to select all that match, its active form, the toolbar's count and
    what a bulk action receives in server mode. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The command palette.
 
    What is checked is what a person observes: where the arrow keys lead, what

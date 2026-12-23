@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a caller sees of a blocked time: the keys' walk and the readout, the
    pointer's tooltip and hit, the summary's count and the data table's row.
    The plot is laid out as in milestones.test.tsx: 800 by 200 pixels, 06-14 h in

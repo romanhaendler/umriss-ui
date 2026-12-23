@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Search and virtualisation.
 
    The two stand together because they cross each other, not because they

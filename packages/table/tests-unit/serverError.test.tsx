@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An error in server mode: the message stands in place of the rows, with "Try
    again" reporting the current request once more. */
 

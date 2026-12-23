@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `min` and `max` on the four pickers: inclusive, by day, in the formats' zone. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The gestures where they are not the platform's: a finger's tap, a pinch that
    ends in a pan, a cancelled pan, a drag cut short by an unmount, and a new
    calendar under a view panned past the old one's ends. Driven through the

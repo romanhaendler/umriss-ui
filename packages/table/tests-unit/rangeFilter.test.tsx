@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The range filter: `filter="range"` for numbers and points
    in time, built with the same interface as a filter of one's own.
 

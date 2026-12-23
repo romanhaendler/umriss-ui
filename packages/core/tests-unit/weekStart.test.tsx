@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The week's first day: in the formats, and in the month grid, its Home/End
    keys and the weekday heads. */
 

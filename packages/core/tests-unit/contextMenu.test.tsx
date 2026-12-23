@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The context menu: a menu that opens at a point, not under a
    trigger. Tested the way the menu is - keyboard cycle, focus return, portal -
    plus its one novelty, the position. jsdom has no layout, so the position is

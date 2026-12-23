@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An instant is written once the page has hydrated: the server's markup of a
    picker with a value holds no date or time, hydrating it raises no
    recoverable error, and the value's text shows afterwards. */

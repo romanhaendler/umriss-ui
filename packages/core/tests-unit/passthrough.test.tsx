@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pass-through guard: principle 1 of the README,
    held by a test rather than by a list in prose.
 

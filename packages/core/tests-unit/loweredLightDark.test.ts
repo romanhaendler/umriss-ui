@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A lowered light-dark() on a dark page: the tokens read as their light half, and development says so once. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

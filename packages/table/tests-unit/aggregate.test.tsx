@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `aggregate` on a column.
    The footer is the aggregate over the filtered set. */
 

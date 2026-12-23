@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The list works without a mouse: A, Shift+A and S act on the focused alarm,
    the selection or what the list shows, and the live region keeps quiet. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The view as a starting state, over registered columns.
 
    The difficulty is the timing: the hook is called before a column has

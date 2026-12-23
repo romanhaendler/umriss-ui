@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a table with tree rows draws and how it is worked (table-tree-rows):
    the roots, a fold in the row header that opens the next level indented, the
    group fold's keys, the open branches in the view, and the rules the footer,

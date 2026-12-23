@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* MoreGlyph: three dots, each a zero-length stroke with round caps, to the glyph specification. */
 
 import { render } from "@testing-library/react";

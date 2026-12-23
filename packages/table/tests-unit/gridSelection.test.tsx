@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A selection a screen reader hears: in grid mode the rows say aria-selected,
    the grid says multiselectable, and a change by the user is announced as a
    count. A native table leaves the state to its checkboxes. */

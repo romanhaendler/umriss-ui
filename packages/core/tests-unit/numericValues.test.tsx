@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The choice fields take numbers as values: the value comes back with its
    type, and a form gets its text. */
 

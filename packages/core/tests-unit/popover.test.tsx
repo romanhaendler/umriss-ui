@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Popover behaviour (popover-seam). The position is not tested here - jsdom
    has no layout; position.test.ts does that. What counts here is what a
    person observes: is the surface there, where does the focus sit, what does

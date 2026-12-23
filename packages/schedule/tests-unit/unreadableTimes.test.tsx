@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What has a time that is no number is warned of and left out: writing its date
    would throw and take the tree down. */
 

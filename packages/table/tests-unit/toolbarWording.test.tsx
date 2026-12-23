@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The table toolbar and the list filter speak from the wording and write their
    numbers with the provider's formats.
 

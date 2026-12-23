@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The plan as a table, on demand: what a screen reader user meets through
    `useSchedule`. The plot is laid out as in readout.test.tsx (800 by 200
    pixels, 06-14 h of 17 March in view). */

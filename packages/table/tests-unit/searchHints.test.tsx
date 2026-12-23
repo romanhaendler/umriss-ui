@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The table's Search tells the on-screen keyboard what Enter does. */
 
 import { render, screen } from "@testing-library/react";

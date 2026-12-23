@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Exporting all that match: with `exportRows` the button asks the application
    for every row of the current request and writes the file in the table's own
    columns. */

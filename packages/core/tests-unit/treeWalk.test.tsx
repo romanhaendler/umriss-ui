@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Walking a tree: moving the active node is not a reason to flatten the tree
    again, and the entries a move did not touch stay the same objects. */
 

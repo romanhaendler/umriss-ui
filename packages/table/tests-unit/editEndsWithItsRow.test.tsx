@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An open edit ends only when a live update removed its row from the hook's
    rows (ADR-0036): not while the table loads, not when the row only changes
    page, and a Row draft is not left by paging. */

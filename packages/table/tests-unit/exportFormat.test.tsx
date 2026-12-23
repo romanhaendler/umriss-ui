@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The format seam of the export: a format is a value handed to `Export`, and it
    receives the sheet - typed cells, widths, a tree's level. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A late answer in server mode: `answers` names the request the rows answer;
    until it equals the table's current request the table is busy, and the rows
    of an older request never stand as current. */

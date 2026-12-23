@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A page-size change keeps the anchor row on the page: the row with focus,
    else the current row if the page shows it, else the top row. jsdom lays
    nothing out: rows are 20 px, the head and foot one row each, and the scroll

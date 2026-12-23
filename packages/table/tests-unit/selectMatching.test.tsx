@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* "All that match" as a selection state: the arithmetic of the hook, and what
    the table does with it when the search or the conditions change. */
 

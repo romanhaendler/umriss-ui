@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The view, as the tableState reports it.
 
    The guarantee at stake: what is reported is what deviates from the default. An

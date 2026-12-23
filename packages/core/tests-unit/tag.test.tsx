@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Removable label. What is tested is the
    behaviour, not the appearance: who carries the tab stop, what the arrow
    keys do, what removes, and where the focus goes afterwards.

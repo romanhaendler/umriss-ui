@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pass-through guard of the dashboard: an element - ref, class, style and
    the rest reach the root group. `Dashboard` is read from a harness, since the
    hook hands it back. */

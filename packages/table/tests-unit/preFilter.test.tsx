@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pre-filter: which rows a table has at all.
 
    Regression tests for the defects the spec found:

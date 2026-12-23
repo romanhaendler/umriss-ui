@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The slider at the seam a caller has: one value on a
    native range input, the keys of the APG slider pattern, marks, the readout
    and its `format`. The keys are the component's own and not left to the

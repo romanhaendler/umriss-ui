@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A press inside a panel that portals into the dialog (Popover, Menu,
    DatePicker) is not a press on the backdrop: the dialog stays open. Only
    the dialog element itself and its two spacers are backdrop. */

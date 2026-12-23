@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Form participation (ADR-0081): a field with `name` arrives in FormData as a native control would. */
 
 import { describe, expect, it } from "vitest";

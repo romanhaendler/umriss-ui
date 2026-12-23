@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Tooltip (popover-seam). It takes only the geometry of the primitive; the
    portal, the entrance and the disappearing on scroll remain its own. So far
    it was touched by no test - the change of the position calculation would

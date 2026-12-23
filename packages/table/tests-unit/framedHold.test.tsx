@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A frame that stands stays framed while its parent's height still resolves
    the percentage, also when the parent's height comes to depend on the table
    (a neighbour shrank below it); it becomes framed only when the parent is

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The DatePicker panel's typed field. */
 
 import { describe, expect, it, vi } from "vitest";

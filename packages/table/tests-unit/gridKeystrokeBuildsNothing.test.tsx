@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A keystroke in a cell editor of a grid builds nothing over all rows: the
    lines, the open details and the key lookups are kept while rows, columns,
    open details and footer stay as they are (ADR-0034). */

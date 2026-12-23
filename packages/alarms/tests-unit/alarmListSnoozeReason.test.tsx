@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Snoozing with a reason: `snoozeReason` turns the menu of durations into a
    panel. Checked at the seam a caller has - what `onSnooze` receives. */
 

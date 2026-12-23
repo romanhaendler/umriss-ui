@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A virtual table whose scroll area has no bound renders every row; in
    development it says so once. jsdom lays nothing out: the area's height is
    stubbed against the window's. */

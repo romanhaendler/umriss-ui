@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Row details and column widths.
 
    Both are state of the model, not of the presentation - which is why they

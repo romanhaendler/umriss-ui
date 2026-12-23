@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A rowKey may return a number: selection, the current row, expanded rows and
    open branches carry it as returned, and 1 and "1" stay two keys. */
 

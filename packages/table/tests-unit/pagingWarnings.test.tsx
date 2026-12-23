@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A page size without a pagination bar, and a part without a table, say so in development. */
 
 import { render, waitFor } from "@testing-library/react";

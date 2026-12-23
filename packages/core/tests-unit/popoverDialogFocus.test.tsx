@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A dialog-role Popover takes the focus in when it opens; the outside click
    is judged on the event's composed path, so it holds inside a shadow root. */
 

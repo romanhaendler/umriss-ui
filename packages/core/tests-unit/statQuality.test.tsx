@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Quality on the tile: the third axis. What is checked is the accessible name
    and the text, never the line style that marks the figure. */
 

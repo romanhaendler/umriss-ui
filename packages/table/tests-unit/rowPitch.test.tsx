@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The row pitch (ADR-0042): a row's height never follows what it shows. The
    heights themselves are the browser suite's; here what makes them hold - a
    control in a cell is small, and a cut value shows whole in a tip. */

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A format that does not fit the column's first value says so once, naming the
    column; a fitting or an empty column stays silent. */
 

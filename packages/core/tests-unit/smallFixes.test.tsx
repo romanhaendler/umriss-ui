@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Two corrections at the edges: a toast of endless duration stays, and the
    palette shortcut answers the physical K key on non-Latin layouts. */
 

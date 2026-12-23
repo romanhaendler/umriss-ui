@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A row that leads to a page of its own (ADR-0084). */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

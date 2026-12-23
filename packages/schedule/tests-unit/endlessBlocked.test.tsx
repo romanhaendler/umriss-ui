@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A blocked time without an end - "until further notice" - is blocked time like
    any other: hit, walked, counted and listed, its end said as an open one. The
    plot is laid out as in blockedStop.test.tsx: an hour is 100 pixels. */

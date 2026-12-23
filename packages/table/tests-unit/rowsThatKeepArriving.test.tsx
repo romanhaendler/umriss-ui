@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A table under rows that change every second: `rows` is a new array each second - values move, a row appears, one
    goes, one moves under the sort. No API is involved; what is asserted is what
    the table keeps of its own state across those ticks: the sort, the

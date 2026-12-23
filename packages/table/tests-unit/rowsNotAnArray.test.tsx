@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Rows that are not an array read as none: the table shows its empty state and, in development, warns once
    with the keys that arrived. Rows still loading say nothing. */
 

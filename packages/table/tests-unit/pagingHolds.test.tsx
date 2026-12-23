@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What the pager and the page hold: a page rows have left is written back, a
    server's known 0 is page 1 of 1, a skeleton says no count, the status region
    follows a shrink, a fitted server page keeps a place for the offer, and the

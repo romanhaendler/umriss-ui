@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The undo recipe of the Edits page (table-undo-recipe): the demo's example
    keeps the history of `onCellEdit` in the application, and Ctrl+Z and
    Ctrl+Shift+Z write the replaced and the new value back. */

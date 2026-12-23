@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An edit on an expanded child row of a tree stays open while typing: the
    child is among the table's rows, even though it is not a top-level row. */
 
