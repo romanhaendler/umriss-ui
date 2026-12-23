@@ -154,3 +154,41 @@ describe("milestones in the table", () => {
     expect(within(container).getAllByRole("row")).toHaveLength(6);
   });
 });
+
+describe("what the calendar removes", () => {
+  /* Fridays and Mondays, 08 to 17: the weekend of 21 March is cut out. */
+  const calendar = [
+    { from: at(8, 20), to: at(17, 20) },
+    { from: at(8, 23), to: at(17, 23) },
+  ];
+  function Weekend({ domain, days = calendar }: { domain: [number, number]; days?: typeof calendar }) {
+    const { Schedule, Lane, Subtasks, Milestones, DataTable } = useSchedule({ initialView: { domain } });
+    return (
+      <Schedule aria-label="Plan" calendar={days}>
+        <Lane id="press" label="Press" />
+        <Subtasks data={[{ id: "late", task: "o1", lane: "press", from: at(18, 20), to: at(19, 20), name: "Overtime" }]} tasks={[{ id: "o1", color: "red" }]} />
+        <Milestones data={[{ id: "m", lane: "press", at: at(18, 20), label: "Sign-off" }]} />
+        <DataTable />
+      </Schedule>
+    );
+  }
+  const listed = (domain: [number, number], days?: typeof calendar) => {
+    const { container } = render(<Weekend domain={domain} days={days} />);
+    fireEvent.click(key(container)!);
+    return within(container).getAllByRole("row").slice(1).map((row) => within(row).getByRole("rowheader").textContent);
+  };
+
+  it("is listed where the plot draws it at the calendar's end, at the view's end", () => {
+    expect(listed([at(8, 20), at(17, 20)], calendar.slice(0, 1))).toEqual(["Milestone: Sign-off", "Overtime"]);
+  });
+
+  it("is listed where it is drawn at the view's start", () => {
+    expect(listed([at(8, 23), at(17, 23)])).toEqual(["Milestone: Sign-off", "Overtime"]);
+  });
+
+  it("is not listed where the view ends before the seam", () => {
+    const { container } = render(<Weekend domain={[at(8, 20), at(16, 20)]} />);
+    fireEvent.click(key(container)!);
+    expect(within(container).getAllByRole("row")).toHaveLength(1);
+  });
+});

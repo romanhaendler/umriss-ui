@@ -627,6 +627,17 @@ export class ScheduleScene {
     return { target, x, y };
   }
 
+  /** Whether what spans these two wall-clock instants is drawn inside the span
+      in view. Judged on the axis where the calendar removes all of it: it then
+      stands at its seam, outside the view's wall-clock instants. */
+  drawnInView(from: number, to: number): boolean {
+    const { calendar } = this.view.options;
+    const at = toWorkingTimeClamped(from, calendar);
+    if (at === toWorkingTimeClamped(to, calendar)) return at >= this.view.domain[0] && at <= this.view.domain[1];
+    const [first, last] = this.visibleDomain();
+    return to >= first && from <= last;
+  }
+
   /** The visible span, as two wall-clock instants. */
   visibleDomain(): [number, number] {
     const wall = (v: number) => wallClockWithin(v, this.view.options.calendar);

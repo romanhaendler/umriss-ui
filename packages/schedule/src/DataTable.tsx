@@ -52,11 +52,11 @@ export function DataTable(): ReactNode {
     const rows = data.subtasks
       .filter((subtask) => {
         const own = occupied(subtask);
-        return laneOrder.has(subtask.lane) && own.to >= spanFrom && own.from <= spanTo;
+        return laneOrder.has(subtask.lane) && scene.drawnInView(own.from, own.to);
       })
       .map((subtask) => ({ lane: subtask.lane, at: subtask.from, subtask, milestone: undefined }));
     const marks = data.milestones
-      .filter((milestone) => laneOrder.has(milestone.lane) && milestone.at >= spanFrom && milestone.at <= spanTo)
+      .filter((milestone) => laneOrder.has(milestone.lane) && scene.drawnInView(milestone.at, milestone.at))
       .map((milestone) => ({ lane: milestone.lane, at: milestone.at, subtask: undefined, milestone }));
     /* The milestones go in first: the sort keeps a milestone before a subtask that starts at its instant. */
     const entries = [...marks, ...rows].sort((a, b) => (laneOrder.get(a.lane) as number) - (laneOrder.get(b.lane) as number) || a.at - b.at);
