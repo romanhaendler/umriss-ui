@@ -12,7 +12,7 @@ import { FormPost, isoDay, rangeEntries, type FormPostRangeProps } from "../../l
 import { startOfMonth, sameDay, dayOnly } from "./Calendar";
 import { rangeDays, defaultPresets } from "./range";
 import { MonthPair, PresetColumn } from "./RangePanel";
-import { RangeTrigger, naturalChars } from "./RangeTrigger";
+import { RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
 import type { DateRange, RangePreset } from "./range";
 import { rangeFromDays } from "./contract";
 import { dayShown, gridDay, spanDate, zoneToday } from "./zoned";
@@ -115,7 +115,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
   } = props;
   // The field's own props are read from `props` by `useFieldValue`; none of them reaches the element.
   const rest = withoutFieldProps(fieldRest);
-  const [valueGiven, onChange, , formRef] = useFieldValue<DateRange | null>("DateRangePicker", props, null);
+  const [valueGiven, report, , formRef] = useFieldValue<DateRange | null>("DateRangePicker", props, null);
+  const [picked, onChange] = usePicked(valueGiven, report);
   const rangeOk = valueGiven != null && isDate(valueGiven.from) && isDate(valueGiven.to);
   const value = rangeOk ? valueGiven : null;
   useShapeWarning("DateRangePicker", "value", valueGiven != null && !rangeOk, "{ from: Date, to: Date } or null");
@@ -220,7 +221,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         className={className}
         wrapRef={wrapRef}
         triggerRef={triggerRef}
-        panel={{ id: panelId, open, onToggle: () => (open ? setOpen(false) : openPanel()) }}
+        panel={{ id: panelId, open, picked, onToggle: () => (open ? setOpen(false) : openPanel()) }}
         field={field}
         state={{ disabled, invalid: isInvalid, clearable, size }}
         hasValue={!!value}
