@@ -245,7 +245,7 @@ export class SceneKeys {
       const moved = (from: number) => ({ ...s, from, to: from + (s.to - s.from) });
       let from = s.from;
       for (let i = 0; i < 1000; i++) {
-        const next = gestures.shifted(from, direction * step.step, step);
+        const next = gestures.stepped(from, direction * step.step, step, "start");
         if (next === from) break;
         from = next;
         if (!entersBlockedTime(moved(from), s, blocked)) break;
@@ -254,7 +254,7 @@ export class SceneKeys {
       if (from !== s.from && !refused) intent = { kind: "move", subtask: s.id, from, to: moved(from).to };
     } else if (event.shiftKey && intents.includes("stretch")) {
       /* The drag's floor: a main time never shorter than a step or a minute. */
-      const to = Math.max(gestures.shifted(s.to, direction * step.step, step), s.from + Math.max(step.step, MINUTE));
+      const to = Math.max(gestures.stepped(s.to, direction * step.step, step, "end"), s.from + Math.max(step.step, MINUTE));
       refused = to !== s.to && entersBlockedTime({ ...s, to }, s, blocked);
       if (to !== s.to && !refused) intent = { kind: "stretch", subtask: s.id, from: s.from, to };
     }
@@ -283,8 +283,8 @@ export class SceneKeys {
     const before = side === "leadIn" ? s.leadIn ?? 0 : s.leadOut ?? 0;
     const at =
       side === "leadIn"
-        ? gestures.shifted(s.from - before, -longer * step.step, step)
-        : gestures.shifted(s.to + before, longer * step.step, step);
+        ? gestures.stepped(s.from - before, -longer * step.step, step, "start")
+        : gestures.stepped(s.to + before, longer * step.step, step, "end");
     const length = Math.max(0, side === "leadIn" ? s.from - at : at - s.to);
     const refused = length !== before && entersBlockedTime({ ...s, [side]: length }, s, this.host.data.blocked);
     gestures.byKeyboard = true;

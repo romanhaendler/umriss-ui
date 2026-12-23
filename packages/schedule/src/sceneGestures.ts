@@ -809,7 +809,7 @@ export class SceneGestures {
     const s = gesture.subtask;
     const step = this.snapStep();
     const intents = view.options.intents;
-    const at = this.snapInside(view.timeAt(x), step);
+    const at = this.snapInside(view.timeAt(x), step, gesture.mode === "stretch-to" || gesture.mode === "leadOut" ? "end" : "start");
     switch (gesture.mode) {
       case "move": {
         let from = s.from;
@@ -843,9 +843,8 @@ export class SceneGestures {
     }
   }
 
-  /** A time moved by an amount of WORKING time and snapped: a drag moves
-      a start this way, and a key by one step of the raster - one arithmetic,
-      so a key proposes exactly what a drag of that length would. */
+  /** A time moved by an amount of WORKING time and snapped: how a drag moves
+      a start. */
   shifted(time: number, delta: number, step: SnapRaster): number {
     const calendar = calendarFrom(this.host.view.options.calendar);
     const moved = toWorkingTimeClamped(time, calendar) + delta;
@@ -853,14 +852,36 @@ export class SceneGestures {
     return this.snapInside(wall, step);
   }
 
+  /** A time moved by a key: one step of the raster on the clock, snapped, and
+      on to the next raster line where that lands on the place on the axis it
+      started from - nights and weekends are stepped across. */
+  stepped(time: number, delta: number, step: SnapRaster, side: "start" | "end"): number {
+    const calendar = calendarFrom(this.host.view.options.calendar);
+    const here = toWorkingTimeClamped(time, calendar);
+    const forward = delta > 0;
+    const first = calendar.intervals[0]?.from ?? -Infinity;
+    const last = calendar.intervals[calendar.intervals.length - 1]?.to ?? Infinity;
+    // shortcut: at most 100 000 raster lines over one removed stretch; jump the gap if a plan ever has more.
+    for (let k = 1; k <= 100_000; k++) {
+      const at = time + k * delta;
+      const next = this.snapInside(at, step, side);
+      if ((forward ? next > time : next < time) && toWorkingTimeClamped(next, calendar) !== here) return next;
+      if (forward ? at > last : at < first) break;
+    }
+    return time;
+  }
+
   /** Snapped - and, where the raster lands in time the calendar removes, moved
-      on to the seam, where time counts again. An intent never asks for a time
-      nobody works. */
-  private snapInside(time: number, step: SnapRaster): number {
+      to the seam. There a start takes the opening, from which time counts
+      again, and an end the closing time before it. An intent never asks for a
+      time nobody works. */
+  private snapInside(time: number, step: SnapRaster, side: "start" | "end" = "start"): number {
     const snapped = snapTime(time, step, this.host.view.options.timeZone);
     const calendar = calendarFrom(this.host.view.options.calendar);
     if (calendar.intervals.length === 0) return snapped;
-    return toWallClock(toWorkingTimeClamped(snapped, calendar), calendar);
+    const working = toWorkingTimeClamped(snapped, calendar);
+    const seam = side === "end" ? calendar.offsets.indexOf(working) : -1;
+    return seam > 0 ? calendar.intervals[seam - 1]!.to : toWallClock(working, calendar);
   }
 
   /** The id to report: a host may have reminted its ids since the drag began,
