@@ -123,6 +123,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   headers: [],
   days: [],
   daysPerDate: 1,
+  dayWidth: 0,
   months: [],
   monthRun: 0,
   ticks: [],

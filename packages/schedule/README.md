@@ -217,6 +217,11 @@ A text that writes an instant says which year wherever the plan and the view do 
 and its caption, the live region, the summary. The tooltips always do, and from two weeks on a length is given in
 whole days.
 
+Where the day band writes its dates without a year, the empty corner beside it names the year, or both
+(`2026–2027`) where the view crosses a New Year; it follows a zone's name. The corner is hidden from a screen
+reader, which has the summary. Where `now` is asked for, the summary also says the present moment - whether or
+not the line lies in view; a moving clock does not speak.
+
 ## The plant's time zone
 
 The schedule follows the `timeZone` of core's formats (`<LanguageProvider formats={{ timeZone: "Europe/Berlin" }}>`);

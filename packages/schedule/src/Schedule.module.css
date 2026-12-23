@@ -20,8 +20,8 @@
     background: var(--u-color-surface);
   }
 
-  /* The corner centres the zone's label on the day band's height. */
-  .corner:has(.zoneLabel) {
+  /* The corner centres the zone's label and the year on the day band's height. */
+  .corner:has(.zoneLabel, .yearLabel) {
     display: flex;
     align-items: center;
   }
@@ -35,6 +35,19 @@
     font-size: var(--u-text-xs);
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* The year gives way to nothing: the zone's name is cut first. */
+  .yearLabel {
+    flex: none;
+    padding: 0 var(--u-space-2);
+    color: var(--u-color-text-muted);
+    font-size: var(--u-text-xs);
+    white-space: nowrap;
+  }
+
+  .zoneLabel + .yearLabel {
+    padding-left: 0;
   }
 
   /* Every cell of the grid is placed by hand: the table's key and panel stand
