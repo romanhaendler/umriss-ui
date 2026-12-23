@@ -522,11 +522,12 @@ export class ScheduleScene {
     this.requestDraw();
   }
 
-  /** A hover moved along its hit or on to another: the tooltip and the cursor
-      are republished into the snapshot as it stands, whose headers, bars and
-      summary do not depend on the pointer, and only the overlay is drawn. */
+  /** A pointer moved what the overlay alone draws - a hover, or the ghost of a
+      drag under way: tooltip, cursor and ghost are republished into the
+      snapshot as it stands, whose headers, bars and summary do not depend on
+      the pointer. */
   private hoverChanged(): void {
-    this.snapshot = { ...this.snapshot, cursor: this.gestures.cursor, tooltip: this.tooltip() };
+    this.snapshot = { ...this.snapshot, cursor: this.gestures.cursor, tooltip: this.tooltip(), ghost: this.gestures.ghostSummary() };
     for (const listener of this.listeners) listener();
     this.requestDraw();
   }

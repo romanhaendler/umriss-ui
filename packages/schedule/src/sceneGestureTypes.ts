@@ -48,8 +48,8 @@ export interface GestureHost {
   viewMoved(time: boolean): void;
   /** Only interaction state changed: publish and draw. */
   interactionChanged(): void;
-  /** Only the hover's own state changed - the tooltip, the cursor: publish
-      those and redraw the overlay, nothing else. */
+  /** Only what the overlay draws changed - the tooltip, the cursor, the ghost
+      of a drag under way: publish those and redraw the overlay, nothing else. */
   hoverChanged(): void;
 }
 
