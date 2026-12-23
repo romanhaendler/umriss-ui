@@ -287,3 +287,27 @@ describe("Popover – the reason it reports for closing", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false, "tab");
   });
 });
+
+describe("Popover – closed, it listens to nothing", () => {
+  it("reports no dismissal for a press or a scroll after it has closed", () => {
+    const onOpenChange = vi.fn();
+    function Closable({ open }: { open: boolean }) {
+      const anchorRef = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={anchorRef}>Trigger</button>
+          <Popover open={open} onOpenChange={onOpenChange} anchorRef={anchorRef} hideOnScroll role="dialog" aria-label="Surface">
+            <p>Content</p>
+          </Popover>
+        </>
+      );
+    }
+    const { rerender } = render(<Closable open />);
+    rerender(<Closable open={false} />);
+    onOpenChange.mockClear();
+    fireEvent.mouseDown(document.body);
+    fireEvent.scroll(window);
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
