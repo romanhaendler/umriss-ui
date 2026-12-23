@@ -1,5 +1,6 @@
 /* The fixture of row-header.spec.ts: a row header that is a button or a link, in a column with `flex`,
-   with `width` and with neither - combinations no example of the demo has side by side. */
+   with `width` and with neither, and one in a tree with `width` - combinations no example of the demo
+   has side by side. */
 
 import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";
@@ -20,10 +21,33 @@ function Header({ kind, size }: { kind: "button" | "link"; size: keyof typeof SI
   );
 }
 
+interface Place {
+  id: string;
+  name: string;
+  places?: Place[];
+}
+
+const PLACES: Place[] = [{ id: "n", name: "North", places: [{ id: "n1", name: "Northfold depot" }] }];
+
+function Tree() {
+  const { Table, Column } = useTable(PLACES, {
+    rowKey: (p) => p.id,
+    childRows: (p) => p.places,
+    defaultBranches: 1,
+  });
+  return (
+    <Table aria-label="tree width">
+      <Column value="name" label="Name" rowHeader width={220} />
+      <Column value="id" label="Key" />
+    </Table>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <div style={{ width: 700 }}>
     {(["button", "link"] as const).flatMap((kind) =>
       (["flex", "width", "neither"] as const).map((size) => <Header key={kind + size} kind={kind} size={size} />),
     )}
+    <Tree />
   </div>,
 );

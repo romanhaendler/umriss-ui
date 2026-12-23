@@ -59,3 +59,8 @@ for (const kind of ["button", "link"]) {
     expect((await header.boundingBox())!.width).toBeCloseTo(220, 0);
   });
 }
+
+test("a tree column is as wide as its `width`, fold and indent included", { tag: "@quick" }, async ({ page }) => {
+  const header = page.locator('[aria-label="tree width"]').getByRole("columnheader", { name: "Name" });
+  expect((await header.boundingBox())!.width).toBeCloseTo(220, 0);
+});

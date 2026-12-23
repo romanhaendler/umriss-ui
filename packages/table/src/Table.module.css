@@ -376,6 +376,17 @@
     contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--u-space-3));
   }
 
+  /* Beside a tree's fold, whose indent and slot of 20 px are part of the
+     column's width. */
+  .treeCell .value.sized {
+    contain-intrinsic-inline-size: calc(var(--_table-width) - 2 * var(--u-space-2) - 20px - var(--_table-tree-level, 0) * var(--_table-tree-indent));
+  }
+
+  .td:first-child .treeCell .value.sized,
+  .td:last-child .treeCell .value.sized {
+    contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--u-space-3) - 20px - var(--_table-tree-level, 0) * var(--_table-tree-indent));
+  }
+
   /* The value stands in the cell itself, or in the row header's button or link
      or beside a tree's fold. */
   .alignEnd > .value,
