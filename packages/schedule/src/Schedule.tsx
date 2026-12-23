@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, SHORT_DAY, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, timeText, yearsText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -385,7 +385,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   /* Where a day is too narrow for its date, one date speaks for a run of days,
      and the same run in both bands: two runs of different length named
      different days above and below the plot. */
-  const { daysPerDate, months, monthRun } = snapshot;
+  const { daysPerDate, dayWidth, months, monthRun } = snapshot;
   const labelMargin = LABEL_MARGIN * snapshot.fontScale;
   /* The first day in view that has time on the axis. */
   const firstDay = snapshot.days.findIndex((day) => day.width > 0 && day.x + day.width > 0);
@@ -400,6 +400,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const ghost = snapshot.ghost;
   const spoken = snapshot.spoken;
   const summary = snapshot.summary;
+  /* The corner names the year where the band's dates have none. Judged on a
+     whole day's width, not on the days as the view cuts them, so that it holds
+     still while the plot pans. */
+  const yearless =
+    months.length > 0 ? firstMonth === -1 : snapshot.days.length > 0 && dayWidth < dateRoomMedium;
   const date = dateIn(formats, scene.data.extent, [summary.from, summary.to]);
   const instant = (at: number, written = date) => `${written(new Date(at))} ${timeText(formats, at)}`;
   /* What was spoken keeps the form of the moment it was spoken: a zoom that
@@ -530,6 +535,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {zoneLabel !== null && (
             <span className={styles.zoneLabel} data-schedule-overlay="zone label">
               {zoneLabel}
+            </span>
+          )}
+          {yearless && (
+            <span className={styles.yearLabel} data-schedule-year="" data-schedule-overlay="year label" aria-hidden="true">
+              {yearsText(formats, [summary.from, summary.to])}
             </span>
           )}
         </div>
@@ -773,7 +783,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         <VisuallyHidden id={summaryId}>
           {snapshot === scene.getServerSnapshot()
             ? wording.scheduleKeyHelp
-            : `${wording.scheduleSummary({ ...summary, from: instant(summary.from), to: instant(summary.to) })}${zoneLabel === null ? "" : ` ${zoneLabel}.`} ${wording.scheduleKeyHelp}`}
+            : [
+                `${wording.scheduleSummary({ ...summary, from: instant(summary.from), to: instant(summary.to) })}${zoneLabel === null ? "" : ` ${zoneLabel}.`}`,
+                ...(nowAt === null ? [] : [presentText(formats, wording, nowAt, scene.data.extent, [summary.from, summary.to])]),
+                wording.scheduleKeyHelp,
+              ].join(" ")}
         </VisuallyHidden>
         {/* After the plot, so that the table's key follows it in the tab
             order; the parts that declare render nothing, the table lays

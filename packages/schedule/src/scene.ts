@@ -123,6 +123,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   headers: [],
   days: [],
   daysPerDate: 1,
+  dayWidth: 0,
   months: [],
   monthRun: 0,
   ticks: [],
@@ -379,7 +380,8 @@ export class ScheduleScene {
     this.interactionChanged();
   }
 
-  private get selectedTask(): string | null {
+  /** The task whose stops are marked, on the plot and in the table. */
+  get selectedTask(): string | null {
     return this.controlledTask !== undefined ? this.controlledTask : this.ownTask;
   }
 

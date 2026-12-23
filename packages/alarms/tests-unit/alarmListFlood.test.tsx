@@ -30,7 +30,14 @@ function Host({ typesOf, alarmsAt, flood }: {
   );
 }
 
-const next = () => fireEvent.click(screen.getByRole("button", { name: "tick" }));
+/* A query by role computes the accessible tree of every row, seconds per call
+   at this size: the button is looked up once, checkboxes and rows as elements. */
+const ticker = () => {
+  const button = screen.getByText("tick");
+  return () => fireEvent.click(button);
+};
+const checkboxes = () => [...document.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+const rows = () => document.querySelectorAll("tr:not([aria-hidden])");
 
 describe("first-out and the flood in the list", () => {
   it("shows the first-out and the first in the flood as words, and the time to the second", () => {
@@ -67,7 +74,8 @@ describe("500 arrivals over ten ticks", () => {
 
   it("keeps 500 rows, marks the flood from the threshold's tick on and holds focus", () => {
     render(<Host typesOf={TYPES} alarmsAt={alarmsAt} flood={{ windowMs: 600_000, atLeast: 100 }} />);
-    const held = screen.getAllByRole("checkbox")[3]!;
+    const next = ticker();
+    const held = checkboxes()[3]!;
     held.focus();
     const label = held.getAttribute("aria-label");
     const heldRow = held.closest("tr");
@@ -78,7 +86,7 @@ describe("500 arrivals over ten ticks", () => {
       expect(document.activeElement).toBe(held);
       if (tick < 9) next();
     }
-    expect(screen.getAllByRole("row")).toHaveLength(501);
+    expect(rows()).toHaveLength(501);
     expect(held.isConnected).toBe(true);
     expect(held.getAttribute("aria-label")).toBe(label);
     expect(held.closest("tr")).toBe(heldRow);
@@ -99,7 +107,8 @@ describe("1,000 standing alarms of 100 types, updated every tick", () => {
 
   it("holds focus and the selection across ten ticks", () => {
     render(<Host typesOf={TYPES} alarmsAt={alarmsAt} />);
-    const boxes = screen.getAllByRole("checkbox");
+    const next = ticker();
+    const boxes = checkboxes();
     const [, one, two] = boxes;
     fireEvent.click(one!);
     fireEvent.click(two!);
@@ -108,9 +117,9 @@ describe("1,000 standing alarms of 100 types, updated every tick", () => {
     for (let tick = 0; tick < 10; tick += 1) {
       next();
       expect(document.activeElement, `tick ${tick}`).toBe(held);
-      expect(one!.isConnected && (one as HTMLInputElement).checked).toBe(true);
-      expect((two as HTMLInputElement).checked).toBe(true);
+      expect(one!.isConnected && one!.checked).toBe(true);
+      expect(two!.checked).toBe(true);
     }
-    expect(screen.getAllByRole("row")).toHaveLength(1001);
+    expect(rows()).toHaveLength(1001);
   }, 120_000);
 });

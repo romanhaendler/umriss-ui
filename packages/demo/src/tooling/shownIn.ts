@@ -29,6 +29,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { basename, join } from "node:path";
 import ts from "typescript";
+import { createProgram } from "./program.ts";
 import { SCENARIOS, type Rubric } from "../outline.ts";
 import { configuratorAnchor } from "./configurator.ts";
 import { byRank, parseFileName, parseScenarioName } from "./fileName.ts";
@@ -36,7 +37,7 @@ import { declarationKey, type ShownIn } from "./propsReader.ts";
 
 /** The declarations every file uses, by file. */
 export function usesOf(files: readonly string[], options: ts.CompilerOptions = {}): Map<string, Set<string>> {
-  const program = ts.createProgram([...files], {
+  const program = createProgram([...files], {
     target: ts.ScriptTarget.ES2022,
     jsx: ts.JsxEmit.ReactJSX,
     moduleResolution: ts.ModuleResolutionKind.Bundler,

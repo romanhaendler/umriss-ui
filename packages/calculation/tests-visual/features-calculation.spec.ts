@@ -77,14 +77,26 @@ test("two metrics stay on one line down to 300 px; three go to two lines at 360 
 test("metrics never push the frame wider than its place, at any width on the way down", { tag: "@quick" }, async ({ page }) => {
   const errors = errorsOf(page);
   await openExample(page, "metrics", "two-teams");
-  /* Every 10 px, so that no width where the flag could flip is skipped. */
-  for (let width = 900; width >= 300; width -= 10) {
-    for (const id of ["two-teams", "not-recorded", "business-line", "staff-movement", "staff-cost", "whole-company", "compact-report"]) {
-      const frame = frameOf(page, id);
-      await setWidth(frame, width);
-      const [scroll, client] = await frame.evaluate((el) => [el.scrollWidth, el.clientWidth]);
-      expect(scroll, `${id} at ${width} px`).toBe(client);
+  const ids = ["two-teams", "not-recorded", "business-line", "staff-movement", "staff-cost", "whole-company", "compact-report"];
+  for (const id of ids) await expect(frameOf(page, id)).toBeVisible();
+  /* The sweep runs in the page: a round trip per frame and width outlasts the
+     time limit on a busy machine. Two frames after each width, the component's
+     ResizeObserver has answered. */
+  const wider = await page.evaluate(async (ids) => {
+    const nextFrame = () => new Promise(requestAnimationFrame);
+    const frames = ids.map((id) => [id, document.querySelector<HTMLElement>(`[data-example="${id}"] [class*=frame]`)!] as const);
+    const found: string[] = [];
+    /* Every 10 px, so that no width where the flag could flip is skipped. */
+    for (let width = 900; width >= 300; width -= 10) {
+      for (const [, frame] of frames) frame.style.width = `${width}px`;
+      await nextFrame();
+      await nextFrame();
+      for (const [id, frame] of frames) {
+        if (frame.scrollWidth !== frame.clientWidth) found.push(`${id} at ${width} px: ${frame.scrollWidth}`);
+      }
     }
-  }
+    return found;
+  }, ids);
+  expect(wider).toEqual([]);
   expect(errors).toEqual([]);
 });
