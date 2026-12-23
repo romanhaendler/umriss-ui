@@ -373,11 +373,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const dateRoom = DATE_ROOM * fontScale;
   const dateRoomMedium = DATE_ROOM_MEDIUM * fontScale;
   const dateRoomLong = DATE_ROOM_LONG * fontScale;
-  const dayLabel = (start: number, width: number): string => {
+  const dayLabel = (start: number, width: number, room = dateRoom): string => {
     const date = new Date(start);
     if (width >= dateRoomLong) return formats.dateLong(date);
     if (width >= dateRoomMedium) return formats.date(date);
-    if (width >= Math.floor(dateRoom * SHORT_DAY)) return formats.dateShort(date);
+    if (width >= room) return formats.dateShort(date);
     return "";
   };
 
@@ -556,7 +556,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
                   {/* A run's dates all in the short form: a long one where a run
                       happens to be wider read as a different kind of mark. */}
-                  {labelled ? dayLabel(day.start, daysPerDate === 1 ? visible : Math.min(visible, dateRoom)) : ""}
+                  {labelled ? dayLabel(day.start, daysPerDate === 1 ? visible : Math.min(visible, dateRoom), day.named ? Math.floor(dateRoom * SHORT_DAY) : dateRoom) : ""}
                 </span>
               </span>
             );
