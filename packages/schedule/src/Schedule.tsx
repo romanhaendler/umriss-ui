@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timedTicks, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -385,9 +385,6 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      and the same run in both bands: two runs of different length named
      different days above and below the plot. */
   const { daysPerDate, months, monthRun } = snapshot;
-  const daysPerTick = snapshot.step >= DAY ? daysPerDate : 1;
-  /* Below a day every tick is named, and only there can two stand too close. */
-  const timed = snapshot.step < DAY ? timedTicks(snapshot.ticks, DATE_ROOM * snapshot.fontScale) : null;
   const labelMargin = LABEL_MARGIN * snapshot.fontScale;
   const roomPerMonth = monthRoom(monthRun) * fontScale;
   /* The first month label in view names its year, whichever month it is. */
@@ -745,10 +742,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
               {/* A label is left out where the band's edge would cut it, inside
                   another date's run and too close to the next time. Its line is
                   a question of its own (`gridLines`). */}
-              {timed?.has(tick.x) !== false &&
+              {tick.named &&
                 tick.x >= labelMargin &&
-                tick.x <= snapshot.width - labelMargin &&
-                (daysPerTick === 1 || opensRun(tick.wallClock, daysPerTick, timeZone, formats.weekStart)) && (
+                tick.x <= snapshot.width - labelMargin && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">
                   {snapshot.step >= DAY ? formats.dateShort(new Date(tick.wallClock)) : timeText(formats, tick.wallClock)}
                 </span>

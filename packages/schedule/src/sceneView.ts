@@ -31,7 +31,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { coarseUnit, fineStep, gridLines, LINE_SPACING, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
+import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, opensRun, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -53,8 +53,9 @@ export interface BandSpan {
 }
 
 export interface Bands {
-  /** `line`: whether a grid line stands at its start. */
-  readonly days: readonly (BandSpan & { readonly line: boolean })[];
+  /** `named`: whether its date is written; `line`: whether a grid line stands
+      at its start. */
+  readonly days: readonly (BandSpan & { readonly named: boolean; readonly line: boolean })[];
   /** Every how many days a date is written. */
   readonly daysPerDate: number;
   /** The runs of months in view; empty while the bands show days. */
@@ -62,7 +63,7 @@ export interface Bands {
   /** How many months a run holds, 0 while the bands show days. */
   readonly monthRun: number;
   /** The ticks of the fine band, and the step they stand on. */
-  readonly ticks: readonly { readonly wallClock: number; readonly x: number; readonly line: boolean }[];
+  readonly ticks: readonly { readonly wallClock: number; readonly x: number; readonly named: boolean; readonly line: boolean }[];
   readonly step: number;
   /** The x of the calendar's seams that have a grid line. */
   readonly seams: readonly number[];
@@ -248,19 +249,20 @@ export class SceneView {
         return { start: span.start, x, width: Math.round(scale.toPx(span.to)) - x };
       });
     if ("months" in unit) return { ...none, months: place(unit.months), monthRun: unit.monthRun };
-    const days = place(unit.days);
-    const ticks = fineTicks(this.domain, step, calendar, this.options.timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
+    const { timeZone, weekStart } = this.options;
+    const opens = (at: number) => opensRun(at, unit.daysPerDate, timeZone, weekStart);
+    const days = place(unit.days).map((day) => ({ ...day, named: opens(day.start) }));
+    const found = fineTicks(this.domain, step, calendar, timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
+    /* Below a day a tick is named where it has room for its time. */
+    const timed = step < DAY ? timedTicks(found, DATE_ROOM * this.fontScale) : null;
+    const ticks = found.map((tick) => ({ ...tick, named: timed?.has(tick.x) ?? opens(tick.wallClock) }));
     const seams = removedIntervals(calendar)
       .map((seam) => Math.round(scale.toPx(seam.workingTime)))
       .filter((x) => x >= 0 && x <= this.width);
     const lines = gridLines(days, ticks, {
       seams,
       dayWidth: unit.dayWidth,
-      daysPerDate: unit.daysPerDate,
-      daysPerTick: step >= DAY ? unit.daysPerDate : 1,
       spacing: LINE_SPACING * this.fontScale,
-      timeZone: this.options.timeZone,
-      weekStart: this.options.weekStart,
     });
     return {
       ...none,

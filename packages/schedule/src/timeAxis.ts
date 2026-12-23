@@ -239,30 +239,24 @@ export function opensRun(start: number, run: number, timeZone?: string, weekStar
   return (((day - 3 - weekStart) % run) + run) % run === 0;
 }
 
-/** The x of every day boundary, tick and calendar seam that has a grid line, in the plot and
-    in both bands alike. Where a date is named there is always one. The others
-    have one while a day is `spacing` wide, and only that far from the line
-    before them and from the next named one. */
+/** The x of every day boundary, tick and calendar seam that has a grid line, in
+    the plot and in both bands alike. Where a date or a time is written
+    (`named`) there is always one. The others have one while a day is `spacing`
+    wide, and only that far from the line before them and from the next named
+    one. */
 export function gridLines(
-  days: readonly { readonly start: number; readonly x: number }[],
-  ticks: readonly { readonly wallClock: number; readonly x: number }[],
-  { dayWidth, daysPerDate, daysPerTick, seams = [], spacing = LINE_SPACING, timeZone, weekStart }: {
+  days: readonly { readonly x: number; readonly named: boolean }[],
+  ticks: readonly { readonly x: number; readonly named: boolean }[],
+  { dayWidth, seams = [], spacing = LINE_SPACING }: {
     readonly dayWidth: number;
-    readonly daysPerDate: number;
-    readonly daysPerTick: number;
     /** Where the calendar took time out: named by nothing of their own. */
     readonly seams?: readonly number[];
     readonly spacing?: number;
-    readonly timeZone?: string | undefined;
-    readonly weekStart?: number | undefined;
   },
 ): ReadonlySet<number> {
   const named = new Map<number, boolean>();
   const add = (x: number, is: boolean) => named.set(x, is || (named.get(x) ?? false));
-  /* The first day in view may carry the date of a run that began before it; it
-     begins off the plot, where its line says nothing, and is not counted. */
-  for (const day of days) add(day.x, opensRun(day.start, daysPerDate, timeZone, weekStart));
-  for (const tick of ticks) add(tick.x, opensRun(tick.wallClock, daysPerTick, timeZone, weekStart));
+  for (const mark of [...days, ...ticks]) add(mark.x, mark.named);
   for (const x of seams) add(x, false);
   const xs = [...named.keys()].sort((a, b) => a - b);
   const lines = new Set(xs.filter((x) => named.get(x)));

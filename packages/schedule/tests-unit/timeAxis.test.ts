@@ -305,7 +305,12 @@ function linesOf(domain: [number, number], width: number, calendar: CalendarInpu
   const step = fineStep((domain[1] - domain[0]) / width, TICK_SPACING);
   const marked = unit.days.map((d) => ({ start: d.start, x: x(d.from) }));
   const ticks = fineTicks(domain, step, calendar).map((t) => ({ wallClock: t.wallClock, x: x(t.workingTime) }));
-  const lines = gridLines(marked, ticks, { dayWidth: unit.dayWidth, daysPerDate: unit.daysPerDate, daysPerTick: step >= DAY ? unit.daysPerDate : 1, weekStart });
+  const opens = (at: number, run: number) => opensRun(at, run, undefined, weekStart);
+  const lines = gridLines(
+    marked.map((d) => ({ x: d.x, named: opens(d.start, unit.daysPerDate) })),
+    ticks.map((tick) => ({ x: tick.x, named: step < DAY || opens(tick.wallClock, unit.daysPerDate) })),
+    { dayWidth: unit.dayWidth },
+  );
   return { unit, days: marked, ticks, xs: [...lines].filter((at) => at >= 0 && at <= width).sort((a, b) => a - b) };
 }
 
@@ -390,9 +395,35 @@ describe("gridLines", () => {
   });
 
   it("leaves no unnamed line beside a short working day", () => {
-    const marked = [0, 40, 80, 84].map((x, i) => ({ start: t("2026-03-16T00:00:00+01:00") + i * DAY, x }));
-    expect([...gridLines(marked, [], { dayWidth: 40, daysPerDate: 1, daysPerTick: 1 })]).toEqual([0, 40, 80, 84]);
-    expect([...gridLines(marked, [], { dayWidth: 40, daysPerDate: 7, daysPerTick: 7 })].sort((a, b) => a - b)).toEqual([0, 40, 80]);
+    const marked = (named: boolean[]) => [0, 40, 80, 84].map((x, i) => ({ x, named: named[i]! }));
+    expect([...gridLines(marked([true, true, true, true]), [], { dayWidth: 40 })]).toEqual([0, 40, 80, 84]);
+    expect([...gridLines(marked([true, false, true, false]), [], { dayWidth: 40 })].sort((a, b) => a - b)).toEqual([0, 40, 80]);
+  });
+
+  it.each(["16:00", "16:10", "16:15", "17:00"])("keeps lines apart, written ones aside, from years to an hour of 08:00 to %s", (end) => {
+    const [hours, minutes] = end.split(":").map(Number);
+    const calendar = Array.from({ length: 1500 }, (_, i) => new Date(2024, 0, 1 + i))
+      .filter((day) => day.getDay() !== 0 && day.getDay() !== 6)
+      .map((day) => ({ from: new Date(day).setHours(8), to: new Date(day).setHours(hours!, minutes!) }));
+    const view = new SceneView(new SceneData(() => {}));
+    view.setOptions({ ...view.options, calendar });
+    view.width = 840;
+    view.showWall([t("2025-01-06T08:00:00+01:00"), t("2027-01-04T08:00:00+01:00")]);
+    const middle = (view.domain[0] + view.domain[1]) / 2;
+    while (view.domain[1] - view.domain[0] > HOUR) {
+      const { days: marked, ticks, seams, step } = view.bands();
+      /* Which times are written, asked of the rule that writes them and not of
+         the flag the lines are drawn by. */
+      const timed = timedTicks(ticks, DATE_ROOM);
+      const lined = new Map<number, boolean>();
+      for (const m of marked) if (m.line) lined.set(m.x, m.named || lined.get(m.x) === true);
+      for (const m of ticks) if (m.line) lined.set(m.x, (step < DAY ? timed.has(m.x) : m.named) || lined.get(m.x) === true);
+      for (const x of seams) lined.set(x, lined.get(x) === true);
+      const xs = [...lined.keys()].filter((x) => x >= 0 && x <= 840).sort((a, b) => a - b);
+      const close = xs.slice(1).filter((x, i) => x - xs[i]! < LINE_SPACING && !(lined.get(x) && lined.get(xs[i]!)));
+      expect(close, `${(view.domain[1] - view.domain[0]) / HOUR} working hours: ${xs.join(" ")}`).toEqual([]);
+      view.domain = zoomDomain(view.domain, middle, 0.97, { min: HOUR, max: 10_000 * DAY });
+    }
   });
 
   it.each([840, 270, 3000])("keeps any two lines apart at every zoom from two years to one hour, on %d px", (width) => {
