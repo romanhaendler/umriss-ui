@@ -5,7 +5,11 @@
    A changed package affects itself and every package whose manifest depends on
    it, directly or not (scope "full"). A demo may also reach another package's
    source by alias; a package reached only so runs what looks at its demo (scope
-   "demo"). Whatever the rule does not know affects everything. */
+   "demo"). Whatever the rule does not know affects everything.
+
+   Tests read documents too, so a document is not without unit tests: the
+   shell's run on every change, and a package's that read documents run for a
+   changed document of that package. */
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readdirSync, readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
@@ -13,7 +17,9 @@ import { fileURLToPath } from "node:url";
 import { PACKAGES } from "./ports.ts";
 
 type Name = (typeof PACKAGES)[number];
-export type Affected = { name: Name; scope: "full" | "demo"; reasons: string[]; tests: string[] };
+export type Affected = { name: Name; scope: "full" | "demo"; reasons: string[] };
+/* One unit test run: the files named, or without any the whole package. */
+export type Unit = { package: Name | "demo"; tests: string[] };
 type Options = { root: string; before?: (path: string) => string | undefined };
 
 const SECTIONS = ["dependencies", "devDependencies", "peerDependencies"] as const;
@@ -45,12 +51,24 @@ const unreleased = (text: string) => {
 
 const isDocument = (path: string) => /^(docs|\.scratch)\/|^[^/]+\.md$|^LICENSE$|^packages\/[a-z]+\/(docs\/|[^/]+\.md$|LICENSE$)/.test(path) && !path.startsWith("packages/demo/");
 
-export function affected(paths: string[], { root, before }: Options): { packages: Affected[]; code: boolean; build: boolean } {
+/* The package's unit test files whose source says something `wanted` accepts. */
+const unitTests = (name: Name, root: string, wanted: (source: string, file: string) => boolean) => {
+  const dir = `packages/${name}/tests-unit`;
+  return readdirSync(join(root, dir))
+    .filter((f) => /\.test\.tsx?$/.test(f) && wanted(readFileSync(join(root, dir, f), "utf8"), f))
+    .map((f) => `tests-unit/${f}`);
+};
+/* An import or a file read that names a Markdown file. */
+const READS_A_DOCUMENT = /(?:\bfrom |\b(?:import|URL|join|readFileSync|glob)\()[^;\n]*\.md\b/;
+
+export function affected(paths: string[], { root, before }: Options): { packages: Affected[]; unit: Unit[]; code: boolean; build: boolean } {
   const reasons = new Map<Name, string[]>();
   const full = (name: Name, why: string) => reasons.set(name, [...(reasons.get(name) ?? []), why]);
+  const documented = new Set<string>();
   let build = false;
   for (const path of paths) {
     const [, pkg, rest] = /^packages\/([a-z]+)\/(.+)$/.exec(path) ?? [];
+    if (pkg && isDocument(path)) documented.add(pkg);
     if (rest === "CHANGELOG.md" && pkg && isPackage(pkg)) {
       build = true; // check:dist reads it
       continue;
@@ -80,20 +98,29 @@ export function affected(paths: string[], { root, before }: Options): { packages
     }
   }
 
+  const unit: Unit[] = [];
   const packages = PACKAGES.flatMap((name): Affected[] => {
     const why = reasons.get(name);
-    if (why) return [{ name, scope: "full", reasons: why, tests: [] }];
+    if (why) {
+      unit.push({ package: name, tests: [] });
+      return [{ name, scope: "full", reasons: why }];
+    }
     const reached = aliasesOf(name, root).filter((a) => reasons.has(a));
-    if (reached.length === 0) return [];
-    const dir = `packages/${name}/tests-unit`;
-    /* The smoke test, and whatever reads a reached package's files directly. */
-    const tests = readdirSync(join(root, dir))
-      .filter((f) => /\.test\.tsx?$/.test(f))
-      .filter((f) => f.startsWith("demo-smoke") || reached.some((r) => readFileSync(join(root, dir, f), "utf8").includes(`../../${r}/`)))
-      .map((f) => `tests-unit/${f}`);
-    return [{ name, scope: "demo", reasons: [`its demo reaches ${reached.join(", ")}`], tests }];
+    /* The smoke test and whatever reads a reached package's files directly; for
+       a changed document, whatever reads documents. */
+    const tests = unitTests(
+      name,
+      root,
+      (source, file) =>
+        (reached.length > 0 && (file.startsWith("demo-smoke") || reached.some((r) => source.includes(`../../${r}/`)))) ||
+        (documented.has(name) && READS_A_DOCUMENT.test(source)),
+    );
+    if (tests.length > 0) unit.push({ package: name, tests });
+    return reached.length === 0 ? [] : [{ name, scope: "demo", reasons: [`its demo reaches ${reached.join(", ")}`] }];
   });
-  return { packages, code: reasons.size > 0, build };
+  /* The shell's tests read every package's files and the documents. */
+  unit.push({ package: "demo", tests: [] });
+  return { packages, unit, code: reasons.size > 0, build };
 }
 
 /* The working tree against the merge base of `base` and HEAD, uncommitted and
@@ -119,7 +146,7 @@ export function affectedSince(base: string | undefined, root: string) {
 }
 
 export function describe({ packages, code, build }: ReturnType<typeof affected>): string {
-  if (!code) return build ? "affected: no package; the site's gates and the built packages" : "affected: no package; the site's gates";
+  if (!code) return `affected: no package; the site's gates${build ? ", the built packages" : ""} and the unit tests that read documents`;
   return ["affected:", ...packages.map((p) => `  ${p.name}${p.scope === "demo" ? " (demo only)" : ""} - ${p.reasons.join("; ")}`)].join("\n");
 }
 
@@ -129,14 +156,11 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const found = affectedSince(args.includes("--github") ? base : (base ?? "origin/main"), join(fileURLToPath(import.meta.url), "../.."));
   console.log(describe(found));
   if (args.includes("--github")) {
-    const { packages, code, build } = found;
-    const unit = packages.map((p) => ({ package: p.name as string, tests: p.tests.join(" ") }));
-    /* The shell's tests read every package's files, so any code change runs them. */
-    if (code) unit.push({ package: "demo", tests: "" });
+    const { packages, unit, code, build } = found;
     const outputs = {
       full: packages.filter((p) => p.scope === "full").map((p) => p.name).join(" "),
       demo: packages.filter((p) => p.scope === "demo").map((p) => p.name).join(" "),
-      unit: JSON.stringify(unit),
+      unit: JSON.stringify(unit.map((u) => ({ package: u.package, tests: u.tests.join(" ") }))),
       layout: JSON.stringify(packages.map((p) => p.name)),
       code: String(code),
       build: String(build),

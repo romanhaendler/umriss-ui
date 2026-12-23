@@ -69,9 +69,16 @@ export interface SubtaskBox {
   readonly outerTo: number;
 }
 
+/** A wall-clock instant on the axis. A calendar has no place for an infinite
+    one, a blocked time's open end: it stands at the calendar's own end. */
+export function axisTime(instant: number, calendar: Viewport["calendar"]): number {
+  const at = toWorkingTimeClamped(instant, calendar);
+  return Number.isNaN(at) ? toWorkingTimeClamped(Math.sign(instant) * Number.MAX_VALUE, calendar) : at;
+}
+
 /** The pixel of a wall-clock instant. */
 export function xOf(view: Viewport, instant: number): number {
-  return Math.round(view.scale.toPx(toWorkingTimeClamped(instant, view.calendar)));
+  return Math.round(view.scale.toPx(axisTime(instant, view.calendar)));
 }
 
 /** Where a lane is drawn on the plot, scroll included - its own row, or its

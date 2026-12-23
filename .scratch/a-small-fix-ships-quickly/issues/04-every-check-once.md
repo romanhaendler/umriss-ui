@@ -23,3 +23,8 @@ Not proved here, each needs a push; for the maintainer, with what was seen writt
 - A version waiting for approval does not hold up the checks of a later push.
 
 The broken picture that keeps a pull request red waits for the pictures job.
+
+The number of unit tests, on one tree, on 2026-12-23: what the old workflow ran (`pnpm test:unit`) and what the
+`unit` jobs run when everything is affected (`test:unit` of each of the eight packages) are the same 7,077 tests in
+596 files: core 2,819, charts 1,175, table 1,475, schedule 611, calculation 212, dashboard 140, alarms 222, the
+demo shell 423. A change that affects less runs less, on purpose.

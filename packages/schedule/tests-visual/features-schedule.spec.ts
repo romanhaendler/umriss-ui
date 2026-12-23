@@ -6,7 +6,7 @@
 import { nextFrame, wheelBy } from "@umriss-ui/demo/checks/navigation";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { overlayOffenders } from "@umriss-ui/demo/checks/overlays";
-import { openExample } from "./navigation";
+import { drawn, openExample } from "./navigation";
 import { colour, distanceFrom, painted, paintedShare, rgba } from "./pixels";
 import { DAY_OF_PLAN, LANE_HEIGHT, at, plotOf } from "./plot";
 import type { Plot } from "./plot";
@@ -1145,4 +1145,44 @@ test("a schedule with a numeric height keeps it", { tag: "@quick" }, async ({ pa
   await openExample(page, "schedule", "no-work-yet");
   const example = page.locator('[data-example="no-work-yet"]');
   expect((await example.getByRole("figure").boundingBox())!.height).toBeCloseTo(170, 2);
+});
+
+test("the active blocked time is outlined inside its lane, and the hatch stays", async ({ page }) => {
+  await openExample(page, "blocked-time", "leave");
+  const example = page.locator('[data-example="leave"]');
+  /* The build server's maintenance, 17 March 18:00 to 18 March 12:00. */
+  const plot = await plotOf(page, example, [new Date(2026, 2, 16, 6).getTime(), new Date(2026, 2, 21).getTime()]);
+  const row = plot.row("build");
+  const edge = { x: plot.x(18) - plot.box.x + 2, y: row.top + row.height / 2 - 1, width: 2, height: 2 };
+  const before = await painted(example, "overlay", edge);
+  await page.mouse.move(plot.x(27), plot.y("build"));
+  expect(before).toBe(0);
+  await expect.poll(() => painted(example, "overlay", edge)).toBeGreaterThan(0);
+  expect(await painted(example, "overlay", { ...edge, x: plot.x(27) - plot.box.x })).toBe(0);
+});
+
+test("the corner names the year where the dates are short, not beside full dates or months", async ({ page }) => {
+  await openExample(page, "time-axis", "two-years");
+  const example = page.locator('[data-example="two-years"]');
+  const corner = example.locator("[data-schedule-year]");
+  const days = example.locator("[data-schedule-days]");
+  /* Months: the first one in view carries its year. */
+  await expect(days).toContainText("2025");
+  await expect(corner).toHaveCount(0);
+
+  await example.locator("[data-schedule-plot]").focus();
+  const zoomUntil = async (reached: () => Promise<boolean>) => {
+    for (let i = 0; i < 40 && !(await reached()); i++) {
+      await page.keyboard.press("+");
+      await drawn(page);
+    }
+    expect(await reached()).toBe(true);
+  };
+  /* Days too narrow for a full date: the band says no year, the corner does. */
+  await zoomUntil(async () => /\d\d\/\d\d/.test(await days.innerText()) && (await corner.count()) === 1);
+  await expect(corner).toHaveText(/^202[56](–202[56])?$/);
+  await expect(days).not.toContainText("202");
+  /* Full dates. */
+  await zoomUntil(async () => (await corner.count()) === 0);
+  await expect(days).toContainText(/202[56]/);
 });

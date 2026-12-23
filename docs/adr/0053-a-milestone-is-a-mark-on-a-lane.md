@@ -1,6 +1,6 @@
 # A milestone is a mark on a lane, not a piece of work
 
-Status: accepted
+Status: accepted, amended on 2026-12-23 (the selected subtask's edges are tried before a milestone)
 Date:   2026-10
 
 A plan has points in time that have no duration: a handover, a release, a

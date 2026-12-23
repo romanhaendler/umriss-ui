@@ -30,6 +30,11 @@ export function useSpanText(): (from: number, to: number, date?: (date: Date) =>
   const formats = useFormats();
   const wording = useWording();
   return (from, to, date = formats.date) => {
+    /* A blocked time without an end - or a start - says so. */
+    if (!Number.isFinite(from) || !Number.isFinite(to)) {
+      const one = (at: number) => (Number.isFinite(at) ? `${date(new Date(at))} ${timeText(formats, at)}` : wording.scheduleOpenEnd);
+      return wording.scheduleGhostTimes(one(from), one(to));
+    }
     const [a, b] = [new Date(from), new Date(to)];
     if (formats.date(a) === formats.date(b)) return `${date(a)} ${wording.scheduleGhostTimes(timeText(formats, from), timeText(formats, to))}`;
     return wording.scheduleGhostTimes(`${date(a)} ${timeText(formats, from)}`, `${date(b)} ${timeText(formats, to)}`);
@@ -52,6 +57,17 @@ export function useStateText(): (subtask: Subtask) => string[] {
       ...(share === undefined || !Number.isFinite(share) ? [] : [wording.scheduleProgress(formats.number(Math.round(100 * Math.max(0, Math.min(1, share))), 0))]),
     ];
   };
+}
+
+/** A subtask's findings in words: the table's Findings column and the readout. */
+export function useFindingsText(): (target: Extract<ScheduleTooltipTarget, { kind: "subtask" }>) => string[] {
+  const wording = useWording();
+  const duration = useDuration();
+  return (target) => [
+    ...target.overlapping.map((other) => wording.scheduleOverlapWith(other.name ?? other.id)),
+    ...target.violatedDependencies.map((violated) => wording.scheduleViolatedBy(duration(violated.shortBy))),
+    ...target.blocked.map((blocked) => wording.scheduleInBlockedTime(blocked.label)),
+  ];
 }
 
 /** The dependency's lag, or nothing where it has none: "0 min" would read as a
@@ -78,6 +94,7 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
   const duration = useDuration();
   const spanText = useSpanText();
   const stateText = useStateText();
+  const findingsText = useFindingsText();
   if (target.kind === "subtask") {
     const { subtask, task } = target;
     const parts = [
@@ -85,9 +102,7 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
       subtask.name ?? subtask.id,
       spanText(subtask.from, subtask.to, date),
       ...stateText(subtask),
-      ...target.overlapping.map((other) => wording.scheduleOverlapWith(other.name ?? other.id)),
-      ...target.violatedDependencies.map((violated) => wording.scheduleViolatedBy(duration(violated.shortBy))),
-      ...target.blocked.map((blocked) => wording.scheduleInBlockedTime(blocked.label)),
+      ...findingsText(target),
       ...(lead === undefined ? [] : [`${lead.side === "leadIn" ? wording.scheduleLeadIn : wording.scheduleLeadOut} ${duration(lead.length)}`]),
     ];
     return (

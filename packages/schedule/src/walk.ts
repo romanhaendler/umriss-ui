@@ -92,7 +92,8 @@ export function stepSubtask<T extends Walked>(
       const other = rows[move === "up" ? r - 1 : r + 1];
       if (other === undefined) return at;
       /* Nearest to the middle of the main time; of two as near, the earlier. */
-      const middle = (at.from + at.to) / 2;
+      /* Without an end, or a start, the other one stands for it. */
+      const middle = !Number.isFinite(at.to) ? at.from : !Number.isFinite(at.from) ? at.to : (at.from + at.to) / 2;
       return other.reduce((best, s) => (distance(s, middle) < distance(best, middle) ? s : best));
     }
   }
