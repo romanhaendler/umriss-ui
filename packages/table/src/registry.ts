@@ -380,11 +380,27 @@ export class Registry {
     this.focusBeforeFold = element && group !== undefined ? { element, group, table: element.closest("table") } : null;
   }
 
-  /** The focus noted before the last fold - once. */
+  /** The focus noted before the last fold, once it is gone - a server's rows leave with its answer, a while after. */
   takeFocusBeforeFold() {
     const noted = this.focusBeforeFold;
+    if (this.server && noted?.element.isConnected) return null;
     this.focusBeforeFold = null;
     return noted;
+  }
+
+  /** The control that has the focus, and the toolbar or the table it stands in (keptFocus.ts). */
+  private heldFocus: { element: Element; home: Element } | null = null;
+
+  holdFocus(held: { element: Element; home: Element } | null) {
+    this.heldFocus = held;
+  }
+
+  /** Where the control stood, once it has left the document. */
+  takeLostFocus(): Element | null {
+    const held = this.heldFocus;
+    if (!held || held.element.isConnected) return null;
+    this.heldFocus = null;
+    return held.home;
   }
 
   /** Whether the user can group the table (`<Table groupable>`). */

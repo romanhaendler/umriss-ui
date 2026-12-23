@@ -274,7 +274,9 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse }: Editi
     grid.focus.want("editor");
     return;
   }
-  grid.focus.want(null);
+  /* A field hands itself the focus as its calendar closes - behind the edit the day has just ended, whose
+     wish for the cell stands. */
+  if (!editing || editing.row || editing.line !== place.line || editing.column !== column) grid.focus.want(null);
   grid.focus.hold(place.cell);
   /* From the state as the key just left it: a key moves the Active cell
      and focuses it in one event, and the focus must not undo the goal. */

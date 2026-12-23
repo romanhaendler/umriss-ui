@@ -613,21 +613,20 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
     setSpoken(rangeText);
   }, [current?.page]); // eslint-disable-line react-hooks/exhaustive-deps -- spoken once per page step; `rangeText` is that render's
 
-  /* A step that lands on an edge disables itself, and focus would fall to the
-     body: it moves to the nearest step still enabled. */
+  /* A step that lands on an edge, or an edge that comes to it with fewer rows,
+     disables the button with the focus, and it would fall to the body: it moves
+     to the nearest step still enabled, on a single page to the page size. */
   const steps = useRef<HTMLSpanElement>(null);
-  const pressed = useRef<number | null>(null);
   useLayoutEffect(() => {
-    const at = pressed.current;
-    pressed.current = null;
     const buttons = Array.from(steps.current?.querySelectorAll("button") ?? []);
-    if (at === null || !buttons[at]?.disabled) return;
+    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    if (at < 0 || !buttons[at]!.disabled) return;
     const near = buttons
       .map((button, index) => ({ button, index }))
       .filter(({ button }) => !button.disabled)
       .sort((a, b) => Math.abs(a.index - at) - Math.abs(b.index - at))[0];
-    near?.button.focus();
-  }, [current?.page]);
+    (near?.button ?? steps.current?.parentElement?.querySelector("select"))?.focus();
+  });
   if (!connection || connection.snapshot.virtual || connection.registry.tree) return null;
   const { snapshot } = connection;
   /* "Fit" stands while no size is chosen, in a frame that cuts its page. */
@@ -637,9 +636,8 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
   const sizes = fitting || pageSizes.includes(snapshot.pageSize)
     ? pageSizes
     : [...pageSizes, snapshot.pageSize].sort((a, b) => a - b);
-  const goTo = (page: number, button: number, from: HTMLElement) => {
+  const goTo = (page: number) => {
     if (connection.registry.pageHold) return connection.registry.pageHold();
-    pressed.current = document.activeElement === from ? button : null;
     stepped.current = true;
     setSpoken((words) => words ?? "");
     snapshot.setPage(page);
@@ -673,20 +671,20 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
         {/* The four steps and the page wrap as one: a step alone on a line
             of its own, split from its pair, read as a control of its own. */}
         <span className={styles.pageSteps} ref={steps}>
-          <IconButton size="sm" disabled={atFirst} aria-label={wording.firstPage} onClick={(event) => goTo(1, 0, event.currentTarget)}>
+          <IconButton size="sm" disabled={atFirst} aria-label={wording.firstPage} onClick={() => goTo(1)}>
             <EndGlyph className={styles.turned} />
           </IconButton>
-          <IconButton size="sm" disabled={atFirst} aria-label={wording.previousPage} onClick={(event) => goTo(snapshot.page - 1, 1, event.currentTarget)}>
+          <IconButton size="sm" disabled={atFirst} aria-label={wording.previousPage} onClick={() => goTo(snapshot.page - 1)}>
             <AngleGlyph className={styles.turned} />
           </IconButton>
           <span className={styles.paginationStatus}>{connection.registry.skeleton ? "" : wording.pageOfPages(snapshot.page, snapshot.pageCount, {
               page: formats.count(snapshot.page),
               total: formats.count(snapshot.pageCount),
             })}</span>
-          <IconButton size="sm" disabled={atLast} aria-label={wording.nextPage} onClick={(event) => goTo(snapshot.page + 1, 2, event.currentTarget)}>
+          <IconButton size="sm" disabled={atLast} aria-label={wording.nextPage} onClick={() => goTo(snapshot.page + 1)}>
             <AngleGlyph />
           </IconButton>
-          <IconButton size="sm" disabled={atLast} aria-label={wording.lastPage} onClick={(event) => goTo(snapshot.pageCount, 3, event.currentTarget)}>
+          <IconButton size="sm" disabled={atLast} aria-label={wording.lastPage} onClick={() => goTo(snapshot.pageCount)}>
             <EndGlyph />
           </IconButton>
         </span>
