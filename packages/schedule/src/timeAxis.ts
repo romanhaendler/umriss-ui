@@ -74,7 +74,8 @@ const readerZone = (): string => new Intl.DateTimeFormat().resolvedOptions().tim
 
 /** The ticks of the fine band within a domain: on multiples of the step in the
     zone's real time, whatever lies in removed time dropped, each with where it
-    stands on the clock (the label) and where it lies on the axis. */
+    stands on the clock (the label) and where it lies on the axis. A seam of the
+    calendar says the opening: from there time counts again. */
 export function fineTicks(
   domain: readonly [number, number],
   step: number,
@@ -82,9 +83,10 @@ export function fineTicks(
   timeZone?: string,
 ): WorkingTimeTick[] {
   const [from, to] = wallExtentWithin(domain, calendar);
-  return workingTimeTicks(calendar, from, to, step, 0, timeZone ?? readerZone()).filter(
-    (tick) => tick.workingTime >= domain[0] && tick.workingTime <= domain[1],
-  );
+  return workingTimeTicks(calendar, from, to, step, 0, timeZone ?? readerZone())
+    .filter((tick) => tick.workingTime >= domain[0] && tick.workingTime <= domain[1])
+    // Of the close and the next opening on one seam the close came first.
+    .map(({ workingTime }) => ({ workingTime, wallClock: toWallClock(workingTime, calendar) }));
 }
 
 /** One day of the coarse band, in the zone. */
