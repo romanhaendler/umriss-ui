@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cx } from "../../lib/cx";
 import { idPart } from "../../lib/idPart";
@@ -88,52 +88,62 @@ export function TabList({
   const listRef = useRef<HTMLDivElement>(null);
   const [indicator, setIndicator] = useState<{ left: number; width: number } | null>(null);
 
+  /* What the last measurement saw. The list is brought to the chosen tab only
+     when that changes, not on every commit: a person may have scrolled it. */
+  const seen = useRef("");
+
   const measure = useCallback(() => {
     const list = listRef.current;
     if (!list) return;
     const selectedTab = list.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
-    if (!selectedTab) {
-      setIndicator(null);
-      return;
-    }
-    setIndicator({ left: selectedTab.offsetLeft, width: selectedTab.offsetWidth });
-    reveal(list, selectedTab);
+    const geometry = selectedTab
+      ? `${selectedTab.offsetLeft} ${selectedTab.offsetWidth} ${list.clientWidth}`
+      : "";
+    if (geometry === seen.current) return;
+    seen.current = geometry;
+    setIndicator(selectedTab ? { left: selectedTab.offsetLeft, width: selectedTab.offsetWidth } : null);
+    if (selectedTab) reveal(list, selectedTab);
   }, []);
 
+  /* After every commit - value, labels, tabs added - and whenever the list or
+     a tab changes its size without one: a font that arrives, a narrower
+     window, a list first mounted under `display: none`. */
   useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
     measure();
-  }, [measure, tabs.value]);
-
-  useEffect(() => {
-    window.addEventListener("resize", measure);
-    // The font arrives later than the first layout and changes the tabs' widths: measure again.
-    let cancelled = false;
-    void document.fonts?.ready.then(() => {
-      if (!cancelled) measure();
-    });
-    return () => {
-      cancelled = true;
-      window.removeEventListener("resize", measure);
-    };
-  }, [measure]);
+    const tabElements = Array.from(list.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    /* A value that names no enabled tab would leave the list without a tab
+       stop: the first one takes it. Without any value every tab is one. */
+    if (tabs.value !== "") {
+      const enabled = tabElements.filter((tab) => !tab.disabled);
+      const stop = enabled.find((tab) => tab.getAttribute("aria-selected") === "true") ?? enabled[0];
+      for (const tab of tabElements) tab.tabIndex = tab === stop ? 0 : -1;
+    }
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    for (const element of [list, ...tabElements]) observer.observe(element);
+    return () => observer.disconnect();
+  });
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    const tabs = Array.from(
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    const enabledTabs = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'),
     );
-    if (tabs.length === 0) return;
-    const index = tabs.findIndex((tab) => tab === document.activeElement);
+    if (enabledTabs.length === 0) return;
+    const index = enabledTabs.findIndex((tab) => tab === document.activeElement);
     event.preventDefault();
 
     let next = index;
-    if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
-    if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+    if (event.key === "ArrowRight") next = (index + 1) % enabledTabs.length;
+    if (event.key === "ArrowLeft") next = (index - 1 + enabledTabs.length) % enabledTabs.length;
     if (event.key === "Home") next = 0;
-    if (event.key === "End") next = tabs.length - 1;
-    const target = tabs[next];
+    if (event.key === "End") next = enabledTabs.length - 1;
+    const target = enabledTabs[next];
     if (!target) return;
     target.focus({ preventScroll: true });
     reveal(event.currentTarget, target);
