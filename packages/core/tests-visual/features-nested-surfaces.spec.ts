@@ -51,19 +51,18 @@ test("The typed field, Today and Clear stand in one row at 375 px, with no overf
   const field = panel.getByRole("textbox", { name: "Type a date" });
   const today = panel.getByRole("button", { name: "Today" });
   const clear = panel.getByRole("button", { name: "Clear", exact: true });
+  /* The panel scales in; three boxes read during that are from three sizes of it. */
+  await panel.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
   const [f, t, c] = await Promise.all([field.boundingBox(), today.boundingBox(), clear.boundingBox()]);
   const middle = (box: { y: number; height: number }) => box.y + box.height / 2;
   expect(Math.abs(middle(f!) - middle(t!))).toBeLessThan(4);
   expect(Math.abs(middle(f!) - middle(c!))).toBeLessThan(4);
   expect(f!.width).toBeGreaterThanOrEqual(80);
 
-  const overflow = await page.evaluate(() => {
-    const dialog = document.querySelector<HTMLElement>('[role="dialog"][aria-labelledby]')!;
-    return {
-      panel: dialog.scrollWidth - dialog.clientWidth,
-      page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    };
-  });
+  const overflow = await panel.evaluate((dialog) => ({
+    panel: dialog.scrollWidth - dialog.clientWidth,
+    page: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  }));
   expect(overflow.panel).toBeLessThanOrEqual(0);
   expect(overflow.page).toBeLessThanOrEqual(0);
 });
