@@ -152,6 +152,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
 
   const [optionsFor, setOptionsFor] = useState<string | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
+  /* One per opening of a form: what is typed into the heading's field is one step of it. */
+  const [typing, setTyping] = useState({});
   const added = useRef<string | null>(null);
   useEffect(() => {
     if (!added.current) return;
@@ -191,6 +193,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   };
   const optionsType = optionsFor ? types.get(view.widgets.find((widget) => widget.id === optionsFor)?.type ?? "") : undefined;
   const optionsWidget = view.widgets.find((widget) => widget.id === optionsFor);
+  /* A form goes with the mode and with its widget, however either went. */
+  if (optionsFor && (!editing || !optionsWidget)) setOptionsFor(null);
 
   /* The head of a widget in the editing mode: a tab stop, the grip of a drag, the arrow keys' target. */
   const headOf = (widget: DashboardWidget, title: string, i: number, at: number, locked: boolean): HTMLAttributes<HTMLDivElement> & { ref?: (el: HTMLDivElement | null) => void } =>
@@ -267,6 +271,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
             <MenuItem
               onSelect={() => {
                 anchor.current = triggers.get(widget.id) ?? null;
+                setTyping({});
                 setOptionsFor(widget.id);
               }}
             >
@@ -380,13 +385,14 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           </ul>
         </ModalBody>
       </Drawer>
-      {optionsType?.form && optionsWidget && (
+      {editing && optionsType?.form && optionsWidget && (
         <Popover open anchorRef={anchor} align="end" onOpenChange={() => setOptionsFor(null)} role="dialog" aria-label={wording.dashboardOptions}>
           <div className={styles.options}>
             {optionsType.form({
               options: optionsWidget.options,
               change: (options) => {
-                editor.step(setOptions(optionsWidget.id, options));
+                /* An application's own form keeps what `change` promises: one step a call. */
+                editor.step(setOptions(optionsWidget.id, options), optionsType === builtin ? typing : undefined);
                 announce(wording.dashboardOptionsChanged(titleOf(optionsType, options)));
               },
             })}

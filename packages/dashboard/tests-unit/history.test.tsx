@@ -193,3 +193,55 @@ describe("the focus at the end of the history", () => {
     expect(document.activeElement).toBe(button("Undo"));
   });
 });
+
+describe("the heading's form", () => {
+  const HEADED: DashboardView = { widgets: [{ id: "h", type: "heading", size: "full", options: { text: "Today" } }] };
+  const open = () => {
+    press("Edit");
+    menuOf("Today");
+    item("Options");
+    return screen.getByRole("textbox") as HTMLInputElement;
+  };
+  const type = (field: HTMLInputElement, ...values: string[]) => values.forEach((value) => fireEvent.change(field, { target: { value } }));
+  const title = () => screen.getByRole("heading", { level: 2 }).textContent;
+
+  it("makes one step of the typing, taken back by one Undo", () => {
+    render(<Harness initialView={HEADED} />);
+    type(open(), "Todays", "Todays o", "Todays or");
+    act(() => hand.undo());
+    expect(title()).toBe("Today");
+    expect(button("Undo").disabled).toBe(true);
+    act(() => hand.redo());
+    expect(title()).toBe("Todays or");
+  });
+
+  it("starts a step of its own after an Undo and after the form was closed", () => {
+    render(<Harness initialView={HEADED} />);
+    const field = open();
+    type(field, "One");
+    act(() => hand.undo());
+    type(field, "Two");
+    fireEvent.keyDown(field, { key: "Escape" });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    menuOf("Two");
+    item("Options");
+    type(screen.getByRole("textbox") as HTMLInputElement, "Three");
+    act(() => hand.undo());
+    expect(title()).toBe("Two");
+  });
+
+  it("leaves no step where the typing ends on the old title", () => {
+    render(<Harness initialView={HEADED} />);
+    type(open(), "Todays", "Today");
+    expect(button("Undo").disabled).toBe(true);
+  });
+
+  it("goes with the mode, and does not come back with the next", () => {
+    render(<Harness initialView={HEADED} />);
+    open();
+    act(() => hand.done());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    press("Edit");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+});
