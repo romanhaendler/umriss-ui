@@ -7,7 +7,7 @@
    measure.test.ts; here it is only about their still being called. */
 
 import { describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { Textarea } from "../src/components/Textarea";
 
 describe("Textarea with an onInput of its own", () => {
@@ -26,5 +26,25 @@ describe("Textarea with an onInput of its own", () => {
     field.style.height = "123px";
     fireEvent.input(field, { target: { value: "abc\ndef" } });
     expect(field.style.height).not.toBe("123px");
+  });
+});
+
+describe("Textarea, autoGrow", () => {
+  it("measures again after a reset of its form", () => {
+    vi.useFakeTimers();
+    render(
+      <form>
+        <Textarea aria-label="Notiz" autoGrow />
+      </form>,
+    );
+    const field = screen.getByRole("textbox", { name: "Notiz" }) as HTMLTextAreaElement;
+    fireEvent.input(field, { target: { value: "abc\ndef" } });
+    field.style.height = "123px";
+    act(() => {
+      field.form!.reset();
+      vi.runAllTimers();
+    });
+    expect(field.style.height).not.toBe("123px");
+    vi.useRealTimers();
   });
 });
