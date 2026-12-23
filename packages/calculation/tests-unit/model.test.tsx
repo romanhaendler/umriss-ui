@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 import { Chain, Difference, Given, Interim, Minus, Plus, Product, Quotient, Ref, Sum } from "../src";
 import { evaluate } from "../src/evaluate";
@@ -165,11 +165,14 @@ describe("keys", () => {
     expect(result.value).toBe(9);
   });
 
-  it("refuses two children with one key instead of showing one of them twice", () => {
-    expect(() =>
-      readCalculation(
-        <Sum label="S">{[1, 2].map((value) => <Given key="same" label={`n${value}`} value={value} />)}</Sum>,
-      ),
-    ).toThrow(/share the key/);
+  it("counts two children with one key both, and warns", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const model = readCalculation(
+      <Sum label="S">{[1, 2].map((value) => <Given key="same" label={`n${value}`} value={value} />)}</Sum>,
+    );
+    expect(model.quantities.size).toBe(3);
+    expect(evaluate(model).get(model.result)?.value).toBe(3);
+    expect(warn.mock.calls.flat().join(" ")).toContain("different keys");
+    warn.mockRestore();
   });
 });
