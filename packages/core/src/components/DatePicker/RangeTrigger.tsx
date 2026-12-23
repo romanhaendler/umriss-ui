@@ -122,12 +122,18 @@ export function RangeTrigger({
     .filter(Boolean)
     .join(" ");
   /* A new value is said, in the wording's language: a day picked in a panel that closes
-     at once is otherwise heard nowhere. The first text is not said - nothing was picked. */
+     at once is otherwise heard nowhere. Only after the panel has been open: a text
+     that hydration, a load or the application brings was picked by nobody. */
   const shown = useRef<HTMLSpanElement>(null);
-  const said = useRef<string | null | undefined>(undefined);
+  const said = useRef<string | null>(null);
+  const used = useRef(false);
   useEffect(() => {
     const text = hasValue ? (shown.current?.textContent ?? "") : null;
-    if (said.current !== undefined && text && text !== said.current) announce(wording.pickerPicked(text), triggerRef.current);
+    if (panel.open) used.current = true;
+    if (used.current && text && text !== said.current) {
+      announce(wording.pickerPicked(text), triggerRef.current);
+      if (!panel.open) used.current = false;
+    }
     said.current = text;
   });
   return (

@@ -8,11 +8,15 @@ import { Combobox } from "../src/components/Combobox";
 import { MultiSelect } from "../src/components/MultiSelect";
 import { DateRangePicker, DateTimeRangePicker, DatePicker, DateTimePicker } from "../src/components/DatePicker";
 import { ColorPicker } from "../src/components/ColorPicker";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { ANNOUNCE_REST, resetAnnouncer } from "../src/lib/announce";
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.useRealTimers();
+  resetAnnouncer();
 });
 
 describe("Combobox - typing over a chosen value", () => {
@@ -115,5 +119,23 @@ describe("a field disabled while its panel is open", () => {
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
     rerender(field(false));
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("the pickers' voice", () => {
+  const said = () => [...document.querySelectorAll("[aria-live]")].map((region) => region.textContent).join("");
+
+  it("says nothing when a hydrated page writes its value", async () => {
+    vi.useFakeTimers();
+    const picker = <DatePicker aria-label="Due" value={new Date(2026, 2, 17)} onValueChange={() => {}} />;
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(picker);
+    document.body.append(container);
+    await act(async () => void hydrateRoot(container, picker));
+    await act(async () => vi.advanceTimersByTime(ANNOUNCE_REST * 2));
+    expect(container.textContent).toContain("17/03/2026");
+    expect(said()).not.toContain("17/03/2026 picked");
+    expect(said()).toBe("");
+    container.remove();
   });
 });
