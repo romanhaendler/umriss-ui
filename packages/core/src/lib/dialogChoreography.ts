@@ -25,7 +25,7 @@ import { durationFrom, prefersReducedMotion } from "./motion";
    press ends it: the focus is then the opener's own. */
 let lastPressTarget: Element | null = null;
 if (typeof document !== "undefined") {
-  document.addEventListener("pointerdown", (e) => (lastPressTarget = e.target as Element | null), true);
+  document.addEventListener("pointerdown", (e) => (lastPressTarget = (e.composedPath()[0] ?? e.target) as Element | null), true);
   document.addEventListener("keydown", () => (lastPressTarget = null), true);
 }
 function openerToRestore(dialog: HTMLDialogElement): HTMLElement | null {

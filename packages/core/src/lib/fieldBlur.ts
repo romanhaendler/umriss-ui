@@ -14,8 +14,9 @@ export function fieldBlur(
   ...inside: ReadonlyArray<RefObject<Element | null> | string>
 ): void {
   const next = event.relatedTarget;
-  const root = event.currentTarget.getRootNode() as Document | ShadowRoot;
-  const parts = inside.map((part) => (typeof part === "string" ? root.getElementById(part) : part.current));
+  /* The panel stands in the field's shadow root, or in the page where the portal leads there. */
+  const root = event.currentTarget.getRootNode() as Partial<Document | ShadowRoot>;
+  const parts = inside.map((part) => (typeof part === "string" ? (root.getElementById?.(part) ?? document.getElementById(part)) : part.current));
   if (next instanceof Node && [event.currentTarget, ...parts].some((part) => part?.contains(next))) return;
   (onBlur as ((event: FocusEvent<HTMLElement>) => void) | undefined)?.(event);
 }
