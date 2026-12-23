@@ -84,7 +84,8 @@ export interface Tree<K, S extends TreeKey = string> {
   toggleExpanded: (key: S) => void;
   toggleCheck: (key: S) => void;
   activate: (key: S) => void;
-  move: (direction: TreeDirection) => void;
+  /** Moves the active node, starting at `from` where given. */
+  move: (direction: TreeDirection, from?: S) => void;
   setSearch: (text: string) => void;
   /** Expands the ancestors, brings the row into view and sets the active
       node. Returns the key, or null if it does not exist in the data. */
@@ -106,7 +107,7 @@ export interface Tree<K, S extends TreeKey = string> {
   /** Moves the active node **and** toggles the new one – one gesture, one
       report. Separate from move(), so that plain movement checks nothing; to
       be called instead of move(), not in addition to it. */
-  moveAndCheck: (direction: TreeDirection) => void;
+  moveAndCheck: (direction: TreeDirection, from?: S) => void;
   /** Checks everything checkable – or empties, if everything is on already. */
   toggleAll: () => void;
   /**
@@ -304,9 +305,10 @@ export function useTree<K, S extends TreeKey = string>(
      basis of the check, otherwise the gesture would toggle the node one is
      just leaving. */
   const moveAndCheck = useCallback(
-    (direction: TreeDirection) => {
-      const afterMove = moveModel(flattening, snapshot, direction);
-      if (afterMove.active === null || afterMove.active === snapshot.active) return;
+    (direction: TreeDirection, from?: S) => {
+      const start = from === undefined ? snapshot : { ...snapshot, active: from };
+      const afterMove = moveModel(flattening, start, direction);
+      if (afterMove.active === null || afterMove.active === start.active) return;
       apply(
         setAnchor(
           toggleCheckModel(roots, reader, afterMove, afterMove.active),
@@ -332,7 +334,8 @@ export function useTree<K, S extends TreeKey = string>(
   );
 
   const move = useCallback(
-    (direction: TreeDirection) => apply(moveModel(flattening, snapshot, direction)),
+    (direction: TreeDirection, from?: S) =>
+      apply(moveModel(flattening, from === undefined ? snapshot : { ...snapshot, active: from }, direction)),
     [flattening, snapshot, apply],
   );
 
