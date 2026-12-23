@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { CSSProperties, FocusEvent, KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../lib/cx";
@@ -207,7 +208,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
          It stays in the deck while another toast stands, and goes back where
          it came from otherwise. */
       const region = regionRef.current;
-      const active = (region?.ownerDocument ?? document).activeElement;
+      const active = activeIn(region);
       if (region && active instanceof HTMLElement && region.querySelector(`[data-toast="${id}"]`)?.contains(active) && keyboardFocus(active, region)) {
         if (itemsRef.current.some((entry) => entry.id !== id && !entry.leaving)) region.focus();
         else leaveRegion();
@@ -341,7 +342,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
     heldRef.current = held;
     if (!held) return;
     itemsRef.current.filter((item) => item.leaving).forEach((item) => remove(item.id));
-    if (regionRef.current?.contains(document.activeElement)) leaveRegion();
+    if (regionRef.current?.contains(activeIn(regionRef.current))) leaveRegion();
     setHovered(false);
     letGoOfFocus();
   }, [held, remove, leaveRegion, setHovered, letGoOfFocus]);

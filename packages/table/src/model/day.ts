@@ -12,7 +12,7 @@ export const isDay = (d: Date, timeZone?: string): boolean => {
 /** Whether every date among the values lies at midnight of the zone; other
     values and absent ones do not count. */
 export const allDays = (values: Iterable<unknown>, timeZone?: string): boolean => {
-  for (const v of values) if (v instanceof Date && !isDay(v, timeZone)) return false;
+  for (const v of values) if (v instanceof Date && !Number.isNaN(v.getTime()) && !isDay(v, timeZone)) return false;
   return true;
 };
 

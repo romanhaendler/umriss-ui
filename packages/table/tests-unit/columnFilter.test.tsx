@@ -190,3 +190,23 @@ describe("D6: a condition goes with its column", () => {
     expect(filteredNumbers()).toEqual(["T-1", "T-4"]);
   });
 });
+
+describe("opening a built-in range or text filter", () => {
+  it.each(["range", "text"] as const)("does not collect the values of the column (%s)", (filter) => {
+    const rows = Array.from({ length: 1000 }, (_, i) => ({ id: `${i}`, n: i }));
+    const read = vi.fn((r: (typeof rows)[number]) => r.n);
+    function Many() {
+      const { Table: Frame, Column } = useTable(rows, { rowKey: (r) => r.id });
+      return (
+        <Frame aria-label="Many">
+          <Column id="n" label="N" value={read} filter={filter} />
+          <Pagination />
+        </Frame>
+      );
+    }
+    render(<Many />);
+    read.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: "Filter N" }));
+    expect(read.mock.calls.length).toBeLessThan(200);
+  });
+});

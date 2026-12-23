@@ -6,7 +6,7 @@ import { VisuallyHidden, zoneFields } from "@umriss-ui/core";
 import type { Formats, Wording } from "@umriss-ui/core";
 import { aggregate } from "./model/grouping";
 import type { AggregateColumn } from "./model/grouping";
-import type { ColumnEntry } from "./registry";
+import type { ColumnEntry, HookSnapshot } from "./registry";
 import { asText, columnKind, isAbsent } from "./values";
 import styles from "./Table.module.css";
 
@@ -87,6 +87,7 @@ function summaryOf(entry: ColumnEntry, rows: readonly unknown[], known?: { value
 export function AggregateValue({
   entry,
   rows,
+  hook,
   formats,
   wording,
   signed = false,
@@ -95,6 +96,7 @@ export function AggregateValue({
 }: {
   entry: ColumnEntry;
   rows: readonly unknown[];
+  hook: HookSnapshot;
   formats: Formats;
   wording: Wording;
   /** With the sign and the word for the screen reader - the footer. */
@@ -104,7 +106,7 @@ export function AggregateValue({
   /** A value computed elsewhere (the server) for rows the table does not hold. */
   given?: { value: unknown };
 }) {
-  const { aggregate: spec, aggregateLabel, format, presentation } = entry.spec;
+  const { aggregate: spec, aggregateLabel, presentation } = entry.spec;
   if (!spec) return null;
   const kind = typeof spec === "function" ? "own" : spec;
   /* A range handed in that is not a pair is read as absent. */
@@ -112,6 +114,8 @@ export function AggregateValue({
   const { value, places } = given
     ? { value: handed, places: typeof handed === "number" ? decimalsOf(handed) : 0 }
     : summaryOf(entry, rows, known);
+  /* The column's days stand for a minimum, a maximum and a range too; what an aggregate of one's own made is its own. */
+  const format = kind === "own" ? entry.spec.format : hook.writtenFormat(entry, kind === "range" && Array.isArray(value) ? value : [value]);
   const text = (v: unknown) => asText(v, format, formats, wording);
   let content: ReactNode;
   if (isAbsent(value)) content = <Absent wording={wording} />;

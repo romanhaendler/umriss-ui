@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { DragEvent, InputHTMLAttributes } from "react";
 import { announce } from "../../lib/announce";
 import { cx } from "../../lib/cx";
@@ -98,7 +99,7 @@ export function FileInput(props: FileInputProps) {
     const pending = removed.current;
     if (!pending || files.length >= pending.count) return;
     removed.current = null;
-    const active = (zone.current?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+    const active = activeIn(zone.current);
     if (active && active !== document.body && !zone.current?.contains(active)) return;
     const buttons = zone.current?.querySelectorAll<HTMLButtonElement>("li > button");
     (buttons?.[pending.index] ?? buttons?.[pending.index - 1] ?? input.current)?.focus();

@@ -124,7 +124,12 @@ export function editingActions(input: GridInput) {
       }));
       return false;
     }
-    const changed = Object.keys(drafts).filter((id) => !same(drafts[id], columnById(id)?.read(row)));
+    /* Changed by the person: not what the draft opened with - a value that moved on under an untouched
+       field is not put back - and not what the row says by now. */
+    const changed = Object.keys(drafts).filter((id) => {
+      const read = columnById(id)?.read;
+      return !same(drafts[id], read?.(row)) && !same(drafts[id], read?.(editing.source ?? row));
+    });
     /* The drafts are what the editors hand in, typed apart from their column; the report names them. */
     const reported = drafts as RowAdd["values"];
     if (editing.line === NEW_LINE) onRowAdd?.({ values: reported });

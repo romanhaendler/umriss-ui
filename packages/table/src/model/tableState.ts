@@ -14,7 +14,7 @@ import { useTableSelection } from "./useTableSelection";
 import type { TableSelection } from "./useTableSelection";
 import { filterSort, groupStage, pageStage, tableModel } from "./tableModel";
 import { linesOf, pageStarts, rowsOf } from "./grouping";
-import type { ModelColumn, SortLevel, TableInput, TableProjection } from "./tableModel";
+import type { ModelColumn, SortLevel, TableInput, TableProjection, WholeSort } from "./tableModel";
 import type { SortDirection } from "./tableModel";
 import type { TableView } from "./view";
 import type { RowKey } from "../types";
@@ -211,9 +211,10 @@ export function useTableState<Z, K extends string = string>(
      sort again. Server mode and tree rows are not staged; the model computes
      them whole. */
   const staged = !server && !tree;
+  const [whole] = useState<WholeSort<Z>>(() => ({}));
   const sortedSet = useMemo(
-    () => (staged ? filterSort(rows, columns, { search, preFilter, sort }) : null),
-    [staged, rows, columns, search, preFilter, sort],
+    () => (staged ? filterSort(rows, columns, { search, preFilter, sort }, whole) : null),
+    [staged, rows, columns, search, preFilter, sort, whole],
   );
   const groupLevels = grouping?.levels.length ? grouping : undefined;
   const groups = useMemo(

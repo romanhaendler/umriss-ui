@@ -47,3 +47,17 @@ describe("search by the shown text", () => {
     expect(date.mock.calls.length).toBe(once);
   });
 });
+
+it("finds a text column with `sortValue` by its text, not by the key", () => {
+  const rank: Record<string, number> = { urgent: 2, normal: 1 };
+  const tasks = [
+    { id: "a", priority: "urgent" },
+    { id: "b", priority: "normal" },
+  ];
+  const registry = new Registry();
+  registry.registerColumn("priority", { ...column("priority"), ownSortValue: (p: never) => rank[p] });
+  const columns = registry.modelColumns(tasks, DEFAULT_FORMATS, DEFAULT_WORDING);
+  const by = (search: string) => tableModel(tasks, columns, { search }).filtered.map((r) => r.id);
+  expect(by("urgent")).toEqual(["a"]);
+  expect(by("2")).toEqual([]);
+});

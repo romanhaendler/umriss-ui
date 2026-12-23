@@ -132,13 +132,10 @@ export function TreeCellContent({
   );
 }
 
-/** The tree of a flattening: the lookups its rows and folds ask. */
-export function buildTree(
-  entries: readonly FlatteningEntry<unknown, RowKey>[],
-  hook: HookSnapshot,
-  snapshot: TableSnapshot<unknown, RowKey>,
-  column: ColumnEntry | undefined,
-): TreeSetup {
+/* The lookups of a flattening, kept with it: a scroll step, an arrow key and an editor's keystroke render without another one. */
+const lookupsOf = new WeakMap<readonly FlatteningEntry<unknown, RowKey>[], ReturnType<typeof lookups>>();
+
+function lookups(entries: readonly FlatteningEntry<unknown, RowKey>[]) {
   const byKey = new Map<RowKey, FlatteningEntry<unknown, RowKey>>();
   const parentOf = new Map<RowKey, RowKey | undefined>();
   const beforeRoot = new Set<RowKey>();
@@ -150,6 +147,19 @@ export function buildTree(
     path.push(entry.key);
     if (entries[i + 1]?.level === 0) beforeRoot.add(entry.key);
   });
+  return { byKey, parentOf, beforeRoot };
+}
+
+/** The tree of a flattening: the lookups its rows and folds ask. */
+export function buildTree(
+  entries: readonly FlatteningEntry<unknown, RowKey>[],
+  hook: HookSnapshot,
+  snapshot: TableSnapshot<unknown, RowKey>,
+  column: ColumnEntry | undefined,
+): TreeSetup {
+  let kept = lookupsOf.get(entries);
+  if (!kept) lookupsOf.set(entries, (kept = lookups(entries)));
+  const { byKey, parentOf, beforeRoot } = kept;
   return {
     column,
     entry: (row) => byKey.get(hook.rowKey(row)),

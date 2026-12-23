@@ -1,4 +1,5 @@
 import { fieldBlur } from "../../lib/fieldBlur";
+import { activeIn } from "../../lib/activeIn";
 import { useShapeWarning, areOptions, NONE } from "../../lib/useShapeWarning";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
@@ -302,7 +303,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
 
   const handleListKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (![" ", "Enter", "ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
-    const row = document.activeElement?.closest<HTMLElement>("[data-index]");
+    const row = activeIn(event.currentTarget)?.closest<HTMLElement>("[data-index]");
     const at = enabled.indexOf(Number(row?.dataset.index));
     if (at === -1) return;
     event.preventDefault();

@@ -1,17 +1,17 @@
 /* A plan whose size is set by a button, and the figures of what drawing and
    moving it cost. Everything is measured from outside: React's profiler, the
-   clock and the frame callbacks; the pointer walk, the pan and the wheel zoom
-   are dispatched on the schedule's canvas by the page itself, so a script only
+   clock and the frame callbacks; the pointer walk, the pan, the drag and the wheel
+   zoom are dispatched on the schedule's canvas by the page itself, so a script only
    presses a button and waits for the status to read `done`. Not photographed:
    it measures the moment it runs. */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Button, Text } from "@umriss-ui/core";
+import { Button, Switch, Text } from "@umriss-ui/core";
 import { useSchedule } from "../../../src";
 import type { Dependency, ScheduleInteraction, Subtask, Task } from "../../../src";
 
 export const title = "Measure a plan";
-export const lead = "Pick a plan size and run the scripted pointer walk, pan and wheel zoom: the times and frame counts say what drawing and moving it cost here.";
+export const lead = "Pick a plan size and run the scripted pointer walk, pan, drag and wheel zoom: the times and frame counts say what drawing and moving it cost here.";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -66,6 +66,8 @@ const FIGURES = [
   ["walk-many-frame-ms", "Pointer walk across many bars, ms from event to end of its frame"],
   ["pan-ms", "Pan, ms per event"],
   ["pan-frame-ms", "Pan, ms from event to end of its frame"],
+  ["drag-ms", "Drag of one bar, ms per event"],
+  ["drag-frame-ms", "Drag of one bar, ms from event to end of its frame"],
   ["zoom-ms", "Wheel zoom, ms per event"],
   ["zoom-frame-ms", "Wheel zoom, ms from event to end of its frame"],
 ] as const;
@@ -183,19 +185,25 @@ const STEPS: Record<string, { step: Step; drag: boolean }> = {
     drag: false,
   },
 };
+/* The same hand movement as the pan; with movable bars it takes the probe along. */
+STEPS.drag = STEPS.pan!;
 const RUNS = [
   ["walk-bar", "Walk along one bar"],
   ["walk-many", "Walk across many"],
   ["pan", "Pan"],
+  ["drag", "Drag a bar"],
   ["zoom", "Wheel zoom"],
 ] as const;
 
-function Plot({ data, onInteraction }: { data: Plan; onInteraction: (e: ScheduleInteraction) => void }) {
+const MOVES = ["move", "lane"] as const;
+const ignore = () => undefined;
+
+function Plot({ data, elements, movable, onInteraction }: { data: Plan; elements: boolean; movable: boolean; onInteraction: (e: ScheduleInteraction) => void }) {
   const { Schedule, Lane, Subtasks, Dependencies } = useSchedule({ initialView: { domain: VIEW } });
   return (
-    <Schedule aria-label="Benchmark plan" height={HEIGHT} laneHeight={LANE_HEIGHT} onInteraction={onInteraction}>
+    <Schedule aria-label="Benchmark plan" height={HEIGHT} laneHeight={LANE_HEIGHT} onInteraction={onInteraction} onIntent={movable ? ignore : undefined} intents={movable ? MOVES : undefined}>
         {data.lanes.map((id) => (
-          <Lane key={id} id={id} />
+          <Lane key={id} id={id} label={elements ? <b>{id}</b> : undefined} />
         ))}
         <Dependencies data={data.dependencies} />
         <Subtasks data={data.subtasks} tasks={data.tasks} />
@@ -209,6 +217,9 @@ export default function Benchmark() {
   const [round, setRound] = useState(0);
   const [status, setStatus] = useState<"idle" | "running" | "done">("running");
   const [figures, setFigures] = useState<Figures>({});
+  /* What a plain plan leaves out: lane labels that are elements, new on every render, and bars a press moves. */
+  const [elements, setElements] = useState(false);
+  const [movable, setMovable] = useState(false);
   const data = useMemo(() => plan(SIZES[size]), [size]);
   const host = useRef<HTMLDivElement>(null);
 
@@ -254,12 +265,15 @@ export default function Benchmark() {
             key={name}
             size="sm"
             data-role={`run-${name}`}
-            disabled={busy}
+            /* A press on a movable bar drags it, on any other it pans. */
+            disabled={busy || (name === "drag" ? !movable : name === "pan" && movable)}
             onClick={() => void measure(name, host.current, meter, sinks, STEPS[name]!.step, STEPS[name]!.drag)}
           >
             {label}
           </Button>
         ))}
+        <Switch checked={elements} onChange={(e) => setElements(e.target.checked)} data-role="option-elements" label="Lane labels as elements" />
+        <Switch checked={movable} onChange={(e) => setMovable(e.target.checked)} data-role="option-movable" label="Movable bars" />
       </div>
       <dl style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", margin: 0 }}>
         <div>
@@ -292,6 +306,8 @@ export default function Benchmark() {
         <Plot
           key={`${size}-${round}`}
           data={data}
+          elements={elements}
+          movable={movable}
           onInteraction={remember}
         />
       </div>

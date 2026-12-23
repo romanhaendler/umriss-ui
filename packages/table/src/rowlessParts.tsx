@@ -505,27 +505,40 @@ export function Export<R = string>({ format: given, filename, onExport, label, s
     announce(wording.exportDone);
   };
 
+  const fail = (error: unknown) => setFailure(error instanceof Error && error.message ? error.message : wording.exportFailed);
+  /* A format, or an `onExport`, may throw: more rows than a sheet holds, a value of one's own. */
+  const write = (rows?: readonly unknown[]) => {
+    try {
+      deliver(snapshot.exportAs(format, rows));
+    } catch (error) {
+      fail(error);
+    }
+  };
+
   const exportFile = () => {
     setFailure(null);
     if (!all || !snapshot.request) {
-      deliver(snapshot.exportAs(format));
+      write();
       return;
     }
     if (running.current) return;
     running.current = true;
     setBusy(true);
+    const done = () => {
+      running.current = false;
+      setBusy(false);
+    };
     /* The request of the click goes out and its rows are written, whatever the
        table has moved on to meanwhile. */
-    all(snapshot.request).then(
+    const { request } = snapshot;
+    new Promise<readonly unknown[]>((resolve) => resolve(all(request))).then(
       (rows) => {
-        running.current = false;
-        setBusy(false);
-        deliver(snapshot.exportAs(format, rows));
+        done();
+        write(rows);
       },
       (error: unknown) => {
-        running.current = false;
-        setBusy(false);
-        setFailure(error instanceof Error && error.message ? error.message : wording.exportFailed);
+        done();
+        fail(error);
       },
     );
   };

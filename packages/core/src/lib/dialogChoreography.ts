@@ -9,6 +9,7 @@
    Internal. The library offers Modal and CommandPalette, not the mechanics
    they share - the same decision as for `computePosition`. */
 
+import { activeIn } from "./activeIn";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject, SyntheticEvent } from "react";
 import { FOCUSABLE, firstTabStop } from "./firstTabStop";
@@ -24,11 +25,11 @@ import { durationFrom, prefersReducedMotion } from "./motion";
    press ends it: the focus is then the opener's own. */
 let lastPressTarget: Element | null = null;
 if (typeof document !== "undefined") {
-  document.addEventListener("pointerdown", (e) => (lastPressTarget = e.target as Element | null), true);
+  document.addEventListener("pointerdown", (e) => (lastPressTarget = (e.composedPath()[0] ?? e.target) as Element | null), true);
   document.addEventListener("keydown", () => (lastPressTarget = null), true);
 }
-function openerToRestore(): HTMLElement | null {
-  const active = document.activeElement;
+function openerToRestore(dialog: HTMLDialogElement): HTMLElement | null {
+  const active = activeIn(dialog);
   const press = lastPressTarget?.closest(FOCUSABLE) as HTMLElement | null | undefined;
   const none = !active || active === document.body || active === document.documentElement;
   if (press?.isConnected && (none || (active !== press && active.contains(press)))) return press;
@@ -121,7 +122,7 @@ export function useDialogChoreography(
      button that opened this one took none. */
   const returnFocus = (dialog: HTMLDialogElement) => {
     const target = opener.current;
-    const active = document.activeElement;
+    const active = activeIn(dialog);
     const outer = active instanceof HTMLDialogElement && active !== dialog && active.contains(target);
     if (target?.isConnected && (!active || active === document.body || dialog.contains(active) || outer)) target.focus();
   };
@@ -169,7 +170,7 @@ export function useDialogChoreography(
 
   const openNow = (dialog: HTMLDialogElement) => {
     if (!dialog.open) {
-      opener.current = openerToRestore();
+      opener.current = openerToRestore(dialog);
       dialog.showModal();
     }
     if (!locked.current) {
@@ -241,7 +242,7 @@ export function useDialogChoreography(
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!mounted || !dialog) return;
-    const active = document.activeElement;
+    const active = activeIn(dialog);
     if (active !== dialog && dialog.contains(active)) return;
     (firstTabStop(dialog, "[data-dialog-close]") ?? dialog).focus();
   }, [mounted]);
