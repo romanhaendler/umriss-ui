@@ -2,9 +2,9 @@
 /* A control that takes itself away hands the focus on: never to the body. */
 
 import { afterEach, describe, expect, it } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
-import { DatePicker, Input, MultiSelect, Select, Tag, TagGroup } from "../src";
+import { ConfirmDialog, DatePicker, Input, MultiSelect, Select, Tag, TagGroup } from "../src";
 
 afterEach(cleanup);
 
@@ -81,5 +81,29 @@ describe("the last Tag of a group, removed by its key", () => {
     act(() => void fireEvent.keyDown(tag, { key: "Delete" }));
     await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add filter" }));
+  });
+});
+
+describe("a dialog whose opener its action disabled", () => {
+  it("hands the focus to the tab stop before the opener", async () => {
+    function Ask() {
+      const [open, setOpen] = useState(false);
+      const [done, setDone] = useState(false);
+      return (
+        <>
+          <button type="button">Before</button>
+          <button type="button" disabled={done} onClick={() => setOpen(true)}>
+            Acknowledge
+          </button>
+          <ConfirmDialog open={open} title="Sure?" onClose={() => setOpen(false)} onConfirm={() => (setDone(true), setOpen(false))} confirmLabel="Yes" />
+        </>
+      );
+    }
+    render(<Ask />);
+    const opener = screen.getByRole("button", { name: "Acknowledge" });
+    opener.focus();
+    act(() => void fireEvent.click(opener));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Yes" })));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Before" })));
   });
 });
