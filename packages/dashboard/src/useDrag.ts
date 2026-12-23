@@ -44,6 +44,20 @@ export interface DragOptions {
   active: boolean;
 }
 
+/* The nearest box around the dashboard that scrolls up and down; without one the window does. */
+const scrollerOf = (el: Element | null | undefined): HTMLElement | null => {
+  for (let at = el?.parentElement; at && at !== document.body && at !== document.documentElement; at = at.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(at).overflowY) && at.scrollHeight > at.clientHeight) return at;
+  }
+  return null;
+};
+
+/* The pixels of one scroll step for a pointer at `y` near an edge of what runs from `top` to `bottom`; 0 away from both. */
+const scrollStep = (y: number, top: number, bottom: number) => {
+  const by = Math.ceil((64 - Math.min(y - top, bottom - y)) / 4);
+  return by <= 0 ? 0 : y - top < bottom - y ? -by : by;
+};
+
 const idsOf = (shown: ReadonlyArray<Dragged>) => shown.map((one) => one.id).join("\n");
 
 /** A drag shows the candidate order; the elements stay in the document in the
@@ -148,13 +162,22 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
       setDrag({ id: g.id, target: g.from });
       running.current.escape = (e) => e.key === "Escape" && latest.current.finish(false);
       document.addEventListener("keydown", running.current.escape);
-      /* Near the window's top or bottom edge the page scrolls, faster the closer. */
+      /* Near the top or bottom edge of the box that scrolls, or of the window, it scrolls, faster the closer.
+         The window takes over where the box is at its end. */
+      const box = scrollerOf(grid.current);
       running.current.timer = window.setInterval(() => {
-        const edge = 64;
         const y = gesture.current?.y ?? window.innerHeight / 2;
-        const speed = Math.ceil((edge - Math.min(y, window.innerHeight - y)) / 4);
-        if (speed <= 0) return;
-        window.scrollBy(0, y < window.innerHeight / 2 ? -speed : speed);
+        if (box) {
+          const rect = box.getBoundingClientRect();
+          /* The box's visible part; past its edge the speed is the edge's. */
+          const step = scrollStep(y, Math.max(rect.top, 0), Math.min(rect.bottom, window.innerHeight));
+          const before = box.scrollTop;
+          if (step) box.scrollBy(0, Math.max(-16, Math.min(16, step)));
+          if (box.scrollTop !== before) return latest.current.update();
+        }
+        const step = scrollStep(y, 0, window.innerHeight);
+        if (!step) return;
+        window.scrollBy(0, step);
         latest.current.update();
       }, 16);
     }

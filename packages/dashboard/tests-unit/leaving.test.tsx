@@ -86,3 +86,23 @@ describe("a drag whose ground goes", () => {
     expect(document.querySelector("[data-placeholder]")).toBeNull();
   });
 });
+
+describe("a drag in a box that scrolls", () => {
+  it("scrolls the box by its own edges, and the window once the box is at its end", () => {
+    const { container } = render(<Harness />);
+    const box = container as HTMLElement;
+    box.style.overflowY = "auto";
+    let top = 0;
+    Object.defineProperties(box, { scrollHeight: { value: 900 }, clientHeight: { value: 400 }, scrollTop: { get: () => top } });
+    box.getBoundingClientRect = () => ({ top: 100, bottom: 500 }) as DOMRect;
+    box.scrollBy = ((_: number, by: number) => void (top = Math.max(0, Math.min(500, top + by)))) as HTMLElement["scrollBy"];
+    holdAt(490);
+    wait();
+    expect(top).toBeGreaterThan(0);
+    expect(scrollBy).not.toHaveBeenCalled();
+    top = 500;
+    pointer("pointerMove", 100, window.innerHeight - 5);
+    wait();
+    expect(scrollBy).toHaveBeenCalled();
+  });
+});

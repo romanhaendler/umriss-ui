@@ -94,6 +94,22 @@ test("near the bottom edge of the window the page scrolls during a drag", async 
   await page.mouse.up();
 });
 
+test("near the edge of a scrolling box around the dashboard the box scrolls, not the page", async ({ page }) => {
+  const box = example(page).getByRole("group").first().locator("xpath=..");
+  await box.evaluate((el: HTMLElement) => Object.assign(el.style, { height: "400px", overflow: "auto" }));
+  await box.scrollIntoViewIfNeeded();
+  const head = await centre(headOf(page, "f1"));
+  const edge = (await box.boundingBox())!;
+  const scrolled = await page.evaluate(() => window.scrollY);
+  await page.mouse.move(head.x, head.y);
+  await page.mouse.down();
+  await page.mouse.move(head.x + 10, Math.min(edge.y + edge.height, page.viewportSize()!.height) - 6, { steps: 8 });
+  await expect.poll(() => box.evaluate((el) => el.scrollTop)).toBeGreaterThan(100);
+  expect(await page.evaluate(() => window.scrollY)).toBe(scrolled);
+  await page.keyboard.press("Escape");
+  await page.mouse.up();
+});
+
 test.describe("touch", () => {
   test.use({ hasTouch: true, viewport: { width: 700, height: 500 } });
 
