@@ -35,6 +35,7 @@ export function bind(
   s.downAt = null;
   s.pinch = 0;
   s.travelled = false;
+  s.picture = "none";
   s.cssWidth = 0;
   s.cssHeight = 0;
   s.pendingWidth = null;
@@ -130,6 +131,10 @@ export function requestResize(s: ChartScene, cssWidth: number, cssHeight: number
   s.pendingWidth = cssWidth;
   s.pendingHeight = cssHeight;
   markLayoutDirty(s);
+  // The first picture of a chart brings its legend, which takes its room from
+  // the plot: the size comes back in the same frame, before anything is on
+  // screen. Drawn now, the first picture is never painted at the wrong size.
+  if (s.picture === "unseen") frameNow(s);
 }
 
 export function applyPendingSize(s: ChartScene): void {
@@ -178,6 +183,7 @@ export function requestFrame(s: ChartScene): void {
   if (typeof requestAnimationFrame !== "function") return;
   s.frameHandle = requestAnimationFrame(() => {
     s.frameHandle = null;
+    if (s.picture === "unseen") s.picture = "seen";
     frame(s);
   });
 }
@@ -223,6 +229,7 @@ export function frame(s: ChartScene): void {
   if (s.seriesDirty) {
     paintSeriesLayer(s);
     s.seriesDirty = false;
+    s.picture = s.picture === "none" ? "unseen" : "seen";
   }
   if (s.overlayDirty) {
     paintOverlayLayer(s);
