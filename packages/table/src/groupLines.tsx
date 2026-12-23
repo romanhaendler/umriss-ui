@@ -298,6 +298,7 @@ export function GroupLine({
     </span>
   );
 
+  const partly = hook.publicSnapshot.server && hook.publicSnapshot.pageCount > 1;
   return (
     <tr
       className={cx(header ? styles.groupHeader : styles.groupFolded, virtual && styles.virtualRow)}
@@ -314,8 +315,9 @@ export function GroupLine({
       style={header ? ({ "--_table-header-level": group.level } as CSSProperties) : undefined}
       aria-level={header ? group.level + 1 : depth}
       aria-expanded={open}
-      aria-posinset={siblings.indexOf(group) + 1 || undefined}
-      aria-setsize={siblings.length || undefined}
+      /* With pages of a server's groups, the siblings here are the page's only. */
+      aria-posinset={partly ? undefined : siblings.indexOf(group) + 1 || undefined}
+      aria-setsize={partly ? undefined : siblings.length || undefined}
     >
       {Array.from({ length: controlColumns }, (_, i) => (
         <td key={`c${i}`} className={cx(styles.td, styles.control, pinAt(i).className)} style={pinAt(i).style}>
