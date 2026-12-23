@@ -1,6 +1,7 @@
 /* The fold of `#own-styles`, on its own so that a package's
    tests reach it without the build plugin around it. */
 
+import { readFileSync } from "node:fs";
 import postcss, { type AtRule, type Container, type Rule } from "postcss";
 
 /* A composing module carries a compiled copy of `own.module.css`, so a build
@@ -29,7 +30,12 @@ import postcss, { type AtRule, type Container, type Rule } from "postcss";
 
    Only a build folds: a dev server hands out each module's CSS on its own and
    there is no stylesheet to fold. */
-const ownRule = /\._(?:text|dense|ink|extent|field|fieldRoot|scroll|ring)_\w+_\d+/;
+const own = postcss.parse(readFileSync(new URL("./own.module.css", import.meta.url), "utf8"));
+const ownNames = new Set<string>();
+own.walkRules((rule) => {
+  for (const [, name] of rule.selector.matchAll(/\.([a-z]\w*)/gi)) ownNames.add(name!);
+});
+const ownRule = new RegExp(`\\._(?:${[...ownNames].join("|")})_\\w+_\\d+`);
 
 function contextOf(node: Rule): string {
   const path: string[] = [];
