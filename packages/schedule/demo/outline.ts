@@ -211,7 +211,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Time axis and calendar",
         sentence: "A day band that names the days and a time band whose ticks follow the zoom, from quarter hours to days; zoomed far out, both name months and years. A working calendar cuts the hours nobody works out of the axis.",
         about: [
-          "The calendar is a list of intervals in which time counts, nothing more; deriving it from opening hours and holidays is the application's business. A dotted line marks each seam, and a drag that would end in removed time stops at the seam where time counts again.",
+          "The calendar is a list of intervals in which time counts, nothing more; deriving it from opening hours and holidays is the application's business. A dotted line marks each seam that can be told from the lines beside it, and a drag that would end in removed time stops at the seam where time counts again.",
         ],
         alternatives: [{ when: "Time a single lane is not available", use: "blocked-time" }],
         keysOf: ["schedule"],
