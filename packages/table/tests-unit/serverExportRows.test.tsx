@@ -139,4 +139,28 @@ describe("exportRows", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     expect(onExport).toHaveBeenCalledTimes(2);
   });
+
+  it("keeps the time of day of a row beyond the page, whose dates are all midnights", async () => {
+    const onExport = vi.fn();
+    interface Due {
+      id: string;
+      due: Date;
+    }
+    const page: Due[] = [{ id: "a", due: new Date(2026, 2, 3) }];
+    const all: Due[] = [...page, { id: "b", due: new Date(2026, 2, 4, 9, 5) }];
+    function Deadlines() {
+      const { Table: Frame, Column } = useTable(page, { rowKey: (i) => i.id, server: true, rowCount: 2, onRequest: () => {}, exportRows: async () => all });
+      return (
+        <Frame aria-label="Deadlines">
+          <Toolbar>
+            <Export onExport={onExport} />
+          </Toolbar>
+          <Column value="due" label="Due" />
+        </Frame>
+      );
+    }
+    render(<Deadlines />);
+    await click();
+    expect(lines(onExport.mock.calls[0]![0])).toEqual(["Due", new Date(2026, 2, 3).toISOString(), new Date(2026, 2, 4, 9, 5).toISOString()]);
+  });
 });
