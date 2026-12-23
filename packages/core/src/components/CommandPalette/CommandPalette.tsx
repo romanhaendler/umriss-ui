@@ -122,6 +122,8 @@ export interface CommandPaletteProps
   maxFinds?: number;
 }
 
+const nothing = () => {};
+
 /** A window above the application in which one types and finds: it searches
     `items` by subsequence, ranks and marks the matches, and reports the chosen
     candidate's `id` to `onSelect`. Controlled through `open` and `onClose`. */
@@ -142,7 +144,7 @@ export function CommandPalette({
   ...rest
 }: CommandPaletteProps) {
   if (onChoose) warnDeprecated("CommandPalette onChoose", "onSelect");
-  const choose = onSelect ?? onChoose ?? (() => {});
+  const choose = onSelect ?? onChoose ?? nothing;
   const wording = useWording();
   const baseId = useId();
   const listId = `${baseId}-list`;

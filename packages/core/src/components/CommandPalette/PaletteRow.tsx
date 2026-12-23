@@ -1,6 +1,7 @@
 /* One row of the palette's list, the id it carries, and the drawing of the
    matched characters in its name. */
 
+import { memo } from "react";
 import type { ReactNode } from "react";
 import { cx } from "../../lib/cx";
 import { idPart } from "../../lib/idPart";
@@ -12,7 +13,9 @@ import styles from "./CommandPalette.module.css";
     rule for all ids built from the caller's values is easier to keep than two. */
 export const rowId = (baseId: string, id: string) => `${baseId}-${idPart(id)}`;
 
-export function Row({
+/** Memoised: the window's height and the mark each render the palette, and of
+    thousands of rows at most two change with it. */
+export const Row = memo(function Row({
   find: item,
   baseId,
   active,
@@ -55,7 +58,7 @@ export function Row({
       {candidate.heading !== undefined && <span className={styles.group}>{candidate.heading}</span>}
     </div>
   );
-}
+});
 
 /** Draws the matched characters in the accent. Without that a find which no
     substring explains looks like chance instead of like a reason. */
