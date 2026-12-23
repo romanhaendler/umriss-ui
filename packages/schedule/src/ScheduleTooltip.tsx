@@ -85,6 +85,16 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
       </>
     );
   }
+  if (target.kind === "blocked") {
+    const { blocked } = target;
+    const parts = [wording.scheduleBlockedTime, ...(blocked.label === undefined ? [] : [blocked.label]), spanText(blocked.from, blocked.to, date)];
+    return (
+      <>
+        {lane}
+        {`, ${parts.join(", ")}`}
+      </>
+    );
+  }
   const { dependency, from, to, violated } = target;
   return [
     dependencyHead(wording, target),
@@ -135,6 +145,17 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
       <>
         <span className={styles.tooltipHead}>{wording.scheduleMilestone(milestone.label ?? milestone.id)}</span>
         <span className={styles.tooltipTimes}>{`${formats.date(new Date(milestone.at))} ${timeText(formats, milestone.at)}`}</span>
+      </>
+    );
+  }
+
+  if (target.kind === "blocked") {
+    const { blocked } = target;
+    return (
+      <>
+        <span className={styles.tooltipHead}>{wording.scheduleBlockedTime}</span>
+        {blocked.label !== undefined && <span>{blocked.label}</span>}
+        <span className={styles.tooltipTimes}>{spanText(blocked.from, blocked.to)}</span>
       </>
     );
   }

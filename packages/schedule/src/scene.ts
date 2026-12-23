@@ -111,6 +111,8 @@ export interface ScheduleSnapshot extends Bands {
     readonly blocked: number;
     /** Milestones of the plan, whichever layer declared them. */
     readonly milestones: number;
+    /** Blocked times of the plan that have a place on the axis. */
+    readonly blockedTimes: number;
   };
 }
 
@@ -136,7 +138,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   bars: [],
   dataTable: null,
   spoken: null,
-  summary: { lanes: 0, subtasks: 0, from: 0, to: 0, overlaps: 0, violated: 0, blocked: 0, milestones: 0 },
+  summary: { lanes: 0, subtasks: 0, from: 0, to: 0, overlaps: 0, violated: 0, blocked: 0, milestones: 0, blockedTimes: 0 },
 };
 
 export class ScheduleScene {
@@ -624,6 +626,7 @@ export class ScheduleScene {
       violated: this.data.violatedById.size,
       blocked: this.data.inBlocked.length,
       milestones: this.data.milestones.length,
+      blockedTimes: view.shownBlocked().length,
     };
   }
 

@@ -188,7 +188,11 @@ is joined to the plot's summary.
 maintenance — as plain data, `{ id, lane, from, to, label? }`. It is drawn
 hatched behind the work; a subtask that covers some of it is a finding
 (`inBlockedTime`, and the third argument of `findings`), and a drag does not
-put work into it.
+put work into it. It is read-only. The pointer's tooltip names it and its ends,
+where no work lies over it, and a hit on it is `{ kind: "blocked" }`; the keys
+walk to it in time order among the work of its lane, and the live region reads
+it. The summary counts the blocked times, and the data table (`DataTable`) lists
+those in view. One that the calendar removes as a whole is none of these.
 
 ## Milestones
 

@@ -65,7 +65,8 @@ export class SceneData {
   violatedById = new Map<string, ViolatedDependency>();
   depth = new Map<string, number>();
   inBlocked: InBlockedTime[] = [];
-  /** The first and the last instant of any subtask or milestone; reversed and
+  /** The first and the last instant of any subtask, milestone or blocked time,
+      which decides whether texts name the year; reversed and
       infinite where there is none. */
   extent: [number, number] = [Infinity, -Infinity];
 
@@ -167,7 +168,7 @@ export class SceneData {
       } else if (layer.kind === "milestones") {
         this.milestones.push(...layer.data.filter((m) => readable(m.at)));
       } else {
-        this.blocked.push(...layer.data);
+        this.blocked.push(...layer.data.filter((b) => readable(b.from, b.to)));
       }
     }
     this.milestonesByLane = new Map();
@@ -182,7 +183,7 @@ export class SceneData {
     this.depth = overlapDepth(this.subtasks);
     this.inBlocked = inBlockedTime(this.subtasks, this.blocked);
     let [first, last] = [Infinity, -Infinity];
-    for (const instant of [...this.subtasks.flatMap((s) => [s.from, s.to]), ...this.milestones.map((m) => m.at)]) {
+    for (const instant of [...this.subtasks.flatMap((s) => [s.from, s.to]), ...this.milestones.map((m) => m.at), ...this.blocked.flatMap((b) => [b.from, b.to])]) {
       first = Math.min(first, instant);
       last = Math.max(last, instant);
     }
@@ -259,7 +260,7 @@ export class SceneData {
     return task !== null && (this.taskOfDependency(dependency) === task || this.subtaskById.get(successorOf(dependency))?.task === task);
   }
 
-  /** What a tooltip is about: the hovered subtask or dependency with what this
+  /** What a tooltip is about: the hovered subtask, mark or dependency with what this
       data knows about it - its task, and the findings it stands in. */
   tooltipTargetFor(hit: ScheduleHit): ScheduleTooltipTarget | null {
     if (hit.kind === "subtask") {
@@ -279,6 +280,7 @@ export class SceneData {
       return { kind: "subtask", subtask: hit.subtask, task: this.tasks.get(hit.subtask.task), overlapping, violatedDependencies, blocked };
     }
     if (hit.kind === "milestone") return { kind: "milestone", milestone: hit.milestone };
+    if (hit.kind === "blocked") return { kind: "blocked", blocked: hit.blocked };
     if (hit.kind !== "dependency") return null;
     const dependency = hit.dependency;
     const task = this.taskOfDependency(dependency);
@@ -295,7 +297,7 @@ export class SceneData {
   }
 }
 
-/** What a tooltip is about: the hovered subtask, milestone or dependency, with what the
+/** What a tooltip is about: the hovered subtask, milestone, blocked time or dependency, with what the
     schedule knows about it. */
 export type ScheduleTooltipTarget =
   | {
@@ -317,6 +319,12 @@ export type ScheduleTooltipTarget =
       readonly kind: "milestone";
       /** The hovered milestone. */
       readonly milestone: Milestone;
+    }
+  | {
+      /** A blocked time is hovered. */
+      readonly kind: "blocked";
+      /** The hovered blocked time. */
+      readonly blocked: BlockedTime;
     }
   | {
       /** A dependency is hovered. */
