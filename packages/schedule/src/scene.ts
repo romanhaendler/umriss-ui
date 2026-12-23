@@ -143,7 +143,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
 };
 
 export class ScheduleScene {
-  readonly data = new SceneData(() => this.viewChanged());
+  readonly data = new SceneData(() => this.dataChanged());
   readonly view = new SceneView(this.data);
   readonly gestures: SceneGestures;
   readonly keys: SceneKeys;
@@ -237,6 +237,27 @@ export class ScheduleScene {
   /* ---------------------------------------------------------------- */
   /* Registration and options                                          */
   /* ---------------------------------------------------------------- */
+
+  /** From here on the parts of one commit are taken together: the component
+      calls `settle` after their effects, and a microtask does where only a
+      part rendered. A bare scene takes each change at once. */
+  attach(): void {
+    this.attached = true;
+  }
+
+  settle = (): void => {
+    this.settling = false;
+    this.data.takeOrder();
+    if (this.data.changedSinceRebuild) this.viewChanged();
+  };
+
+  private dataChanged(): void {
+    if (!this.attached) return this.viewChanged();
+    /* One microtask, however many parts changed. */
+    if (this.settling) return;
+    this.settling = true;
+    queueMicrotask(this.settle);
+  }
 
   registerLane = (config: LaneConfig): number => this.data.registerLane(config);
   updateLane = (id: number, config: LaneConfig): void => this.data.updateLane(id, config);

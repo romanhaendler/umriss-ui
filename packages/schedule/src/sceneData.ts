@@ -36,6 +36,12 @@ export type LayerConfig =
   | { readonly kind: "blocked"; readonly data: readonly BlockedTime[] }
   | { readonly kind: "milestones"; readonly data: readonly Milestone[] };
 
+interface BySubtask {
+  readonly overlapping: Map<string, Subtask[]>;
+  readonly violated: Map<string, ViolatedDependency[]>;
+  readonly blocked: Map<string, BlockedTime[]>;
+}
+
 /** Whether every one of these times is a number. */
 const readable = (...instants: number[]): boolean => instants.every((instant) => Number.isFinite(instant));
 
@@ -62,7 +68,9 @@ export class SceneData {
   private readonly laneEntries = new Map<number, LaneConfig>();
   private readonly groupEntries = new Map<number, GroupConfig>();
   private readonly layerEntries = new Map<number, LayerConfig>();
-  private dirty = true;
+  /** What changed since the last rebuild: only the rows, or a layer too. */
+  private dirty: "rows" | "layers" | null = "layers";
+  private bySubtask: BySubtask | null = null;
   /** Every registration id, in the order the parts stand in. */
   private order: number[] = [];
   /** The ids that rendered since the order was last taken. */
@@ -77,6 +85,8 @@ export class SceneData {
   subtasks: Subtask[] = [];
   subtaskById = new Map<string, Subtask>();
   dependencies: Dependency[] = [];
+  /** The first of each id. */
+  dependencyById = new Map<string, Dependency>();
   /** Every blocked time, whichever layer declared it. */
   blocked: BlockedTime[] = [];
   /** Every milestone, whichever layer declared it. */
@@ -102,64 +112,64 @@ export class SceneData {
     const id = this.nextId++;
     this.laneEntries.set(id, config);
     this.order.push(id);
-    this.touch();
+    this.touch("rows");
     return id;
   }
 
   updateLane(id: number, config: LaneConfig): void {
     if (this.laneEntries.get(id) === config) return;
     this.laneEntries.set(id, config);
-    this.touch();
+    this.touch("rows");
   }
 
   unregisterLane(id: number): void {
     this.laneEntries.delete(id);
     this.forget(id);
-    this.touch();
+    this.touch("rows");
   }
 
   registerGroup(config: GroupConfig): number {
     const id = this.nextId++;
     this.groupEntries.set(id, config);
     this.order.push(id);
-    this.touch();
+    this.touch("rows");
     return id;
   }
 
   updateGroup(id: number, config: GroupConfig): void {
     if (this.groupEntries.get(id) === config) return;
     this.groupEntries.set(id, config);
-    this.touch();
+    this.touch("rows");
   }
 
   unregisterGroup(id: number): void {
     this.groupEntries.delete(id);
     this.forget(id);
-    this.touch();
+    this.touch("rows");
   }
 
   registerLayer(config: LayerConfig): number {
     const id = this.nextId++;
     this.layerEntries.set(id, config);
     this.order.push(id);
-    this.touch();
+    this.touch("layers");
     return id;
   }
 
   updateLayer(id: number, config: LayerConfig): void {
     if (this.layerEntries.get(id) === config) return;
     this.layerEntries.set(id, config);
-    this.touch();
+    this.touch("layers");
   }
 
   unregisterLayer(id: number): void {
     this.layerEntries.delete(id);
     this.forget(id);
-    this.touch();
+    this.touch("layers");
   }
 
-  private touch(): void {
-    this.dirty = true;
+  private touch(what: "rows" | "layers"): void {
+    if (this.dirty !== "layers") this.dirty = what;
     this.changed();
   }
 
@@ -177,25 +187,34 @@ export class SceneData {
     this.seen.add(id);
   }
 
-  private takeOrder = (): void => {
+  takeOrder = (): void => {
     const registered = new Set(this.order);
     const seen = [...this.seen].filter((id) => registered.has(id));
     this.seen.clear();
     const next = inTreeOrder(this.order, seen, this.placed);
     for (const id of seen) this.placed.add(id);
     if (next.every((id, i) => id === this.order[i])) return;
+    const layers = (order: readonly number[]) => order.filter((id) => this.layerEntries.has(id)).join();
+    const what = layers(next) === layers(this.order) ? "rows" : "layers";
     this.order = next;
-    this.touch();
+    this.touch(what);
   };
 
+  get changedSinceRebuild(): boolean {
+    return this.dirty !== null;
+  }
+
   /** Derives anew if a registration changed since the last call; says whether
-      it did. */
+      what a layer holds did. A lane or group changes no finding and no lookup. */
   rebuild(): boolean {
-    if (!this.dirty) return false;
-    this.dirty = false;
+    const what = this.dirty;
+    if (what === null) return false;
+    this.dirty = null;
+    this.unchecked = true;
     const inOrder = <C>(entries: Map<number, C>) => this.order.filter((id) => entries.has(id)).map((id) => entries.get(id)!);
     this.lanes = inOrder(this.laneEntries);
     this.groups = inOrder(this.groupEntries);
+    if (what === "rows") return false;
     /* A layer whose data is not an array is drawn as none, with a warning in
        development: one wrong prop must not unmount the whole tree. */
     const arrayed = (layer: LayerConfig): LayerConfig => {
@@ -233,6 +252,9 @@ export class SceneData {
       else lane.push(milestone);
     }
     this.subtaskById = new Map(this.subtasks.map((s) => [s.id, s] as const));
+    this.dependencyById = new Map();
+    for (const d of this.dependencies) if (!this.dependencyById.has(d.id)) this.dependencyById.set(d.id, d);
+    this.bySubtask = null;
     this.overlaps = overlaps(this.subtasks);
     this.violatedById = new Map(violatedDependencies(this.subtasks, this.dependencies).map((l) => [l.dependency, l] as const));
     this.depth = overlapDepth(this.subtasks);
@@ -245,7 +267,6 @@ export class SceneData {
       last = Math.max(last, instant);
     }
     this.extent = [first, last];
-    this.unchecked = true;
     return true;
   }
 
@@ -322,24 +343,50 @@ export class SceneData {
     return task !== null && (this.taskOfDependency(dependency) === task || this.subtaskById.get(successorOf(dependency))?.task === task);
   }
 
+  /** The findings listed by the subtask they concern, made at the first
+      question after a rebuild: the data table asks once per row. */
+  private findingsBySubtask(): BySubtask {
+    if (this.bySubtask !== null) return this.bySubtask;
+    const list = <V>(map: Map<string, V[]>, key: string, value: V) => {
+      const own = map.get(key);
+      if (own === undefined) map.set(key, [value]);
+      else own.push(value);
+    };
+    const found: BySubtask = { overlapping: new Map(), violated: new Map(), blocked: new Map() };
+    for (const o of this.overlaps) {
+      const [first, second] = [this.subtaskById.get(o.first), this.subtaskById.get(o.second)];
+      if (second !== undefined) list(found.overlapping, o.first, second);
+      if (first !== undefined && o.second !== o.first) list(found.overlapping, o.second, first);
+    }
+    for (const d of this.dependencies) {
+      const violated = this.violatedById.get(d.id);
+      if (violated === undefined) continue;
+      list(found.violated, predecessorOf(d), violated);
+      if (successorOf(d) !== predecessorOf(d)) list(found.violated, successorOf(d), violated);
+    }
+    const blocked = new Map<string, BlockedTime>();
+    for (const b of this.blocked) if (!blocked.has(b.id)) blocked.set(b.id, b);
+    for (const b of this.inBlocked) {
+      const own = blocked.get(b.blocked);
+      if (own !== undefined) list(found.blocked, b.subtask, own);
+    }
+    return (this.bySubtask = found);
+  }
+
   /** What a tooltip is about: the hovered subtask, mark or dependency with what this
       data knows about it - its task, and the findings it stands in. */
   tooltipTargetFor(hit: ScheduleHit): ScheduleTooltipTarget | null {
     if (hit.kind === "subtask") {
-      const id = hit.subtask.id;
-      const overlapping = this.overlaps
-        .filter((o) => o.first === id || o.second === id)
-        .map((o) => this.subtaskById.get(o.first === id ? o.second : o.first))
-        .filter((s): s is Subtask => s !== undefined);
-      const violatedDependencies = this.dependencies
-        .filter((t) => predecessorOf(t) === id || successorOf(t) === id)
-        .map((t) => this.violatedById.get(t.id))
-        .filter((l): l is ViolatedDependency => l !== undefined);
-      const blocked = this.inBlocked
-        .filter((b) => b.subtask === id)
-        .map((b) => this.blocked.find((own) => own.id === b.blocked))
-        .filter((b): b is BlockedTime => b !== undefined);
-      return { kind: "subtask", subtask: hit.subtask, task: this.tasks.get(hit.subtask.task), overlapping, violatedDependencies, blocked };
+      const { id } = hit.subtask;
+      const found = this.findingsBySubtask();
+      return {
+        kind: "subtask",
+        subtask: hit.subtask,
+        task: this.tasks.get(hit.subtask.task),
+        overlapping: found.overlapping.get(id) ?? [],
+        violatedDependencies: found.violated.get(id) ?? [],
+        blocked: found.blocked.get(id) ?? [],
+      };
     }
     if (hit.kind === "milestone") return { kind: "milestone", milestone: hit.milestone };
     if (hit.kind === "blocked") return { kind: "blocked", blocked: hit.blocked };
