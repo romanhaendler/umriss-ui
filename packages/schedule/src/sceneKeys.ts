@@ -15,6 +15,7 @@ import type { SceneData, ScheduleTooltipTarget } from "./sceneData";
 import type { SceneGestures, SceneHandlers } from "./sceneGestures";
 import type { ScheduleHit, SceneView } from "./sceneView";
 import { alongDependency, stepSubtask, walkRows, type Active, type WalkMove, type Walked } from "./walk";
+import { readable } from "./sceneData";
 
 /** A milestone in the walk's shape. The key keeps its id apart from every
     subtask's, whatever the caller named them. */
@@ -165,7 +166,9 @@ export class SceneKeys {
             ? MILESTONE + at.id
             : (predecessorId(data.dependencies.find((t) => t.id === at.id)));
     /* The milestones stand in the walk beside the work, by their time. */
-    const stops: Walked[] = [...data.subtasks, ...data.milestones.map((m) => ({ id: MILESTONE + m.id, lane: m.lane, from: m.at, to: m.at }))];
+    const stops: Walked[] = [...data.subtasks, ...data.milestones.map((m) => ({ id: MILESTONE + m.id, lane: m.lane, from: m.at, to: m.at }))].filter((stop) =>
+      readable(stop.from, stop.to),
+    );
     let rows = walkRows(view.rows, stops);
     /* Coming in, the lanes scrolled into view are where to start: entering
        on a row scrolled away would scroll the plan back under the reader. */

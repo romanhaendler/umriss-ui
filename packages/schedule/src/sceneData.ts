@@ -36,6 +36,9 @@ export type LayerConfig =
   | { readonly kind: "blocked"; readonly data: readonly BlockedTime[] }
   | { readonly kind: "milestones"; readonly data: readonly Milestone[] };
 
+/** Whether every one of these instants is a number. */
+export const readable = (...instants: number[]): boolean => instants.every((instant) => Number.isFinite(instant));
+
 export class SceneData {
   private nextId = 1;
   private readonly laneEntries = new Map<number, LaneConfig>();
@@ -245,6 +248,9 @@ export class SceneData {
   /** What a tooltip is about: the hovered subtask or dependency with what this
       data knows about it - its task, and the findings it stands in. */
   tooltipTargetFor(hit: ScheduleHit): ScheduleTooltipTarget | null {
+    /* A time that is no number has no date to write. */
+    if (hit.kind === "subtask" && !readable(hit.subtask.from, hit.subtask.to)) return null;
+    if (hit.kind === "milestone" && !readable(hit.milestone.at)) return null;
     if (hit.kind === "subtask") {
       const id = hit.subtask.id;
       const overlapping = this.overlaps
