@@ -238,6 +238,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "A milestone is data beside the work: one list, each point naming its lane and the instant it stands at (`{ id, lane, at, label? }`). It has no duration, no task and no tone; it is not dragged and reports no intent, and work beside it is never a finding.",
           "The keys walk to it in time order among the subtasks of its lane, the tooltip names it by its label and time, and the live region reads its lane, label and time. It is named by its label, or its id without one.",
+          "The plan as a table (`DataTable`) lists the milestones in view among the subtasks, in lane order and by time: the lane, the milestone's name and, under \"From\", its instant.",
         ],
         alternatives: [{ when: "Time a lane is not available, as a span", use: "blocked-time" }],
         keysOf: ["schedule"],

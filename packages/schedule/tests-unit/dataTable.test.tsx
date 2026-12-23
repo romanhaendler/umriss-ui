@@ -4,8 +4,10 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, within } from "@testing-library/react";
+import { LanguageProvider } from "@umriss-ui/core";
+import { GERMAN_FORMATS, GERMAN_WORDING } from "@umriss-ui/core/wording/de";
 import { useSchedule } from "../src";
-import type { Subtask } from "../src";
+import type { Milestone, Subtask } from "../src";
 
 const at = (hour: number, day = 17) => new Date(2026, 2, day, hour).getTime();
 const WORK: Subtask[] = [
@@ -96,5 +98,59 @@ describe("the plan as a table", () => {
     fireEvent.click(key(container)!);
     expect(plot.closest("[inert]")).toBeNull();
     expect(container.querySelector("table")).toBeNull();
+  });
+});
+
+const MARKS: Milestone[] = [
+  { id: "tie", lane: "press", at: at(9), label: "Cut-off" },
+  { id: "out", lane: "press", at: at(20), label: "Too late" },
+  { id: "bare", lane: "dates", at: at(12) },
+  { id: "folded", lane: "store", at: at(9), label: "Audit" },
+];
+
+function Marked() {
+  const { Schedule, Lane, LaneGroup, Subtasks, Milestones, DataTable } = useSchedule({ initialView: { domain: [at(6), at(14)], folded: ["depot"] } });
+  return (
+    <Schedule aria-label="Plan">
+      <Lane id="press" label="Press" />
+      <Lane id="dates" label="Handover dates" />
+      <LaneGroup id="depot" label="Depot">
+        <Lane id="store" label="Store" />
+      </LaneGroup>
+      <Subtasks data={WORK} tasks={[{ id: "o1", color: "red", name: "Order 1" }]} />
+      <Milestones data={MARKS} />
+      <DataTable />
+    </Schedule>
+  );
+}
+
+describe("milestones in the table", () => {
+  it("stand among the rows by lane and time, before work that starts at their instant", () => {
+    const { container } = render(<Marked />);
+    fireEvent.click(key(container)!);
+    const rows = within(container).getAllByRole("row").slice(1);
+    expect(rows.map((row) => within(row).getByRole("rowheader").textContent)).toEqual([
+      "Cutting", "Milestone: Cut-off", "c2", "Milestone: bare", "Stacking", "Milestone: Audit",
+    ]);
+    expect(cells(rows[1]!)).toEqual(["Press", "", "17/03 09:00", "", "", ""]);
+    expect(cells(rows[3]!)).toEqual(["Handover dates", "", "17/03 12:00", "", "", ""]);
+    expect(container.querySelector("caption")!.textContent).toBe("Subtasks and milestones from 17/03 06:00 to 17/03 14:00.");
+  });
+
+  it("are named in German under the German wording", () => {
+    const { container } = render(
+      <LanguageProvider wording={GERMAN_WORDING} formats={GERMAN_FORMATS}>
+        <Marked />
+      </LanguageProvider>,
+    );
+    fireEvent.click(within(container).getByRole("button", { name: "Daten zeigen" }));
+    expect(container.querySelector("caption")!.textContent).toBe("Teilaufgaben und Meilensteine von 17.03. 06:00 bis 17.03. 14:00.");
+  });
+
+  it("leave the table of a plan without them as it was", () => {
+    const { container } = render(<Plan />);
+    fireEvent.click(key(container)!);
+    expect(container.querySelector("caption")!.textContent).toBe("Subtasks from 17/03 06:00 to 17/03 14:00.");
+    expect(within(container).getAllByRole("row")).toHaveLength(6);
   });
 });

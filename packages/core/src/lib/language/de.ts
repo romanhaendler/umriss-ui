@@ -382,7 +382,7 @@ export const GERMAN_WORDING: Wording = {
     "Pfeil links und rechts gehen die Bahn entlang, Pfeil hoch und runter wechseln die Bahn, Pos1 und Ende springen zur ersten und letzten Teilaufgabe, Bild auf und Bild ab springen ein Zehntel der Ansicht. Plus zoomt hinein, Minus zoomt heraus, Null zeigt die gesamte Arbeit. Schließende eckige Klammer oder T folgt einer Abhängigkeit hinaus, öffnende eckige Klammer oder Umschalt und T geht zurück. Leertaste oder Eingabe wählt aus. Alt mit Pfeil links oder rechts schlägt eine Verschiebung vor, Alt und Umschalt ein neues Ende, Alt mit Pfeil hoch oder runter eine andere Bahn, Alt mit I einen längeren Vorlauf, Alt mit O einen längeren Nachlauf, mit Umschalt einen kürzeren. Escape lässt die aktive Teilaufgabe los.",
   scheduleShowData: "Daten zeigen",
   scheduleHideData: "Daten verbergen",
-  scheduleTableCaption: (from, to) => `Teilaufgaben von ${from} bis ${to}.`,
+  scheduleTableCaption: (from, to, milestones) => `${milestones ? "Teilaufgaben und Meilensteine" : "Teilaufgaben"} von ${from} bis ${to}.`,
   scheduleColumnLane: "Bahn",
   scheduleColumnTask: "Aufgabe",
   scheduleColumnSubtask: "Teilaufgabe",

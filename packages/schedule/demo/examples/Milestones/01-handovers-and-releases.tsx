@@ -4,7 +4,7 @@ import type { Milestone, Subtask, Task } from "../../../src";
 
 export const title = "Mark a handover and a release";
 
-export const lead = "A point in time on a lane is a mark, not a bar: `Milestones` draws a diamond at `at`, above the work.";
+export const lead = "A point in time on a lane is a mark, not a bar: `Milestones` draws a diamond at `at`, above the work, and `DataTable` lists it among the rows.";
 
 /* A milestone is data beside the work: one list, each point naming its lane
    and the instant it stands at, as a release calendar holds it. It is drawn
@@ -15,7 +15,8 @@ export const lead = "A point in time on a lane is a mark, not a bar: `Milestones
    Hover it and the tooltip names it and says when; the keys reach it as they
    reach the work, with the arrows in time order along the lane, and the live
    region reads its lane, its label and its time. It is not dragged and
-   reports no intent. */
+   reports no intent. "Show data" opens the plan as a table, the milestones
+   in view among the subtasks. */
 
 const day = (d: number, hours = 0) => new Date(2026, 2, 16 + d, hours).getTime();
 
@@ -37,7 +38,7 @@ const MILESTONES: readonly Milestone[] = [
 ];
 
 export default function HandoversAndReleases() {
-  const { Schedule, Lane, Subtasks, Milestones } = useSchedule({ initialView: { domain: [day(0, 6), day(5, 0)] } });
+  const { Schedule, Lane, Subtasks, Milestones, DataTable } = useSchedule({ initialView: { domain: [day(0, 6), day(5, 0)] } });
   return (
     <Stack gap={3}>
       <Schedule aria-label="Portal and billing plan, week of 16 March" height={188}>
@@ -46,6 +47,7 @@ export default function HandoversAndReleases() {
         <Lane id="chloe" label="Chloe Lind" />
         <Subtasks data={WORK} tasks={PROJECTS} />
         <Milestones data={MILESTONES} />
+        <DataTable />
       </Schedule>
     </Stack>
   );

@@ -622,8 +622,9 @@ export interface Wording {
   /** The disclosure key of the plan's table. */
   scheduleShowData: string;
   scheduleHideData: string;
-  /** The open table's caption: the span it lists, both ends formatted. */
-  scheduleTableCaption: (from: string, to: string) => string;
+  /** The open table's caption: the span it lists, both ends formatted, and
+      whether milestones stand among the subtasks. */
+  scheduleTableCaption: (from: string, to: string, milestones?: boolean) => string;
   /** The table's column heads. */
   scheduleColumnLane: string;
   scheduleColumnTask: string;
@@ -1178,7 +1179,7 @@ export const DEFAULT_WORDING: Wording = {
     "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears.",
   scheduleShowData: "Show data",
   scheduleHideData: "Hide data",
-  scheduleTableCaption: (from, to) => `Subtasks from ${from} to ${to}.`,
+  scheduleTableCaption: (from, to, milestones) => `${milestones ? "Subtasks and milestones" : "Subtasks"} from ${from} to ${to}.`,
   scheduleColumnLane: "Lane",
   scheduleColumnTask: "Task",
   scheduleColumnSubtask: "Subtask",

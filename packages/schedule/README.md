@@ -193,7 +193,8 @@ on its lane above the work, in the text ink; there is no tone and no size. It
 is read-only: it is not dragged, reports no intent and is no finding. The
 pointer's tooltip names it by label (or id) and time; the keys walk to it in
 time order among the work of its lane, and the live region reads its lane,
-label and time.
+label and time. The data table (`DataTable`) lists the milestones in view among
+the subtasks, the instant under "From".
 
 ## Months and years
 

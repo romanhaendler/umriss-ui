@@ -4,7 +4,7 @@
    subtask at a time. The part gives the schedule a disclosure key in the
    corner beside the bottom band, and the key opens a plain table of what the
    plot shows: one row per subtask whose occupied interval touches the span in
-   view, in lane order, durations written as the tooltip writes them and every
+   view and one per milestone inside it, in lane order and by time, durations written as the tooltip writes them and every
    instant with its date - and the year where the plan needs one.
 
    It lies over the lane headers and the plot (the bands stay, since they show
@@ -21,8 +21,9 @@ import { dateIn, timeText } from "./timeAxis";
 import styles from "./Schedule.module.css";
 
 /** The plan as a table, on demand: a key beside the bottom time band opens a
-    table of the subtasks in view - lane, task, subtask, from and to with
-    their dates, duration and findings in words. For a reader who wants every
+    table of the subtasks and milestones in view - lane, task, subtask, from
+    and to with their dates, duration and findings in words; a milestone has
+    its name and its instant under "From" alone. For a reader who wants every
     value at once. Place it inside a `Schedule`; it takes no props and renders
     nothing outside one. */
 export function DataTable(): ReactNode {
@@ -52,10 +53,16 @@ export function DataTable(): ReactNode {
         const own = occupied(subtask);
         return laneOrder.has(subtask.lane) && own.to >= spanFrom && own.from <= spanTo;
       })
-      .sort((a, b) => (laneOrder.get(a.lane) as number) - (laneOrder.get(b.lane) as number) || a.from - b.from);
+      .map((subtask) => ({ lane: subtask.lane, at: subtask.from, subtask, milestone: undefined }));
+    const marks = data.milestones
+      .filter((milestone) => laneOrder.has(milestone.lane) && milestone.at >= spanFrom && milestone.at <= spanTo)
+      .map((milestone) => ({ lane: milestone.lane, at: milestone.at, subtask: undefined, milestone }));
+    /* The milestones go in first: the sort keeps a milestone before a subtask that starts at its instant. */
+    const entries = [...marks, ...rows].sort((a, b) => (laneOrder.get(a.lane) as number) - (laneOrder.get(b.lane) as number) || a.at - b.at);
+    const laneLabel = (id: string) => data.lanes.find((lane) => lane.id === id)?.label;
     table = (
       <table className={styles.dataTable}>
-        <caption>{wording.scheduleTableCaption(instant(spanFrom), instant(spanTo))}</caption>
+        <caption>{wording.scheduleTableCaption(instant(spanFrom), instant(spanTo), marks.length > 0)}</caption>
         <thead>
           <tr>
             {[
@@ -74,7 +81,19 @@ export function DataTable(): ReactNode {
           </tr>
         </thead>
         <tbody>
-          {rows.map((subtask) => {
+          {entries.map(({ subtask, milestone }) => {
+            if (milestone !== undefined)
+              return (
+                <tr key={`milestone ${milestone.id}`}>
+                  <td>{laneLabel(milestone.lane)}</td>
+                  <td />
+                  <th scope="row">{wording.scheduleMilestone(milestone.label ?? milestone.id)}</th>
+                  <td>{instant(milestone.at)}</td>
+                  <td />
+                  <td />
+                  <td />
+                </tr>
+              );
             const target = data.tooltipTargetFor({ kind: "subtask", subtask, part: "main" });
             const found =
               target?.kind !== "subtask"
@@ -90,8 +109,8 @@ export function DataTable(): ReactNode {
               ...((subtask.leadOut ?? 0) > 0 ? [`${wording.scheduleLeadOut} ${duration(subtask.leadOut!)}`] : []),
             ].join(", ");
             return (
-              <tr key={subtask.id}>
-                <td>{data.lanes.find((lane) => lane.id === subtask.lane)?.label}</td>
+              <tr key={`subtask ${subtask.id}`}>
+                <td>{laneLabel(subtask.lane)}</td>
                 <td>{data.tasks.get(subtask.task)?.name ?? subtask.task}</td>
                 <th scope="row">{subtask.name ?? subtask.id}</th>
                 <td>{instant(subtask.from)}</td>
