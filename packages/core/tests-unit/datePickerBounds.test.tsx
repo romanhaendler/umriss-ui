@@ -31,7 +31,7 @@ describe("DatePicker with min and max", () => {
   it("disables the arrow to a month wholly outside", () => {
     render(<DatePicker value={new Date(2020, 2, 10)} onValueChange={vi.fn()} min={MIN} max={TODAY} />);
     open("10/03/2020");
-    expect((screen.getByRole("button", { name: "Previous month" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole("button", { name: "Previous month" }).getAttribute("aria-disabled")).toBe("true");
     expect((screen.getByRole("button", { name: "Next month" }) as HTMLButtonElement).disabled).toBe(false);
   });
 

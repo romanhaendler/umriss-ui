@@ -220,3 +220,27 @@ describe("Modal - gestures during the exit", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 });
+
+describe("the calendar's month arrows at a bound", () => {
+  it.each([
+    ["Next month", new Date(2026, 6, 31)],
+    ["Previous month", new Date(2026, 5, 1)],
+  ])("%s keeps the focus and does nothing further", (name, bound) => {
+    render(
+      <DatePicker
+        aria-label="F"
+        defaultValue={new Date(2026, name === "Next month" ? 5 : 6, 15)}
+        {...(name === "Next month" ? { max: bound } : { min: bound })}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "F" }));
+    const arrow = screen.getByRole("button", { name }) as HTMLButtonElement;
+    arrow.focus();
+    fireEvent.click(arrow);
+    const day = () => document.querySelector('[data-active="true"]')!.getAttribute("aria-label");
+    const before = day();
+    expect([arrow.disabled, arrow.getAttribute("aria-disabled"), document.activeElement === arrow]).toEqual([false, "true", true]);
+    fireEvent.click(arrow);
+    expect(day()).toBe(before);
+  });
+});

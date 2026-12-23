@@ -159,6 +159,11 @@ export function Calendar({
     onActive(clampDay(shiftMonth(active, months), bounds));
   };
 
+  /* `aria-disabled` and not `disabled` at a bound: the arrow that paged there
+     keeps the focus. */
+  const atStart = monthOutside(addMonths(view, -1), bounds);
+  const atEnd = monthOutside(addMonths(view, 1), bounds);
+
   const year = view.getFullYear();
   const thisYear = (today ?? zoneToday(timeZone)).getFullYear();
   // The years within ±100 of today that the range allows, and always the one in view.
@@ -178,7 +183,7 @@ export function Calendar({
         {withoutPrevious ? (
           <span className={styles.pageSpacer} aria-hidden="true" />
         ) : (
-          <IconButton size="sm" aria-label={wording.previousMonth} disabled={monthOutside(addMonths(view, -1), bounds)} onClick={() => page(-1)}>
+          <IconButton size="sm" aria-label={wording.previousMonth} aria-disabled={atStart || undefined} onClick={atStart ? undefined : () => page(-1)}>
             <svg viewBox="0 0 10 10" aria-hidden="true">
               <path d="M6.4 1.8 3.2 5l3.2 3.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -219,7 +224,7 @@ export function Calendar({
         {withoutNext ? (
           <span className={styles.pageSpacer} aria-hidden="true" />
         ) : (
-          <IconButton size="sm" aria-label={wording.nextMonth} disabled={monthOutside(addMonths(view, 1), bounds)} onClick={() => page(1)}>
+          <IconButton size="sm" aria-label={wording.nextMonth} aria-disabled={atEnd || undefined} onClick={atEnd ? undefined : () => page(1)}>
             <svg viewBox="0 0 10 10" aria-hidden="true">
               <path d="M3.6 1.8 6.8 5 3.6 8.2" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
