@@ -14,7 +14,7 @@
    operands since. The two forms therefore share evaluation and presentation;
    only reading them differs. */
 
-import { Children, Fragment, isValidElement } from "react";
+import { Children, Fragment, cloneElement, isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { Chain, Difference, DividedBy, Given, Interim, Minus, Plus, Product, Quotient, Ref, Sum, Times } from "./elements";
 import type { ChainOperandProps, GivenProps, Metric, MetricValues, OperatorProps, QuantityProps, RefProps } from "./elements";
@@ -94,13 +94,16 @@ function fail(message: string): never {
 }
 
 /** The children as a flat list: arrays (`.map`) and fragments read through,
-    `null`, `false` and `undefined` left out. */
-function flatten(children: ReactNode): ReactNode[] {
-  return Children.toArray(children).flatMap((child) =>
-    isValidElement(child) && child.type === Fragment
-      ? flatten((child as ReactElement<{ children?: ReactNode }>).props.children)
-      : [child],
-  );
+    `null`, `false` and `undefined` left out. React's keys start again inside a
+    fragment, so its own key goes before theirs. */
+function flatten(children: ReactNode, prefix = ""): ReactNode[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement(child)) return [child];
+    if (child.type === Fragment) {
+      return flatten((child as ReactElement<{ children?: ReactNode }>).props.children, `${prefix}${child.key}/`);
+    }
+    return [prefix ? cloneElement(child, { key: prefix + child.key }) : child];
+  });
 }
 
 function nameOf(node: ReactNode): string {
@@ -115,7 +118,7 @@ const childKey = (key: string, child: ReactNode, index: number) =>
 /**
  * The model of a calculation. Throws a development error, saying which and
  * where, for anything the calculation cannot evaluate: not exactly one child,
- * a wrong operand count, a duplicate id, a reference to nothing, a cycle
+ * a wrong operand count, a duplicate id, two siblings with one React key, a reference to nothing, a cycle
  * through references, an element that is none of the calculation's own, and a
  * chain written against its rules (ADR-0028).
  */
@@ -177,6 +180,8 @@ export function readCalculation(children: ReactNode, metrics?: readonly Metric[]
       if (ids.has(id)) fail(`${where}: the id "${id}" is used twice.`);
       ids.set(id, key);
     }
+    /* The second would replace the first and be shown, and counted, twice. */
+    if (quantities.has(key)) fail(`${where}: two quantities share the key "${key}"; give the items of a list different React keys.`);
     const quantity: Quantity = { ...rest, key, id, operands: [] };
     quantities.set(key, quantity);
     return quantity;
