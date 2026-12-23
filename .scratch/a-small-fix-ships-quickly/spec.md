@@ -73,10 +73,14 @@ The price is accepted: some failures show only after the push to `main`. They ar
   that depends on it, directly or not.
 - One edge is in no manifest: a demo may reach another package's source by alias. Core's demo does so for its
   control room, the dashboard's for its trends. The script reads these from the demos' build configuration. A
-  package reached only so runs what looks at its demo: the demo's types, its smoke test and its browser checks.
+  package reached only so runs what looks at its demo: its types (the demo's, and the tests' that import the
+  reached sources), its smoke test and its browser checks.
 - Everything is affected by a change to the demo shell, the lockfile, the root configuration, the shared
   scripts or the workflows, and by any path the script does not know.
-- A change only to documents runs the site's gates and nothing else.
+- A change only to documents runs no lint, types, build, Semgrep or layout check: it runs the site's gates and
+  the unit tests that read documents.
+- Tests read documents, so the demo shell's unit tests run on every change, documents and releases included,
+  and a changed document of a package runs those of its unit test files that read documents.
 - The base of a push is the last commit of `main` whose checks were green, not simply the one before: a red
   push followed by a small green one must not hide the first.
 - A release commit raises every manifest and writes every changelog, so by paths alone it would affect
@@ -193,7 +197,7 @@ Not worth doing, by the same figures: more local workers, giving up isolation, r
   - charts: charts, schedule, and the demos of core and the dashboard;
   - table: table, alarms, and core's demo;
   - core, demo shell, lockfile, an unknown path: everything;
-  - documents only: the site's gates;
+  - documents only: the site's gates and the unit tests that read documents;
   - a release commit with a fix in one package: that package's set.
 - The aliases are held by a test that compares what the script found with the imports the demos really have, so
   that a new one cannot be missed.

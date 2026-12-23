@@ -37,9 +37,25 @@ describe("affected", () => {
     },
   );
 
-  it("documents only: the site's gates", () => {
+  it("documents only: no package, no lint, types or build", () => {
     const paths = ["README.md", "docs/adr/0001-x.md", ".scratch/a/spec.md", "packages/table/README.md", "packages/table/API.md", "packages/core/docs/glyphs.md"];
     expect(of(paths)).toEqual({ full: [], demo: [], code: false, build: false });
+  });
+
+  const unitOf = (paths: string[]) => affected(paths, { root }).unit.map((u) => [u.package, ...u.tests].join(" "));
+
+  it("runs the shell's unit tests on every change, documents and releases included", () => {
+    expect(unitOf(["docs/adr/0001-x.md"])).toEqual(["demo"]);
+    expect(unitOf(["packages/table/CHANGELOG.md"])).toEqual(["demo"]);
+    expect(unitOf(["packages/schedule/src/index.ts"]).at(-1)).toBe("demo");
+  });
+
+  it("runs a package's tests that read documents for a changed document of it", () => {
+    expect(unitOf(["packages/core/README.md"])).toEqual(["core tests-unit/contrast.test.ts", "demo"]);
+    /* Beside another package's change, as a package reached by core's demo alone. */
+    const core = unitOf(["packages/core/README.md", "packages/table/src/index.ts"]).find((u) => u.startsWith("core"))!;
+    expect(core).toContain("tests-unit/contrast.test.ts");
+    expect(core).toContain("tests-unit/demo-smoke");
   });
 
   it("a release commit with a fix in one package: that package's set", () => {
@@ -59,11 +75,12 @@ describe("affected", () => {
   });
 
   it("runs a demo-only package's smoke test and the tests that read the changed sources", () => {
-    const core = affected(["packages/charts/src/limit.ts"], { root }).packages.find((p) => p.name === "core")!;
+    const found = affected(["packages/charts/src/limit.ts"], { root });
+    const core = found.unit.find((u) => u.package === "core")!;
     expect(core.tests).toContain("tests-unit/demo-smoke.test.tsx");
     expect(core.tests).toContain("tests-unit/limitConformance.test.ts");
     expect(core.tests).not.toContain("tests-unit/dates.test.ts");
-    expect(core.reasons.join()).toMatch(/demo.*charts/);
+    expect(found.packages.find((p) => p.name === "core")!.reasons.join()).toMatch(/demo.*charts/);
   });
 });
 

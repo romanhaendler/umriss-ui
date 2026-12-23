@@ -95,14 +95,14 @@ jobs:
           FULL: ${{ needs.affected.outputs.full }}
           DEMO: ${{ needs.affected.outputs.demo }}
         run: |
-          for pkg in demo $FULL; do pnpm --filter "@umriss-ui/$pkg" typecheck || exit 1; done
+          for pkg in demo $FULL $DEMO; do pnpm --filter "@umriss-ui/$pkg" typecheck || exit 1; done
           for pkg in $FULL $DEMO; do pnpm --filter "@umriss-ui/$pkg" typecheck:demo || exit 1; done
 
-  # A package reached only by another's demo names the test files to run; the
-  # others run whole.
+  # On every change, documents included: the shell's tests read them. A package
+  # reached only by another's demo, or changed only in its documents, names the
+  # test files to run; the others run whole.
   unit:
     needs: affected
-    if: needs.affected.outputs.unit != '[]'
     name: unit (${{ matrix.package }})
     runs-on: ubuntu-24.04
     strategy:
@@ -210,7 +210,6 @@ jobs:
           SEMGREP: ${{ needs.semgrep.result }}
           LAYOUT: ${{ needs.layout.result }}
           CODE_NEEDED: ${{ needs.affected.outputs.code }}
-          UNIT_NEEDED: ${{ needs.affected.outputs.unit != '[]' }}
           BUILD_NEEDED: ${{ needs.affected.outputs.build }}
           LAYOUT_NEEDED: ${{ needs.affected.outputs.layout != '[]' }}
         run: |
@@ -225,7 +224,7 @@ jobs:
           check affected "$AFFECTED" true
           check lint "$LINT" true
           check types "$TYPES" "$CODE_NEEDED"
-          check unit "$UNIT" "$UNIT_NEEDED"
+          check unit "$UNIT" true
           check build "$BUILD" "$BUILD_NEEDED"
           check semgrep "$SEMGREP" "$CODE_NEEDED"
           check layout "$LAYOUT" "$LAYOUT_NEEDED"

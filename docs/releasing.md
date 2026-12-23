@@ -12,7 +12,7 @@ mechanics.
 |---|---|
 | Source | <https://github.com/romanhaendler/umriss-ui> |
 | Packages | the npm org <https://www.npmjs.com/org/umriss-ui> |
-| Checks | `.github/workflows/ci.yml` — lint, types, `check:site`, unit tests, build, `check:dist`, Semgrep, layout checks, for what the change affects (`scripts/affected.ts`). A pull request runs it; on a push `publish.yml` does. Started by hand it checks everything. The screenshot suite stays local (its baselines are darwin's) |
+| Checks | `.github/workflows/ci.yml` — lint, types, `check:site`, unit tests, build, `check:dist`, Semgrep, layout checks, for what the change affects (`scripts/affected.ts`); the site's gates and the unit tests that read documents on every change. A pull request runs it; on a push `publish.yml` does. Started by hand it checks everything. The screenshot suite stays local (its baselines are darwin's) |
 | Publishing | `.github/workflows/publish.yml` — on every push to `main`, every version not on npm yet |
 
 ## Tags on npm
@@ -41,9 +41,9 @@ push is checked (`ci.yml`), whether it releases or not. Behind green checks the
 `pack` job, without the token, builds, runs `check:dist` and packs each package;
 the `publish` job, the only one with the token, installs nothing, runs no package
 script, waits for the approval and hands the tarballs to npm. A version waiting
-for approval does not hold up the checks of later pushes; a later push that
-finds it still unpublished asks for an approval of its own, and approving that
-one publishes the version as the later commit has it. A version with a hyphen
+for approval does not hold up the checks of later pushes. A later push that
+finds it still unpublished packs it anew, and approving that push's `publish`
+job publishes the version as the later commit has it. A version with a hyphen
 (`0.3.0-rc.1`) goes to `next`, every other to `latest`. A push that raises no
 version publishes nothing, and the same version is never published twice.
 The seven packages move together under one number, and what a version promises
