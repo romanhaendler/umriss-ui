@@ -2,7 +2,8 @@
 /* Faults of the panels, pickers and dialogs. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Modal, ModalHeader } from "../src/components/Modal";
 import { Combobox } from "../src/components/Combobox";
 
 afterEach(() => {
@@ -21,5 +22,23 @@ describe("Combobox - typing over a chosen value", () => {
     expect(input.getAttribute("aria-activedescendant")).toBe(screen.getAllByRole("option")[0]!.id);
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onValueChange).toHaveBeenCalledWith("Banana");
+  });
+});
+
+/* A browser does not let a second Escape without user activation be prevented:
+   it closes the dialog itself. */
+describe("Modal - closed by the browser while open stays true", () => {
+  it("is shown again", async () => {
+    const onClose = vi.fn();
+    render(
+      <Modal open onClose={onClose}>
+        <ModalHeader title="Unsaved" />
+      </Modal>,
+    );
+    const dialog = document.querySelector("dialog")!;
+    await act(async () => dialog.close());
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toBe(true);
+    expect(screen.getByRole("heading", { name: "Unsaved" })).toBeTruthy();
   });
 });
