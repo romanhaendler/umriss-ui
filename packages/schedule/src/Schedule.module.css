@@ -40,7 +40,7 @@
   /* The year gives way to nothing: the zone's name is cut first. */
   .yearLabel {
     flex: none;
-    padding: 0 var(--u-space-2);
+    padding: 0 var(--u-space-2) 0 var(--u-space-3);
     color: var(--u-color-text-muted);
     font-size: var(--u-text-xs);
     white-space: nowrap;

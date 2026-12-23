@@ -17,7 +17,7 @@ import { Fragment, useId, useSyncExternalStore, type ReactNode } from "react";
 import { MINUTE } from "@umriss-ui/charts";
 import { useFormats, useWording } from "@umriss-ui/core";
 import { useDataTable } from "./context";
-import { occupied, predecessorOf, successorOf, type Subtask } from "./model";
+import { occupied, predecessorOf, successorOf, type Dependency, type Subtask } from "./model";
 import type { LaneConfig } from "./sceneData";
 import { useDuration, useStateText } from "./ScheduleTooltip";
 import { dateIn, presentText, timeText } from "./timeAxis";
@@ -68,9 +68,15 @@ export function DataTable(): ReactNode {
       }
       return path.flatMap((label, i) => (i === 0 ? [label] : [" / ", label]));
     };
+    const reaching = new Map<string, Dependency[]>();
+    for (const dependency of data.dependencies) {
+      const to = successorOf(dependency);
+      const known = reaching.get(to);
+      if (known === undefined) reaching.set(to, [dependency]);
+      else known.push(dependency);
+    }
     const follows = (subtask: Subtask) =>
-      data.dependencies
-        .filter((dependency) => successorOf(dependency) === subtask.id)
+      (reaching.get(subtask.id) ?? [])
         .flatMap((dependency) => {
           const before = data.subtaskById.get(predecessorOf(dependency));
           if (before === undefined) return [];
