@@ -97,6 +97,20 @@ describe("lazy branches", () => {
     expect(open).toHaveBeenCalledTimes(1);
   });
 
+  it("still shows a branch not loaded when a search finds nothing: it cannot say what is in it", () => {
+    function Searched() {
+      const t = useTable(ROOTS, { rowKey: (f) => f.id, childRows: (f) => f.kids, initialView: { search: "zzz" } });
+      return (
+        <t.Table aria-label="Files">
+          <t.Column value="name" label="Name" rowHeader />
+        </t.Table>
+      );
+    }
+    render(<Searched />);
+    expect(screen.getAllByRole("rowheader").map((e) => e.textContent)).toEqual(["Docs"]);
+    expect(fold()).toBeTruthy();
+  });
+
   it("leaves a closed unloaded branch out of unfoldAllBranches", () => {
     const open = vi.fn();
     function All() {
