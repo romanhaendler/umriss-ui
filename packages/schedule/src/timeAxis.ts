@@ -173,6 +173,31 @@ export function monthText(formats: Formats, start: number, run: number, withYear
   return format.format(start);
 }
 
+const openShares = new WeakMap<object, { timeZone: string | undefined; share: number }>();
+
+/** The share of days a calendar leaves time in, in sevenths: how much narrower
+    a run of weeks is than its days. Read off the whole calendar and not the
+    days in view, which change as the plot pans. */
+function openShare(input: CalendarInput, timeZone: string | undefined): number {
+  const known = openShares.get(input);
+  if (known !== undefined && known.timeZone === timeZone) return known.share;
+  const { intervals } = calendarFrom(input);
+  let share = 1;
+  if (intervals.length > 0) {
+    const dayOf = (at: number) => Math.floor((at - localOffset(at, timeZone)) / DAY);
+    let open = 0;
+    let last = -Infinity;
+    for (const { from, to } of intervals) {
+      const end = dayOf(to - 1);
+      open += Math.max(0, end - Math.max(dayOf(from), last + 1) + 1);
+      last = Math.max(last, end);
+    }
+    share = Math.max(1, Math.round((7 * open) / (last - dayOf(intervals[0]!.from) + 1))) / 7;
+  }
+  openShares.set(input, { timeZone, share });
+  return share;
+}
+
 /** What the two bands mark: days and ticks, or, where the widest day is too
     narrow for a date even once a fortnight, months. */
 export function coarseUnit(
@@ -187,11 +212,11 @@ export function coarseUnit(
   if (to - from <= (MAX_DAYS - 2) * DAY) {
     const found = days(domain, calendar, timeZone);
     const widest = found.reduce((most, day) => Math.max(most, day.to - day.from), 0);
-    const dayWidth = (widest * width) / (domain[1] - domain[0]);
-    const open = found.filter((day) => day.to > day.from).length / found.length;
-    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale, open);
-    /* A clock change makes one day an hour longer than the others. */
-    if (daysPerDate !== null) return { days: found, daysPerDate, dayWidth: Math.min(dayWidth, (DAY * width) / (domain[1] - domain[0])) };
+    /* A clock change makes one day an hour longer than the others, and only
+       while it is in view. */
+    const dayWidth = (Math.min(widest, DAY) * width) / (domain[1] - domain[0]);
+    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale, openShare(calendar, timeZone));
+    if (daysPerDate !== null) return { days: found, daysPerDate, dayWidth };
   }
   /* Measured on the shortest month and on the span, not on the months in view,
      so that the run does not change while the plot pans; a calendar that ends

@@ -132,6 +132,24 @@ describe("coarseUnit under a calendar", () => {
     // A day wide enough for its own date keeps it.
     expect(run(19)).toBe(1);
   });
+
+  it.each([
+    [300, 68, 69.5],
+    [840, 95.3, 96.3],
+    [840, 190, 191.4],
+  ])("marks one unit per zoom on %d px however the plot is panned, around %d days", (width, from, to) => {
+    const long = Array.from({ length: 1100 }, (_, i) => new Date(2025, 0, 1 + i))
+      .filter((day) => day.getDay() !== 0 && day.getDay() !== 6)
+      .map((day) => ({ from: day.getTime(), to: day.getTime() + DAY }));
+    for (let span = from; span <= to; span += 0.1) {
+      const units = new Set<string>();
+      for (let pan = 100; pan < 120; pan += 0.3) {
+        const unit = coarseUnit([pan * DAY, (pan + span) * DAY], width, 1, long);
+        units.add("months" in unit ? `m${unit.monthRun}` : `d${unit.daysPerDate}`);
+      }
+      expect(units.size, `${span.toFixed(1)} days: ${[...units].join(" ")}`).toBe(1);
+    }
+  });
 });
 
 describe("timedTicks", () => {
