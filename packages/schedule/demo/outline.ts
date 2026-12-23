@@ -73,7 +73,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Escape", action: "Lets go of the active subtask." },
           { key: "Alt+← / Alt+→", action: "Proposes a move by one step of the raster, where the application handles `move`." },
           { key: "Alt+Shift+← / →", action: "Proposes a new end, where the application handles `stretch`." },
-          { key: "Alt+↑ / Alt+↓", action: "Proposes the lane above or below, where the application handles `lane`." },
+          { key: "Alt+↑ / Alt+↓", action: "Proposes the next lane above or below that takes the work, where the application handles `lane`." },
           { key: "Alt+I / Alt+O", action: "Proposes a lead-in or a lead-out one raster step longer, where the application handles `leadIn` or `leadOut`; with Shift, one step shorter. Refused, and said so, where it would run into blocked time." },
         ],
         accessibility: [
@@ -407,7 +407,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         keys: [
           { key: "Alt+← Alt+→", action: "Proposes moving the active subtask one raster step earlier or later, stepping over blocked time." },
-          { key: "Alt+↑ Alt+↓", action: "Proposes the lane above or below, where the application handles `lane` and `canMoveTo` allows it." },
+          { key: "Alt+↑ Alt+↓", action: "Proposes the next lane above or below, where the application handles `lane`; a lane `canMoveTo` or blocked time refuses is passed over." },
           { key: "Escape", action: "Cancels a drag in flight: the ghost goes and nothing is reported." },
         ],
         limits: [

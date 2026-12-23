@@ -138,3 +138,28 @@ describe("the summary", () => {
     );
   });
 });
+
+describe("a refused key, twice", () => {
+  it("says the reason anew both times", async () => {
+    function Blocked() {
+      const { Schedule, Lane, Subtasks, BlockedTimes } = useSchedule({ initialView: { domain: [at(6), at(14)] } });
+      return (
+        <Schedule aria-label="Plan" intents={["move"]} snap={3_600_000} onIntent={() => {}}>
+          <Lane id="press" label="Press" />
+          <Subtasks data={[WORK[0]!]} tasks={[{ id: "o1", color: "red" }]} />
+          <BlockedTimes data={[{ id: "b", lane: "press", from: at(10), to: Infinity }]} />
+        </Schedule>
+      );
+    }
+    const { container } = render(<Blocked />);
+    const nodes: Element[] = [];
+    fireEvent.keyDown(plotOf(container), { key: "ArrowRight" });
+    for (let i = 0; i < 2; i++) {
+      fireEvent.keyDown(plotOf(container), { key: "ArrowRight", altKey: true });
+      await rest();
+      nodes.push(container.querySelector("[aria-live='polite'] > span")!);
+    }
+    expect(nodes[0]!.textContent).toBe(nodes[1]!.textContent);
+    expect(nodes[1]).not.toBe(nodes[0]);
+  });
+});

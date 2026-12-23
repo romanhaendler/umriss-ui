@@ -766,7 +766,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         </div>
         {/* Beside the plot and out of the grid's flow (absolutely placed). */}
         <VisuallyHidden aria-live="polite">
-          {spoken?.refused === true && <span key={`refused-`}>{wording.scheduleInBlockedTime(undefined)}</span>}
+          {spoken?.refused !== undefined && (
+            <span key={`refused-${spoken.count}`}>{spoken.refused === "lane" ? wording.scheduleLaneRefused : wording.scheduleInBlockedTime(undefined)}</span>
+          )}
           {spoken?.span !== undefined && <span key={spoken.count}>{wording.scheduleVisibleRange(instant(spoken.span[0], spokenDate), instant(spoken.span[1], spokenDate))}</span>}
           {spoken !== null && spoken.target !== null && (
             <ScheduleReadout

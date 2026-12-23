@@ -286,7 +286,7 @@ describe("editing by key proposes what the drag would", () => {
     expect(scene.key(key("o", { altKey: true, code: "KeyO" }))).toBe(true);
     vi.advanceTimersByTime(500);
     expect(intents).toEqual([]);
-    expect(scene.getSnapshot().spoken?.refused).toBe(true);
+    expect(scene.getSnapshot().spoken?.refused).toBe("blocked");
   });
 
   describe("a step that blocked time refuses is read out, as the lead chord's is", () => {
@@ -298,7 +298,7 @@ describe("editing by key proposes what the drag would", () => {
       expect(scene.key(key(chord.shiftKey === true ? "ArrowRight" : "ArrowDown", { altKey: true, ...chord }))).toBe(true);
       vi.advanceTimersByTime(500);
       expect(intents).toEqual([]);
-      expect(scene.getSnapshot().spoken?.refused).toBe(true);
+      expect(scene.getSnapshot().spoken?.refused).toBe("blocked");
     };
 
     it("for a stretch into it", () => refusedBy({ lane: "press", from: 5 * HOUR, to: 6 * HOUR }, { shiftKey: true }));
@@ -312,7 +312,7 @@ describe("editing by key proposes what the drag would", () => {
       scene.key(key("ArrowRight", { altKey: true }));
       vi.advanceTimersByTime(500);
       expect(intents).toEqual([]);
-      expect(scene.getSnapshot().spoken?.refused).toBe(true);
+      expect(scene.getSnapshot().spoken?.refused).toBe("blocked");
     });
 
     it("and says nothing of a step nothing refuses", () => {
@@ -321,7 +321,7 @@ describe("editing by key proposes what the drag would", () => {
       onP2(scene);
       scene.key(key("ArrowRight", { altKey: true }));
       vi.advanceTimersByTime(500);
-      expect(scene.getSnapshot().spoken?.refused).toBe(false);
+      expect(scene.getSnapshot().spoken?.refused).toBe(undefined);
     });
   });
 
@@ -491,6 +491,32 @@ describe("a working calendar of 08:00-17:00 on five days", () => {
     const left = one(at(4, 8), at(4, 10), { snap: 24 * HOUR });
     left.scene.key(alt("ArrowLeft"));
     expect(left.intents).toMatchObject([{ kind: "move", from: at(1, 8) }]);
+  });
+});
+
+describe("a lane that refuses, by key", () => {
+  const three = (canMoveTo: (lane: string) => boolean) => {
+    const set = sceneWith({ intents: ["lane"] });
+    set.scene.registerLane({ id: "paint", label: "Paint" });
+    set.scene.setOptions({ ...OPTIONS, intents: ["lane"] });
+    set.scene.setHandlers({ onIntent: (i) => set.intents.push(i), canMoveTo: (_, lane) => canMoveTo(lane) });
+    set.scene.focus(true);
+    return set;
+  };
+
+  it("is passed over", () => {
+    const { scene, intents } = three((lane) => lane !== "weld");
+    scene.key(key("ArrowDown", { altKey: true }));
+    expect(intents).toEqual([{ kind: "lane", subtask: "p1", lane: "paint" }]);
+  });
+
+  it("is read out where no lane behind it takes the work", () => {
+    vi.useFakeTimers();
+    const { scene, intents } = three(() => false);
+    scene.key(key("ArrowDown", { altKey: true }));
+    vi.advanceTimersByTime(200);
+    expect(intents).toEqual([]);
+    expect(scene.getSnapshot().spoken?.refused).toBe("lane");
   });
 });
 

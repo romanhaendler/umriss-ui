@@ -60,11 +60,13 @@ export interface KeyHost {
   spokenChanged(): void;
 }
 
+type Refused = "blocked" | "lane";
+
 /** What the live region reads: the target and the lane it stands on. */
 export interface Spoken {
   readonly target: ScheduleTooltipTarget | null;
-  /** Set where a key was refused: blocked time is the only reason. */
-  readonly refused?: boolean;
+  /** Set where a key was refused, and by what. */
+  readonly refused?: Refused;
   /** Set where a lead chord proposed a length: the readout names it, since the data may not have changed yet. */
   readonly lead?: { readonly side: "leadIn" | "leadOut"; readonly length: number };
   /** Set where a zoom key spoke: the span in view, two wall-clock instants,
@@ -201,7 +203,7 @@ export class SceneKeys {
   }
 
   /** Alt+←/→ proposes a move by one step of the raster, Alt+Shift+←/→ a new
-      end, Alt+↑/↓ a change to the lane above or below, Alt+I and Alt+O a longer
+      end, Alt+↑/↓ a change to the next lane above or below that takes it, Alt+I and Alt+O a longer
       lead-in and lead-out (Shift: shorter) - the intents a drag
       reports (ADR-0023), and only where the caller handles them. Nothing is
       applied here. */
@@ -221,14 +223,23 @@ export class SceneKeys {
     const gestures = this.host.gestures;
     const intents = this.host.view.options.intents;
     if (vertical !== 0) {
-      const lane = this.laneBeside(s.lane, vertical);
-      if (lane !== null && intents.includes("lane") && (this.host.handlers().canMoveTo?.(s, lane) ?? true)) {
-        /* Blocked time on the other lane refuses the change, as it refuses a drag. */
-        const refused = entersBlockedTime({ ...s, lane }, s, this.host.data.blocked);
-        gestures.byKeyboard = true;
-        if (!refused) this.host.handlers().onIntent?.({ kind: "lane", subtask: s.id, lane });
-        this.scheduleReadout(refused);
+      const beyond = intents.includes("lane") ? this.lanesBeyond(s.lane, vertical) : [];
+      if (beyond.length === 0) return true;
+      /* A lane that refuses is passed over, as a drag passes over it. Where none
+         behind it takes the work, the nearest one's reason is said. */
+      let refused: Refused | undefined;
+      let taken: string | undefined;
+      for (const lane of beyond) {
+        if (!(this.host.handlers().canMoveTo?.(s, lane) ?? true)) refused ??= "lane";
+        else if (entersBlockedTime({ ...s, lane }, s, this.host.data.blocked)) refused ??= "blocked";
+        else {
+          taken = lane;
+          break;
+        }
       }
+      gestures.byKeyboard = true;
+      if (taken !== undefined) this.host.handlers().onIntent?.({ kind: "lane", subtask: s.id, lane: taken });
+      this.scheduleReadout(taken === undefined ? refused : undefined);
       return true;
     }
     /* Without a raster a key still needs a step: the fine band's. */
@@ -262,7 +273,7 @@ export class SceneKeys {
     gestures.byKeyboard = true;
     if (intent !== null) this.host.handlers().onIntent?.(intent);
     /* The caller applies it, or not; either way the readout says what stands. */
-    this.scheduleReadout(refused);
+    this.scheduleReadout(refused ? "blocked" : undefined);
     return true;
   }
 
@@ -291,16 +302,17 @@ export class SceneKeys {
     if (length !== before && !refused) {
       this.host.handlers().onIntent?.(side === "leadIn" ? { kind: "leadIn", subtask: s.id, leadIn: length } : { kind: "leadOut", subtask: s.id, leadOut: length });
     }
-    this.scheduleReadout(refused, length !== before && !refused ? { side, length } : undefined);
+    this.scheduleReadout(refused ? "blocked" : undefined, length !== before && !refused ? { side, length } : undefined);
     return true;
   }
 
-  /** The lane drawn one row above (-1) or below (1) a lane - group heads and
-      folded groups are passed over; null at the first or last lane. */
-  private laneBeside(lane: string, step: -1 | 1): string | null {
+  /** The lanes drawn above (-1) or below (1) a lane, the nearest first - group
+      heads and folded groups are passed over. */
+  private lanesBeyond(lane: string, step: -1 | 1): string[] {
     const lanes = this.host.view.rows.rows.flatMap((row) => (row.kind === "lane" && row.lane !== undefined ? [row.lane] : []));
     const at = lanes.indexOf(lane);
-    return at < 0 ? null : (lanes[at + step] ?? null);
+    if (at < 0) return [];
+    return step < 0 ? lanes.slice(0, at).reverse() : lanes.slice(at + 1);
   }
 
   /** The keys stand on this target: brought into view, drawn as the hover. */
@@ -394,7 +406,7 @@ export class SceneKeys {
 
   /** The readout, written once the keys rest - and only while they still hold
       the hover: a pointer that took it over in the pause is not spoken for. */
-  private scheduleReadout(refused = false, lead?: Spoken["lead"]): void {
+  private scheduleReadout(refused?: Refused, lead?: Spoken["lead"]): void {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.timer = null;
