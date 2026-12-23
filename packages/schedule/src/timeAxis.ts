@@ -15,6 +15,7 @@ import { zoneFields, zoneInstant, type Formats } from "@umriss-ui/core";
 import {
   calendarFrom,
   DAY,
+  HOUR,
   inDoubledHour,
   localOffset,
   MINUTE,
@@ -173,32 +174,51 @@ export function monthText(formats: Formats, start: number, run: number, withYear
   return format.format(start);
 }
 
-const openShares = new WeakMap<object, { timeZone: string | undefined; share: number }>();
+interface OpenDays {
+  /** How long a usual day of the calendar is: the median, a full day at most. */
+  readonly usual: number;
+  /** The share of days it leaves time in, in sevenths. */
+  readonly share: number;
+}
+const openDays = new WeakMap<object, OpenDays & { timeZone: string | undefined }>();
 
-/** The share of days a calendar leaves time in, in sevenths: how much narrower
-    a run of weeks is than its days. Read off the whole calendar and not the
-    days in view, which change as the plot pans. */
-function openShare(input: CalendarInput, timeZone: string | undefined): number {
-  const known = openShares.get(input);
-  if (known !== undefined && known.timeZone === timeZone) return known.share;
+/** The days a calendar leaves time in: how wide one is, and how much narrower a
+    run of weeks is than its days. Read off the whole calendar and not the days
+    in view, which change as the plot pans. */
+function openDaysOf(input: CalendarInput, timeZone: string | undefined): OpenDays {
+  const known = openDays.get(input);
+  if (known !== undefined && known.timeZone === timeZone) return known;
   const { intervals } = calendarFrom(input);
+  let usual = DAY;
   let share = 1;
   if (intervals.length > 0) {
-    const dayOf = (at: number) => Math.floor((at - localOffset(at, timeZone)) / DAY);
-    let open = 0;
-    let last = -Infinity;
-    for (const { from, to } of intervals) {
-      const end = dayOf(to - 1);
-      open += Math.max(0, end - Math.max(dayOf(from), last + 1) + 1);
-      last = Math.max(last, end);
+    const local = (at: number) => at - localOffset(at, timeZone);
+    /* The days an interval covers whole are only counted: it may last years. */
+    const partly = new Map<number, number>();
+    let whole = 0;
+    const add = (day: number, length: number) => partly.set(day, (partly.get(day) ?? 0) + length);
+    for (const interval of intervals) {
+      const [from, to] = [local(interval.from), local(interval.to)];
+      const [first, last] = [Math.floor(from / DAY), Math.floor((to - 1) / DAY)];
+      if (first === last) add(first, to - from);
+      else {
+        add(first, (first + 1) * DAY - from);
+        add(last, to - last * DAY);
+        whole += last - first - 1;
+      }
     }
-    share = Math.max(1, Math.round((7 * open) / (last - dayOf(intervals[0]!.from) + 1))) / 7;
+    const lengths = [...partly.values()].sort((a, b) => a - b);
+    const open = lengths.length + whole;
+    usual = Math.min(DAY, lengths[Math.floor(open / 2)] ?? DAY);
+    const span = Math.floor((local(intervals.at(-1)!.to) - 1) / DAY) - Math.floor(local(intervals[0]!.from) / DAY) + 1;
+    share = Math.max(1, Math.round((7 * open) / span)) / 7;
   }
-  openShares.set(input, { timeZone, share });
-  return share;
+  const found = { timeZone, usual, share };
+  openDays.set(input, found);
+  return found;
 }
 
-/** What the two bands mark: days and ticks, or, where the widest day is too
+/** What the two bands mark: days and ticks, or, where a usual day is too
     narrow for a date even once a fortnight, months. */
 export function coarseUnit(
   domain: readonly [number, number],
@@ -210,13 +230,10 @@ export function coarseUnit(
   const [from, to] = wallExtentWithin(domain, calendar);
   /* Beyond what `days` holds, with a day cut at either end, they are not walked at all. */
   if (to - from <= (MAX_DAYS - 2) * DAY) {
-    const found = days(domain, calendar, timeZone);
-    const widest = found.reduce((most, day) => Math.max(most, day.to - day.from), 0);
-    /* A clock change makes one day an hour longer than the others, and only
-       while it is in view. */
-    const dayWidth = (Math.min(widest, DAY) * width) / (domain[1] - domain[0]);
-    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale, openShare(calendar, timeZone));
-    if (daysPerDate !== null) return { days: found, daysPerDate, dayWidth };
+    const { usual, share } = openDaysOf(calendar, timeZone);
+    const dayWidth = (usual * width) / (domain[1] - domain[0]);
+    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale, share);
+    if (daysPerDate !== null) return { days: days(domain, calendar, timeZone), daysPerDate, dayWidth };
   }
   /* Measured on the shortest month and on the span, not on the months in view,
      so that the run does not change while the plot pans; a calendar that ends
@@ -239,14 +256,43 @@ export function runPosition(start: number, run: number, timeZone?: string, weekS
   return (((day - 3 - weekStart) % run) + run) % run;
 }
 
-/** Whether a day speaks for its run of `run` days: the first of the run that
-    has time on the axis, which a calendar may leave to a later one. */
-export function speaksForRun(day: Day, run: number, calendar: CalendarInput = WALL_CLOCK, timeZone?: string, weekStart = 1): boolean {
-  if (day.to <= day.from) return false;
-  const { year, month, day: date } = zoneFields(day.start, timeZone);
-  const opening = zoneInstant({ year, month, day: date - runPosition(day.start, run, timeZone, weekStart) }, timeZone).getTime();
-  /* No time between the run's first midnight and this one. */
-  return toWorkingTimeClamped(opening, calendar) === day.from;
+/** The days that carry a date, by their start: of each run of `run` days the
+    first that has time on the axis, which a calendar may leave to a later one -
+    and of two that stand closer than `room`, in working time, the earlier.
+    Counted from a day of the calendar that has its room for certain, not from
+    the first in view, so that panning changes nothing. */
+export function namedDays(
+  found: readonly Day[],
+  run: number,
+  room = 0,
+  calendar: CalendarInput = WALL_CLOCK,
+  timeZone?: string,
+  weekStart = 1,
+): ReadonlySet<number> {
+  const first = found[0];
+  if (first === undefined) return new Set();
+  const { year, month, day } = zoneFields(first.start, timeZone);
+  const opening = day - runPosition(first.start, run, timeZone, weekStart);
+  const midnight = (k: number) => zoneInstant({ year, month, day: opening + k * run }, timeZone).getTime();
+  /* Where the run `k` runs after the first day's begins on the axis. */
+  const at = (k: number) => toWorkingTimeClamped(midnight(k), calendar);
+  /* The hour a clock change takes is no reason to leave a date out. */
+  const fits = (gap: number) => gap > 0 && gap >= room - HOUR;
+  const beginning = calendarFrom(calendar).intervals[0]?.from ?? -Infinity;
+  let k = 0;
+  while (midnight(k) > beginning && !fits(at(k) - at(k - 1))) k--;
+  const dates = new Set<number>();
+  const end = found.at(-1)!.to;
+  for (let last = -Infinity, from = at(k); from < end; k++) {
+    const next = at(k + 1);
+    /* A run with no time of its own begins where the next one does. */
+    if (next > from && fits(from - last)) {
+      dates.add(from);
+      last = from;
+    }
+    from = next;
+  }
+  return new Set(found.filter((d) => d.to > d.from && dates.has(d.from)).map((d) => d.start));
 }
 
 /** The x of every day boundary, tick and calendar seam that has a grid line, in

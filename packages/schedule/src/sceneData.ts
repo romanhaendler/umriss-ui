@@ -36,8 +36,8 @@ export type LayerConfig =
   | { readonly kind: "blocked"; readonly data: readonly BlockedTime[] }
   | { readonly kind: "milestones"; readonly data: readonly Milestone[] };
 
-/** Whether every one of these instants is a number. */
-export const readable = (...instants: number[]): boolean => instants.every((instant) => Number.isFinite(instant));
+/** Whether every one of these times is a number. */
+const readable = (...instants: number[]): boolean => instants.every((instant) => Number.isFinite(instant));
 
 export class SceneData {
   private nextId = 1;
@@ -158,12 +158,14 @@ export class SceneData {
     this.tasks = new Map();
     for (const layer of this.layers) {
       if (layer.kind === "subtasks") {
-        this.subtasks.push(...layer.data);
+        /* What has a time that is no number has no place: it is warned of and
+           left out here, so that nothing further on meets it. */
+        this.subtasks.push(...layer.data.filter((s) => readable(s.from, s.to, s.leadIn ?? 0, s.leadOut ?? 0)));
         for (const task of layer.tasks) this.tasks.set(task.id, task);
       } else if (layer.kind === "dependencies") {
         this.dependencies.push(...layer.data);
       } else if (layer.kind === "milestones") {
-        this.milestones.push(...layer.data);
+        this.milestones.push(...layer.data.filter((m) => readable(m.at)));
       } else {
         this.blocked.push(...layer.data);
       }
@@ -181,8 +183,6 @@ export class SceneData {
     this.inBlocked = inBlockedTime(this.subtasks, this.blocked);
     let [first, last] = [Infinity, -Infinity];
     for (const instant of [...this.subtasks.flatMap((s) => [s.from, s.to]), ...this.milestones.map((m) => m.at)]) {
-      /* An unreadable time is warned of elsewhere and widens nothing. */
-      if (!Number.isFinite(instant)) continue;
       first = Math.min(first, instant);
       last = Math.max(last, instant);
     }
@@ -208,16 +208,24 @@ export class SceneData {
         seen.add(id);
       }
     };
-    twice("subtask", this.subtasks.map((s) => s.id));
+    const given = this.layers.flatMap((layer) => (layer.kind === "subtasks" ? layer.data : []));
+    twice("subtask", given.map((s) => s.id));
     twice("dependency", this.dependencies.map((d) => d.id));
     twice("lane", this.lanes.map((l) => l.id));
-    for (const s of this.subtasks) {
+    for (const s of given) {
       /* Seconds since 1970 stay under 1e11 until the year 5138; milliseconds pass it in 1973. */
       const notMs = (v: unknown) => typeof v !== "number" || (v !== 0 && Math.abs(v) < 1e11);
       if (notMs(s.from) || notMs(s.to))
         warnOnce(`ms:${s.id}`, `subtask "${s.id}" has from: ${String(s.from)}, to: ${String(s.to)}, which are not times in milliseconds since 1970 (as Date.getTime() gives); a string, a Date or seconds are not drawn. Pass date.getTime().`);
       if (!(s.to > s.from))
         warnOnce(`span:${s.id}`, `subtask "${s.id}" does not end after it starts (from ${s.from}, to ${s.to}); a point in time is a Milestone, and a span with no length is drawn as a hairline.`);
+      if (!readable(s.leadIn ?? 0, s.leadOut ?? 0))
+        warnOnce(`lead:${s.id}`, `subtask "${s.id}" has leadIn: ${String(s.leadIn)}, leadOut: ${String(s.leadOut)}, which are not lengths in milliseconds; it is not drawn.`);
+    }
+    for (const layer of this.layers) {
+      if (layer.kind !== "milestones") continue;
+      for (const m of layer.data)
+        if (!readable(m.at)) warnOnce(`at:${m.id}`, `milestone "${m.id}" has at: ${String(m.at)}, which is not a time in milliseconds since 1970 (as Date.getTime() gives); it is not drawn.`);
     }
     for (const layer of this.layers) {
       if (layer.kind !== "subtasks" || layer.tasks.length === 0) continue;
@@ -226,9 +234,10 @@ export class SceneData {
         if (!known.has(s.task))
           warnOnce(`task:${s.id}`, `subtask "${s.id}" names the task "${s.task}", which is not among the tasks of its Subtasks layer; it is drawn muted. Add the task, or correct the subtask's task.`);
     }
+    const known = new Set(given.map((s) => s.id));
     for (const d of this.dependencies)
       for (const end of [predecessorOf(d), successorOf(d)])
-        if (!this.subtaskById.has(end)) warnOnce(`end:${d.id}:${end}`, `dependency "${d.id}" names the subtask "${end}", and no subtask has that id; the dependency is left out.`);
+        if (!known.has(end)) warnOnce(`end:${d.id}:${end}`, `dependency "${d.id}" names the subtask "${end}", and no subtask has that id; the dependency is left out.`);
     if (this.lanes.length === 0) return;
     const declared = new Set(this.lanes.map((l) => l.id));
     const onLane = (kind: string, items: readonly { id: string; lane: string }[]) => {
@@ -248,9 +257,6 @@ export class SceneData {
   /** What a tooltip is about: the hovered subtask or dependency with what this
       data knows about it - its task, and the findings it stands in. */
   tooltipTargetFor(hit: ScheduleHit): ScheduleTooltipTarget | null {
-    /* A time that is no number has no date to write. */
-    if (hit.kind === "subtask" && !readable(hit.subtask.from, hit.subtask.to)) return null;
-    if (hit.kind === "milestone" && !readable(hit.milestone.at)) return null;
     if (hit.kind === "subtask") {
       const id = hit.subtask.id;
       const overlapping = this.overlaps

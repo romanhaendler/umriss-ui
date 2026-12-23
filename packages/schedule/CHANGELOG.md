@@ -32,9 +32,9 @@ The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes the
 - **A length of two weeks or more reads in whole days,** "730 days" instead of "17520 hrs".
 - **A bar's label begins after a milestone that stands on the bar's start.** The diamond covered its first letter.
 - **A day has a grid line only where it can be told from the next.** Below 12 px a day only the dates the bands name have one, and a working calendar's dotted seams follow the same rule; between a fortnight per date and a readable day the plot looked like a barcode.
-- **Under a working calendar both bands name the same dates at every zoom,** and two times no longer run into each other across a night taken out. At a large root font size no time is cut at the band's edge.
+- **Both bands name the same dates at every zoom, and the same ones however far the plot is panned,** under a working calendar too, and two times no longer run into each other across a night taken out. At a large root font size no time is cut at the band's edge.
 - **The open data table is `aria-busy` while the plan loads.**
-- **An entry whose time is not a number throws no longer** when a key or the pointer reaches it: neither stands on it.
+- **A subtask or milestone whose time or lead is not a number is left out** and warned of in development; reached by a key or a drag it threw and took the page down.
 
 ## 0.59.0 – The axis goes on to months and years (Dec. 2026)
 

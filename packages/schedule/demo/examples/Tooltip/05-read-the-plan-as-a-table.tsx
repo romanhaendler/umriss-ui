@@ -4,7 +4,7 @@ import type { Subtask, Task } from "../../../src";
 export const title = "Read the plan as a table";
 
 export const lead =
-  "Place `DataTable` inside the schedule and a Show data key opens the subtasks in view as a table - lane, task, subtask, from and to with their dates, duration and findings. Press it: batch B-2 runs across midnight and overlaps B-1.";
+  "Place `DataTable` inside the schedule and a Show data key opens the subtasks and milestones in view as a table - lane, task, subtask, from and to with their dates, duration and findings. Press it: batch B-2 runs across midnight and overlaps B-1.";
 
 const at = (day: number, hours: number, minutes = 0) => new Date(2026, 2, day, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;

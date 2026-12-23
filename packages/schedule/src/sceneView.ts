@@ -31,7 +31,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, speaksForRun, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
+import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, namedDays, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -251,13 +251,10 @@ export class SceneView {
     if ("months" in unit) return { ...none, months: place(unit.months), monthRun: unit.monthRun };
     const { timeZone, weekStart } = this.options;
     const room = DATE_ROOM * this.fontScale;
-    /* Which days carry a date, for both bands: the one that speaks for its run,
-       where it has room for it. */
-    const placed = place(unit.days);
-    const speaking = placed.filter((_, i) => speaksForRun(unit.days[i]!, unit.daysPerDate, calendar, timeZone, weekStart));
-    const roomy = timedTicks(speaking, room);
-    const dated = new Set(speaking.filter((day) => roomy.has(day.x)).map((day) => day.start));
-    const days = placed.map((day) => ({ ...day, named: dated.has(day.start) }));
+    /* Which days carry a date, for both bands. */
+    const roomInTime = (room * (this.domain[1] - this.domain[0])) / this.width;
+    const named = namedDays(unit.days, unit.daysPerDate, roomInTime, calendar, timeZone, weekStart);
+    const days = place(unit.days).map((day) => ({ ...day, named: named.has(day.start) }));
     let ticks;
     if (step < DAY) {
       /* Below a day a tick is named where it has room for its time. */

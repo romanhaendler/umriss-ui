@@ -11,7 +11,7 @@ import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, runPosition, speaksForRun, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -161,14 +161,14 @@ describe("timedTicks", () => {
 
 const opensRun = (start: number, run: number, timeZone?: string, weekStart?: number) => runPosition(start, run, timeZone, weekStart) === 0;
 
-describe("speaksForRun", () => {
+describe("namedDays", () => {
   const calendar = [{ from: t("2026-03-17T00:00:00+01:00"), to: t("2026-03-21T00:00:00+01:00") }];
   const week = () => days([0, 4 * DAY], calendar);
 
   it("leaves a week's date to its first day that is there", () => {
     // Monday the 16th is removed: Tuesday speaks, under a Sunday start too.
     for (const weekStart of [1, 7]) {
-      expect(week().filter((day) => speaksForRun(day, 7, calendar, undefined, weekStart)).map((day) => day.start)).toEqual([t("2026-03-17T00:00:00+01:00")]);
+      expect([...namedDays(week(), 7, 0, calendar, undefined, weekStart)]).toEqual([t("2026-03-17T00:00:00+01:00")]);
     }
   });
 });
@@ -441,6 +441,48 @@ describe("gridLines", () => {
         }
         view.domain = zoomDomain(view.domain, middle, 0.97, { min: HOUR, max: 10_000 * DAY });
       }
+    }
+  });
+
+  const hours = (from: number, to: number, open: (day: Date, i: number) => boolean) =>
+    Array.from({ length: 900 }, (_, i) => new Date(2025, 0, 1 + i))
+      .filter(open)
+      .map((day) => ({ from: new Date(day).setHours(from), to: new Date(day).setHours(to) }));
+  const weekday = (day: Date) => day.getDay() % 6 !== 0;
+  it.each<[string, CalendarInput, number]>([
+    ["no calendar", [], 1],
+    ["no calendar, larger text", [], 1.1],
+    ["weekdays", hours(0, 24, weekday), 1],
+    ["office hours", hours(8, 17, weekday), 1],
+    ["office hours and one long day", hours(8, 17, weekday).map((day) => (day.from === new Date(2026, 3, 1, 8).getTime() ? { from: day.from - 8 * HOUR, to: day.to + 7 * HOUR } : day)), 1],
+    ["every other day", hours(0, 24, (_, i) => i % 2 === 0), 1],
+    ["short days from April on", [...hours(8, 17, (day) => weekday(day) && day < new Date(2026, 3, 1)), ...hours(8, 11, (day) => weekday(day) && day >= new Date(2026, 3, 1))], 1],
+    ["no Mondays", hours(8, 17, (day) => day.getDay() !== 1), 1],
+  ])("names the same days however far the plot is panned, with room and without a hole: %s", (_, calendar, fontScale) => {
+    const view = new SceneView(new SceneData(() => {}));
+    view.setOptions({ ...view.options, calendar });
+    view.fontScale = fontScale;
+    view.width = 840;
+    view.showWall([t("2026-03-02T00:00:00+01:00"), t("2026-07-06T00:00:00+02:00")]);
+    const [start, to] = view.domain;
+    for (let span = to - start; span > (to - start) / 30; span *= 0.93) {
+      const told = new Map<number, boolean>();
+      const runs = new Set<number>();
+      for (let i = 0; i < 24; i++) {
+        view.domain = [start + (i * span) / 17, start + (i * span) / 17 + span];
+        const bands = view.bands();
+        const at = `${span / HOUR} working hours, panned ${i} times`;
+        runs.add(bands.months.length > 0 ? 0 : bands.daysPerDate);
+        for (const day of bands.days) {
+          expect(told.get(day.start) ?? day.named, `${new Date(day.start).toDateString()}, ${at}`).toBe(day.named);
+          told.set(day.start, day.named);
+        }
+        const xs = bands.days.filter((day) => day.named).map((day) => day.x);
+        const least = (DATE_ROOM * fontScale) - (HOUR * 840) / span - 1;
+        expect(Math.min(Infinity, ...gaps(xs)), at).toBeGreaterThanOrEqual(least);
+        if (bands.days.length > 0) expect(xs.length, at).toBeGreaterThan(0);
+      }
+      expect(runs.size, `${span / HOUR} working hours`).toBe(1);
     }
   });
 

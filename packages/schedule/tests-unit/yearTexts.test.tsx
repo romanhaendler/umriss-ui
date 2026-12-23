@@ -191,4 +191,14 @@ describe("what was spoken", () => {
     node(container).forEach((text, i) => expect(text).toBe(texts[i]));
     expect(readout(container)).toBe(words);
   });
+
+  it("stays as it is when the page renders again with formats written inline", async () => {
+    const page = () => <LanguageProvider formats={{ ...FORMATS }}><Plan work={WORK} domain={DECEMBER} /></LanguageProvider>;
+    const { container, rerender } = render(page());
+    await key(container, "ArrowRight");
+    const words = readout(container);
+    await zoomOut(container);
+    rerender(page());
+    expect(readout(container)).toBe(words);
+  });
 });

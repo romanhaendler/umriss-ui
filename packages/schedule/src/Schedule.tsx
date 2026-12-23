@@ -404,7 +404,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   /* What was spoken keeps the form of the moment it was spoken: a zoom that
      changes it would have the live region speak again, unasked. */
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const spokenDate = useMemo(() => date, [spoken, formats]);
+  const spokenShort = useMemo(() => date === formats.dateShort, [spoken]);
+  const spokenDate = spokenShort ? formats.dateShort : formats.date;
   /* What a group's chevron controls: every row that lies inside it - its heads
      and lanes while it is open, its one miniature row while it is folded, so
      the ids point at elements that exist either way. By the row's own key and
@@ -543,9 +544,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             /* A named day carries the date, and so does the first day in view,
                whose run began before it. The run's width is the label's room, up
                to the next date or the end of the view. */
-            const labelled = daysPerDate === 1 || day.named || index === firstDay;
-            const end =
-              daysPerDate === 1 ? day.x + day.width : (snapshot.days.slice(index + 1).find((next) => next.named)?.x ?? snapshot.width);
+            const labelled = day.named || index === firstDay;
+            const next = snapshot.days.slice(index + 1).find((later) => later.named);
+            const end = next?.x ?? (daysPerDate === 1 ? day.x + day.width : snapshot.width);
             /* The label stands at the visible start of its day: a day that began
                before the view still says which day it is. */
             const hidden = Math.max(0, -day.x);
