@@ -53,3 +53,13 @@ describe("Combobox - creatable", () => {
     expect(screen.queryAllByRole("option")).toEqual([]);
   });
 });
+
+describe("Combobox - the Add row under the arrows", () => {
+  it("is announced when the cursor reaches it", async () => {
+    render(<Combobox creatable options={OPTIONS} value={null} onValueChange={vi.fn()} aria-label="Tag" />);
+    const input = screen.getByRole("combobox");
+    type(input, "al");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    await screen.findByText('Add "al"', { selector: "[aria-live] *, [aria-live]" });
+  });
+});

@@ -56,3 +56,35 @@ describe("Combobox - the chevron", () => {
     expect(input.getAttribute("aria-expanded")).toBe("false");
   });
 });
+
+describe("Combobox - keys that move the cursor, not the caret", () => {
+  it("takes the arrows from the field", () => {
+    render(<Combobox options={OPTIONS} value={null} onValueChange={vi.fn()} aria-label="Letter" />);
+    const input = screen.getByRole("combobox");
+    // fireEvent answers false for a default that was prevented.
+    expect(fireEvent.keyDown(input, { key: "ArrowDown" })).toBe(false);
+    expect(fireEvent.keyDown(input, { key: "ArrowDown" })).toBe(false);
+  });
+
+  it("goes to the ends of a list too long to walk with Home and End", () => {
+    const many = Array.from({ length: 501 }, (_, i) => ({ value: `${i}`, label: `Item ${i}` }));
+    render(<Combobox options={many} value={null} onValueChange={vi.fn()} aria-label="Item" />);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    const active = () => document.getElementById(input.getAttribute("aria-activedescendant")!)?.textContent;
+    expect(fireEvent.keyDown(input, { key: "End" })).toBe(false);
+    expect(active()).toBe("Item 500");
+    expect(fireEvent.keyDown(input, { key: "Home" })).toBe(false);
+    expect(active()).toBe("Item 0");
+  });
+
+  it("keeps the cursor when the application renders the same choice again", () => {
+    const { rerender } = render(<Combobox options={[...OPTIONS]} value={null} onValueChange={vi.fn()} aria-label="Letter" />);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    const active = input.getAttribute("aria-activedescendant");
+    rerender(<Combobox options={[...OPTIONS]} value={null} onValueChange={vi.fn()} aria-label="Letter" />);
+    expect(input.getAttribute("aria-activedescendant")).toBe(active);
+  });
+});
