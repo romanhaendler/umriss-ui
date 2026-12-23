@@ -30,8 +30,8 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Install the package, draw a first chart and size it in its container; light and dark follow the page. Read this once before the component pages; everything after it assumes it.",
         about: [
           "The command installs the package alone: React 19 or newer is its only peer and stays the application's own, and the package depends on nothing else. The stylesheet comes with the JavaScript, so there is nothing to import - `@umriss-ui/charts/styles.css` is there for setups that link stylesheets by hand. Its colours, type and sizes are `--uc-` tokens that fall back onto core's; [core's Theming page](" + SITE + "core/theming/#charts-tokens) lists them all.",
-          "A chart takes its container's width and follows it; give it a `height` (300 px without one). `useChart(rows)` hands out `Chart`, its axes and its series, typed at the row; each reads its value from a row through `value`, a field name or a function - a value that is `null`, `undefined` or not finite is a gap, never a zero. The rows are one object per row in an array (also a series' own `data`); anything else is read as no rows, so the chart says \"No data\" and warns once in development, and `Array.from` makes rows of an Arrow table or a typed array. `undefined` while the rows load draws empty without a word.",
-          "An instant is a `Date`, milliseconds since 1970, or - where the x axis says `time` - the ISO string an API sends (ADR-0052). On a time axis the ticks stand on the viewer's local clock, so a day begins at local midnight. The words are English; German comes from `@umriss-ui/charts/wording/de`.",
+          "A chart takes its container's width and follows it; give it a `height`, or without one it fills its frame and is never below 300 px. `useChart(rows)` hands out `Chart`, its axes and its series, typed at the row; each reads its value from a row through `value`, a field name or a function - a value that is `null`, `undefined` or not finite is a gap, never a zero. The rows are one object per row in an array (also a series' own `data`); anything else is read as no rows, so the chart says \"No data\" and warns once in development, and `Array.from` makes rows of an Arrow table or a typed array. `undefined` while the rows load draws empty without a word.",
+          "An instant is a `Date`, milliseconds since 1970, or - where the x axis says `time` - the ISO string an API sends (ADR-0052). On a time axis the ticks stand on the viewer's local clock, so a day begins at local midnight, unless the chart's `timeZone` names another zone. The words are English; German comes from `@umriss-ui/charts/wording/de`.",
           "The charts take German per chart: `wording={GERMAN_CHARTS_WORDING}` from `@umriss-ui/charts/wording/de`, as [the keyboard and screen reader example](#/chart/keyboard-and-screen-reader) shows - or for the whole application from one `ChartsWordingProvider` at the root (`<ChartsWordingProvider wording={GERMAN_CHARTS_WORDING}>`), a chart inside a dashboard widget included; a chart's own `wording` prop still wins. Charts read no provider of core's, so an application with both packages sets both. This demo has no EN/DE switch in its header.",
         ],
         keysOf: ["chart"],
@@ -78,7 +78,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         limits: [
           "No error state of its own: where the rows could not be loaded, show an `Alert` from @umriss-ui/core. Waiting for them is `loading`.",
-          "No pie, donut, radar or candlestick, no smoothing, animation or export, no WebGL (ADR-0032). The share of a whole is bars on a percent axis: the Pareto page, \"Shares, not counts\".",
+          "No pie, donut, radar or candlestick, no smoothing or animation, no WebGL (ADR-0032); the one export is a PNG, by `toPng()`. The share of a whole is bars on a percent axis: the Pareto page, \"Shares, not counts\".",
         ],
         types: ["ChartProps"],
         exports: ["useChart"],
@@ -86,13 +86,13 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "axis",
         name: "Axis",
-        sentence: "What a value is measured against: extent, ticks and labels, categories, several axes per side, time on the local clock, and a working-time axis that leaves out the hours nobody works (a scale).",
+        sentence: "What a value is measured against: extent, ticks and labels, categories, several axes per side, time on the local clock or in a named zone, and a working-time axis that leaves out the hours nobody works (a scale).",
         about: [
           "Every scale is linear. An axis reads what its rows hold: a number is a position, a string a category, which gets a place, a tick and its name (ADR-0052); a working calendar maps time before it is drawn and marks every seam it took out (ADR-0001).",
           "An x axis zooms where it is `zoomable`; `domain` is then where it starts. That has a page of its own, [Zoom and pan](#/zoom-and-pan).",
         ],
         keysOf: ["chart"],
-        limits: ["No logarithmic and no band scale: compute the logarithm in `value`; a category is a place on the linear scale (ADR-0032, ADR-0052).", "umriss shows the reader's time (ADR-0060)."],
+        limits: ["No logarithmic and no band scale: compute the logarithm in `value`; a category is a place on the linear scale (ADR-0032, ADR-0052).", "Time is the reader's unless the chart's `timeZone` names a zone (ADR-0076)."],
         types: ["XAxisProps", "YAxisProps"],
         exports: ["useChart", "workingCalendar"],
       },
@@ -196,7 +196,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "StateBand",
         sentence: "What something was doing over time, as a band of coloured segments (a status timeline, a state chart). Reach for it for a vehicle, a service or a device.",
         about: [
-          "`value` gives a state's place in `states`, which fixes the order, the name and the colour in one place (ADR-0007). Each segment runs to the next reading; a `null` leaves a hole, never a colour for unknown.",
+          "`state` gives a state's place in `states`, which fixes the order, the name and the colour in one place (ADR-0007). Each segment runs to the next reading; a `null` leaves a hole, never a colour for unknown.",
           "Several bands share one axis as lanes: each names its `lane`, and the y axis lists one per name, the first at the top (ADR-0052). On a numeric y axis `laneFrom` and `laneTo` give a lane its edges instead.",
         ],
         alternatives: [{ when: "Work with its own start and end, and gaps between", use: "`Schedule` from @umriss-ui/schedule" }],
@@ -208,7 +208,7 @@ export const OUTLINE: readonly Rubric[] = [
         id: "matrix",
         name: "Matrix",
         sentence: "One value per cell across two axes (a heatmap), coloured by its limits or along a gradient. Reach for it to see whether a bad hour hits everyone or one row.",
-        about: ["`value` places a cell's row, as it places every series along y - a string names the row, and the y axis lists one per name, the first at the top (ADR-0052); `level` decides its colour. A cell without a level stays a hole, not a zero. The tooltip carries the level as text, since colour alone carries no number."],
+        about: ["`row` places a cell's row, as it places every series along y - a string names the row, and the y axis lists one per name, the first at the top (ADR-0052); `level` decides its colour. A cell without a level stays a hole, not a zero. The tooltip carries the level as text, since colour alone carries no number."],
         keysOf: ["chart"],
         types: ["MatrixProps"],
         exports: ["useChart", "DEFAULT_GRADIENT"],
@@ -309,7 +309,7 @@ export const OUTLINE: readonly Rubric[] = [
 ];
 
 /* Old page ids and the page each lands on now - an old link still lands. The id
-   "installation" is not the title "Getting started", which five demos share. */
+   "installation" is not the title "Getting started", which the other demos share. */
 export const MOVED: Moved = {
   "getting-started": "installation",
   /* Examples that now sit on the pages of the chart's view: an old anchor still lands on its example. */

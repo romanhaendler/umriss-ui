@@ -217,8 +217,7 @@ const copy = async () =>
 ```
 
 What it deliberately cannot do — animations, a log scale, pie, donut and
-radar — stands in the same record, with the reason,
-and across all seven packages in
+radar — stands, with the reason, for all seven packages in
 [ADR-0032](https://github.com/romanhaendler/umriss-ui/blob/main/docs/adr/0032-what-umriss-is-not.md). Stacking is not among
 them: bars and areas stack (`stack`, `normalize`). Neither are horizontal
 bars: give the `YAxis` the `value` in place of the `XAxis`, and the names stand
