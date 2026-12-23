@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import type { InputHTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useHold } from "../../lib/useHold";
 import { cx } from "../../lib/cx";

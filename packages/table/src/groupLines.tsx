@@ -129,7 +129,7 @@ function Count({ value, formats }: { value: number; formats: Formats }) {
 
 /** The box that selects every row of a group - checked when all are,
     indeterminate when some are. */
-function GroupCheckbox({ group, entry, hook, formats, wording }: { group: RowGroup<unknown>; entry: ColumnEntry | undefined; hook: HookSnapshot; formats: Formats; wording: Wording }) {
+function GroupCheckbox({ group, entry, hook, wording }: { group: RowGroup<unknown>; entry: ColumnEntry | undefined; hook: HookSnapshot; wording: Wording }) {
   const { selection, server } = hook.publicSnapshot;
   /* A server's group holds rows the table does not: its box chooses the group,
      as a state in the request's terms, not the page's part of it. */
@@ -199,7 +199,7 @@ export function SpanCell({
         <span className={styles.spanValue}>
           {selectable && (
             <span className={styles.spanSelect}>
-              <GroupCheckbox group={group} entry={entry} hook={hook} formats={formats} wording={wording} />
+              <GroupCheckbox group={group} entry={entry} hook={hook} wording={wording} />
             </span>
           )}
           <Fold group={group} parent={line.parents.at(-1)} entry={entry} open hook={hook} formats={formats} wording={wording} />
@@ -321,7 +321,7 @@ export function GroupLine({
       {Array.from({ length: controlColumns }, (_, i) => (
         <td key={`c${i}`} className={cx(styles.td, styles.control, pinAt(i).className)} style={pinAt(i).style}>
           {i === 0 && selectable && header && (
-            <GroupCheckbox group={group} entry={levelEntry} hook={hook} formats={formats} wording={wording} />
+            <GroupCheckbox group={group} entry={levelEntry} hook={hook} wording={wording} />
           )}
         </td>
       ))}
@@ -345,7 +345,7 @@ export function GroupLine({
             <span className={styles.spanValue}>
               {selectable && (
                 <span className={styles.spanSelect}>
-                  <GroupCheckbox group={group} entry={spanEntry} hook={hook} formats={formats} wording={wording} />
+                  <GroupCheckbox group={group} entry={spanEntry} hook={hook} wording={wording} />
                 </span>
               )}
               <Fold group={group} parent={line.parents.at(-1)} entry={spanEntry} open={false} hook={hook} formats={formats} wording={wording} />
