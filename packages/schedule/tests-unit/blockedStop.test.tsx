@@ -186,5 +186,7 @@ describe("the browser's own answer to the plot's pointer", () => {
     expect(fireEvent.contextMenu(plotOf(container), { clientX: 100, clientY: 20 })).toBe(false);
     expect(fireEvent.wheel(plotOf(container), { deltaY: -40, ctrlKey: true, clientX: 100 })).toBe(false);
     expect(fireEvent.wheel(plotOf(container), { deltaX: 40, clientX: 100 })).toBe(false);
+    // With no lane out of sight the wheel is the page's.
+    expect(fireEvent.wheel(plotOf(container), { deltaY: 40, clientX: 100 })).toBe(true);
   });
 });
