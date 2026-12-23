@@ -50,7 +50,7 @@ function grid(size: number): MatrixDrawItem {
     colors: ["#6366f1"],
     width: 1,
     height: 1,
-    labels: { texts: ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2", "c3"], font: "11.5px sans-serif", lineHeight: 14 },
+    labels: { text: (i) => ["a1", "a2", "a3", "b1", "b2", "b3", "c1", "c2", "c3"][i] as string, font: "11.5px sans-serif", lineHeight: 14 },
   };
 }
 
@@ -98,5 +98,20 @@ describe("matrix cell labels", () => {
     const item = grid(40);
     delete item.labels;
     expect(draw(item, 40).calls).toEqual([]);
+  });
+});
+
+describe("matrix cell label texts", () => {
+  it("are asked for only where a cell shows", () => {
+    const asked: number[] = [];
+    const item = grid(40);
+    item.labels = { text: (i) => (asked.push(i), "a"), font: "11.5px sans-serif", lineHeight: 14 };
+    draw(item, 40);
+    expect(asked).toHaveLength(8);
+    asked.length = 0;
+    draw({ ...item, yScale: new LinearScale([-0.5, 2.5], [30, 0]) }, 40);
+    item.xScale = new LinearScale([9.5, 12.5], [0, 120]);
+    draw(item, 40);
+    expect(asked).toEqual([]);
   });
 });
