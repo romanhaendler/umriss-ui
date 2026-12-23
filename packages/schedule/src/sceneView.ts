@@ -61,6 +61,8 @@ export interface Bands {
   readonly days: readonly (BandSpan & { readonly named: boolean; readonly line: boolean })[];
   /** Every how many days a date is written. */
   readonly daysPerDate: number;
+  /** How wide a usual day is, in pixels; 0 where the bands name months. */
+  readonly dayWidth: number;
   /** The runs of months in view; empty while the bands show days. */
   readonly months: readonly BandSpan[];
   /** How many months a run holds, 0 while the bands show days. */
@@ -241,7 +243,7 @@ export class SceneView {
       ticks of the fine band, or the months of both. */
   bands(): Bands {
     const step = this.step();
-    const none = { days: [], daysPerDate: 1, months: [], monthRun: 0, ticks: [], step, seams: [] };
+    const none = { days: [], daysPerDate: 1, dayWidth: 0, months: [], monthRun: 0, ticks: [], step, seams: [] };
     if (this.width <= 0) return none;
     const scale = this.viewport().scale;
     const calendar = this.options.calendar;
@@ -283,6 +285,7 @@ export class SceneView {
       ...none,
       days: days.map((day) => ({ ...day, line: lines.has(day.x) })),
       daysPerDate: unit.daysPerDate,
+      dayWidth: unit.dayWidth,
       ticks: ticks.map((tick) => ({ ...tick, line: lines.has(tick.x) })),
       seams: seams.filter((x) => lines.has(x)),
     };

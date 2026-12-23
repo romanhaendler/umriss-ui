@@ -11,6 +11,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import ts from "typescript";
+import { createProgram } from "./program.ts";
 
 /** An export without JSDoc, where it is declared. */
 export interface UndocumentedExport {
@@ -48,7 +49,7 @@ export function entriesOf(packageDir: string): LibraryEntry[] {
     entries name them, re-exports followed to their declaration. */
 export function undocumentedExports(packageDir: string): UndocumentedExport[] {
   const entries = entriesOf(packageDir).map((one) => one.file);
-  const program = ts.createProgram(entries, {
+  const program = createProgram(entries, {
     jsx: ts.JsxEmit.ReactJSX,
     moduleResolution: ts.ModuleResolutionKind.Bundler,
     module: ts.ModuleKind.ESNext,
@@ -132,7 +133,7 @@ export function exportedDeclarations(packageDir: string): ExportedDeclaration[] 
     emitDeclarationOnly: true,
     removeComments: false,
   };
-  const program = ts.createProgram(entries.map((one) => one.file), options);
+  const program = createProgram(entries.map((one) => one.file), options);
   const checker = program.getTypeChecker();
 
   const emitted = new Map<string, ts.SourceFile>();

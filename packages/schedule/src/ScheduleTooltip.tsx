@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 import { DAY, HOUR, MINUTE } from "@umriss-ui/charts";
 import { formatDuration, useFormats, useWording } from "@umriss-ui/core";
 import { timeText } from "./timeAxis";
-import { predecessorOf, successorOf } from "./model";
+import { resolveAppearance } from "./appearance";
+import { predecessorOf, successorOf, type Subtask } from "./model";
 import type { ScheduleTooltipTarget } from "./scene";
 import styles from "./Schedule.module.css";
 
@@ -35,6 +36,24 @@ export function useSpanText(): (from: number, to: number, date?: (date: Date) =>
   };
 }
 
+/** A subtask's appearances as they are drawn, then its progress, in words: the
+    table's State column and the readout. */
+export function useStateText(): (subtask: Subtask) => string[] {
+  const formats = useFormats();
+  const wording = useWording();
+  return (subtask) => {
+    const drawn = resolveAppearance(subtask.appearance);
+    const share = subtask.progress;
+    return [
+      ...(drawn.provisional ? [wording.scheduleProvisional] : []),
+      ...(drawn.fixed ? [wording.scheduleFixed] : []),
+      ...(drawn.muted ? [wording.scheduleMuted] : []),
+      ...(drawn.open ? [wording.scheduleOpenEnd] : []),
+      ...(share === undefined || !Number.isFinite(share) ? [] : [wording.scheduleProgress(formats.number(Math.round(100 * Math.max(0, Math.min(1, share))), 0))]),
+    ];
+  };
+}
+
 /** The dependency's lag, or nothing where it has none: "0 min" would read as a
     lag of its own. */
 export function lagText(wording: { scheduleDependency: string }, duration: (ms: number) => string, lag: number): string {
@@ -58,12 +77,14 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
   const wording = useWording();
   const duration = useDuration();
   const spanText = useSpanText();
+  const stateText = useStateText();
   if (target.kind === "subtask") {
     const { subtask, task } = target;
     const parts = [
       task?.name ?? subtask.task,
       subtask.name ?? subtask.id,
       spanText(subtask.from, subtask.to, date),
+      ...stateText(subtask),
       ...target.overlapping.map((other) => wording.scheduleOverlapWith(other.name ?? other.id)),
       ...target.violatedDependencies.map((violated) => wording.scheduleViolatedBy(duration(violated.shortBy))),
       ...target.blocked.map((blocked) => wording.scheduleInBlockedTime(blocked.label)),
