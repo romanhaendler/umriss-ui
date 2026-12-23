@@ -120,9 +120,10 @@ const DAY_RUNS: readonly number[] = [1, 2, 7, 14];
     and a date needs `room`: the shortest run of days that holds one, or `null`
     where none does and the axis names months instead. A phone showing ten days
     gives each about eighteen pixels, and a date written on every one of them
-    ran into the next. */
-export function dayRun(dayWidth: number, room: number): number | null {
-  return DAY_RUNS.find((run) => run * dayWidth >= room) ?? null;
+    ran into the next. `open` is the share of days a calendar leaves in: a run
+    of weeks is as much narrower. */
+export function dayRun(dayWidth: number, room: number, open = 1): number | null {
+  return DAY_RUNS.find((run) => run * dayWidth * (run >= 7 ? open : 1) >= room) ?? null;
 }
 
 /** Every how many months the axis is marked, where the shortest month is
@@ -187,7 +188,8 @@ export function coarseUnit(
     const found = days(domain, calendar, timeZone);
     const widest = found.reduce((most, day) => Math.max(most, day.to - day.from), 0);
     const dayWidth = (widest * width) / (domain[1] - domain[0]);
-    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale);
+    const open = found.filter((day) => day.to > day.from).length / found.length;
+    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale, open);
     /* A clock change makes one day an hour longer than the others. */
     if (daysPerDate !== null) return { days: found, daysPerDate, dayWidth: Math.min(dayWidth, (DAY * width) / (domain[1] - domain[0])) };
   }

@@ -115,6 +115,25 @@ describe("dayRun", () => {
   });
 });
 
+describe("coarseUnit under a calendar", () => {
+  /* Weekdays in full: a week is five days wide on the axis. */
+  const weekdays = Array.from({ length: 365 }, (_, i) => new Date(2026, 0, 1 + i))
+    .filter((day) => day.getDay() !== 0 && day.getDay() !== 6)
+    .map((day) => ({ from: day.getTime(), to: day.getTime() + DAY }));
+
+  it("names every other week where a week of five days is too narrow for a date", () => {
+    const run = (days: number) => {
+      const unit = coarseUnit([0, days * DAY], 840, 1, weekdays);
+      return "daysPerDate" in unit && unit.daysPerDate;
+    };
+    // 7.5 px a day: seven of them would hold a date, the week's five do not.
+    expect(run(112)).toBe(14);
+    expect(run(84)).toBe(7);
+    // A day wide enough for its own date keeps it.
+    expect(run(19)).toBe(1);
+  });
+});
+
 describe("opensRun", () => {
   it("opens every day in a run of one", () => {
     expect(opensRun(t("2026-03-18T00:00:00+01:00"), 1)).toBe(true);
