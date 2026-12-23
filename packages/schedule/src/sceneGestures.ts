@@ -784,7 +784,8 @@ export class SceneGestures {
   clearPlacing(): void {
     this.refused = false;
     this.blocked = false;
-    this.cursor = "default";
+    /* Told also where no ghost ever stood: over a refused lane the cursor is all a drag changed. */
+    this.setCursor("default");
     this.closeGestureFolds();
     if (this.gesture.kind !== "place") return;
     this.stopAutoPan();
