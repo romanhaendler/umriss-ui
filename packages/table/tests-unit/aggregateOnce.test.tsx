@@ -59,3 +59,27 @@ describe("an aggregate is computed once", () => {
     expect(second - first).toBeLessThan(SALES.length);
   });
 });
+
+it("an aggregate of one's own that is another function is computed again, in the group header as in the footer", () => {
+  const rows = [
+    { id: "a", region: "north", amount: 1 },
+    { id: "b", region: "north", amount: 2 },
+  ];
+  const sum = (values: readonly number[]) => values.reduce((a, b) => a + b, 0);
+  const doubled = (values: readonly number[]) => values.reduce((a, b) => a + 2 * b, 0);
+  function Sales({ twice }: { twice: boolean }) {
+    const { Table, Column } = useTable(rows, { rowKey: (s) => s.id, defaultGrouping: "region" });
+    return (
+      <Table>
+        <Column value="id" label="Id" rowHeader />
+        <Column value="region" label="Region" />
+        <Column value="amount" label="Amount" aggregate={twice ? doubled : sum} />
+      </Table>
+    );
+  }
+  const { container, rerender } = render(<Sales twice={false} />);
+  const figures = () => Array.from(container.querySelectorAll('td[data-aggregate="own"], td[data-footer="own"]'), (td) => td.textContent);
+  expect(figures()).toEqual(["3", "Aggregate 3"]);
+  rerender(<Sales twice />);
+  expect(figures()).toEqual(["6", "Aggregate 6"]);
+});

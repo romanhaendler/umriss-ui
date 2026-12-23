@@ -234,7 +234,9 @@ export class Registry {
       const old = existing.spec;
       spec = holdEqual(old, spec, this.rows);
       if (this.signatures.get(key) !== signature) this.structure++;
-      if (old.value !== spec.value || old.ownSortValue !== spec.ownSortValue || old.ownGroupValue !== spec.ownGroupValue) {
+      /* The group lines' figures are computed with the model: another aggregate is another model, as another
+         accessor is. By its text, so that one written in the call costs nothing. */
+      if (old.value !== spec.value || old.ownSortValue !== spec.ownSortValue || old.ownGroupValue !== spec.ownGroupValue || !fnEqual(old.aggregate, spec.aggregate)) {
         this.values++;
       }
       if (
