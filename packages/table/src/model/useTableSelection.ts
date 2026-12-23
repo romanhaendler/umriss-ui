@@ -11,7 +11,8 @@ export interface TableSelection<T extends RowKey> {
   toggle: (id: T) => void;
   /** Gives every key in `ids` the state `selected`, in one update; keys
       outside `ids` stay as they are. While `allMatching` it moves the keys in
-      or out of `except` instead. The table calls it for a range of rows. */
+      or out of `except` instead. The table calls it for a range of rows and for
+      a group's box. */
   set: (ids: readonly T[], selected: boolean) => void;
   /** Selects all the keys passed in - or, when all of them are selected
       already, deselects them. Keys outside them stay as they are. */
