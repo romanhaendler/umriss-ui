@@ -187,3 +187,15 @@ describe("the editing mode", () => {
     expect(order()).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("a head and the browser's keys", () => {
+  it.each(["altKey", "ctrlKey", "metaKey"])("leaves an arrow with %s to the browser", (modifier) => {
+    render(<Harness />);
+    press("Edit");
+    const head = screen.getByRole("group", { name: /Backlog, place/ });
+    for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"]) {
+      expect(fireEvent.keyDown(head, { key, [modifier]: true })).toBe(true);
+    }
+    expect(order()).toEqual(["a", "b", "c"]);
+  });
+});

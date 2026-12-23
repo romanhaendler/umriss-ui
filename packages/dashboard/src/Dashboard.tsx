@@ -195,7 +195,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           "aria-label": (locked ? wording.dashboardHeadLocked : wording.dashboardHead)(title, at + 1, total),
           "aria-describedby": hint,
           onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
-            if (event.target !== event.currentTarget) return;
+            /* With a modifier the key is the browser's: Alt+ArrowLeft goes back. */
+            if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
             const rows = { ArrowUp: -1, ArrowDown: 1 }[event.key] as -1 | 1 | undefined;
             const to = rows
               ? view.widgets.findIndex((one) => one.id === shown[rowStep(shown.map((s) => s.span), COLUMNS, i, rows)]?.widget.id)
