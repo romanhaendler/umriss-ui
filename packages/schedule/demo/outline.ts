@@ -73,6 +73,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Escape", action: "Lets go of the active subtask." },
           { key: "Alt+← / Alt+→", action: "Proposes a move by one step of the raster, where the application handles `move`." },
           { key: "Alt+Shift+← / →", action: "Proposes a new end, where the application handles `stretch`." },
+          { key: "Alt+↑ / Alt+↓", action: "Proposes the lane above or below, where the application handles `lane`." },
           { key: "Alt+I / Alt+O", action: "Proposes a lead-in or a lead-out one raster step longer, where the application handles `leadIn` or `leadOut`; with Shift, one step shorter. Refused, and said so, where it would run into blocked time." },
         ],
         accessibility: [
@@ -82,7 +83,6 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         limits: [
           "No dependency types, critical path or auto-scheduling: the application decides where work goes, the schedule shows the result and its findings (ADR-0032).",
-          "No milestones yet: a point in time on a lane has no mark of its own.",
           "A dependency joins two subtasks of one task; dependencies across tasks are not yet possible.",
         ],
         types: ["ScheduleProps"],
@@ -209,7 +209,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "time-axis",
         name: "Time axis and calendar",
-        sentence: "A day band that names the days and a time band whose ticks follow the zoom, from quarter hours to days. A working calendar cuts the hours nobody works out of the axis.",
+        sentence: "A day band that names the days and a time band whose ticks follow the zoom, from quarter hours to days; zoomed far out, both name months and years. A working calendar cuts the hours nobody works out of the axis.",
         about: [
           "The calendar is a list of intervals in which time counts, nothing more; deriving it from opening hours and holidays is the application's business. A dotted line marks each seam, and a drag that would end in removed time stops at the seam where time counts again.",
         ],
@@ -407,11 +407,11 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         keys: [
           { key: "Alt+← Alt+→", action: "Proposes moving the active subtask one raster step earlier or later, stepping over blocked time." },
+          { key: "Alt+↑ Alt+↓", action: "Proposes the lane above or below, where the application handles `lane` and `canMoveTo` allows it." },
           { key: "Escape", action: "Cancels a drag in flight: the ghost goes and nothing is reported." },
         ],
         limits: [
           "No undo: your application owns the data, and with it the history - see [Undo](#/undo) (ADR-0032).",
-          "The keys move work in time only; a lane change needs the pointer.",
         ],
         keysOf: ["schedule"],
         types: [],

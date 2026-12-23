@@ -1022,7 +1022,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Tab", action: "Closes the menu and moves on from the trigger." },
         ],
         limits: [
-          "No submenus, no checkable entries and no type-ahead.",
+          "No submenus and no checkable entries.",
         ],
         types: ["MenuProps", "MenuItemProps"],
         exports: ["Menu", "MenuItem", "MenuSeparator"],
@@ -1047,7 +1047,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         limits: [
           "It listens to no right-click itself: the element and the point are yours, through the hook.",
-          "No submenus, no checkable entries and no type-ahead, as in the menu.",
+          "No submenus and no checkable entries, as in the menu.",
         ],
         types: ["ContextMenuProps", "ContextMenuTriggerProps"],
         exports: ["ContextMenu", "MenuItem", "MenuSeparator", "useContextMenuTrigger"],
