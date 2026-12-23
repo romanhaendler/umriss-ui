@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { DialogHTMLAttributes, ReactNode } from "react";
 import { mergeRefs } from "../../lib/mergeRefs";
 import type { RefProp } from "../../lib/refProp";
@@ -67,7 +68,7 @@ export function ConfirmDialog({
   useEffect(() => {
     const dialog = own.current;
     if (!loading || !dialog) return;
-    const active = document.activeElement;
+    const active = activeIn(dialog);
     if (!dialog.contains(active) || (active as HTMLElement).matches(":disabled")) dialog.focus();
   }, [loading]);
   const stillOpen = useRef(open);

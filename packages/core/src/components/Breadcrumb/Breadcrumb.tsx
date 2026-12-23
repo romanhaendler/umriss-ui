@@ -84,7 +84,8 @@ export function Breadcrumb({ ref, items, className, ...rest }: BreadcrumbProps) 
           aria-current={current}
           className={cx(styles.link, current && styles.current)}
           onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-            if (!item.onSelect) return;
+            // With a modifier the click asks for a new tab or window: the browser's.
+            if (!item.onSelect || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             item.onSelect();
           }}

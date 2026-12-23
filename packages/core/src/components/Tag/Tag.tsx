@@ -11,6 +11,7 @@
    keys travel, Delete and Backspace remove. After removing, the focus travels
    to the neighbour - otherwise it falls back to the start of the page. */
 
+import { activeIn } from "../../lib/activeIn";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { cx } from "../../lib/cx";
@@ -77,11 +78,11 @@ export function TagGroup({ ref, className, children, onKeyDown, onFocus, ...rest
   // The navigation reads the tags out of the DOM, so the order holds when the caller re-sorts.
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
 
     const all = tags();
     if (all.length === 0) return;
-    const index = all.findIndex((tag) => tag.contains(document.activeElement));
+    const index = all.findIndex((tag) => tag.contains(activeIn(tag)));
     if (index === -1) return;
 
     const moveTo = (target: HTMLElement | undefined) => {

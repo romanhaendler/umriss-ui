@@ -190,3 +190,14 @@ describe("Tag – the group carries the navigation", () => {
     expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 });
+
+describe("Tag – the browser's own shortcuts", () => {
+  it("leaves Alt, Ctrl and Cmd with an arrow alone", () => {
+    render(<Group />);
+    tag("Backend").focus();
+    for (const more of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }]) {
+      expect(fireEvent.keyDown(tag("Backend"), { key: "ArrowRight", ...more })).toBe(true);
+    }
+    expect(document.activeElement).toBe(tag("Backend"));
+  });
+});

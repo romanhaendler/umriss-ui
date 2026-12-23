@@ -1,4 +1,5 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { Popover } from "../Popover";
 import { MENU_ITEMS, MenuContext, handleMenuKeyDown } from "../Menu/Menu";
@@ -53,7 +54,7 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
      first entry has not taken the focus yet. */
   useLayoutEffect(() => {
     if (!open) return;
-    const active = document.activeElement;
+    const active = activeIn(anchorRef.current);
     returnRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
   }, [open]);
 

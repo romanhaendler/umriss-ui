@@ -41,6 +41,21 @@ describe("a dialog opened for the first time from a pressed, unfocused button", 
   });
 });
 
+describe("the same inside a shadow root", () => {
+  it("gives the focus back to the button", () => {
+    const shadow = document.body.appendChild(document.createElement("div")).attachShadow({ mode: "open" });
+    const mount = shadow.appendChild(document.createElement("div"));
+    render(<App />, { container: mount });
+    const opener = shadow.querySelector("button")!;
+    fireEvent(opener, new MouseEvent("pointerdown", { bubbles: true, composed: true }));
+    fireEvent.click(opener);
+    fireEvent.click(shadow.querySelector("[data-dialog-close]")!);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(shadow.activeElement).toBe(opener);
+    shadow.host.remove();
+  });
+});
+
 function InDrawer() {
   const [inner, setInner] = useState(false);
   return (

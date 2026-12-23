@@ -17,6 +17,7 @@
    doing so and hidden from the screen reader, so that nothing is announced
    twice. */
 
+import { activeIn } from "../../lib/activeIn";
 import { useEffect, useId, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { cx } from "../../lib/cx";
@@ -132,7 +133,7 @@ export function TreeView<K, S extends TreeKey = string>({
     const target = root.querySelector<HTMLElement>(
       `[data-key="${CSS.escape(String(tree.active))}"]`,
     );
-    if (target !== null && target !== document.activeElement) target.focus();
+    if (target !== null && target !== activeIn(target)) target.focus();
   }, [tree.active, tree.flattening, tree.revealCount, windowFrom, windowTo, showRow, rootRef]);
 
   useEffect(
@@ -145,6 +146,16 @@ export function TreeView<K, S extends TreeKey = string>({
   const onKey = (e: ReactKeyboardEvent<HTMLDivElement>): void => {
     onKeyDown?.(e);
     if (e.defaultPrevented) return;
+    /* A node's content is the caller's: the keys of a button, a field or a
+       menu in it - portalled ones too - are theirs. */
+    const origin = e.target as HTMLElement;
+    const content = origin.closest(`.${styles.content}`);
+    if (!e.currentTarget.contains(origin) || (content !== null && e.currentTarget.contains(content))) return;
+    /* The keys act on the row that has the focus. The active node can be
+       another one, hidden or none; the arrows then start at that row too. */
+    const rowKey = origin === e.currentTarget ? undefined : origin.closest<HTMLElement>("[data-key]")?.dataset.key;
+    const here = rendered.find((entry) => String(entry.key) === rowKey)?.key ?? tabStop;
+    const from = tree.flattening.some((entry) => entry.key === tree.active) ? undefined : here;
     /* The recommended model of the practice guideline, not the alternative
        one: the alternative reassigns the space key, and here that already
        checks. */
@@ -153,31 +164,33 @@ export function TreeView<K, S extends TreeKey = string>({
       e.preventDefault();
       return;
     }
-    if (checkable && e.shiftKey && e.key === " " && tree.active !== null) {
-      tree.checkTo(tree.active);
+    // Alt, Ctrl and Cmd with a key belong to the browser (Alt+ArrowLeft is Back).
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (checkable && e.shiftKey && e.key === " " && here !== undefined) {
+      tree.checkTo(here);
       e.preventDefault();
       return;
     }
     if (checkable && e.shiftKey && (e.key === "ArrowDown" || e.key === "ArrowUp")) {
       // Only this one call: moveAndCheck moves by itself, and a move() first
       // would compute twice from the same snapshot.
-      tree.moveAndCheck(e.key === "ArrowDown" ? "down" : "up");
+      tree.moveAndCheck(e.key === "ArrowDown" ? "down" : "up", from);
       e.preventDefault();
       return;
     }
 
     switch (e.key) {
       case "ArrowDown":
-        tree.move("down");
+        tree.move("down", from);
         break;
       case "ArrowUp":
-        tree.move("up");
+        tree.move("up", from);
         break;
       case "ArrowRight":
-        tree.move("in");
+        tree.move("in", from);
         break;
       case "ArrowLeft":
-        tree.move("out");
+        tree.move("out", from);
         break;
       case "Home":
         tree.move("start");
@@ -186,16 +199,16 @@ export function TreeView<K, S extends TreeKey = string>({
         tree.move("end");
         break;
       case "Enter":
-        if (tree.active !== null) tree.activate(tree.active);
+        if (here !== undefined) tree.activate(here);
         break;
       case " ":
-        if (checkable && tree.active !== null) tree.toggleCheck(tree.active);
+        if (checkable && here !== undefined) tree.toggleCheck(here);
         break;
       default: {
-        /* Typeahead: one printable character without a modifier. The space
+        /* Typeahead: one printable character. The space
            key is excepted - it checks, and a label that begins with a space
            does not exist. */
-        if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.key === " ") return;
+        if (e.key.length !== 1 || e.key === " ") return;
         if (bufferTimer.current !== null) window.clearTimeout(bufferTimer.current);
         buffer.current += e.key;
         bufferTimer.current = window.setTimeout(() => {
