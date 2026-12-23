@@ -259,13 +259,13 @@ export class ScheduleScene {
     queueMicrotask(this.settle);
   }
 
-  registerLane = (config: LaneConfig): number => this.data.registerLane(config);
+  registerLane = (config: LaneConfig, id?: number): number => this.data.registerLane(config, id);
   updateLane = (id: number, config: LaneConfig): void => this.data.updateLane(id, config);
   unregisterLane = (id: number): void => this.data.unregisterLane(id);
-  registerGroup = (config: GroupConfig): number => this.data.registerGroup(config);
+  registerGroup = (config: GroupConfig, id?: number): number => this.data.registerGroup(config, id);
   updateGroup = (id: number, config: GroupConfig): void => this.data.updateGroup(id, config);
   unregisterGroup = (id: number): void => this.data.unregisterGroup(id);
-  registerLayer = (config: LayerConfig): number => this.data.registerLayer(config);
+  registerLayer = (config: LayerConfig, id?: number): number => this.data.registerLayer(config, id);
   updateLayer = (id: number, config: LayerConfig): void => this.data.updateLayer(id, config);
   unregisterLayer = (id: number): void => this.data.unregisterLayer(id);
 
