@@ -17,7 +17,7 @@
       `"@umriss-ui/core"` or `"@umriss-ui/table"`. That is the one point where
       "what runs here" and "what runs at your place" really diverge - a copied
       example has to run. Imports of other packages stand as they are written;
-      an example's data stands in the file itself (`checks/ownData`).
+      an example's data stands in the file itself (`ownData.repo.test.ts`).
 
    3. The demo's seam to its page falls away. A page of the demo is one
       application with one `ToastProvider` at its root; an example about a
@@ -43,9 +43,6 @@
    what runs - the one thing this rule exists to prevent. A marked part inside
    the file keeps both in one place, in front of the author's eyes. A fourth
    rule would reopen the question for good. */
-
-/** The path the examples take their package from. */
-export const LIBRARY_PATH = "../../../src";
 
 /* Only at an import, not everywhere.
 

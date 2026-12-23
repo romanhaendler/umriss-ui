@@ -110,3 +110,34 @@ describe("working-time ticks in a zone", () => {
     ]);
   });
 });
+
+describe("days a zone does not have as the clock says", () => {
+  const days = (zone: string, from: number, to: number) => timeTicks(from, to, step("day", 1), zone);
+
+  it("ticks a skipped midnight at the first hour that exists", () => {
+    // Havana jumps from 00:00 to 01:00 on 8 March 2026.
+    const from = utc(3, 7, 12);
+    const to = utc(3, 9, 12);
+    expect(days("America/Havana", from, to)).toEqual([utc(3, 8, 5), utc(3, 9, 4)]);
+    expect(workingTimeTicks([], from, to, DAY, 0, "America/Havana").map((t) => t.wallClock)).toEqual([utc(3, 8, 5), utc(3, 9, 4)]);
+  });
+
+  it("ticks once where a whole day is skipped", () => {
+    // Samoa went from 29 to 31 December 2011.
+    const ticks = days("Pacific/Apia", Date.UTC(2011, 11, 29), Date.UTC(2012, 0, 2));
+    expect(new Set(ticks).size).toBe(ticks.length);
+  });
+
+  it("starts a week on a Monday before 1970 too", () => {
+    const ticks = timeTicks(Date.UTC(1960, 2, 1), Date.UTC(1960, 2, 31), step("day", 7), "UTC");
+    expect(ticks.map((t) => new Date(t).getUTCDay())).toEqual([1, 1, 1, 1]);
+  });
+
+  it("keeps the second pass of a doubled hour when the range begins inside the first", () => {
+    // Berlin, 25 October 2026: 02:30 CEST to 02:15 CET, ticks every quarter hour.
+    const from = utc(10, 25, 0, 30);
+    expect(timeTicks(from, utc(10, 25, 1, 15), { unit: "minute", n: 15, ms: 15 * 60_000 }, "Europe/Berlin")).toEqual(
+      [30, 45, 60, 75].map((m) => utc(10, 25, 0, m)),
+    );
+  });
+});

@@ -39,7 +39,7 @@ import { Badge, Button, Checkbox, ConfirmDialog, FormField, Input, Menu, MenuIte
 import type { Formats, FreshnessAges, FreshnessReading, Wording } from "@umriss-ui/core";
 import { Pagination, useTable } from "@umriss-ui/table";
 import type { TableSelection } from "@umriss-ui/table";
-import { RATE_WINDOW_MS, countAcknowledgeable, isActive } from "./alarmModel";
+import { countAcknowledgeable, floodText, isActive } from "./alarmModel";
 import { PriorityMark, priorityWord } from "./PriorityMark";
 import type { AlarmProjection, AlarmRow, LifecycleState } from "./alarmModel";
 import styles from "./AlarmList.module.css";
@@ -49,6 +49,9 @@ import styles from "./AlarmList.module.css";
 export interface AlarmListProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The projection from `alarmModel`. */
   view: AlarmProjection;
+  /** Leaves out the visible heading "Alarms", where a card or widget around the
+      list already says it. The grid keeps its name. */
+  hideHeading?: boolean;
   /** The caller's selection helper; without it the list has no buttons -
       neither "Acknowledge" nor "Shelve" nor "Unshelve" -, and only the keys A
       and Shift+A still acknowledge. Deliberately the same one as for any other table: the
@@ -280,6 +283,7 @@ function Body({
   freshness,
   hiddenOnly = false,
   onHiddenOnlyChange,
+  hideHeading = false,
   onKeyDown,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -407,8 +411,8 @@ function Body({
   return (
     <div className={[styles.list, className].filter(Boolean).join(" ")} {...rest} onKeyDown={handleKeyDown}>
       <div className={styles.bar}>
-        <span className={styles.heading}>{wording.alarmList}</span>
-        {projection.flood !== null && <Badge tone="warning">{wording.alarmFloodHint(projection.rate, RATE_WINDOW_MS / 60_000)}</Badge>}
+        {!hideHeading && <span className={styles.heading}>{wording.alarmList}</span>}
+        {projection.flood !== null && <Badge tone="warning">{floodText(projection.flood, projection.rate, wording)}</Badge>}
         {showsAsOf && freshness !== null && (
           <span className={styles.asOf} data-freshness={freshness.freshness}>
             {freshness.freshness === "lost"

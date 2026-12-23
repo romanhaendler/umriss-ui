@@ -161,4 +161,13 @@ describe("apiMd", () => {
     expect(apiMd({ packageName: "@x/y", exports: [type("LoneProps")], entries })).toContain("## Other props\n\n#### props (LoneProps)\n\n- a: string");
     expect(() => apiMd({ packageName: "@x/y", exports: [type("LostProps")], entries })).toThrow(/LostProps/);
   });
+
+  it("keeps the text of a link to a page of the demo and drops its address", () => {
+    const text = apiMd({
+      packageName: "@x/y",
+      exports: [{ ...exported, name: "Thing", kind: "type", declaration: "", description: "Reads [Language](#/language) and [the file](../x.md)." }],
+      entries: {},
+    });
+    expect(text).toContain("Reads Language and [the file](../x.md).");
+  });
 });

@@ -1,8 +1,7 @@
 /* The registry of a table: what its columns, its row detail and its actions
    have registered, and the snapshot the hook deposits for them.
 
-   The mechanics are the result of Ticket 02, and they hang on four
-   guarantees:
+   The mechanics hang on four guarantees:
 
    1. Writing happens DURING the render, and every write is idempotent: the
       same spec yields no change. That is why a render performed twice (Strict

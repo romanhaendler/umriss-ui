@@ -100,3 +100,32 @@ describe("downsample", () => {
     expect(out.x[at + 1]).toBe(700);
   });
 });
+
+describe("what thinning must not lose", () => {
+  const p = plot(0, 100, 10);
+  const thin = (ys: number[], y0?: number[], maxGap?: number, x?: number[]) => {
+    const series = course(ys, y0);
+    return downsample(x ? { ...series, x: Float64Array.from(x) } : series, p.from, p.to, p.m, p.b, p.width, maxGap);
+  };
+  const gapsBefore = (ys: ArrayLike<number>) => Array.from(ys).filter(Number.isNaN).length;
+
+  it("keeps the gap at a column's end where the column already had one", () => {
+    const ys = Array.from({ length: 100 }, (_, i) => (i === 2 || i === 9 ? Number.NaN : 1));
+    expect(gapsBefore(thin(ys).y)).toBe(2);
+  });
+
+  it("breaks a long step across a column edge, and says it did", () => {
+    const x = Array.from({ length: 90 }, (_, i) => (i < 40 ? i : i + 10));
+    const ys = x.map(() => 1);
+    const out = thin(ys, undefined, 5, x);
+    expect(out.thinned).toBe(true);
+    expect(gapsBefore(out.y)).toBe(1);
+    // A step exactly maxGap long is none.
+    expect(gapsBefore(thin(ys, undefined, 11, x).y)).toBe(0);
+  });
+
+  it("keeps the highest lower edge of a band", () => {
+    const y0 = Array.from({ length: 100 }, (_, i) => (i === 5 ? 9 : 0));
+    expect(Math.max(...thin(y0.map(() => 10), y0).y0!)).toBe(9);
+  });
+});

@@ -1,7 +1,7 @@
 // The workspace's root ESLint configuration.
 // Its most important rules are the directions between the packages:
-// @umriss-ui/charts imports nothing from @umriss-ui/core (acceptance point 3 of
-// the charts handoff) - in `src/`, which is what is published (ADR-0020); its
+// @umriss-ui/charts imports nothing from @umriss-ui/core (charts depends on
+// nothing) - in `src/`, which is what is published (ADR-0020); its
 // demo runs in the shared shell and may - the table depends on
 // @umriss-ui/core, never the other way round (ADR-0016), and the schedule on
 // @umriss-ui/core and @umriss-ui/charts, and nothing on it (ADR-0022); the
@@ -10,9 +10,9 @@
 import tseslint from "typescript-eslint";
 import reactHooks from "eslint-plugin-react-hooks";
 
-/* Every package is checked. packages/core only joined with umriss-ui_12; the
-   react-hooks rules are particularly valuable there, because the pickers steer
-   effect and focus order by hand (HANDOFF A.5 §2). */
+/* Every package is checked. The react-hooks rules are particularly valuable in
+   core, because the pickers steer
+   effect and focus order by hand. */
 const PACKAGES = [
   "packages/charts/**/*.{ts,tsx}",
   "packages/core/**/*.{ts,tsx}",
@@ -25,7 +25,7 @@ const PACKAGES = [
 ];
 
 /* The demos' shell is tooling for the demos and never part of a package:
-   nobody fetches it from `src/` (table-demo, decision A). */
+   nobody fetches it from `src/`. */
 const NO_SHELL = {
   group: ["@umriss-ui/demo", "@umriss-ui/demo/*"],
   message: "@umriss-ui/demo belongs to the demos and their tests, never to a package's source.",

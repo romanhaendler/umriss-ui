@@ -171,7 +171,7 @@ The components are built to WCAG 2.1 AA. Every page of all seven demos, in the l
 
 ## Maturity
 
-The seven packages are released together under one number, which is `0.x` for now (from `0.34.0`, the dashboard from `0.40.0`, alarms from `0.47.0`). A peer is named `^0.x.0`, so a minor moves the peer ranges and a patch does not; a rename keeps its old name for one further minor, with a warning, and the minor after removes it; fixes go into the latest minor only; TypeScript 5.4 is the floor. [The upgrade promise](docs/adr/0066-one-number-peers-over-the-minor-a-rename-lives-one-minor.md) states it in full. All seven are released under `latest`. The release
+The seven packages are released together under one number, which is `0.x` for now (from `0.34.0`, the dashboard from `0.40.0`, alarms from `0.47.0`). A peer is named `^0.x.0`, so a minor moves the peer ranges and a patch does not; a rename keeps its old name, with a warning, for one further minor, and a name deprecated from `0.58` on stays until `1.0.0` ([ADR-0083](docs/adr/0083-from-1-0-a-break-costs-a-major.md), [migrating to 1.0](docs/migrating-to-1-0.md)); fixes go into the latest minor only; TypeScript 5.4 is the floor. [The upgrade promise](docs/adr/0066-one-number-peers-over-the-minor-a-rename-lives-one-minor.md) states it in full. All seven are released under `latest`. The release
 candidates of `charts`, `table` and `schedule` stand in their changelogs, and so
 do the numbers `core` counted inside this repository before its first release,
 as *internal* ones. What changes for a caller stands in that package's own

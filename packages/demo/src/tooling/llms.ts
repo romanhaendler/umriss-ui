@@ -646,7 +646,7 @@ export function packagedText({ manifest, pages, scenarios }: Pick<Run, "manifest
     const page = pages.find((one) => one.id === first);
     return page === undefined ? undefined : byHeading.get(`### ${page.name}`);
   };
-  return full
+  const linked = full
     .replace(/\n\nDemo page: [^\n]*\n/g, "\n")
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (link, text: string, href: string) => {
       if (href.startsWith("#") && !href.startsWith("#/")) return anchors.has(href.slice(1)) ? link : text;
@@ -658,6 +658,50 @@ export function packagedText({ manifest, pages, scenarios }: Pick<Run, "manifest
       if (href === ADR_0032) return `[${text}](${adrAt})`;
       return href.startsWith(root) ? text : link;
     });
+  return onceEach(linked);
+}
+
+/** A reader of one file needs a type once: where a type section repeats an
+    earlier one word for word, its heading stays - the anchors keep their
+    numbers - and a link to the first stands under it. A type section runs
+    from its `###### \`Name\`` to the next of those or to a higher heading;
+    the group titles inside it are level 6 without code. */
+function onceEach(text: string): string {
+  const lines = text.split("\n");
+  const names = new Map<string, number>();
+  const first = new Map<string, string>();
+  const out: string[] = [];
+  let fence = false;
+  let from: { heading: string; anchor: string; at: number } | undefined;
+  const close = () => {
+    if (from === undefined) return;
+    const body = out.slice(from.at).join("\n").trim();
+    const key = `${from.heading}\n${body}`;
+    const earlier = first.get(key);
+    if (earlier === undefined) first.set(key, from.anchor);
+    else {
+      const short = `Same as [${from.heading}](#${earlier}) above.`;
+      if (short.length < body.length) out.splice(from.at, out.length, "", short, "");
+    }
+    from = undefined;
+  };
+  for (const line of lines) {
+    if (line.startsWith("```")) fence = !fence;
+    const match = fence ? null : /^(#{1,6}) (.+)$/.exec(line);
+    if (match !== null) {
+      const base = slug(match[2]!);
+      const count = names.get(base) ?? 0;
+      names.set(base, count + 1);
+      const definition = match[1]!.length === 6 && match[2]!.startsWith("`");
+      if (definition || match[1]!.length < 6) close();
+      out.push(line);
+      if (definition) from = { heading: match[2]!, anchor: count === 0 ? base : `${base}-${count}`, at: out.length };
+      continue;
+    }
+    out.push(line);
+  }
+  close();
+  return out.join("\n");
 }
 
 /** Both texts of one package, from its directory. Pure apart from reading. */

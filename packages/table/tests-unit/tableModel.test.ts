@@ -135,3 +135,21 @@ describe("tableModel – the additional filter", () => {
     expect(ids(projection.filtered)).toEqual(["p2", "p4"]);
   });
 });
+
+describe("search and page at their edges", () => {
+  const rows = Array.from({ length: 25 }, (_, i) => ({ name: `Row ${i}` }));
+  const columns = [{ id: "name", value: (r: { name: string }) => r.name }];
+
+  it("finds a term typed with blanks around it", () => {
+    expect(tableModel(rows, columns, { search: "  row 24 " }).filtered).toEqual([rows[24]]);
+  });
+
+  it("answers a page beyond the last with the last", () => {
+    const projection = tableModel(rows, columns, { page: 9, pageSize: 10 });
+    expect([projection.page, projection.visible.length]).toEqual([3, 5]);
+  });
+
+  it("shows everything on one page without a page size", () => {
+    expect(tableModel(rows, columns, {}).visible).toHaveLength(25);
+  });
+});

@@ -1,4 +1,4 @@
-/* The theme of the whole site: one choice, light or dark, for all five demos
+/* The theme of the whole site: one choice, light or dark, for every demo
    and the front page.
 
    The way an application switches its mode: `color-scheme` on the root. The

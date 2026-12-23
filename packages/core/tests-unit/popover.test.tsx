@@ -109,7 +109,7 @@ describe("Popover – Escape and focus", () => {
   });
 });
 
-/* HANDOFF A.5 §1: form elements in the panel must not inherit the field id of
+/* Form elements in the panel must not inherit the field id of
    the trigger. Before this, that was a rule to remember - and it was broken
    twice. Now the primitive carries it. */
 describe("Popover – field context", () => {

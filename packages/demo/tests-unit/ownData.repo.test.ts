@@ -20,21 +20,16 @@
    looks: it is never published, so an example carries the data it uses, written
    out in the file.
 
-   It stands once and runs against every demo, as the shell's and the page's
-   checks do: their `own-data.spec.ts` calls `checkOwnData` with their
-   directory. It needs no browser - it reads the files - but it lives with the
-   other checks because it is the same kind of promise about the same files. */
+   One test over every demo, from the list of packages: it reads files and
+   needs no browser. */
 
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { test, expect } from "@playwright/test";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { PACKAGES } from "../../../scripts/ports";
 import { EXAMPLE_PATTERN } from "../src/tooling/fileName";
 import { withRoot } from "../src/tooling/source";
-
-export interface OwnDataProbes {
-  /** The demo's `examples/` directory. */
-  examplesDir: string;
-}
 
 /** Every import specifier in a source file - `from "…"` and a bare
     `import "…"`, in either quote. Type-only imports count: a type from a
@@ -78,21 +73,20 @@ function scenarioFiles(examplesDir: string): { name: string; path: string }[] {
     .map((file) => ({ name: `scenarios/${file}`, path: join(dir, file) }));
 }
 
-export function checkOwnData({ examplesDir }: OwnDataProbes): void {
-  test("every example and scenario imports the package and npm, and nothing else", () => {
+describe.each(PACKAGES)("%s demo", (pkg) => {
+  it("has examples and scenarios that import the package and npm, and nothing else", () => {
+    const examplesDir = fileURLToPath(new URL(`../../${pkg}/demo/examples/`, import.meta.url));
     const examples = exampleFiles(examplesDir);
     /* A directory that reads empty would let this check pass without having
        checked anything - the one failure a check must never have. */
     expect(examples.length).toBeGreaterThan(0);
-    const files = [...examples, ...scenarioFiles(examplesDir)];
 
     const offenders: string[] = [];
-    for (const { name, path } of files) {
+    for (const { name, path } of [...examples, ...scenarioFiles(examplesDir)]) {
       /* What a reader copies: the demo-only seam is already taken out. */
       const source = withRoot(readFileSync(path, "utf8"));
       for (const specifier of specifiersOf(source)) {
-        if (allowed(specifier)) continue;
-        offenders.push(`${name} › ${specifier}`);
+        if (!allowed(specifier)) offenders.push(`${name} › ${specifier}`);
       }
     }
 
@@ -100,4 +94,4 @@ export function checkOwnData({ examplesDir }: OwnDataProbes): void {
        repaired by giving the example its own data, in the file. */
     expect(offenders).toEqual([]);
   });
-}
+});

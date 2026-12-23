@@ -220,7 +220,7 @@ describe("Virtualisation", () => {
 });
 
 /* Without a provider and without a statement, regular – the counterpart of
-   "builds it without a provider as before" from `anbieter.test.tsx` in
+   "builds it without a provider as before" from `provider.test.tsx` in
    @umriss-ui/core, which went with the table. */
 describe("Density without a provider", () => {
   it("builds a table without a provider and without a statement as regular", () => {

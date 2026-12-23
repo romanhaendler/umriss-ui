@@ -189,6 +189,23 @@ The schedule is a composite: its `ref`, `className`, `style`, `id` and `data-*` 
 `aria-label` or `aria-labelledby` (one of the two is required) names the figure and the plot, and your `aria-describedby`
 is joined to the plot's summary.
 
+## Working time
+
+`calendar` takes the intervals in which time counts; nights and weekends outside them leave the axis, and
+without it every hour counts. A `WorkingInterval` is `{ from, to }` in milliseconds; the type comes from
+`@umriss-ui/charts`, and deriving the list from shifts or opening hours is the application's work.
+
+```tsx
+import type { WorkingInterval } from "@umriss-ui/charts";
+
+const calendar: WorkingInterval[] = [
+  { from: at(6), to: at(18) }, // `at` as in the schedule above
+  { from: at(30), to: at(42) }, // the next day, 06:00 to 18:00
+];
+
+<Schedule aria-label="Two days" calendar={calendar}>…</Schedule>
+```
+
 ## Blocked time
 
 `<BlockedTimes data={…} />` takes the time a lane is not available — leave,

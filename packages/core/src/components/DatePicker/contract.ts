@@ -15,17 +15,6 @@ import { dayEnd, dayStart } from "./zoned";
 
 export type Resolution = "day" | "instant";
 
-/** Local midnight of the day. */
-export const startOfDay = (d: Date): Date => dayOnly(d);
-
-/**
- * The last representable moment of the day - in the resolution the picker
- * displays. A picker without a seconds field cannot express 23:59:59, so its
- * day ends at 23:59.
- */
-export const endOfDay = (d: Date, withSeconds: boolean): Date =>
-  new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 59, withSeconds ? 59 : 0);
-
 /** Orders two instants, so that `from` never lies after `to`. */
 export const order = (a: Date, b: Date): [Date, Date] => (a.getTime() <= b.getTime() ? [a, b] : [b, a]);
 
