@@ -828,6 +828,8 @@ test("under a Sunday-first week the week band's dates stand on Sundays", { tag: 
   const example = page.locator('[data-example="week-from-sunday"]');
   const labels = (await example.locator('[data-schedule-overlay="day label"]').allTextContents()).filter(Boolean);
   expect(labels.length).toBeGreaterThan(3);
+  /* The fine band names the same weeks, though its ticks are a day apart. */
+  expect(await example.locator('[data-schedule-overlay="time label"]').count()).toBeGreaterThan(3);
   /* en-US writes MM/DD; the plan lies in 2026. */
   for (const label of labels) {
     const [month, day] = label.split("/").map(Number);

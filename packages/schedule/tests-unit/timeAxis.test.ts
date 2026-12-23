@@ -11,7 +11,7 @@ import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -131,6 +131,13 @@ describe("coarseUnit under a calendar", () => {
     expect(run(84)).toBe(7);
     // A day wide enough for its own date keeps it.
     expect(run(19)).toBe(1);
+  });
+});
+
+describe("timedTicks", () => {
+  it("drops the earlier time of two that would run into each other across a seam", () => {
+    const xs = [0, 62, 124, 142, 204];
+    expect([...timedTicks(xs.map((x) => ({ x })), 44)].sort((a, b) => a - b)).toEqual([0, 62, 142, 204]);
   });
 });
 

@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timedTicks, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -385,6 +385,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      different days above and below the plot. */
   const { daysPerDate, months, monthRun } = snapshot;
   const daysPerTick = snapshot.step >= DAY ? daysPerDate : 1;
+  /* Below a day every tick is named, and only there can two stand too close. */
+  const timed = snapshot.step < DAY ? timedTicks(snapshot.ticks, DATE_ROOM * snapshot.fontScale) : null;
   const roomPerMonth = monthRoom(monthRun) * fontScale;
   /* The first month label in view names its year, whichever month it is. */
   const monthShown = (month: { x: number; width: number }) => Math.min(month.x + month.width, snapshot.width) - Math.max(month.x, 0);
@@ -736,7 +738,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             <span key={tick.wallClock} className={styles.tick} data-line={tick.line ? "" : undefined} style={{ left: `${tick.x}px` }}>
               {/* A label that would be cut by the band's edge is left out, and
                   so is a date inside another date's run; the line stays. */}
-              {tick.x >= LABEL_MARGIN &&
+              {timed?.has(tick.x) !== false &&
+                tick.x >= LABEL_MARGIN &&
                 tick.x <= snapshot.width - LABEL_MARGIN &&
                 (daysPerTick === 1 || opensRun(tick.wallClock, daysPerTick, timeZone, formats.weekStart)) && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">

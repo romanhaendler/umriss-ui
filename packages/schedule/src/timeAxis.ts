@@ -256,6 +256,21 @@ export function gridLines(
   return lines;
 }
 
+/** The ticks, by their x, that have room for a time: across a calendar's seam
+    two can stand closer than a step, and the later one, which opens the working
+    day, keeps its time. */
+export function timedTicks(ticks: readonly { readonly x: number }[], room: number): ReadonlySet<number> {
+  const timed = new Set<number>();
+  let next = Infinity;
+  for (let i = ticks.length - 1; i >= 0; i--) {
+    const { x } = ticks[i]!;
+    if (next - x < room) continue;
+    timed.add(x);
+    next = x;
+  }
+  return timed;
+}
+
 /** The clock time of an instant; inside the hour a clock change doubles it
     carries its offset (`02:30 GMT+2`), so the two readings differ. */
 export function timeText(formats: Formats, instant: number): string {
