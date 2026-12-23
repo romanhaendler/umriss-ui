@@ -14,10 +14,13 @@ const ROWS = [
 ];
 
 let current: Table<(typeof ROWS)[number]> | null = null;
+const capture = (t: Table<(typeof ROWS)[number]>) => {
+  current = t;
+};
 
 function Heads() {
   const t = useTable(ROWS, { rowKey: (r) => r.id });
-  current = t;
+  capture(t);
   const { Table: Frame, Column } = t;
   return (
     <Frame>

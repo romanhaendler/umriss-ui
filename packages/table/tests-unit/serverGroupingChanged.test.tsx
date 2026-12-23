@@ -19,10 +19,13 @@ const groups: ServerGroup[] = [{ path: ["open"], count: 30, at: 0 }];
 const onRequest = vi.fn<(request: TableRequest) => void>();
 const asked = () => onRequest.mock.calls.at(-1)![0];
 let current: Table<Row>;
+const capture = (t: Table<Row>) => {
+  current = t;
+};
 
 function Server({ grouping = "status", fixed = false }: { grouping?: string; fixed?: boolean }) {
   const t = useTable(rows, { rowKey: (r) => r.id, server: true, rowCount: 30, pageSize: 10, defaultGrouping: [grouping], onRequest, groups });
-  current = t;
+  capture(t);
   const { Table: Frame, Column } = t;
   return (
     <Frame selectable aria-label="Orders" groupable={fixed ? false : undefined}>

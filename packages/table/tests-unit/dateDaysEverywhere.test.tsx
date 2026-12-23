@@ -15,10 +15,13 @@ const ROWS = [
 ];
 
 let current: Table<(typeof ROWS)[number]> | null = null;
+const capture = (t: Table<(typeof ROWS)[number]>) => {
+  current = t;
+};
 
 function List() {
   const t = useTable(ROWS, { rowKey: (r) => r.id, defaultGrouping: "due" });
-  current = t;
+  capture(t);
   const { Table: Frame, Column } = t;
   return (
     <Frame selectable aria-label="Jobs">
