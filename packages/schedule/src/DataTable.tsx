@@ -141,7 +141,7 @@ export function DataTable(): ReactNode {
       {open && (
         // A tab stop of its own: the panel scrolls, and a keyboard has to be
         // able to scroll it.
-        <div id={id} className={styles.dataPanel} tabIndex={0}>
+        <div id={id} className={styles.dataPanel} tabIndex={0} aria-busy={snapshot?.loading || undefined}>
           {table}
         </div>
       )}

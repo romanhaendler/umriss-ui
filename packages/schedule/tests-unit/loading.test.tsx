@@ -6,7 +6,7 @@
    through the scene as `gestures` does, jsdom's plot at the origin. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { fireEvent, render, within } from "@testing-library/react";
 import { HOUR } from "@umriss-ui/charts";
 import { ScheduleScene } from "../src/scene";
 import type { SceneOptions } from "../src/sceneView";
@@ -109,11 +109,12 @@ describe("the loading schedule", () => {
   afterEach(() => vi.restoreAllMocks());
 
   function Plan({ lanes, loading }: { lanes: boolean; loading: boolean }) {
-    const { Schedule, Lane, Subtasks } = useSchedule({ initialView: { domain: [0, 8 * HOUR] } });
+    const { Schedule, Lane, Subtasks, DataTable } = useSchedule({ initialView: { domain: [0, 8 * HOUR] } });
     return (
       <Schedule aria-label="Plan" loading={loading}>
         {lanes && <Lane id="press" label="Press" />}
         {lanes && <Subtasks data={[SUBTASK]} tasks={[{ id: "a", color: "red" }]} />}
+        <DataTable />
       </Schedule>
     );
   }
@@ -125,6 +126,15 @@ describe("the loading schedule", () => {
     rerender(<Plan lanes loading />);
     expect(plot(container).getAttribute("aria-busy")).toBe("true");
     expect(plot(container).hasAttribute("data-stale")).toBe(true);
+  });
+
+  it("marks the open data table busy too, since the plot is hidden under it", () => {
+    const { container, rerender } = render(<Plan lanes loading={false} />);
+    fireEvent.click(within(container).getByRole("button", { name: "Show data" }));
+    const panel = container.querySelector("table")!.parentElement!;
+    expect(panel.hasAttribute("aria-busy")).toBe(false);
+    rerender(<Plan lanes loading />);
+    expect(panel.getAttribute("aria-busy")).toBe("true");
   });
 
   it("holds placeholder lines for the lanes that have not come, and none over lanes", () => {
