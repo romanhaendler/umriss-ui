@@ -1264,6 +1264,8 @@ of it (lead-in and lead-out included) is a finding, drawn, named and counted
 like an **Overlap** and never resolved. A drag does not put work into it: it
 is a **Refusal** of a place in time, where `canMoveTo` refuses a whole lane —
 except for the blocked time the work already covered, which never locks it in.
+Like a **Milestone** it is read-only and reached by the keys, in time order
+among the lane's work, and named in the tooltip and the readout (ADR-0086).
 _Avoid_: absence, downtime, Sperre, unavailability as a type name
 
 **Milestone**:

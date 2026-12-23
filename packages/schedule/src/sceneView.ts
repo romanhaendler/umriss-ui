@@ -21,6 +21,8 @@ import {
   laneAt,
   milestoneMark,
   partAt,
+  slotAt,
+  xOf,
   subtaskBox,
   dependencyPath,
   type SubtaskBox,
@@ -28,7 +30,7 @@ import {
   type Viewport,
 } from "./geometry";
 import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type Rows } from "./rows";
-import { predecessorOf, successorOf, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
+import { predecessorOf, successorOf, type BlockedTime, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
 import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, namedDays, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
@@ -42,6 +44,7 @@ export type ScheduleHit =
   | { readonly kind: "subtask"; readonly subtask: Subtask; readonly part: SubtaskPart }
   | { readonly kind: "dependency"; readonly dependency: Dependency }
   | { readonly kind: "milestone"; readonly milestone: Milestone }
+  | { readonly kind: "blocked"; readonly blocked: BlockedTime }
   | { readonly kind: "lane"; readonly lane: string }
   | { readonly kind: "nothing" };
 
@@ -293,6 +296,20 @@ export class SceneView {
     return x >= 0 && x <= this.width ? x : null;
   }
 
+  /** The blocked times that have a place on the axis: one the calendar removes
+      as a whole is not drawn, and so neither hit, walked, listed nor counted. */
+  shownBlocked(): BlockedTime[] {
+    const { calendar } = this.options;
+    return this.data.blocked.filter((b) => toWorkingTimeClamped(b.from, calendar) < toWorkingTimeClamped(b.to, calendar));
+  }
+
+  /** Where a blocked time lies on the plot, across its lane; null without one. */
+  blockedRect(blocked: BlockedTime): { x0: number; x1: number; y0: number; y1: number } | null {
+    const viewport = this.viewport();
+    const slot = slotAt(viewport, blocked.lane);
+    return slot === null ? null : { x0: xOf(viewport, blocked.from), x1: xOf(viewport, blocked.to), y0: slot.top, y1: slot.top + slot.height };
+  }
+
   hitAt(x: number, y: number): ScheduleHit {
     /* A milestone is drawn above the work, so it is hit before it. */
     const viewport = this.viewport();
@@ -317,6 +334,14 @@ export class SceneView {
     }
     if (nearest !== null) return { kind: "dependency", dependency: nearest.dependency };
     const lane = laneAt(this.viewport(), y);
+    /* Blocked time lies behind everything: it is what is left of the lane. */
+    /* Of two that cross, the one drawn later. */
+    const blocked = this.shownBlocked().reverse().find((b) => {
+      if (b.lane !== lane) return false;
+      const rect = this.blockedRect(b)!;
+      return x >= rect.x0 && x <= rect.x1;
+    });
+    if (blocked !== undefined) return { kind: "blocked", blocked };
     return lane !== null ? { kind: "lane", lane } : { kind: "nothing" };
   }
 

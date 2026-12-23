@@ -212,6 +212,15 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, input: DrawInput): vo
       if (path !== undefined) drawDependency(ctx, input, path, true);
     } else if (hover.kind === "milestone") {
       drawMilestone(ctx, input, viewport, hover.milestone, true);
+    } else if (hover.kind === "blocked") {
+      /* Outlined inside its lane, clear of the plot's focus ring; the hatch stays as it is. */
+      const rect = view.blockedRect(hover.blocked);
+      if (rect !== null) {
+        const x0 = Math.max(0, rect.x0);
+        ctx.strokeStyle = input.colours.active;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0 + 3, rect.y0 + 3, Math.max(1, Math.min(view.width, rect.x1) - x0 - 6), rect.y1 - rect.y0 - 6);
+      }
     }
     return;
   }

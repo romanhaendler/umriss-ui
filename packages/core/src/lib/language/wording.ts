@@ -615,6 +615,8 @@ export interface Wording {
     blocked: number;
     /** Milestones of the plan; said only where there are any. */
     milestones: number;
+    /** Blocked times of the plan; said only where there are any. */
+    blockedTimes: number;
   }) => string;
   /** The span in view, said after a zoom key. */
   scheduleVisibleRange: (from: string, to: string) => string;
@@ -1170,11 +1172,12 @@ export const DEFAULT_WORDING: Wording = {
   scheduleLaneCount: (count) => (count === 1 ? "1 lane" : `${count} lanes`),
   scheduleRoleDescription: "schedule",
   schedulePlotName: (label) => `${label}, plot`,
-  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones }) =>
+  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones, blockedTimes }) =>
     `${lanes === 1 ? "1 lane" : `${lanes} lanes`}, ${subtasks === 1 ? "1 subtask" : `${subtasks} subtasks`} in view from ${from} to ${to}. ` +
     `${overlaps === 1 ? "1 overlap" : `${overlaps} overlaps`}, ${violated === 1 ? "1 violated dependency" : `${violated} violated dependencies`}` +
     (blocked === 0 ? "." : `, ${blocked === 1 ? "1 subtask" : `${blocked} subtasks`} in blocked time.`) +
-    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 milestone" : `${milestones} milestones`}.`),
+    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 milestone" : `${milestones} milestones`}.`) +
+    (blockedTimes === 0 ? "" : ` ${blockedTimes === 1 ? "1 blocked time" : `${blockedTimes} blocked times`}.`),
   scheduleVisibleRange: (from, to) => `From ${from} to ${to}.`,
   scheduleKeyHelp:
     "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears.",

@@ -372,11 +372,12 @@ export const GERMAN_WORDING: Wording = {
   scheduleLaneCount: (count) => (count === 1 ? "1 Bahn" : `${count} Bahnen`),
   scheduleRoleDescription: "Belegungsplan",
   schedulePlotName: (label) => `${label}, Diagramm`,
-  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones }) =>
+  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones, blockedTimes }) =>
     `${lanes === 1 ? "1 Bahn" : `${lanes} Bahnen`}, ${subtasks === 1 ? "1 Teilaufgabe" : `${subtasks} Teilaufgaben`} im Blick von ${from} bis ${to}. ` +
     `${overlaps === 1 ? "1 Überschneidung" : `${overlaps} Überschneidungen`}, ${violated === 1 ? "1 verletzte Abhängigkeit" : `${violated} verletzte Abhängigkeiten`}` +
     (blocked === 0 ? "." : `, ${blocked === 1 ? "1 Teilaufgabe in einer Sperrzeit" : `${blocked} Teilaufgaben in Sperrzeiten`}.`) +
-    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 Meilenstein" : `${milestones} Meilensteine`}.`),
+    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 Meilenstein" : `${milestones} Meilensteine`}.`) +
+    (blockedTimes === 0 ? "" : ` ${blockedTimes === 1 ? "1 Sperrzeit" : `${blockedTimes} Sperrzeiten`}.`),
   scheduleVisibleRange: (from, to) => `Von ${from} bis ${to}.`,
   scheduleKeyHelp:
     "Pfeil links und rechts gehen die Bahn entlang, Pfeil hoch und runter wechseln die Bahn, Pos1 und Ende springen zur ersten und letzten Teilaufgabe, Bild auf und Bild ab springen ein Zehntel der Ansicht. Plus zoomt hinein, Minus zoomt heraus, Null zeigt die gesamte Arbeit. Schließende eckige Klammer oder T folgt einer Abhängigkeit hinaus, öffnende eckige Klammer oder Umschalt und T geht zurück. Leertaste oder Eingabe wählt aus. Alt mit Pfeil links oder rechts schlägt eine Verschiebung vor, Alt und Umschalt ein neues Ende, Alt mit Pfeil hoch oder runter eine andere Bahn, Alt mit I einen längeren Vorlauf, Alt mit O einen längeren Nachlauf, mit Umschalt einen kürzeren. Escape lässt die aktive Teilaufgabe los.",

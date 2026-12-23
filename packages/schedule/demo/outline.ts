@@ -224,6 +224,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Leave, maintenance and other time a lane is not available: hatched behind the work, a finding where work covers it, and closed to a drag.",
         about: [
           "Blocked time is data beside the work: one list, each interval naming its lane, as a leave table or a maintenance plan holds it. `findings` takes the same list as its third argument.",
+          "The keys walk to it in time order among the work of its lane, and the tooltip, the live region and the data table name it with both its ends. It is read-only.",
           "Work the data already put into blocked time is never locked there: it may be moved within it and out of it, and the finding stays until it is.",
         ],
         alternatives: [{ when: "Hours nobody works, on every lane", use: "time-axis" }],

@@ -40,6 +40,8 @@ function keyOf(hit: ScheduleHit): string {
       return `dependency:${hit.dependency.id}`;
     case "milestone":
       return `milestone:${hit.milestone.id}`;
+    case "blocked":
+      return `blocked:${hit.blocked.id}`;
     case "lane":
       return `lane:${hit.lane}`;
     default:
@@ -568,7 +570,7 @@ export class SceneGestures {
     this.hoverPoint = { x, y };
     if (key === this.hoverKey) {
       /* The tooltip follows the pointer along its target. */
-      if (hit.kind === "subtask" || hit.kind === "dependency" || hit.kind === "milestone") this.host.hoverChanged();
+      if (hit.kind === "subtask" || hit.kind === "dependency" || hit.kind === "milestone" || hit.kind === "blocked") this.host.hoverChanged();
       return;
     }
     this.setHover(hit, key);

@@ -4,7 +4,7 @@ import type { BlockedTime, Dependency, ScheduleTooltipTarget, Subtask, Task } fr
 
 export const title = "Say what a bar covers and a line joins";
 
-export const lead = "The target says what is hovered: a bar brings its `subtask` and the `blocked` time it covers, a line its `dependency` with the subtasks it joins, `from` and `to`.";
+export const lead = "The target says what is hovered: a bar brings its `subtask` and the `blocked` time it covers, a line its `dependency` with the subtasks it joins, `from` and `to`, and free blocked time the `blocked` time itself.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;
@@ -40,6 +40,13 @@ function Covers({ target }: { target: ScheduleTooltipTarget }) {
     );
   }
   if (target.kind === "milestone") return null;
+  if (target.kind === "blocked") {
+    return (
+      <Text size="sm">
+        {target.blocked.label}, {time(target.blocked.from)} – {time(target.blocked.to)}
+      </Text>
+    );
+  }
   return (
     <Stack gap={1}>
       <Text size="sm" weight="semibold">

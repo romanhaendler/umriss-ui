@@ -39,7 +39,7 @@ const LOADS: Record<string, string> = {
 };
 
 function LoadTooltip({ target }: { target: ScheduleTooltipTarget }) {
-  const task = target.kind === "milestone" ? undefined : target.task;
+  const task = target.kind === "subtask" || target.kind === "dependency" ? target.task : undefined;
   const found =
     target.kind === "subtask" ? target.overlapping.length + target.violatedDependencies.length : target.kind === "dependency" && target.violated ? 1 : 0;
   return (

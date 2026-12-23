@@ -99,5 +99,6 @@ half a later reader needs most. The status column says which are superseded, wit
 | [0083](0083-from-1-0-a-break-costs-a-major.md) | From 1.0 a break costs a major | Semver from `1.0.0`, seven packages in step; the surface is `API.md`, the token names and the wording keys; a rename lives until the next major; `@experimental` is exempt; raising React is a major, raising TypeScript, Node or a browser a minor | accepted, supersedes ADR-0066 from `1.0.0` on | scope, packages |
 | [0084](0084-a-row-with-a-page-is-a-link.md) | A row with a page of its own is a link | `rowHref` puts an `<a href>` into the row header; a click elsewhere in the row is dispatched on it, modifiers and middle button included; rejected: a stretched overlay link and `onRowClick` | accepted, amends ADR-0071 | table |
 | [0085](0085-horizontal-bars-read-their-place-on-y.md) | Horizontal bars are bars whose y axis reads their place | `value` on the y axis: names on the left, bars along x; no `horizontal` prop | accepted, amends ADR-0048 | charts |
+| [0086](0086-a-blocked-time-is-a-stop-of-the-walk.md) | A blocked time is a stop of the walk | Keys, tooltip and table reach blocked time; read-only, hit last | accepted | schedule |
 
 The vocabulary these decisions are written in stands in [`CONTEXT.md`](../../CONTEXT.md).
