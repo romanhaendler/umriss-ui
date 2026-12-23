@@ -22,3 +22,19 @@ describe("MenuItem roles", () => {
     expect(document.activeElement).toBe(screen.getByRole("menuitemcheckbox", { name: "Three" }));
   });
 });
+
+describe("Menu keys", () => {
+  it("move the focus and not the page behind the menu", () => {
+    render(
+      <Menu trigger={<button>Open</button>}>
+        <MenuItem>One</MenuItem>
+        <MenuItem>Two</MenuItem>
+      </Menu>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    for (const key of ["ArrowDown", "ArrowUp", "Home", "End", "t"]) {
+      // fireEvent answers false for a default that was prevented.
+      expect(fireEvent.keyDown(document.activeElement!, { key }), key).toBe(false);
+    }
+  });
+});
