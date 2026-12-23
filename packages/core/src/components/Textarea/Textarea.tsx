@@ -128,8 +128,32 @@ export function Textarea(props: TextareaProps) {
   const [ownValue, setOwnValue] = useState(() => String(rest.defaultValue ?? ""));
   const controlled = isControlled(props);
   const value = controlled ? String(valueGiven ?? "") : ownValue;
-  // The browser puts the text back on a reset; the mirror that counts follows.
-  useFormReset(innerRef, () => setOwnValue(String(rest.defaultValue ?? "")));
+  // The browser puts the text back on a reset; the mirror that counts follows, and the height once the text is back.
+  useFormReset(innerRef, () => {
+    setOwnValue(String(rest.defaultValue ?? ""));
+    setTimeout(measure);
+  });
+
+  /* Another width wraps the text into other lines, and a field mounted hidden gets its first width
+     later. Only the width counts: the height is what the measuring itself sets, and it is set a frame
+     later, outside the observer's own round. */
+  useEffect(() => {
+    const wrapper = innerRef.current?.parentElement;
+    if (!autoGrow || !wrapper || typeof ResizeObserver !== "function") return;
+    let width = wrapper.offsetWidth;
+    let frame = 0;
+    const observer = new ResizeObserver(() => {
+      if (wrapper.offsetWidth === width) return;
+      width = wrapper.offsetWidth;
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
+    observer.observe(wrapper);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [autoGrow, measure]);
   const remaining = remainingChars(value, rest.maxLength);
   const countVisible = showCount && remaining !== undefined;
 
