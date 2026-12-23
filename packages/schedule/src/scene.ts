@@ -664,7 +664,9 @@ export class ScheduleScene {
     const take = () => {
       this.domainFrame = 0;
       this.actedOn = true;
-      this.domainInView = this.visibleDomain();
+      /* A view panned off the calendar has no span to name: the last one stays. */
+      const span = this.visibleDomain();
+      if (span[1] > span[0]) this.domainInView = span;
       this.publishView();
     };
     if (typeof requestAnimationFrame !== "function") return take();
