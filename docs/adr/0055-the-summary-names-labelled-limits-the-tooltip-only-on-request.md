@@ -41,3 +41,10 @@ only when it is given `limits`.**
 - `limits` is read when a hit changes; toggling the prop with a tooltip open
   shows on the next hit.
 - A limit without a label is named nowhere a screen reader reaches.
+
+## Note: the data table names them too
+
+The data table is no longer untouched. A table's caption gets the summary's
+sentence, `limitList`, in the same formats, for the labelled limits of its own
+x axis and of the y axes its series stand on. No new wording. A limit without
+a label is still named nowhere.

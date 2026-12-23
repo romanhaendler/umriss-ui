@@ -7,7 +7,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, type ReactNode } from "react";
-import { DataTable, Legend, useChart } from "../src";
+import { DataTable, Legend, LimitBand, LimitLine, useChart } from "../src";
 import { GERMAN_CHARTS_WORDING } from "../src/wording/de";
 import { frame, renderChart, sizePlot } from "./renderChart";
 
@@ -209,5 +209,32 @@ describe("The table", () => {
     expect(keyOf(host).textContent).toBe("Daten verbergen");
     expect(tableOf(host)[0]).toBe("Position|B");
     expect(caption(host)).toBe("Werte von t0 bis t4.");
+  });
+});
+
+function Limited() {
+  const { Chart, XAxis, YAxis, Line } = useChart(data);
+  return (
+    <Chart aria-label="Limited">
+      <XAxis value="t" tickFormat={(v) => `t${v}`} />
+      <YAxis tickFormat={(v) => `${v} °C`} />
+      <YAxis id="other" tickFormat={(v) => `${v} kg`} />
+      <Line value="a" name="A" />
+      <LimitLine orientation="y" value={12.5} label="Alarm" />
+      <LimitBand orientation="y" from={10} to={11} label="Target" />
+      <LimitLine orientation="x" value={2} label="Shift" />
+      <LimitLine orientation="y" value={99} />
+      <LimitLine orientation="y" axisId="other" value={5} label="Elsewhere" />
+      <DataTable />
+      <Legend />
+    </Chart>
+  );
+}
+
+describe("The caption and the limits", () => {
+  it("names the labelled limits of the table's own axes, a band as two edges", async () => {
+    const host = await mount(<Limited />);
+    await toggle(host);
+    expect(caption(host)).toBe("Values from t0 to t4. Limits: Alarm 12.5 °C, Target 10 °C – 11 °C, Shift t2.");
   });
 });

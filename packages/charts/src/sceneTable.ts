@@ -7,7 +7,7 @@ import { lowerBound } from "./hit";
 import type { ChartScene } from "./scene";
 import { boxAt, stackOf } from "./sceneConfig";
 import { type SeriesEntry, type DataTableGroup } from "./sceneModel";
-import { totalCell, formatY } from "./sceneSpeech";
+import { totalCell, formatY, limitTexts, rangeTexts } from "./sceneSpeech";
 import { tableRows } from "./table";
 import type { MaterializedSeries } from "./types";
 import { MINUTE } from "./workingTime";
@@ -47,6 +47,18 @@ export function dataTableGroups(s: ChartScene): DataTableGroup[] {
   });
 }
 
+/** The stretch a table covers, then the labelled limits of its x axis and of
+    the y axes its series stand on, and a note on thinned rows. */
+function captionOf(s: ChartScene, entries: readonly SeriesEntry[], from: number, to: number, note?: string): string {
+  const w = s.wording;
+  const axisId = (entries[0] as SeriesEntry).config.xAxisId;
+  const limits = limitTexts(s, new Set([`x:${axisId}`, ...entries.map((e) => `y:${e.config.yAxisId}`)]));
+  const parts = [w.tableCaption(...rangeTexts(s, axisId, from, to))];
+  if (limits.length > 0) parts.push(w.limitList(limits));
+  if (note !== undefined) parts.push(note);
+  return parts.join(" ");
+}
+
 /** The series of one x axis, merged on their x. */
 export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all: readonly SeriesEntry[]): DataTableGroup | null {
   const w = s.wording;
@@ -71,7 +83,6 @@ export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all:
     const d = (rows.x[r] as number) - (rows.x[r - 1] as number);
     seconds = d > 0 && d < MINUTE;
   }
-  const caption = w.tableCaption(s.xLabel(axisId, from), s.xLabel(axisId, to));
   // A stack's total column follows its last member.
   const closes = (e: SeriesEntry): SeriesEntry[] | null => {
     const key = stackOf(e.config);
@@ -81,7 +92,7 @@ export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all:
   };
   return {
     key: `x:${axisId}`,
-    caption: rows.thinned ? `${caption} ${w.downsampled(rows.readings)}` : caption,
+    caption: captionOf(s, entries, from, to, rows.thinned ? w.downsampled(rows.readings) : undefined),
     columns: [
       s.findAxisConfig("x", axisId)?.label ?? w.positionColumn,
       ...entries.flatMap((e) => {
@@ -162,7 +173,7 @@ export function matrixTable(s: ChartScene, entry: SeriesEntry, all: readonly Ser
   const w = s.wording;
   return {
     key: `m:${entry.order}`,
-    caption: w.tableCaption(xAxis.format(from), xAxis.format(to)),
+    caption: captionOf(s, [entry], from, to),
     columns: [
       s.findAxisConfig("x", entry.config.xAxisId)?.label ?? w.positionColumn,
       s.findAxisConfig("y", entry.config.yAxisId)?.label ?? w.rowColumn,
