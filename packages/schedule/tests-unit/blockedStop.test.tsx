@@ -174,6 +174,7 @@ describe("a blocked time the calendar removes", () => {
     await key(container, "ArrowDown");
     expect(await key(container, "ArrowDown")).not.toContain("Store");
     fireEvent.click(within(container).getByRole("button", { name: "Show data" }));
-    expect(container.querySelector("table")!.textContent).not.toContain("Store");
+    /* Its lane has its row all the same, and nothing on it. */
+    expect(container.querySelector("table")!.textContent).toContain("StoreNothing in view");
   });
 });

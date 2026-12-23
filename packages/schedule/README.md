@@ -154,7 +154,14 @@ phone the plot keeps the larger part; `positionAt` and `clientPointOf`, on what
 table over the lanes and the plot, one row per subtask whose time, lead-in and
 lead-out included, touches the span in view, in lane order, with the lane,
 task, subtask, from and to with their dates, the duration and the findings in
-words - a reader walks it with a screen reader's table keys instead of one
+words; milestones and blocked times in view are rows of their own, and a lane
+with nothing in view has a row that says so. Where a row has them there are
+also columns for the lane's groups, for what a subtask follows with its lag
+(another task's predecessor with its task's name) and for its state -
+appearances and progress, in the words the live region uses too. The rows of
+the selected task carry `aria-current`, and where `now` is asked for the
+caption says the present moment. A reader walks it with a screen reader's table
+keys instead of one
 subtask at a time. Without the part nothing changes.
 
 ## Its size
@@ -216,6 +223,11 @@ zoom out that far.
 A text that writes an instant says which year wherever the plan and the view do not lie within one: the data table
 and its caption, the live region, the summary. The tooltips always do, and from two weeks on a length is given in
 whole days.
+
+Where the day band writes its dates without a year, the empty corner beside it names the year, or both
+(`2026–2027`) where the view crosses a New Year; it follows a zone's name. The corner is hidden from a screen
+reader, which has the summary. Where `now` is asked for, the summary also says the present moment - whether or
+not the line lies in view; a moving clock does not speak.
 
 ## The plant's time zone
 

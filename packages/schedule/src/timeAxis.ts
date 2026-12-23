@@ -11,7 +11,7 @@
 
    Deliberately free of the DOM and of the scene. */
 
-import { zoneFields, zoneInstant, type Formats } from "@umriss-ui/core";
+import { zoneFields, zoneInstant, type Formats, type Wording } from "@umriss-ui/core";
 import {
   calendarFrom,
   DAY,
@@ -364,6 +364,26 @@ export function timeText(formats: Formats, instant: number): string {
 export function dateIn(formats: Formats, plan: readonly [number, number], view: readonly [number, number]): (date: Date) => string {
   const year = (instant: number) => zoneFields(instant, formats.timeZone).year;
   return year(Math.min(plan[0], view[0])) === year(Math.max(plan[1], view[1] - 1)) ? formats.dateShort : formats.date;
+}
+
+/** The sentence that says the present moment, for the summary and the table's
+    caption: dated as the other texts are, and with the year where the present
+    lies in another one. */
+export function presentText(
+  formats: Formats,
+  wording: Wording,
+  now: number,
+  plan: readonly [number, number],
+  view: readonly [number, number],
+): string {
+  const date = dateIn(formats, [Math.min(plan[0], now), Math.max(plan[1], now + 1)], view);
+  return wording.scheduleNow(`${date(new Date(now))} ${timeText(formats, now)}`);
+}
+
+/** The year a view lies in, or both where it crosses a New Year. */
+export function yearsText(formats: Formats, view: readonly [number, number]): string {
+  const [first, last] = [view[0], view[1] - 1].map((at) => monthText(formats, at, 12));
+  return first === last ? first! : `${first}–${last}`;
 }
 
 /** The narrowest and the widest span zoom may reach. */

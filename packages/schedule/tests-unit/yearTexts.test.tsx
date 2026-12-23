@@ -212,3 +212,65 @@ describe("the bands", () => {
       expect([...container.querySelectorAll(`[data-schedule-overlay='${name}']`)].map((label) => label.textContent)).toContain("29/03");
   });
 });
+
+describe("the corner beside the day band", () => {
+  const corner = (host: HTMLElement) => host.querySelector("[data-schedule-year]")?.textContent ?? null;
+  /* 800 px: a day of 20 px or of 40 px is written short, one of 400 px with its year. */
+  const DAY = 86_400_000;
+  const bare = (from: string, days: number) => show(<Plan work={[]} domain={[at(from), at(from) + days * DAY]} />);
+
+  it("names the year where the band's dates have none, and hides it from a screen reader", () => {
+    const { container } = bare("2026-03-02T00:00+01:00", 20);
+    expect(corner(container)).toBe("2026");
+    expect(container.querySelector("[data-schedule-year]")!.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("names both years of a view that crosses New Year", () => {
+    expect(corner(bare("2026-12-20T00:00+01:00", 20).container)).toBe("2026–2027");
+  });
+
+  it("names one year for a view that ends at New Year's midnight", () => {
+    expect(corner(bare("2026-12-12T00:00+01:00", 20).container)).toBe("2026");
+  });
+
+  it("is empty where the dates carry their year, and where the months do", () => {
+    expect(corner(bare("2026-03-02T00:00+01:00", 2).container)).toBeNull();
+    expect(corner(bare("2026-01-01T00:00+01:00", 700).container)).toBeNull();
+  });
+
+  it("stands after a zone's name", () => {
+    const from = at("2026-03-02T00:00-05:00");
+    const { container } = render(
+      <LanguageProvider formats={{ timeZone: "America/New_York" }}><Plan work={[]} domain={[from, from + 20 * DAY]} /></LanguageProvider>,
+    );
+    const zone = container.querySelector("[data-schedule-overlay='zone label']")!;
+    expect(zone.nextElementSibling?.textContent).toBe("2026");
+  });
+});
+
+describe("the present in the summary", () => {
+  const view: [number, number] = [at("2026-03-28T06:00+01:00"), at("2026-03-28T14:00+01:00")];
+  function Now({ now }: { now?: number }) {
+    const { Schedule, Lane } = useSchedule({ initialView: { domain: view } });
+    return (
+      <Schedule aria-label="Plan" now={now}>
+        <Lane id="a" label="Office" />
+      </Schedule>
+    );
+  }
+
+  it("says it where a now line is asked for, and not otherwise", () => {
+    expect(summary(show(<Now now={at("2026-03-28T09:30+01:00")} />).container)).toContain(" Now: 28/03 09:30. ");
+    expect(summary(show(<Now />).container)).not.toContain("Now:");
+  });
+
+  it("says it in German, also outside the view, with its year where that is another", () => {
+    const { container } = show(<Now now={at("2027-01-02T09:30+01:00")} />, true);
+    expect(summary(container)).toContain(" Jetzt: 02.01.2027 09:30. ");
+  });
+
+  it("is no live region", () => {
+    const { container } = show(<Now now={at("2026-03-28T09:30+01:00")} />);
+    expect(readout(container)).toBe("");
+  });
+});

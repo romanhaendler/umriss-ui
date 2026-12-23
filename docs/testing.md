@@ -120,6 +120,8 @@ transitions (29.03.2026 forward, 25.10.2026 back).
   nothing stored the shell's theme follows `prefers-color-scheme` and switches
   it with `color-scheme` on the root, as an application does. A test starts
   with empty storage, so the emulation decides.
+  The schedule's `screenshots.spec.ts` takes both from one load: the light project
+  photographs, switches the emulation to dark and photographs again.
 * **The examples stand on the browser's defaults.** The shell gives its own
   chrome a type (`.shell`), and `.exampleStage` resets font, colour and smoothing
   to the browser's (`page.css`); the library has no base layer (ADR-0021). A
