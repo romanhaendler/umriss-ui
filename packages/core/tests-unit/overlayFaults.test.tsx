@@ -8,6 +8,7 @@ import { Combobox } from "../src/components/Combobox";
 import { MultiSelect } from "../src/components/MultiSelect";
 import { DateRangePicker, DateTimeRangePicker, DatePicker, DateTimePicker } from "../src/components/DatePicker";
 import { ColorPicker } from "../src/components/ColorPicker";
+import { useCommandPaletteShortcut } from "../src/components/CommandPalette";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { ANNOUNCE_REST, resetAnnouncer } from "../src/lib/announce";
@@ -149,5 +150,30 @@ describe("Escape while an input method composes", () => {
     expect(input.getAttribute("aria-expanded")).toBe("true");
     fireEvent.keyDown(input, { key: "Escape" });
     expect(input.getAttribute("aria-expanded")).toBe("false");
+  });
+});
+
+describe("the palette's shortcut", () => {
+  function Bound({ onOpen }: { onOpen: () => void }) {
+    useCommandPaletteShortcut(onOpen);
+    return null;
+  }
+  const press = (init: KeyboardEventInit) => {
+    const onOpen = vi.fn();
+    render(<Bound onOpen={onOpen} />);
+    const free = fireEvent.keyDown(document.body, init);
+    cleanup();
+    return { opened: onOpen.mock.calls.length === 1, prevented: !free };
+  };
+
+  it("leaves another Latin letter on the K key alone", () => {
+    // Bépo types "s" there, Colemak "e".
+    expect(press({ key: "s", code: "KeyK", ctrlKey: true })).toEqual({ opened: false, prevented: false });
+  });
+  it("leaves Ctrl+Alt+K alone", () => {
+    expect(press({ key: "k", code: "KeyK", ctrlKey: true, altKey: true })).toEqual({ opened: false, prevented: false });
+  });
+  it("opens from the K key on a layout without a Latin k", () => {
+    expect(press({ key: "л", code: "KeyK", ctrlKey: true })).toEqual({ opened: true, prevented: true });
   });
 });
