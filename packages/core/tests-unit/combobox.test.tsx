@@ -88,3 +88,23 @@ describe("Combobox - keys that move the cursor, not the caret", () => {
     expect(input.getAttribute("aria-activedescendant")).toBe(active);
   });
 });
+
+describe("Combobox - an open list with no row", () => {
+  it("takes Enter from the form only while a row is there to choose", () => {
+    render(<Combobox options={OPTIONS} value={null} onValueChange={vi.fn()} aria-label="Letter" />);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(false);
+  });
+
+  it("points at nothing and leaves Enter to the form, and Escape stays its own", () => {
+    render(<Combobox options={OPTIONS} value={null} onValueChange={vi.fn()} aria-label="Letter" />);
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: "zzz" } });
+    expect(input.getAttribute("aria-activedescendant")).toBeNull();
+    expect(fireEvent.keyDown(input, { key: "Enter" })).toBe(true);
+    // A dialog around the field does not close with the list.
+    expect(fireEvent.keyDown(input, { key: "Escape" })).toBe(false);
+  });
+});

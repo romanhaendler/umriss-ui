@@ -80,3 +80,11 @@ describe("MultiSelect - focus when the panel opens", () => {
     expect(document.activeElement).toBe(trigger());
   });
 });
+
+describe("MultiSelect - touch on a list drawn through a window", () => {
+  it("focuses the first enabled option there too", () => {
+    renderField(Array.from({ length: 501 }, (_, i) => ({ value: `${i}`, label: `Item ${i}`, disabled: i < 100 })));
+    press("touch");
+    expect(document.activeElement).toBe(screen.getByRole("option", { name: "Item 100" }));
+  });
+});

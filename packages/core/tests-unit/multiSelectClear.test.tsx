@@ -48,3 +48,23 @@ describe("MultiSelect - clearable", () => {
     expect(screen.queryByRole("button", { name: "Clear selection" })).toBeNull();
   });
 });
+
+describe("MultiSelect - keys between the field, its chips and the search", () => {
+  it("reaches the chips with ArrowLeft and takes the key from the page", () => {
+    render(<MultiSelect options={OPTIONS} value={["a"]} onValueChange={vi.fn()} aria-label="Letters" />);
+    const main = screen.getByRole("button", { expanded: false });
+    main.focus();
+    expect(fireEvent.keyDown(main, { key: "ArrowLeft" })).toBe(false);
+    expect(document.activeElement).not.toBe(main);
+  });
+
+  it("keeps Enter and ArrowDown in the search from the form and the page", () => {
+    render(<MultiSelect options={OPTIONS} value={[]} onValueChange={vi.fn()} aria-label="Letters" searchPlaceholder="Find" />);
+    fireEvent.click(screen.getByRole("button", { name: "Letters" }));
+    const search = screen.getByPlaceholderText("Find");
+    expect(fireEvent.keyDown(search, { key: "Enter" })).toBe(false);
+    expect(fireEvent.keyDown(search, { key: "ArrowDown" })).toBe(false);
+    // And Space on an option does not scroll the page.
+    expect(fireEvent.keyDown(document.activeElement!, { key: " " })).toBe(false);
+  });
+});
