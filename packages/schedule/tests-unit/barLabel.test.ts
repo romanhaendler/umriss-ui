@@ -104,6 +104,12 @@ describe("barLabelBox beside milestones", () => {
     for (const x of [92, 120, 200, 300]) expect(barLabelBox(box(100, 300), 800, [mark(x)])).toEqual(plain);
   });
 
+  it("counts a mark further in where the type is larger", () => {
+    const at = (scale: number) => barLabelBox(box(100, 300), 800, [mark(125)], scale)?.x;
+    expect(at(1)).toBe(100);
+    expect(at(2)).toBe(133);
+  });
+
   it("is left out where the rest is too narrow", () => {
     expect(barLabelBox(box(100, 171), 800, [mark(100)])).toBeNull();
     expect(barLabelBox(box(100, 172), 800, [mark(100)])).not.toBeNull();

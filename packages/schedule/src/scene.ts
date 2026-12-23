@@ -583,7 +583,7 @@ export class ScheduleScene {
     };
     return view.boxes.flatMap((box) => {
       if (!inView(box, view.width, view.height)) return [];
-      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane));
+      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), view.fontScale);
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
          the surface and takes the text colour, a muted one is the mix and not

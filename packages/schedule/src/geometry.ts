@@ -172,7 +172,7 @@ export function pathInView(path: DependencyPath, plotWidth: number, plotHeight: 
 export const MIN_LABEL_WIDTH = 64;
 
 /** How far into a label a milestone's mark still counts as standing on its
-    start: its padding and its first letter. */
+    start: its padding and its first letter, at a root font size of 16 px. */
 const LABEL_HEAD = 12;
 
 /** Where a bar's label lies, or null where there is no room for one.
@@ -182,11 +182,13 @@ const LABEL_HEAD = 12;
     view's edge, the way the day band keeps its date.
 
     `marks` are the milestones of the bar's lane, from left to right: where one
-    stands on the label's first pixels, the label begins after it. */
+    stands on the label's first pixels, the label begins after it. Those pixels
+    grow with the label's type (`fontScale`). */
 export function barLabelBox(
   box: SubtaskBox,
   plotWidth: number,
   marks: readonly { readonly x: number; readonly half: number }[] = [],
+  fontScale = 1,
 ): { x: number; width: number; y: number; height: number } | null {
   /* A strip of a miniature carries no word at all: three pixels of height
      hold no text, and a label floating over a folded group would name work
@@ -201,7 +203,7 @@ export function barLabelBox(
   for (const mark of marks) {
     /* The mark with its ring of one pixel; the label's padding is the gap. */
     const reach = mark.half + 1;
-    if (mark.x - reach < x + LABEL_HEAD && mark.x + reach > x) x = mark.x + reach;
+    if (mark.x - reach < x + LABEL_HEAD * fontScale && mark.x + reach > x) x = mark.x + reach;
   }
   const width = Math.min(box.mainTo - capped, plotWidth) - x;
   if (width < MIN_LABEL_WIDTH) return null;
