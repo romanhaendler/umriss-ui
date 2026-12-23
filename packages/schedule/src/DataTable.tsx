@@ -4,8 +4,9 @@
    subtask at a time. The part gives the schedule a disclosure key in the
    corner beside the bottom band, and the key opens a plain table of what the
    plot shows: one row per subtask whose occupied interval touches the span in
-   view and one per milestone inside it, in lane order and by time, durations written as the tooltip writes them and every
-   instant with its date - and the year where the plan needs one.
+   view and one per milestone inside it, in lane order and by time, durations
+   written as the tooltip writes them and every instant with its date - and the
+   year where the plan needs one.
 
    It lies over the lane headers and the plot (the bands stay, since they show
    the span it lists); while it is open they are hidden from the eye, from a
