@@ -233,8 +233,9 @@ export class ChartScene {
   /** @internal */
   readonly onDprChange = (): void => {
     rebindDprWatch(this);
-    this.pendingWidth = this.cssWidth;
-    this.pendingHeight = this.cssHeight;
+    // A size the observer reported in this frame stands: it reports it once.
+    this.pendingWidth ??= this.cssWidth;
+    this.pendingHeight ??= this.cssHeight;
     markLayoutDirty(this);
   };
 
