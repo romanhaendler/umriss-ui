@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 import { HOUR, subscribeTheme, toWorkingTimeClamped } from "@umriss-ui/charts";
 import { zoneDayStart, zoneFields, zoneInstant } from "@umriss-ui/core";
 import { resolveAppearance } from "./appearance";
-import { barLabelBox, inView, milestoneMark, slotAt, xOf } from "./geometry";
+import { barLabelBox, inView, milestoneMark, slotAt, xOf, axisTime } from "./geometry";
 import { SceneData, type GroupConfig, type LaneConfig, type LayerConfig, type ScheduleTooltipTarget } from "./sceneData";
 import type { Subtask } from "./model";
 import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, workColour, type Colours } from "./sceneDraw";
@@ -646,8 +646,8 @@ export class ScheduleScene {
       stands at its seam, outside the view's wall-clock instants. */
   drawnInView(from: number, to: number): boolean {
     const { calendar } = this.view.options;
-    const at = toWorkingTimeClamped(from, calendar);
-    if (at === toWorkingTimeClamped(to, calendar)) return at >= this.view.domain[0] && at <= this.view.domain[1];
+    const at = axisTime(from, calendar);
+    if (at === axisTime(to, calendar)) return at >= this.view.domain[0] && at <= this.view.domain[1];
     const [first, last] = this.visibleDomain();
     return to >= first && from <= last;
   }

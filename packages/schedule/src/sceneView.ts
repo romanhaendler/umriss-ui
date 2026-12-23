@@ -17,6 +17,7 @@ import {
   type CalendarInput,
 } from "@umriss-ui/charts";
 import {
+  axisTime,
   distanceTo,
   laneAt,
   milestoneMark,
@@ -48,6 +49,14 @@ export type ScheduleHit =
   | { readonly kind: "lane"; readonly lane: string }
   | { readonly kind: "nothing" };
 
+/** The lane a hit stands on; null for a dependency and for nothing. */
+export function laneOfHit(hit: ScheduleHit): string | null {
+  if (hit.kind === "subtask") return hit.subtask.lane;
+  if (hit.kind === "milestone") return hit.milestone.lane;
+  if (hit.kind === "blocked") return hit.blocked.lane;
+  return hit.kind === "lane" ? hit.lane : null;
+}
+
 /** A day, or a run of months, as it lies in the plot. */
 export interface BandSpan {
   readonly start: number;
@@ -72,6 +81,13 @@ export interface Bands {
   readonly step: number;
   /** The x of the calendar's seams that have a grid line. */
   readonly seams: readonly number[];
+}
+
+interface ShownBlocked {
+  readonly of: readonly BlockedTime[];
+  readonly calendar: CalendarInput;
+  readonly all: readonly BlockedTime[];
+  readonly byLane: ReadonlyMap<string, readonly BlockedTime[]>;
 }
 
 export interface SceneOptions {
@@ -154,6 +170,8 @@ export class SceneView {
   private current(): void {
     if (this.moved) this.layout();
   }
+
+  private shown: ShownBlocked | null = null;
 
   constructor(private readonly data: SceneData) {}
 
@@ -301,9 +319,24 @@ export class SceneView {
 
   /** The blocked times that have a place on the axis: one the calendar removes
       as a whole is not drawn, and so neither hit, walked, listed nor counted. */
-  shownBlocked(): BlockedTime[] {
+  shownBlocked(): readonly BlockedTime[] {
+    return this.blockedByCalendar().all;
+  }
+
+  /* Made once per data and calendar: the pointer and every panned frame ask. */
+  private blockedByCalendar(): ShownBlocked {
+    const { blocked: of } = this.data;
     const { calendar } = this.options;
-    return this.data.blocked.filter((b) => toWorkingTimeClamped(b.from, calendar) < toWorkingTimeClamped(b.to, calendar));
+    if (this.shown?.of === of && this.shown.calendar === calendar) return this.shown;
+    const all = of.filter((b) => axisTime(b.from, calendar) < axisTime(b.to, calendar));
+    const byLane = new Map<string, BlockedTime[]>();
+    for (const b of all) {
+      const lane = byLane.get(b.lane);
+      if (lane === undefined) byLane.set(b.lane, [b]);
+      else lane.push(b);
+    }
+    this.shown = { of, calendar, all, byLane };
+    return this.shown;
   }
 
   /** Where a blocked time lies on the plot, across its lane; null without one. */
@@ -337,14 +370,13 @@ export class SceneView {
     }
     if (nearest !== null) return { kind: "dependency", dependency: nearest.dependency };
     const lane = laneAt(this.viewport(), y);
-    /* Blocked time lies behind everything: it is what is left of the lane. */
-    /* Of two that cross, the one drawn later. */
-    const blocked = this.shownBlocked().reverse().find((b) => {
-      if (b.lane !== lane) return false;
-      const rect = this.blockedRect(b)!;
-      return x >= rect.x0 && x <= rect.x1;
-    });
-    if (blocked !== undefined) return { kind: "blocked", blocked };
+    /* Blocked time lies behind everything: it is what is left of the lane. Of
+       two that cross, the one drawn later. */
+    const own = lane === null ? [] : (this.blockedByCalendar().byLane.get(lane) ?? []);
+    for (let i = own.length - 1; i >= 0; i--) {
+      const rect = this.blockedRect(own[i]!)!;
+      if (x >= rect.x0 && x <= rect.x1) return { kind: "blocked", blocked: own[i]! };
+    }
     return lane !== null ? { kind: "lane", lane } : { kind: "nothing" };
   }
 

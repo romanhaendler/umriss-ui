@@ -215,11 +215,14 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, input: DrawInput): vo
     } else if (hover.kind === "blocked") {
       /* Outlined inside its lane, clear of the plot's focus ring; the hatch stays as it is. */
       const rect = view.blockedRect(hover.blocked);
-      if (rect !== null) {
-        const x0 = Math.max(0, rect.x0);
+      const x0 = rect === null ? 0 : Math.max(0, rect.x0);
+      const x1 = rect === null ? 0 : Math.min(view.width, rect.x1);
+      if (rect !== null && x1 > x0) {
+        /* A folded group's strip leaves no room for the whole inset. */
+        const inset = Math.min(3, (rect.y1 - rect.y0 - 1) / 2);
         ctx.strokeStyle = input.colours.active;
         ctx.lineWidth = 2;
-        ctx.strokeRect(x0 + 3, rect.y0 + 3, Math.max(1, Math.min(view.width, rect.x1) - x0 - 6), rect.y1 - rect.y0 - 6);
+        ctx.strokeRect(x0 + 3, rect.y0 + inset, Math.max(1, x1 - x0 - 6), rect.y1 - rect.y0 - 2 * inset);
       }
     }
     return;

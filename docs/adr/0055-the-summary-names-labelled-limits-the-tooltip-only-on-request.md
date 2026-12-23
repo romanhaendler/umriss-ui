@@ -1,6 +1,6 @@
 # The summary always names labelled limits, and the tooltip only on request
 
-Status: accepted
+Status: accepted, amended on 2026-12-23 (the data table names the limits too)
 Date:   2026-10
 
 A `LimitLine` or `LimitBand` told a reader through colour and a label painted

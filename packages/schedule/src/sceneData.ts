@@ -168,7 +168,8 @@ export class SceneData {
       } else if (layer.kind === "milestones") {
         this.milestones.push(...layer.data.filter((m) => readable(m.at)));
       } else {
-        this.blocked.push(...layer.data.filter((b) => readable(b.from, b.to)));
+        /* An infinite end is one - "until further notice"; only no number at all is not. */
+        this.blocked.push(...layer.data.filter((b) => !isNaN(b.from) && !isNaN(b.to)));
       }
     }
     this.milestonesByLane = new Map();
@@ -184,6 +185,8 @@ export class SceneData {
     this.inBlocked = inBlockedTime(this.subtasks, this.blocked);
     let [first, last] = [Infinity, -Infinity];
     for (const instant of [...this.subtasks.flatMap((s) => [s.from, s.to]), ...this.milestones.map((m) => m.at), ...this.blocked.flatMap((b) => [b.from, b.to])]) {
+      /* An end that never comes names no year. */
+      if (!readable(instant)) continue;
       first = Math.min(first, instant);
       last = Math.max(last, instant);
     }
@@ -227,6 +230,11 @@ export class SceneData {
       if (layer.kind !== "milestones") continue;
       for (const m of layer.data)
         if (!readable(m.at)) warnOnce(`at:${m.id}`, `milestone "${m.id}" has at: ${String(m.at)}, which is not a time in milliseconds since 1970 (as Date.getTime() gives); it is not drawn.`);
+    }
+    for (const layer of this.layers) {
+      if (layer.kind !== "blocked") continue;
+      for (const b of layer.data)
+        if (isNaN(b.from) || isNaN(b.to)) warnOnce(`blocked:${b.id}`, `blocked time "${b.id}" has from: ${String(b.from)}, to: ${String(b.to)}, which are not times in milliseconds since 1970 (as Date.getTime() gives; Infinity for one without an end); it is not drawn.`);
     }
     for (const layer of this.layers) {
       if (layer.kind !== "subtasks" || layer.tasks.length === 0) continue;

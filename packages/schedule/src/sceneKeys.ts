@@ -13,7 +13,7 @@ import { predecessorOf, successorOf, type Dependency, type Intent } from "./mode
 import { entersBlockedTime } from "./refusal";
 import type { SceneData, ScheduleTooltipTarget } from "./sceneData";
 import type { SceneGestures, SceneHandlers } from "./sceneGestures";
-import type { ScheduleHit, SceneView } from "./sceneView";
+import { laneOfHit, type ScheduleHit, type SceneView } from "./sceneView";
 import { alongDependency, stepSubtask, walkRows, type Active, type WalkMove, type Walked } from "./walk";
 
 /** A milestone in the walk's shape. The key keeps its id apart from every
@@ -375,7 +375,8 @@ export class SceneKeys {
     const view = this.host.view;
     if (b === null || view.width <= 0) return;
     const margin = Math.min(24, view.width / 10);
-    const dx = b.x0 < 0 ? b.x0 - margin : b.x1 > view.width ? Math.max(0, Math.min(b.x1 - view.width + margin, b.x0 - margin)) : 0;
+    /* A blocked time without a start has none to show: its end is brought in. */
+    const dx = b.x0 === -Infinity ? Math.min(0, b.x1 - margin) : b.x0 < 0 ? b.x0 - margin : b.x1 > view.width ? Math.max(0, Math.min(b.x1 - view.width + margin, b.x0 - margin)) : 0;
     const dy = b.y0 < 0 ? b.y0 : b.y1 > view.height ? Math.min(b.y1 - view.height, b.y0) : 0;
     if (dx === 0 && dy === 0) return;
     const panned = view.pan(dx, dy);
@@ -401,7 +402,7 @@ export class SceneKeys {
       if (!this.host.gestures.byKeyboard) return;
       const target = this.host.data.tooltipTargetFor(hover);
       if (target === null) return;
-      this.spoken = { target, lane: hover.kind === "subtask" ? hover.subtask.lane : hover.kind === "milestone" ? hover.milestone.lane : hover.kind === "blocked" ? hover.blocked.lane : null, count: (this.spoken?.count ?? 0) + 1, refused, ...(lead === undefined ? {} : { lead }) };
+      this.spoken = { target, lane: laneOfHit(hover), count: (this.spoken?.count ?? 0) + 1, refused, ...(lead === undefined ? {} : { lead }) };
       this.host.spokenChanged();
     }, READOUT_REST);
   }
