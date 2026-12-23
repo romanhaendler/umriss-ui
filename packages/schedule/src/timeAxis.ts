@@ -212,17 +212,19 @@ export function opensRun(start: number, run: number, timeZone?: string, weekStar
   return (((day - 3 - weekStart) % run) + run) % run === 0;
 }
 
-/** The x of every day boundary and tick that has a grid line, in the plot and
+/** The x of every day boundary, tick and calendar seam that has a grid line, in the plot and
     in both bands alike. Where a date is named there is always one. The others
     have one while a day is `spacing` wide, and only that far from the line
     before them and from the next named one. */
 export function gridLines(
   days: readonly { readonly start: number; readonly x: number }[],
   ticks: readonly { readonly wallClock: number; readonly x: number }[],
-  { dayWidth, daysPerDate, daysPerTick, spacing = LINE_SPACING, timeZone, weekStart }: {
+  { dayWidth, daysPerDate, daysPerTick, seams = [], spacing = LINE_SPACING, timeZone, weekStart }: {
     readonly dayWidth: number;
     readonly daysPerDate: number;
     readonly daysPerTick: number;
+    /** Where the calendar took time out: named by nothing of their own. */
+    readonly seams?: readonly number[];
     readonly spacing?: number;
     readonly timeZone?: string | undefined;
     readonly weekStart?: number | undefined;
@@ -234,6 +236,7 @@ export function gridLines(
      begins off the plot, where its line says nothing, and is not counted. */
   for (const day of days) add(day.x, opensRun(day.start, daysPerDate, timeZone, weekStart));
   for (const tick of ticks) add(tick.x, opensRun(tick.wallClock, daysPerTick, timeZone, weekStart));
+  for (const x of seams) add(x, false);
   const xs = [...named.keys()].sort((a, b) => a - b);
   const lines = new Set(xs.filter((x) => named.get(x)));
   if (dayWidth < spacing) return lines;

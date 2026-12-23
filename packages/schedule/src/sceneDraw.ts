@@ -6,7 +6,7 @@
    pointer - so that what is drawn follows from the data, the view and the
    interaction state and from nothing else. */
 
-import { resolveColours, removedIntervals } from "@umriss-ui/charts";
+import { resolveColours } from "@umriss-ui/charts";
 import type { ViolatedDependency, Overlap } from "./findings";
 import {
   CAP,
@@ -172,6 +172,7 @@ export interface DrawInput extends SelectionColouring {
     readonly days: readonly { x: number; line: boolean }[];
     readonly months: readonly { x: number }[];
     readonly ticks: readonly { x: number; line: boolean }[];
+    readonly seams: readonly number[];
   };
   readonly hover: ScheduleHit;
   readonly ghost: GhostDrawing | null;
@@ -313,18 +314,15 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
   }
   ctx.stroke();
   /* A seam of the working calendar: time was taken out here, and the plot
-     says so as the axis does. Over months the seams would be a hatching, so
-     none is drawn. */
-  const seams = bands.months.length > 0 ? [] : removedIntervals(view.options.calendar);
-  if (seams.length > 0) {
+     says so as the axis does - where the days are wide enough to tell them
+     apart (`gridLines`), and never over months. */
+  if (bands.seams.length > 0) {
     ctx.strokeStyle = colours.muted;
     ctx.setLineDash([2, 3]);
     ctx.beginPath();
-    for (const seam of seams) {
-      const x = Math.round(viewport.scale.toPx(seam.workingTime)) + 0.5;
-      if (x < 0 || x > width) continue;
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, height);
+    for (const x of bands.seams) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, height);
     }
     ctx.stroke();
     ctx.setLineDash([]);

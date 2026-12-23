@@ -125,6 +125,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   monthRun: 0,
   ticks: [],
   step: HOUR,
+  seams: [],
   fontScale: 1,
   ghost: null,
   grips: [],

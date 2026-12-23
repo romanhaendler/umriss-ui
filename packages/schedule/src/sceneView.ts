@@ -11,6 +11,7 @@ import {
   HOUR,
   LinearScale,
   calendarFrom,
+  removedIntervals,
   toWorkingTimeClamped,
   toWallClock,
   type CalendarInput,
@@ -63,6 +64,8 @@ export interface Bands {
   /** The ticks of the fine band, and the step they stand on. */
   readonly ticks: readonly { readonly wallClock: number; readonly x: number; readonly line: boolean }[];
   readonly step: number;
+  /** The x of the calendar's seams that have a grid line. */
+  readonly seams: readonly number[];
 }
 
 export interface SceneOptions {
@@ -234,7 +237,7 @@ export class SceneView {
       ticks of the fine band, or the months of both. */
   bands(): Bands {
     const step = this.step();
-    const none = { days: [], daysPerDate: 1, months: [], monthRun: 0, ticks: [], step };
+    const none = { days: [], daysPerDate: 1, months: [], monthRun: 0, ticks: [], step, seams: [] };
     if (this.width <= 0) return none;
     const scale = this.viewport().scale;
     const calendar = this.options.calendar;
@@ -247,7 +250,11 @@ export class SceneView {
     if ("months" in unit) return { ...none, months: place(unit.months), monthRun: unit.monthRun };
     const days = place(unit.days);
     const ticks = fineTicks(this.domain, step, calendar, this.options.timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
+    const seams = removedIntervals(calendar)
+      .map((seam) => Math.round(scale.toPx(seam.workingTime)))
+      .filter((x) => x >= 0 && x <= this.width);
     const lines = gridLines(days, ticks, {
+      seams,
       dayWidth: unit.dayWidth,
       daysPerDate: unit.daysPerDate,
       daysPerTick: step >= DAY ? unit.daysPerDate : 1,
@@ -260,6 +267,7 @@ export class SceneView {
       days: days.map((day) => ({ ...day, line: lines.has(day.x) })),
       daysPerDate: unit.daysPerDate,
       ticks: ticks.map((tick) => ({ ...tick, line: lines.has(tick.x) })),
+      seams: seams.filter((x) => lines.has(x)),
     };
   }
 

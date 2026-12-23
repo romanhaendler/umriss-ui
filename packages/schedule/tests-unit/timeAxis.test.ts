@@ -267,6 +267,11 @@ function linesOf(domain: [number, number], width: number, calendar: CalendarInpu
 
 const gaps = (xs: readonly number[]) => xs.slice(1).map((x, i) => x - xs[i]!);
 
+/** 08:00 to 17:00, Monday to Friday, for the first half of 2026. */
+const officeHours = Array.from({ length: 180 }, (_, i) => new Date(2026, 0, 1 + i))
+  .filter((day) => day.getDay() !== 0 && day.getDay() !== 6)
+  .map((day) => ({ from: new Date(day).setHours(8), to: new Date(day).setHours(17) }));
+
 describe("gridLines", () => {
   it("is what the view's bands mark their lines by, days and ticks alike", () => {
     const view = new SceneView(new SceneData(() => {}));
@@ -323,6 +328,19 @@ describe("gridLines", () => {
     for (const width of [900, 500, 300]) {
       const { xs } = linesOf([0, 40 * DAY], width, calendar);
       expect(xs.length).toBeGreaterThan(3);
+      expect(Math.min(...gaps(xs))).toBeGreaterThanOrEqual(LINE_SPACING);
+    }
+  });
+
+  it("draws a seam of the calendar only where its day has a line", () => {
+    const view = new SceneView(new SceneData(() => {}));
+    view.setOptions({ ...view.options, calendar: officeHours });
+    view.width = 840;
+    for (const [from, to] of [["2026-01-05", "2026-01-09"], ["2026-01-05", "2026-04-06"]] as const) {
+      view.showWall([t(`${from}T08:00:00+01:00`), t(`${to}T08:00:00+01:00`)]);
+      const { days: marked, ticks, seams } = view.bands();
+      expect(seams.length).toBeGreaterThan(2);
+      const xs = [...new Set([...marked, ...ticks].filter((m) => m.line).map((m) => m.x).concat(seams))].sort((a, b) => a - b);
       expect(Math.min(...gaps(xs))).toBeGreaterThanOrEqual(LINE_SPACING);
     }
   });
