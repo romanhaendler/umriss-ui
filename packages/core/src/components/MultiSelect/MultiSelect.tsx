@@ -149,6 +149,8 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   const isInvalid = invalid ?? field?.invalid ?? false;
 
   const [open, setOpen] = useState(false);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) setOpen(false);
   const [search, setSearch] = useState("");
   const [scope, setScope] = useState<Scope>("all");
   const [selectedSnapshot, setSelectedSnapshot] = useState<ReadonlySet<T>>(new Set());

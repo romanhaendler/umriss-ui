@@ -134,6 +134,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const presetList = useMemo(() => presets ?? defaultPresets(wording, formats.timeZone), [presets, wording, formats.timeZone]);
 
   const [open, setOpen] = useState(false);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) setOpen(false);
   const [view, setView] = useState<Date>(() => startOfMonth(days?.from ?? zoneToday(timeZone)));
   const [active, setActive] = useState<Date>(() => days?.from ?? zoneToday(timeZone));
   const [draftFrom, setDraftFrom] = useState<Date | null>(null);

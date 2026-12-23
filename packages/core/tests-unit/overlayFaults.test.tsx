@@ -6,7 +6,8 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { Modal, ModalHeader } from "../src/components/Modal";
 import { Combobox } from "../src/components/Combobox";
 import { MultiSelect } from "../src/components/MultiSelect";
-import { DateRangePicker, DateTimeRangePicker, DatePicker } from "../src/components/DatePicker";
+import { DateRangePicker, DateTimeRangePicker, DatePicker, DateTimePicker } from "../src/components/DatePicker";
+import { ColorPicker } from "../src/components/ColorPicker";
 
 afterEach(() => {
   cleanup();
@@ -91,5 +92,28 @@ describe("MultiSelect", () => {
     const chips = screen.queryAllByRole("button", { name: /^Remove / }).length;
     const counter = screen.getByRole("button", { name: `Manage all ${value.length} selected` });
     expect(counter.textContent).toBe(`+${value.length - chips}`);
+  });
+});
+
+describe("a field disabled while its panel is open", () => {
+  const options = [{ value: "a", label: "Alpha" }];
+  const click = () => fireEvent.click(document.querySelector("button[aria-haspopup], input[role=combobox]")!);
+  it.each([
+    ["Combobox", (disabled: boolean) => <Combobox options={options} aria-label="F" disabled={disabled} />],
+    ["MultiSelect", (disabled: boolean) => <MultiSelect options={options} aria-label="F" disabled={disabled} />],
+    ["DatePicker", (disabled: boolean) => <DatePicker aria-label="F" disabled={disabled} />],
+    ["DateTimePicker", (disabled: boolean) => <DateTimePicker aria-label="F" disabled={disabled} />],
+    ["DateRangePicker", (disabled: boolean) => <DateRangePicker aria-label="F" disabled={disabled} />],
+    ["DateTimeRangePicker", (disabled: boolean) => <DateTimeRangePicker aria-label="F" disabled={disabled} />],
+    ["ColorPicker", (disabled: boolean) => <ColorPicker aria-label="F" disabled={disabled} />],
+  ])("%s closes its panel and keeps it closed", (_name, field) => {
+    const { rerender } = render(field(false));
+    click();
+    const trigger = document.querySelector("[aria-expanded]")!;
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    rerender(field(true));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    rerender(field(false));
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
 });

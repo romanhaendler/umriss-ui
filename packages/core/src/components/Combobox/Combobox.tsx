@@ -135,6 +135,11 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) {
+    setOpen(false);
+    setQuery(null);
+  }
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLSpanElement>(null);
