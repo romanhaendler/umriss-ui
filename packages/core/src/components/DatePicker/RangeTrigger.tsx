@@ -7,6 +7,7 @@
    trigger by hand - exactly the drift the popover seam had described. */
 
 import { fieldBlur } from "../../lib/fieldBlur";
+import { activeIn } from "../../lib/activeIn";
 import { useEffect, useId, useRef } from "react";
 import type { ForwardedRef, HTMLAttributes, ReactNode, RefObject } from "react";
 import { cx } from "../../lib/cx";
@@ -209,7 +210,11 @@ export function RangeTrigger({
           aria-label={ariaLabel}
           className={styles.triggerClear}
           onMouseDown={(event) => event.preventDefault() /* focus stays on the trigger */}
-          onClick={onClear}
+          onClick={(event) => {
+            /* Pressed with the focus on it, the cross goes and would leave the focus on the body. */
+            if (activeIn(event.currentTarget) === event.currentTarget) triggerRef.current?.focus();
+            onClear();
+          }}
         >
           <CrossGlyph />
         </button>

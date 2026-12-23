@@ -7,6 +7,7 @@
    fixed grouping has neither. */
 
 import { Menu, MenuItem, MenuSeparator, Tag, TagGroup, useWording } from "@umriss-ui/core";
+import { useRef } from "react";
 import type { HookSnapshot, Registry } from "./registry";
 import { MOST_LEVELS } from "./model/grouping";
 import { cx } from "./cx";
@@ -78,13 +79,20 @@ export function GroupingTag({ registry, hook }: { registry: Registry; hook: Hook
   const wording = useWording();
   const snapshot = hook.publicSnapshot;
   const { grouping } = snapshot;
+  const tag = useRef<HTMLSpanElement>(null);
   if (!registry.tableGroupable || grouping.length === 0) return null;
   const labels = grouping.map((id) => labelOf(registry, hook, id));
+  const removeLevel = (id: string) => {
+    if (grouping.length > 1) return snapshot.setGrouping(grouping.filter((g) => g !== id));
+    /* The last level takes the tag with its menu: removed by the tag's own cross, which hands the focus on. */
+    tag.current?.focus();
+    tag.current?.querySelector<HTMLButtonElement>(":scope > button")?.click();
+  };
   return (
     /* In a tag group, as the conditions stand: the tag is one stop, its button
        the thing one tabs to, and the ring stands on the tag. */
     <TagGroup aria-label={wording.groupedBy} className={styles.groupingTag}>
-      <Tag onRemove={() => snapshot.setGrouping([])} removeLabel={wording.removeGrouping}>
+      <Tag ref={tag} onRemove={() => snapshot.setGrouping([])} removeLabel={wording.removeGrouping}>
         <Menu
           trigger={
             <button type="button" className={cx(styles.conditionButton, styles.groupingTrigger)}>
@@ -103,7 +111,7 @@ export function GroupingTag({ registry, hook }: { registry: Registry; hook: Hook
           }
         >
           {grouping.map((id, i) => (
-            <MenuItem key={id} onSelect={() => snapshot.setGrouping(grouping.filter((g) => g !== id))}>
+            <MenuItem key={id} onSelect={() => removeLevel(id)}>
               {wording.removeGroupingLevel(labels[i]!)}
             </MenuItem>
           ))}

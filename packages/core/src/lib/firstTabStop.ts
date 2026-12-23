@@ -1,3 +1,5 @@
+import { activeIn } from "./activeIn";
+
 export const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]';
 
@@ -42,4 +44,19 @@ export function firstTabStop(container: HTMLElement, except?: string): HTMLEleme
 export function lastTabStop(container: HTMLElement): HTMLElement | null {
   const stops = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && visible(el));
   return stops.at(-1) ?? null;
+}
+
+/* The way back from an element that goes or cannot take the focus: the tab stops before it in
+   its document, read while it still stands, and tried nearest first - a hidden one refuses. */
+export function stopsBefore(element: HTMLElement): HTMLElement[] {
+  return [...(element.getRootNode() as Document).querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
+    (el) => el.tabIndex >= 0 && !element.contains(el) && el.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+  );
+}
+
+export function focusNearest(stops: readonly HTMLElement[]): void {
+  for (let i = stops.length - 1; i >= 0; i--) {
+    stops[i]!.focus();
+    if (activeIn(stops[i]) === stops[i]) return;
+  }
 }

@@ -146,3 +146,19 @@ describe("Command palette – a group and a candidate with spaces", () => {
     expect(field.getAttribute("aria-activedescendant")).toBe(row.id);
   });
 });
+
+describe("Tabs – a panel that is not in the document", () => {
+  it("is not pointed at: only the chosen tab names a panel", () => {
+    render(
+      <Tabs value="a" onValueChange={() => undefined}>
+        <TabList>
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+        </TabList>
+        <TabPanel value="a">Content</TabPanel>
+        <TabPanel value="b">Other</TabPanel>
+      </Tabs>,
+    );
+    expect(screen.getByRole("tab", { name: "B" }).getAttribute("aria-controls")).toBeNull();
+  });
+});

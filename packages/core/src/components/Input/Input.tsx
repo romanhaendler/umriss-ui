@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../lib/cx";
+import { activeIn } from "../../lib/activeIn";
 import { isControlled, useFormReset } from "../../lib/useFieldValue";
 import { mergeRefs } from "../../lib/mergeRefs";
 import { warnDeprecated } from "../../lib/dev";
@@ -147,7 +148,11 @@ export function Input(props: InputProps) {
           aria-label={wording.clearInput}
           className={styles.clear}
           onMouseDown={(event) => event.preventDefault() /* focus stays in the field */}
-          onClick={clear}
+          onClick={(event) => {
+            /* Pressed with the focus on it, the cross goes and would leave the focus on the body. */
+            if (activeIn(event.currentTarget) === event.currentTarget) inputRef.current?.focus();
+            clear();
+          }}
         >
           <CrossGlyph />
         </button>
