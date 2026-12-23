@@ -11,7 +11,7 @@
    expression got for free. */
 
 import { describe, expect, it } from "vitest";
-import { effectiveCollapsed, layOutRows, rowAt, slotOf, type GroupNode, type RowsInput } from "../src/rows";
+import { effectiveCollapsed, laneAtY, layOutRows, rowAt, slotOf, type GroupNode, type RowsInput } from "../src/rows";
 
 const LANE_HEIGHT = 44;
 
@@ -332,5 +332,27 @@ describe("what a gesture holds open", () => {
     /* Held open: real rows, so there is a real lane to drop on. */
     expect(plan(["hall"]).rows.map((r) => r.kind)).toEqual(["groupHead", "lane", "lane", "lane"]);
     expect(slotOf(plan(["hall"]), "a")!.miniature).toBe(false);
+  });
+});
+
+describe("rows from data that is not a tree, and the edge between two strips", () => {
+  it("lays out groups that name each other as parent instead of running for ever", () => {
+    const rows = layOutRows({
+      lanes: [{ id: "l", parent: "g" }],
+      groups: [group("g", "h"), group("h", "g")],
+      collapsed: new Set<string>(),
+      laneHeight: LANE_HEIGHT,
+    });
+    expect(slotOf(rows, "l")).not.toBeNull();
+  });
+
+  it("gives the edge between two strips of a miniature to the lower one", () => {
+    const rows = layOutRows({
+      lanes: [{ id: "one", parent: "g" }, { id: "two", parent: "g" }],
+      groups: [group("g")],
+      collapsed: new Set(["g"]),
+      laneHeight: LANE_HEIGHT,
+    });
+    expect(laneAtY(rows, slotOf(rows, "two")!.top)).toBe("two");
   });
 });

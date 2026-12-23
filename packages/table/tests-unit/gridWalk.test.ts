@@ -195,3 +195,14 @@ describe("where the Active cell stands after a change", () => {
     expect(placeOf(["#select", "value", "tag", "station"], "value", 3)).toBe(1);
   });
 });
+
+describe("a group line whose first column is summed, and keys of two types", () => {
+  it("lets the label take the first column's place", () => {
+    expect(groupLineLayout({ ...FLAT, aggregates: [true, false] }).lead).toBe(1);
+  });
+
+  it("keeps the row keyed 1 and the row keyed \"1\" apart", () => {
+    const lines = gridLines({ layout: FLAT, body: { rows: [{ id: 1 }, { id: "1" }] }, rowKey: (r) => r.id, expanded: new Set(), foot: false });
+    expect(new Set(keys(lines)).size).toBe(3);
+  });
+});

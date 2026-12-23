@@ -5,7 +5,7 @@
    twice). */
 
 import { describe, expect, it } from "vitest";
-import { dstChoiceFor, resolveLocalTime, truncateInstant } from "../src/components/DatePicker/time";
+import { dstChoiceFor, resolveFields, resolveLocalTime, truncateInstant } from "../src/components/DatePicker/time";
 
 /* The two 02:30 of 25.10.2026, built from UTC and not from wall-clock time:
    the wall-clock time is precisely what is ambiguous here. */
@@ -81,5 +81,17 @@ describe("resolveLocalTime", () => {
 
   it("leaves 01:30 on the day of the change back untouched", () => {
     expect(resolveLocalTime(2026, 9, 25, 1, 30, 0).kind).toBe("ok");
+  });
+});
+
+describe("resolveFields", () => {
+  const day = new Date(2026, 4, 1);
+
+  it("holds an hour of 24 to the day chosen", () => {
+    expect(resolveFields(day, { hour: "24", minute: "00", second: "0" }, false)).toMatchObject({ date: new Date(2026, 4, 1, 23, 0) });
+  });
+
+  it("drops typed seconds where the field shows none", () => {
+    expect(resolveFields(day, { hour: "8", minute: "5", second: "42" }, false)).toMatchObject({ date: new Date(2026, 4, 1, 8, 5) });
   });
 });

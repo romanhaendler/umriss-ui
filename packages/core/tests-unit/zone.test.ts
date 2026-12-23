@@ -59,3 +59,20 @@ describe("zone arithmetic", () => {
     expect(days.size).toBe(348);
   });
 });
+
+describe("the zone arithmetic at its edges", () => {
+  it("names the weekday of a day before 1970", () => {
+    expect(zoneFields(Date.UTC(1969, 11, 25, 12), "Europe/Berlin").weekday).toBe(4);
+  });
+
+  it("carries a month below January into the year before", () => {
+    expect(zoneInstant({ year: 2026, month: -1, day: 1 }, "UTC").toISOString()).toBe("2025-12-01T00:00:00.000Z");
+  });
+
+  it("is not thrown off by the milliseconds of the first instant it is asked about", () => {
+    // A day with a clock change is looked up by the quarter hour.
+    const noon = Date.UTC(2031, 2, 30, 12);
+    expect(zoneFields(noon + 500, "Europe/Berlin")).toMatchObject({ hours: 14, minutes: 0, seconds: 0 });
+    expect(zoneFields(noon, "Europe/Berlin")).toMatchObject({ hours: 14, minutes: 0, seconds: 0 });
+  });
+});

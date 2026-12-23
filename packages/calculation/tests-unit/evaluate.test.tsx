@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReactNode } from "react";
-import { Difference, Given, Product, Quotient, Sum } from "../src";
+import { Difference, Given, Product, Quotient, Ref, Sum } from "../src";
 import { evaluate } from "../src/evaluate";
 import { readCalculation } from "../src/model";
 import { oee } from "./oee";
@@ -187,5 +187,65 @@ describe("float noise", () => {
       </Product>,
     ).result;
     expect(product.verdict).toBe("ok");
+  });
+});
+
+describe("what a tree of quantities carries upwards", () => {
+  it("shows a given with every place it was given", () => {
+    const { byLabel } = run(
+      <Sum label="R">
+        <Given label="a" value={1.2345} />
+      </Sum>,
+    );
+    expect(byLabel("a").shown).toBe(1.2345);
+  });
+
+  it("names a missing given once, though two operands lack it", () => {
+    const { result } = run(
+      <Sum label="R">
+        <Given id="a" label="a" value={null} />
+        <Product label="p">
+          <Ref to="a" />
+          <Given label="b" value={2} />
+        </Product>
+      </Sum>,
+    );
+    expect(result.absence).toMatchObject({ labels: ["a"] });
+  });
+
+  it("names what is missing rather than a divisor of zero", () => {
+    const { result } = run(
+      <Quotient label="R">
+        <Given label="a" value={null} />
+        <Given label="b" value={0} />
+      </Quotient>,
+    );
+    expect(result.absence).toMatchObject({ kind: "missing", label: "a" });
+  });
+
+  it("does not carry a verdict from inside a quantity that is only referred to", () => {
+    const { byLabel } = run(
+      <Sum label="R">
+        <Sum id="s" label="s">
+          <Given label="a" value={5} limits={[{ value: 1, side: "upper", severity: "alarm" }]} />
+        </Sum>
+        <Sum label="t">
+          <Ref to="s" />
+        </Sum>
+      </Sum>,
+    );
+    expect(byLabel("s").worst).toBe("alarm");
+    expect(byLabel("t").worst).toBeUndefined();
+  });
+
+  it("takes a given that is no finite number for missing", () => {
+    for (const value of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      const { result } = run(
+        <Sum label="R">
+          <Given label="a" value={value} />
+        </Sum>,
+      );
+      expect(result).toMatchObject({ value: null, absence: { kind: "missing" } });
+    }
   });
 });

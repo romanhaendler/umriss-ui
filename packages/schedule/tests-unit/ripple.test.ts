@@ -83,3 +83,12 @@ describe("ripple", () => {
     expect(ripple(data, [link("x", "a", "b", 0)], { kind: "lane", subtask: "a", lane: "elsewhere" })).toEqual([]);
   });
 });
+
+describe("ripple where a subtask is pushed more than once", () => {
+  it("carries the last push all the way, though that takes more steps than there are subtasks", () => {
+    const data = ["a", "b", "c", "d"].map((id) => subtask(id, 0, 10));
+    const dependencies = [link("1", "a", "c", 0), link("2", "c", "d", 0), link("3", "a", "b", 0), link("4", "b", "c", 0)];
+    const moves = ripple(data, dependencies, { kind: "move", subtask: "a", from: at(100), to: at(110) });
+    expect(moves.map((m) => [m.subtask, m.from])).toEqual([["c", at(120)], ["b", at(110)], ["d", at(130)]]);
+  });
+});
