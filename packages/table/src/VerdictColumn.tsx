@@ -79,6 +79,8 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
   const value = <span className={styles.value}>{measured === null ? wording.statAbsentValue : writeNumber(formats, measured, written)}</span>;
   if (!assessment) return <span className={styles.verdict}>{value}</span>;
   const word = verdictWord(assessment.verdict, wording);
+  /* The excess takes its sign from the side, not from a `signDisplay` of the value's format. */
+  const distance = typeof written === "object" && written.signDisplay ? { ...written, signDisplay: "never" as const } : written;
   return (
     <span className={styles.verdict} data-verdict={assessment.verdict} title={word}>
       <span aria-hidden="true" className={styles.glyph}>
@@ -90,7 +92,7 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
           {/* The excess is a distance; the side says which way. The true minus sign, because a
               screen reader often passes over a hyphen. */}
           {assessment.limit!.side === "lower" ? "\u2212" : "+"}
-          {writeNumber(formats, assessment.excess, written)}
+          {writeNumber(formats, assessment.excess, distance)}
         </span>
       )}
       <VisuallyHidden>{word}</VisuallyHidden>

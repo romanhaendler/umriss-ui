@@ -32,3 +32,17 @@ describe("the excess of a VerdictColumn", () => {
     expect(cells(render(<Uptime />).container)).toEqual(["▲70−15Warning limit exceeded", "■100+2Alarm limit exceeded"]);
   });
 });
+
+describe("the excess under a format that signs numbers", () => {
+  it("carries the side's sign alone", () => {
+    function Signed() {
+      const { Table, VerdictColumn } = useTable(ROWS, { rowKey: (r) => r.id });
+      return (
+        <Table aria-label="Uptime">
+          <VerdictColumn value="now" label="Uptime" limits={LIMITS} format={{ signDisplay: "always" }} />
+        </Table>
+      );
+    }
+    expect(cells(render(<Signed />).container)).toEqual(["▲+70−15Warning limit exceeded", "■+100+2Alarm limit exceeded"]);
+  });
+});
