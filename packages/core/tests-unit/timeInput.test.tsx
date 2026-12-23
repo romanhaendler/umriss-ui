@@ -93,3 +93,17 @@ describe("TimeInput - a held stepper", () => {
     }
   });
 });
+
+describe("TimeInput - paste and locked", () => {
+  it("takes a paste for itself, so that the text is not written on top", () => {
+    render(<TimeInput aria-label="Start" defaultValue="07:00" />);
+    expect(fireEvent.paste(hour(), { clipboardData: { getData: () => "14:30" } })).toBe(false);
+    expect(hour().value).toBe("14");
+  });
+
+  it.each(["disabled", "readOnly"] as const)("offers no step while %s", (lock) => {
+    render(<TimeInput aria-label="Start" defaultValue="07:00" {...{ [lock]: true }} />);
+    const buttons = screen.getAllByRole("button", { hidden: true }) as HTMLButtonElement[];
+    expect(buttons.map((button) => button.disabled)).toEqual([true, true, true, true]);
+  });
+});
