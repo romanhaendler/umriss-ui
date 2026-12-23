@@ -1,20 +1,66 @@
-# What can be checked without a screenshot: lint, types, unit tests, build and the
-# built entries (`check:dist`: the directive and the stylesheet import).
+# Every check, one job each. A pull request calls this workflow itself; on a push
+# to main Publish calls it (publish.yml), so a commit is checked once, and npm
+# gets nothing before it is green. Only what the change can affect runs
+# (scripts/affected.ts); started by hand, everything runs.
 # The screenshot suite stays local - its baselines are taken on darwin
 # (CONTRIBUTING.md, "First run") and would report every image as missing here.
+# ubuntu-latest would move to Ubuntu 26 on 19 Oct 2026; the runner is raised on
+# purpose, not by the calendar.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  check:
-    # ubuntu-latest would move to Ubuntu 26 on 19 Oct 2026; the runner is raised on purpose, not by the calendar.
+  # The base of a pull request is its target; of a push, the last commit of main
+  # whose checks were green, so a red push is not hidden by a small one after it.
+  # No base (none found, or started by hand) affects everything.
+  affected:
+    runs-on: ubuntu-24.04
+    outputs:
+      full: ${{ steps.affected.outputs.full }}
+      demo: ${{ steps.affected.outputs.demo }}
+      unit: ${{ steps.affected.outputs.unit }}
+      layout: ${{ steps.affected.outputs.layout }}
+      code: ${{ steps.affected.outputs.code }}
+      build: ${{ steps.affected.outputs.build }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - id: affected
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          base=""
+          if [ "$EVENT" = pull_request ]; then
+            base="$PR_BASE"
+          elif [ "$EVENT" = push ]; then
+            api="repos/$GITHUB_REPOSITORY/actions"
+            for run in $(gh api "$api/workflows/publish.yml/runs?branch=main&per_page=50" --jq '.workflow_runs[] | "\(.id):\(.head_sha)"'); do
+              sha="${run#*:}"
+              git merge-base --is-ancestor "$sha" HEAD^ 2> /dev/null || continue
+              green="$(gh api "$api/runs/${run%:*}/jobs?per_page=100" --jq '[.jobs[] | select(.name == "checks / passed" and .conclusion == "success")] | length')" || continue
+              if [ "$green" != 0 ]; then base="$sha"; break; fi
+            done
+          fi
+          echo "base: ${base:-none}"
+          node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/affected.ts "$base" --github
+
+  lint:
+    needs: affected
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -26,20 +72,111 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      # check:site compares the checked-in API.md; typecheck rewrites it.
+      - if: needs.affected.outputs.code == 'true'
+        run: pnpm lint
+      # The site's gates, for a change to documents too.
       - run: pnpm check:site
-      - run: pnpm typecheck
-      - run: pnpm test:unit
+
+  types:
+    needs: affected
+    if: needs.affected.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - env:
+          FULL: ${{ needs.affected.outputs.full }}
+          DEMO: ${{ needs.affected.outputs.demo }}
+        run: |
+          for pkg in demo $FULL; do pnpm --filter "@umriss-ui/$pkg" typecheck || exit 1; done
+          for pkg in $FULL $DEMO; do pnpm --filter "@umriss-ui/$pkg" typecheck:demo || exit 1; done
+
+  # A package reached only by another's demo names the test files to run; the
+  # others run whole.
+  unit:
+    needs: affected
+    if: needs.affected.outputs.unit != '[]'
+    name: unit (${{ matrix.package }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.affected.outputs.unit) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The demos' smoke tests and the shell's read the generated files.
+      - run: pnpm -r --if-present run props
+      - env:
+          PKG: ${{ matrix.package }}
+          TESTS: ${{ matrix.tests }}
+        run: |
+          # $TESTS unquoted: one argument per file.
+          # shellcheck disable=SC2086
+          if [ -z "$TESTS" ]; then
+            pnpm --filter "@umriss-ui/$PKG" test:unit
+          else
+            pnpm --filter "@umriss-ui/$PKG" exec vitest run $TESTS
+          fi
+
+  # All seven, whatever changed: they are released together.
+  build:
+    needs: affected
+    if: needs.affected.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # check:dist reads the generated docs/llms-full.md.
+      - run: pnpm -r --if-present run props
       - run: pnpm build
       - run: pnpm -r check:dist
 
-  # The layout checks (tests tagged @quick) of the seven demos in the three engines the
-  # README names. They compare no screenshot, so they run on Linux; one demo at a time
-  # keeps a runner's memory enough.
-  browsers:
+  # The image is pinned by digest inside the script; the rule sets are vendored in
+  # .semgrep/. Nothing is sent to the Semgrep app and the job holds no secrets.
+  semgrep:
+    needs: affected
+    if: needs.affected.outputs.code == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/semgrep.sh
+
+  # The layout checks (tests tagged @quick) of a demo in the three engines the
+  # README names. They compare no screenshot, so they run on Linux.
+  layout:
+    needs: affected
+    if: needs.affected.outputs.layout != '[]'
+    name: layout (${{ matrix.package }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: ${{ fromJSON(needs.affected.outputs.layout) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -52,18 +189,44 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - name: "@quick in Chromium, Firefox and WebKit"
-        run: |
-          for pkg in core charts table schedule calculation dashboard alarms; do
-            ENGINES=chromium,firefox,webkit pnpm test:visual:quick "$pkg" || exit 1
-          done
+        env:
+          ENGINES: chromium,firefox,webkit
+          PKG: ${{ matrix.package }}
+        run: pnpm test:visual:quick "$PKG"
 
-  # The image is pinned by digest inside the script; the rule sets are vendored in
-  # .semgrep/. Nothing is sent to the Semgrep app and the job holds no secrets.
-  semgrep:
+  # Green only if every check passed, or was skipped because nothing it looks at
+  # changed. The next push takes its base from this job.
+  passed:
+    needs: [affected, lint, types, unit, build, semgrep, layout]
+    if: always()
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: scripts/semgrep.sh
-
+      - env:
+          AFFECTED: ${{ needs.affected.result }}
+          LINT: ${{ needs.lint.result }}
+          TYPES: ${{ needs.types.result }}
+          UNIT: ${{ needs.unit.result }}
+          BUILD: ${{ needs.build.result }}
+          SEMGREP: ${{ needs.semgrep.result }}
+          LAYOUT: ${{ needs.layout.result }}
+          CODE_NEEDED: ${{ needs.affected.outputs.code }}
+          UNIT_NEEDED: ${{ needs.affected.outputs.unit != '[]' }}
+          BUILD_NEEDED: ${{ needs.affected.outputs.build }}
+          LAYOUT_NEEDED: ${{ needs.affected.outputs.layout != '[]' }}
+        run: |
+          failed=0
+          # name, result, whether the change needs it
+          check() {
+            [ "$2" = success ] && return
+            [ "$2" = skipped ] && [ "$3" = false ] && return
+            echo "::error::$1: $2"
+            failed=1
+          }
+          check affected "$AFFECTED" true
+          check lint "$LINT" true
+          check types "$TYPES" "$CODE_NEEDED"
+          check unit "$UNIT" "$UNIT_NEEDED"
+          check build "$BUILD" "$BUILD_NEEDED"
+          check semgrep "$SEMGREP" "$CODE_NEEDED"
+          check layout "$LAYOUT" "$LAYOUT_NEEDED"
+          exit "$failed"
