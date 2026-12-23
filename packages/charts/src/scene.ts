@@ -111,6 +111,7 @@ import {
 import { newSyncState, setSyncId, setLoading, share, syncedPx } from "./sceneSync";
 import { readRoles } from "./roles";
 import { pushLayoutSnapshot, pushHoverSnapshot } from "./sceneSnapshots";
+import { scheduleSummary } from "./sceneSpeech";
 import { registerSeries, updateSeries, registerAxis, updateAxis, registerLimit, updateLimit } from "./sceneRegistry";
 
 
@@ -214,6 +215,8 @@ export class ChartScene {
   /** The IANA zone of the chart's instants; set after mount, so that the label
       naming it waits for the page to hydrate. @internal */
   timeZone: string | undefined = undefined;
+  /** The chart's own `empty` where it is text; the summary says it. @internal */
+  emptyText: string | undefined = undefined;
   /** @internal */
   measurer: TextMeasurer | null = null;
 
@@ -567,6 +570,12 @@ export class ChartScene {
 
   setWording(wording: ChartsWording): void {
     setWording(this, wording);
+  }
+
+  setEmptyText(text: string | undefined): void {
+    if (text === this.emptyText) return;
+    this.emptyText = text;
+    scheduleSummary(this);
   }
 
   setTimeZone(timeZone: string | undefined): void {

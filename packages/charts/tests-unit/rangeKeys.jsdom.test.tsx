@@ -175,3 +175,57 @@ describe("onRange by key across x axes", () => {
     expect(onRange.mock.calls[0]?.[0]).toMatchObject({ axisId: "other" });
   });
 });
+
+describe("A spoken range", () => {
+  const spoken = async (rows: { t: number; a: number }[]) => {
+    function Timed() {
+      const { Chart, XAxis, YAxis, Line } = useChart(rows, { onRange: () => undefined });
+      return (
+        <Chart aria-label="Timed" timeZone="UTC">
+          <XAxis value="t" time domain="data" />
+          <YAxis />
+          <Line value="a" name="A" />
+          <Tooltip />
+        </Chart>
+      );
+    }
+    const r = await renderChart(<Timed />);
+    unmount = r.unmount;
+    await focusPlot(r.host);
+    await press(r.host, " ");
+    const started = live(r.host);
+    await press(r.host, "Home");
+    await press(r.host, " ");
+    return [started, live(r.host)];
+  };
+
+  it("tells two New Years apart", async () => {
+    const [, made] = await spoken([
+      { t: Date.UTC(2026, 0, 1), a: 1 },
+      { t: Date.UTC(2027, 0, 1), a: 2 },
+    ]);
+    expect(made).toContain("2026");
+    expect(made).toContain("2027");
+  });
+
+  it("carries the seconds of readings within a minute", async () => {
+    const [started, made] = await spoken([
+      { t: Date.UTC(2026, 0, 2, 12, 0, 5), a: 1 },
+      { t: Date.UTC(2026, 0, 2, 12, 0, 35), a: 2 },
+    ]);
+    expect(started).toContain("12:00:35");
+    expect(made).toContain("12:00:05");
+    expect(made).toContain("12:00:35");
+  });
+
+  it("is written anew where it reads as the one before", async () => {
+    const host = await mount(() => undefined);
+    const region = host.querySelector("[aria-live=polite]") as HTMLElement;
+    await press(host, " ");
+    const first = region.firstChild;
+    await press(host, "Escape");
+    await press(host, " ");
+    expect(region.firstChild?.textContent).toBe(first?.textContent);
+    expect(region.firstChild).not.toBe(first);
+  });
+});

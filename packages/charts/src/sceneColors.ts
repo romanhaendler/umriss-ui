@@ -352,13 +352,16 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
     if (config.label === undefined || config.label === "") continue;
     const axis = s.findAxis(config.orientation, s.limitAxisId(config));
     if (axis === null) continue;
-    const value =
-      config.kind === "line"
-        ? s.limitAt(config, config.value)
-        : (s.limitAt(config, config.from) + s.limitAt(config, config.to)) / 2;
-    // A category axis does not stretch to a limit; one outside it has no label either.
-    const categories = s.categoriesAt(config.orientation, axis.id);
-    if (categories !== undefined && categories.names.length > 0 && (value < -0.5 || value > categories.names.length - 0.5)) continue;
+    // Only what is in view is labelled: a line inside the domain, a band in the
+    // middle of its visible part.
+    const [lo, hi] = [Math.min(...axis.scale.domain), Math.max(...axis.scale.domain)];
+    const ends = config.kind === "line" ? [config.value] : [config.from, config.to];
+    const at = ends.map((v) => s.limitAt(config, v));
+    const from = Math.max(lo, Math.min(...at));
+    const to = Math.min(hi, Math.max(...at));
+    const slack = (hi - lo) * 1e-9;
+    if (config.kind === "line" ? !(from - to <= slack) : !(to > from)) continue;
+    const value = (from + to) / 2;
     const size = s.measurer?.measure(config.label, CLASS_TICK);
     const height = size?.height ?? 0;
     const px = axis.scale.toPx(value);
