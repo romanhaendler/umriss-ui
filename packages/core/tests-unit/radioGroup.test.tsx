@@ -239,3 +239,11 @@ describe("RadioGroup – click and form field", () => {
     expect((radio("Standard") as HTMLInputElement).checked).toBe(true);
   });
 });
+
+describe("RadioGroup – the arrows are the group's", () => {
+  it("do not scroll the page while they choose", () => {
+    render(<RadioGroup options={OPTIONS} defaultValue="standard" />);
+    // fireEvent answers false for a default that was prevented.
+    expect(fireEvent.keyDown(radio("Standard"), { key: "ArrowDown" })).toBe(false);
+  });
+});
