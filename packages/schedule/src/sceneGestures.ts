@@ -400,6 +400,9 @@ export class SceneGestures {
           this.gesture = { kind: "pan", pointerId: rest[0], lastX: rest[1].x, lastY: rest[1].y };
         } else if (this.touches.size === 0) {
           this.gesture = { kind: "none" };
+        } else {
+          /* Another pair goes on: from its own distance, not the old pair's. */
+          this.gesture = { kind: "pinch", distance: this.touchDistance() };
         }
         return;
       }
@@ -438,6 +441,8 @@ export class SceneGestures {
       this.cursor = "default";
       this.host.interactionChanged();
       for (const intent of intents) this.host.handlers().onIntent?.(intent);
+      /* The pointer is where it let go, not where it picked the bar up. */
+      if (event.pointerType !== "touch") this.hoverAt(event.clientX, event.clientY, x, y);
     }
   }
 
@@ -511,6 +516,8 @@ export class SceneGestures {
     if (this.gesture.kind !== "edit" && this.gesture.kind !== "place") return false;
     this.stopAutoPan();
     this.closeGestureFolds();
+    /* The hover is from where the bar was picked up; the next move reads anew. */
+    if (this.gesture.kind === "edit") this.setHover({ kind: "nothing" }, "nothing");
     this.gesture = { kind: "none" };
     this.refused = false;
     this.blocked = false;
@@ -519,12 +526,30 @@ export class SceneGestures {
     return true;
   }
 
+  /** The plot goes away: no release will come for what is pressed. */
+  reset(): void {
+    this.cancelEdit();
+    this.press.dispose();
+    this.armed = false;
+    this.touches.clear();
+    this.gesture = { kind: "none" };
+    this.cursor = "default";
+  }
+
   contextMenu(event: MouseEvent): void {
     if (this.host.handlers().onInteraction === undefined) return;
     event.preventDefault();
     /* Android fires one for the long press that grabs a bar; it is the grab's.
        A loading plan takes no pointer. */
     if (this.armed || this.editing || this.loading) return;
+    /* The menu key and Shift+F10 carry coordinates of the browser's choosing:
+       where the keys hold the hover, the menu is about their target. */
+    if (this.byKeyboard && event.button !== 2 && this.gesture.kind === "none") {
+      const rect = this.host.plotElement()?.getBoundingClientRect();
+      const at = this.hoverPoint;
+      this.report("contextmenu", this.hover, (rect?.left ?? 0) + at.x, (rect?.top ?? 0) + at.y, at.x, at.y);
+      return;
+    }
     const { x, y } = this.local(event.clientX, event.clientY);
     this.report("contextmenu", this.host.view.hitAt(x, y), event.clientX, event.clientY, x, y);
   }
@@ -543,8 +568,9 @@ export class SceneGestures {
     const dy = event.deltaY * unit;
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
-      /* A pinch sends small deltas, a mouse wheel large ones. */
-      const rate = Math.abs(dy) < 50 ? 0.01 : 0.0015;
+      /* A pinch sends small deltas in pixels, a mouse wheel large ones - or
+         lines, which are a wheel however few. */
+      const rate = event.deltaMode === 0 && Math.abs(dy) < 50 ? 0.01 : 0.0015;
       if (view.zoomAt(x, Math.exp(dy * rate))) this.host.viewMoved(true);
       return;
     }
@@ -783,7 +809,7 @@ export class SceneGestures {
     const s = gesture.subtask;
     const step = this.snapStep();
     const intents = view.options.intents;
-    const at = this.snapInside(view.timeAt(x), step);
+    const at = this.snapInside(view.timeAt(x), step, gesture.mode === "stretch-to" || gesture.mode === "leadOut" ? "end" : "start");
     switch (gesture.mode) {
       case "move": {
         let from = s.from;
@@ -817,9 +843,8 @@ export class SceneGestures {
     }
   }
 
-  /** A time moved by an amount of WORKING time and snapped: a drag moves
-      a start this way, and a key by one step of the raster - one arithmetic,
-      so a key proposes exactly what a drag of that length would. */
+  /** A time moved by an amount of WORKING time and snapped: how a drag moves
+      a start. */
   shifted(time: number, delta: number, step: SnapRaster): number {
     const calendar = calendarFrom(this.host.view.options.calendar);
     const moved = toWorkingTimeClamped(time, calendar) + delta;
@@ -827,14 +852,36 @@ export class SceneGestures {
     return this.snapInside(wall, step);
   }
 
+  /** A time moved by a key: one step of the raster on the clock, snapped, and
+      on to the next raster line where that lands on the place on the axis it
+      started from - nights and weekends are stepped across. */
+  stepped(time: number, delta: number, step: SnapRaster, side: "start" | "end"): number {
+    const calendar = calendarFrom(this.host.view.options.calendar);
+    const here = toWorkingTimeClamped(time, calendar);
+    const forward = delta > 0;
+    const first = calendar.intervals[0]?.from ?? -Infinity;
+    const last = calendar.intervals[calendar.intervals.length - 1]?.to ?? Infinity;
+    // shortcut: at most 100 000 raster lines over one removed stretch; jump the gap if a plan ever has more.
+    for (let k = 1; k <= 100_000; k++) {
+      const at = time + k * delta;
+      const next = this.snapInside(at, step, side);
+      if ((forward ? next > time : next < time) && toWorkingTimeClamped(next, calendar) !== here) return next;
+      if (forward ? at > last : at < first) break;
+    }
+    return time;
+  }
+
   /** Snapped - and, where the raster lands in time the calendar removes, moved
-      on to the seam, where time counts again. An intent never asks for a time
-      nobody works. */
-  private snapInside(time: number, step: SnapRaster): number {
+      to the seam. There a start takes the opening, from which time counts
+      again, and an end the closing time before it. An intent never asks for a
+      time nobody works. */
+  private snapInside(time: number, step: SnapRaster, side: "start" | "end" = "start"): number {
     const snapped = snapTime(time, step, this.host.view.options.timeZone);
     const calendar = calendarFrom(this.host.view.options.calendar);
     if (calendar.intervals.length === 0) return snapped;
-    return toWallClock(toWorkingTimeClamped(snapped, calendar), calendar);
+    const working = toWorkingTimeClamped(snapped, calendar);
+    const seam = side === "end" ? calendar.offsets.indexOf(working) : -1;
+    return seam > 0 ? calendar.intervals[seam - 1]!.to : toWallClock(working, calendar);
   }
 
   /** The id to report: a host may have reminted its ids since the drag began,

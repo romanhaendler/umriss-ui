@@ -194,13 +194,24 @@ export class SceneView {
         const inside = old.intervals.length === 0 ? v : Math.max(0, Math.min(old.total, v));
         return toWorkingTimeClamped(toWallClock(inside, old), options.calendar) + (v - inside);
       };
-      this.domain = [carry(this.domain[0]), carry(this.domain[1])];
+      this.domain = this.widened([carry(this.domain[0]), carry(this.domain[1])], this.domain[1] - this.domain[0]);
     }
   }
 
   /** Puts a span of two wall-clock instants in view. */
   showWall(span: readonly [number, number]): void {
-    this.domain = [toWorkingTimeClamped(span[0], this.options.calendar), toWorkingTimeClamped(span[1], this.options.calendar)];
+    this.domain = this.widened([toWorkingTimeClamped(span[0], this.options.calendar), toWorkingTimeClamped(span[1], this.options.calendar)], span[1] - span[0]);
+  }
+
+  /** A span the calendar cut below the narrowest one - a day nobody works has
+      none at all, and nothing could zoom or pan out of it - widened from its
+      start, or back from the calendar's end. */
+  private widened(domain: [number, number], meant: number): [number, number] {
+    const length = domain[1] - domain[0];
+    const { min } = this.options.zoomLimits;
+    if (length >= min || length >= meant) return domain;
+    const from = Math.max(0, Math.min(domain[0], calendarFrom(this.options.calendar).total - min));
+    return [from, from + min];
   }
 
   viewport(): Viewport {

@@ -39,12 +39,35 @@ export type LayerConfig =
 /** Whether every one of these times is a number. */
 const readable = (...instants: number[]): boolean => instants.every((instant) => Number.isFinite(instant));
 
+/** `order` with the parts that just rendered standing as they rendered. Those
+    placed before trade places only among themselves - one that a memo kept from
+    rendering keeps its place; a new one goes behind the part rendered before
+    it, or before the first placed one where it rendered first. */
+function inTreeOrder(order: readonly number[], seen: readonly number[], placed: ReadonlySet<number>): number[] {
+  const moved = seen.filter((id) => placed.has(id));
+  const moving = new Set(moved);
+  const fresh = new Set(seen.filter((id) => !placed.has(id)));
+  let next = 0;
+  const out = order.filter((id) => !fresh.has(id)).map((id) => (moving.has(id) ? moved[next++]! : id));
+  seen.forEach((id, i) => {
+    if (!fresh.has(id)) return;
+    const at = i > 0 ? out.indexOf(seen[i - 1]!) + 1 : out.findIndex((other) => moving.has(other));
+    out.splice(at < 0 ? out.length : at, 0, id);
+  });
+  return out;
+}
+
 export class SceneData {
   private nextId = 1;
   private readonly laneEntries = new Map<number, LaneConfig>();
   private readonly groupEntries = new Map<number, GroupConfig>();
   private readonly layerEntries = new Map<number, LayerConfig>();
   private dirty = true;
+  /** Every registration id, in the order the parts stand in. */
+  private order: number[] = [];
+  /** The ids that rendered since the order was last taken. */
+  private readonly seen = new Set<number>();
+  private readonly placed = new Set<number>();
 
   lanes: LaneConfig[] = [];
   /** The groups in registration order. */
@@ -78,6 +101,7 @@ export class SceneData {
   registerLane(config: LaneConfig): number {
     const id = this.nextId++;
     this.laneEntries.set(id, config);
+    this.order.push(id);
     this.touch();
     return id;
   }
@@ -90,12 +114,14 @@ export class SceneData {
 
   unregisterLane(id: number): void {
     this.laneEntries.delete(id);
+    this.forget(id);
     this.touch();
   }
 
   registerGroup(config: GroupConfig): number {
     const id = this.nextId++;
     this.groupEntries.set(id, config);
+    this.order.push(id);
     this.touch();
     return id;
   }
@@ -108,12 +134,14 @@ export class SceneData {
 
   unregisterGroup(id: number): void {
     this.groupEntries.delete(id);
+    this.forget(id);
     this.touch();
   }
 
   registerLayer(config: LayerConfig): number {
     const id = this.nextId++;
     this.layerEntries.set(id, config);
+    this.order.push(id);
     this.touch();
     return id;
   }
@@ -126,6 +154,7 @@ export class SceneData {
 
   unregisterLayer(id: number): void {
     this.layerEntries.delete(id);
+    this.forget(id);
     this.touch();
   }
 
@@ -134,12 +163,37 @@ export class SceneData {
     this.changed();
   }
 
+  private forget(id: number): void {
+    this.order = this.order.filter((other) => other !== id);
+    this.placed.delete(id);
+  }
+
+  /** A part rendered. React runs the effects of one commit in tree order and
+      tells nobody where each part stands, so the order of these calls is it -
+      taken over once all of them have run, or at the next commit's first. */
+  declare(id: number): void {
+    if (this.seen.has(id)) this.takeOrder();
+    if (this.seen.size === 0) queueMicrotask(this.takeOrder);
+    this.seen.add(id);
+  }
+
+  private takeOrder = (): void => {
+    const registered = new Set(this.order);
+    const seen = [...this.seen].filter((id) => registered.has(id));
+    this.seen.clear();
+    const next = inTreeOrder(this.order, seen, this.placed);
+    for (const id of seen) this.placed.add(id);
+    if (next.every((id, i) => id === this.order[i])) return;
+    this.order = next;
+    this.touch();
+  };
+
   /** Derives anew if a registration changed since the last call; says whether
       it did. */
   rebuild(): boolean {
     if (!this.dirty) return false;
     this.dirty = false;
-    const inOrder = <C>(entries: Map<number, C>) => [...entries.keys()].sort((a, b) => a - b).map((id) => entries.get(id)!);
+    const inOrder = <C>(entries: Map<number, C>) => this.order.filter((id) => entries.has(id)).map((id) => entries.get(id)!);
     this.lanes = inOrder(this.laneEntries);
     this.groups = inOrder(this.groupEntries);
     /* A layer whose data is not an array is drawn as none, with a warning in
