@@ -256,6 +256,8 @@ export function Popover({
     const self = {};
     openStack.push(self);
     const isInside = (node: Node): boolean =>
+      /* A tip stands outside the panel it belongs to; a press on it closes nothing. */
+      !!(node as Element).closest?.('[role="tooltip"]') ||
       panelRef.current?.contains(node) ||
       [...nested.current].some((contains) => contains(node)) ||
       anchorRef.current?.contains(node) ||

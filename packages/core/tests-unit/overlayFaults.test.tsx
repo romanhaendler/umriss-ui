@@ -11,6 +11,8 @@ import { ColorPicker } from "../src/components/ColorPicker";
 import { useCommandPaletteShortcut } from "../src/components/CommandPalette";
 import { ContextMenu } from "../src/components/ContextMenu";
 import { MenuItem } from "../src/components/Menu";
+import { Popover } from "../src/components/Popover";
+import { Tooltip } from "../src/components/Tooltip";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { ANNOUNCE_REST, resetAnnouncer } from "../src/lib/announce";
@@ -242,5 +244,27 @@ describe("the calendar's month arrows at a bound", () => {
     expect([arrow.disabled, arrow.getAttribute("aria-disabled"), document.activeElement === arrow]).toEqual([false, "true", true]);
     fireEvent.click(arrow);
     expect(day()).toBe(before);
+  });
+});
+
+describe("a tip over a popover's trigger", () => {
+  it("does not close the popover when pressed", () => {
+    vi.useFakeTimers();
+    const onOpenChange = vi.fn();
+    const anchor = { current: null as HTMLButtonElement | null };
+    function Panel() {
+      return (
+        <Popover open onOpenChange={onOpenChange} anchorRef={anchor} aria-label="Panel">
+          <Tooltip content="Hint">
+            <button>Inside</button>
+          </Tooltip>
+        </Popover>
+      );
+    }
+    render(<Panel />);
+    fireEvent.pointerEnter(screen.getByText("Inside"));
+    act(() => vi.advanceTimersByTime(400));
+    fireEvent.mouseDown(screen.getByRole("tooltip"));
+    expect(onOpenChange).not.toHaveBeenCalled();
   });
 });
