@@ -56,6 +56,8 @@ describe("MultiSelect - keys between the field, its chips and the search", () =>
     main.focus();
     expect(fireEvent.keyDown(main, { key: "ArrowLeft" })).toBe(false);
     expect(document.activeElement).not.toBe(main);
+    expect(fireEvent.keyDown(document.activeElement!, { key: "ArrowRight" })).toBe(false);
+    expect(document.activeElement).toBe(main);
   });
 
   it("keeps Enter and ArrowDown in the search from the form and the page", () => {
