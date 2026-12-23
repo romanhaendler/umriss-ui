@@ -185,6 +185,14 @@ describe("a Modal", () => {
     expect(document.documentElement.style.overflow).toBe("");
   });
 
+  it("stays when it is opened again before its exit has ended", () => {
+    const { rerender } = render(<Modal open onClose={() => {}} />);
+    rerender(<Modal open={false} onClose={() => {}} />);
+    rerender(<Modal open onClose={() => {}} />);
+    afterExit();
+    expect(dialogs()[0].open).toBe(true);
+  });
+
   it("closes on a synthetic Escape keydown", () => {
     const onClose = vi.fn();
     render(<Modal open onClose={onClose} />);
