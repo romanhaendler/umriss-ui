@@ -9,7 +9,7 @@
 
    The result fields are `rank`, `finds` and `candidate`. */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { find, findInName } from "../src/lib/search";
 
 const names = (finds: readonly { candidate: { name: string } }[]) =>
@@ -239,5 +239,14 @@ describe("find – the keywords count last", () => {
   it("marks nothing on a keyword find", () => {
     // The match spans index the name, and the keyword is not the name.
     expect(find([TOAST], "snackbar")[0]!.finds).toEqual([]);
+  });
+});
+
+describe("the cost of a keystroke", () => {
+  it("decomposes no character of a plain ASCII name", () => {
+    const normalize = vi.spyOn(String.prototype, "normalize");
+    find([{ name: "North depot" }, { name: "South depot", group: "Depots" }], "dep");
+    expect(normalize).not.toHaveBeenCalled();
+    normalize.mockRestore();
   });
 });
