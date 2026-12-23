@@ -653,6 +653,33 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     return () => cancelAnimationFrame(frame);
   }, [rows, options.pageSize, registry]);
 
+  /* A `defaultGrouping` is the developer's own words: an id that falls out of it is said, not passed over in
+     silence - a view's ids may be stale and are not. Waits, as above, for the columns; without rows their kinds
+     are not known. */
+  const declaredGrouping = listOf(options.defaultGrouping).join("|");
+  useEffect(() => {
+    if (!DEV || isTree || declaredGrouping === "" || rowsUnknown.length === 0) return;
+    const frame = requestAnimationFrame(() => {
+      if (registry.orderedColumns().length === 0) return;
+      const known = registry.groupingEntries(rowsUnknown).map((e) => e.spec.id);
+      let level = 0;
+      for (const id of new Set(declaredGrouping.split("|"))) {
+        const entry = registry.columnById(id) ?? registry.groupKeys.ordered().find((e) => e.spec.id === id);
+        const why = !entry
+          ? `which no column or group key carries`
+          : !known.includes(id)
+            ? entry.spec.groupable === false
+              ? "but its column says `groupable={false}`"
+              : "but its values cannot be grouped by; give the column `groupValue`"
+            : ++level > MOST_LEVELS
+              ? `as a fourth level; a table groups by at most ${MOST_LEVELS}`
+              : null;
+        if (why) warnOnce(`default-grouping:${id}`, `\`defaultGrouping\` names "${id}"${why.startsWith("as ") ? " " : ", "}${why}. It is passed over.`);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [declaredGrouping, isTree, rowsUnknown, registry]);
+
   /* Every change the reader makes, once and whole, after the commit
      (ADR-0047). The first render's view is where it starts, not a change; the
      key is compared, not the object, so a second render with the same view
