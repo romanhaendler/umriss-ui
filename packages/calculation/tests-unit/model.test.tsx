@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
-import { Difference, Given, Product, Quotient, Ref, Sum } from "../src";
+import { Chain, Difference, Given, Interim, Minus, Plus, Product, Quotient, Ref, Sum } from "../src";
+import { evaluate } from "../src/evaluate";
 import { readCalculation } from "../src/model";
 import { oee } from "./oee";
 
@@ -128,3 +129,50 @@ function sumWith(extra: ReactNode) {
     </Sum>
   );
 }
+
+const given = (label: string, value: number) => <Given label={label} value={value} />;
+
+function run(children: ReactNode) {
+  const model = readCalculation(children);
+  return { model, result: evaluate(model).get(model.result)! };
+}
+
+describe("keys", () => {
+  it("keeps a fragment's operands apart from those beside it", () => {
+    const { model, result } = run(
+      <Sum label="S">
+        {given("A", 1)}
+        <>{given("B", 2)}</>
+      </Sum>,
+    );
+    expect(result.value).toBe(3);
+    expect(model.quantities.size).toBe(3);
+  });
+
+  it("does the same for fragments in a chain", () => {
+    const { result } = run(
+      <Chain>
+        {given("A", 10)}
+        <>
+          <Plus label="B" value={2} />
+        </>
+        <>
+          <Minus label="C" value={3} />
+          <Interim label="R" />
+        </>
+      </Chain>,
+    );
+    expect(result.value).toBe(9);
+  });
+
+  it("counts two children with one key both, and warns", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const model = readCalculation(
+      <Sum label="S">{[1, 2].map((value) => <Given key="same" label={`n${value}`} value={value} />)}</Sum>,
+    );
+    expect(model.quantities.size).toBe(3);
+    expect(evaluate(model).get(model.result)?.value).toBe(3);
+    expect(warn.mock.calls.flat().join(" ")).toContain("different keys");
+    warn.mockRestore();
+  });
+});

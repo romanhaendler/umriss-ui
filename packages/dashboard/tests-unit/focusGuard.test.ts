@@ -18,7 +18,15 @@ describe("Focus styles of @umriss-ui/dashboard (ADR-0021)", () => {
     focusableElements(path.replace("../src/", ""), source),
   );
 
-  it("puts nothing into the tab order yet", () => {
+  /* A tab stop set in an object that is spread onto its element is not seen by the reading: named here. */
+  const SPREAD = ["body", "editingHead"];
+
+  it("names every tab stop set by spreading, each with a ring of its own", () => {
+    expect(Object.values(SOURCES).join("").match(/tabIndex: 0/g)).toHaveLength(SPREAD.length);
+    for (const name of SPREAD) expect(STYLESHEETS).toMatch(new RegExp(`\\.${name}:focus-visible`));
+  });
+
+  it("writes no tab stop on an element itself", () => {
     expect(elements.map((element) => element.key)).toEqual([]);
   });
 

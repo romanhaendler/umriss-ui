@@ -67,7 +67,9 @@ function Body({
 
   /* The ids and the best rank of the previous projection; null until the first one has been seen, so that the first render says and fires nothing. */
   const before = useRef<{ ids: Set<string>; rank: number } | null>(null);
-  const [alert, setAlert] = useState("");
+  /* With the id it names: an alert that no longer waits is emptied, so that the
+     same text is a change, and spoken, when the alarm comes back. */
+  const [alert, setAlert] = useState<{ id: string; text: string } | null>(null);
   /* The time of day alone on the as-of day; a day before it, the date as well. */
   const raisedText = (row: AlarmRow) => {
     const raised = new Date(row.alarm.raised);
@@ -80,11 +82,12 @@ function Body({
     const previous = before.current;
     before.current = { ids, rank };
     if (previous === null) return;
+    setAlert((current) => (current === null || ids.has(current.id) ? current : null));
     const added = rows.filter((row) => !previous.ids.has(row.id));
     const best = added.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
     if (best !== undefined) {
       onAnnunciate?.({ kind: "new", priority: best.priority });
-      if (best.rank < previous.rank) setAlert(`${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${raisedText(best)}`);
+      if (best.rank < previous.rank) setAlert({ id: best.id, text: `${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${raisedText(best)}` });
     } else if (previous.ids.size > 0 && ids.size === 0) {
       onAnnunciate?.({ kind: "cleared" });
     }
@@ -132,7 +135,7 @@ function Body({
           {wording.alarmBannerOpen}
         </Button>
       )}
-      <VisuallyHidden role="alert">{alert}</VisuallyHidden>
+      <VisuallyHidden role="alert">{alert?.text}</VisuallyHidden>
     </section>
   );
 }

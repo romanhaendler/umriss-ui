@@ -139,6 +139,12 @@ describe("The live region", () => {
     );
   });
 
+  it("follows where the view's time runs backwards, as in a replay", () => {
+    const { container, rerender } = render(<AlarmList view={projectionOf()} />);
+    rerender(<AlarmList view={alarmModel({ alarms: ALARMS.filter((a) => a.lifecycle !== "active-unacknowledged"), types: TYPES, asOf: NOW - 60_000 })} />);
+    expect(container.querySelector("[aria-live]")?.textContent).toBe(DEFAULT_WORDING.alarmActiveUnacknowledged(0));
+  });
+
   it("says at once that nothing is left when no row is shown", () => {
     const { container, rerender } = render(<AlarmList view={projectionOf()} />);
     rerender(<AlarmList view={projectionOf([])} />);

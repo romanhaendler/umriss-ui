@@ -2,7 +2,7 @@
    Times are literals: 26.08.2026, 06:00 UTC plus minutes. */
 
 import { describe, expect, it } from "vitest";
-import { acknowledge, alarmModel, countAcknowledgeable, snooze, unsnooze } from "../src/alarmModel";
+import { acknowledge, alarmModel, countAcknowledgeable, lifecycleAt, nextLifecycleState, snooze, unsnooze } from "../src/alarmModel";
 import type { Alarm, AlarmType } from "../src/alarmModel";
 
 const T0 = Date.UTC(2026, 7, 26, 6, 0, 0);
@@ -69,5 +69,11 @@ describe("a shelve whose end cannot be read", () => {
     const one = snooze(acked, 100, "x");
     expect(countAcknowledgeable([one], ["a"], 200)).toBe(1);
     expect(acknowledge([one], ["a"], 200).count).toBe(1);
+  });
+});
+
+describe("resolving after a shelve ran out", () => {
+  it("keeps the alarm to be seen when the caller passes lifecycleAt", () => {
+    expect(nextLifecycleState(lifecycleAt(shelved, UNTIL), "resolved")).toBe("resolved-unacknowledged");
   });
 });
