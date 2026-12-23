@@ -64,6 +64,11 @@ export class SceneGestures {
   private gesture: Gesture = { kind: "none" };
   private readonly touches = new Map<number, { x: number; y: number }>();
   private hoverKey = "nothing";
+  /** The last assessed ghost, and what it was assessed against. */
+  private assessed: {
+    readonly of: readonly unknown[];
+    readonly found: { overlaps: Overlap[]; violated: ViolatedDependency[] };
+  } | null = null;
   /** The last pointer of a drag, in client coordinates, and the frame that
       pans along while it is near an edge. */
   private lastClient = { x: 0, y: 0 };
@@ -336,8 +341,10 @@ export class SceneGestures {
       /* The hand learns what the eye may have missed: over a refused lane or
          blocked time the cursor says no, and says it again as soon as the
          pointer leaves. */
-      this.setCursor(this.refused || this.blocked ? "not-allowed" : current.mode === "move" ? "grabbing" : "ew-resize");
-      this.host.interactionChanged();
+      this.cursor = this.refused || this.blocked ? "not-allowed" : current.mode === "move" ? "grabbing" : "ew-resize";
+      /* The first move takes the grips away; from then on only the ghost moves. */
+      if (gesture.kind === "pending") this.host.interactionChanged();
+      else this.host.hoverChanged();
       this.autoPan();
       return;
     }
@@ -631,7 +638,7 @@ export class SceneGestures {
   private setCursor(cursor: string): void {
     if (cursor === this.cursor) return;
     this.cursor = cursor;
-    this.host.interactionChanged();
+    this.host.hoverChanged();
   }
 
   private touchDistance(): number {
@@ -693,8 +700,10 @@ export class SceneGestures {
     if (ghost === null) return;
     this.lastClient = { x: event.clientX, y: event.clientY };
     this.dragPoint = { x, y };
+    const underWay = this.gesture.kind === "place";
     this.gesture = { kind: "place", ghost, item: placing, refused };
-    this.host.interactionChanged();
+    if (underWay) this.host.hoverChanged();
+    else this.host.interactionChanged();
     /* Held at an edge, a drag from outside pans the plot along as one inside
        it does - and a native drag stops sending events when it holds still, so
        the frame loop is what carries it. */
@@ -832,10 +841,16 @@ export class SceneGestures {
         }
         return { ...s, from, to: from + (s.to - s.from), lane };
       }
-      case "stretch-from":
-        return { ...s, from: Math.min(at, s.to - Math.max(step.step, MINUTE)) };
-      case "stretch-to":
-        return { ...s, to: Math.max(at, s.from + Math.max(step.step, MINUTE)) };
+      /* A main time is at least a step or a minute, and the floor never turns a
+         shortening into a lengthening: a bar already shorter keeps its end. */
+      case "stretch-from": {
+        const floor = s.to - Math.max(step.step, MINUTE);
+        return { ...s, from: Math.min(at, at >= s.from ? Math.max(s.from, floor) : floor) };
+      }
+      case "stretch-to": {
+        const floor = s.from + Math.max(step.step, MINUTE);
+        return { ...s, to: Math.max(at, at <= s.to ? Math.min(s.to, floor) : floor) };
+      }
       case "leadIn":
         return { ...s, leadIn: Math.max(0, s.from - at) };
       case "leadOut":
@@ -927,6 +942,10 @@ export class SceneGestures {
       computed on every pointer movement. */
   private ghostFindings(ghost: Subtask, home: string): { overlaps: Overlap[]; violated: ViolatedDependency[] } {
     const data = this.host.data;
+    /* Asked for the label and for the canvas, and again at every pointer move:
+       within one raster step the ghost is the same. */
+    const of = [ghost.id, ghost.lane, ghost.from, ghost.to, ghost.leadIn, ghost.leadOut, home, data.subtasks, data.dependencies];
+    if (this.assessed?.of.every((value, i) => value === of[i])) return this.assessed.found;
     const onLane = (s: Subtask) => s.lane === ghost.lane || s.lane === home;
     const others = data.subtasks.filter((s) => s.id !== ghost.id && onLane(s));
     const assessed = [...others, ghost];
@@ -934,6 +953,8 @@ export class SceneGestures {
     /* A dependency is judged against both its ends, wherever they lie. */
     const touching = data.dependencies.filter((t) => predecessorOf(t) === ghost.id || successorOf(t) === ghost.id);
     const ends = ghost.id === PLACING ? data.subtasks : data.subtasks.map((s) => (s.id === ghost.id ? ghost : s));
-    return { overlaps: overlaps(assessed).filter(own), violated: violatedDependencies(ends, touching) };
+    const found = { overlaps: overlaps(assessed).filter(own), violated: violatedDependencies(ends, touching) };
+    this.assessed = { of, found };
+    return found;
   }
 }

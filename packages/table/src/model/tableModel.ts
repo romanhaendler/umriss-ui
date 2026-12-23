@@ -190,7 +190,8 @@ const absent = (value: string | number | null | undefined): value is null | unde
 
 const defaultCompare = (a: string | number, b: string | number): number =>
   typeof a === "number" && typeof b === "number"
-    ? a - b
+    ? /* Two infinities are equal, not NaN: the next level decides. */
+      a === b ? 0 : a - b
     : DEFAULT_FORMATS.compareText(String(a), String(b));
 
 /* The input's pre-filter; the old name `filter` still works and warns once. */
@@ -289,16 +290,31 @@ function sorterOf<Z, K extends string>(
    3. `pageStage` - the result of 2, the page, the order and visibility of
       columns. */
 
+/** The whole set in its sort order, as far as a projection has come by it: kept by the caller from one to the next. */
+export interface WholeSort<Z> {
+  held?: { rows: readonly Z[]; columns: unknown; sort: unknown; sorted: readonly Z[] };
+}
+
 /** Stage 1: the rows the search and the filter leave, sorted. `levels` are the
-    sort levels as the grouping needs them. */
+    sort levels as the grouping needs them.
+
+    Where nothing was left out, the sorted rows are kept in `whole`, and the next search or filter over the same rows
+    and sort filters them: the sort is stable, so the order is the one a sort of the matches would give. */
 export function filterSort<Z, K extends string = string>(
   rows: readonly Z[],
   columns: readonly ModelColumn<Z, K>[],
   input: Pick<TableInput<Z, K>, "search" | "preFilter" | "filter" | "sort">,
+  whole?: WholeSort<Z>,
 ): { filtered: Z[]; levels: readonly SortLevel<K>[] } {
   const { matches } = matcherOf(columns, input.search, preFilterOf(input));
   const { levels, sorted } = sorterOf(columns, input.sort);
-  return { filtered: sorted(rows.filter(matches)), levels };
+  const held = whole?.held;
+  if (held && held.rows === rows && held.columns === columns && held.sort === input.sort) {
+    return { filtered: held.sorted.filter(matches), levels };
+  }
+  const filtered = sorted(rows.filter(matches));
+  if (whole && levels.length > 0 && filtered.length === rows.length) whole.held = { rows, columns, sort: input.sort, sorted: filtered };
+  return { filtered, levels };
 }
 
 /** Stage 2: the groups of the sorted set, with their aggregates - after the

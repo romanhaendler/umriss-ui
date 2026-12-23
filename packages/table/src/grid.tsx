@@ -24,7 +24,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Checkbox, DatePicker, DateTimePicker, FormField, Input, NumberInput, Popover, Select, VisuallyHidden, announce, useFormats } from "@umriss-ui/core";
+import { Checkbox, DatePicker, DateTimePicker, FormField, Input, NumberInput, Popover, Select, VisuallyHidden, announce, useFormats, useWording } from "@umriss-ui/core";
 import type { Wording } from "@umriss-ui/core";
 import { allDays } from "./model/day";
 import type { ColumnEntry, Registry } from "./registry";
@@ -177,6 +177,15 @@ export function GridFocus({
     document.addEventListener("mousedown", onMouseDown);
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [listening, tableRef]);
+
+  /* A refusal stands beside the draft's buttons. Where a search, a condition or a sort took the draft's row off
+     the page, there are none: it is said, on every attempt. */
+  const wording = useWording();
+  const { editing } = grid.state;
+  useEffect(() => {
+    if (editing?.refused && !lines.some((l) => l.key === editing.line)) announce(wording.saveOrDiscardFirst, tableRef.current);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per attempt, each a new state of the edit
+  }, [editing]);
 
   useLayoutEffect(() => {
     registry.setPageHold(hold ?? null);

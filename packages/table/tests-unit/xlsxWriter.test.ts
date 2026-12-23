@@ -5,6 +5,7 @@ import { DEFAULT_WORDING } from "@umriss-ui/core";
 import { xlsx } from "../src/xlsx";
 import { crc32, zip } from "../src/xlsx/zip";
 import { sheetName } from "../src/xlsx/parts";
+import { sheetXml } from "../src/xlsx/sheet";
 import type { ExportSheet } from "../src/types";
 
 /* A reader of stored ZIPs, through the central directory only. */
@@ -170,5 +171,17 @@ describe("the XLSX writer", () => {
 
   it("drops U+FFFE and U+FFFF", () => {
     expect(sheetName("Report\uFFFF\uFFFE")).toBe("Report");
+  });
+});
+
+describe("what a spreadsheet would read as something else", () => {
+  const xml = (value: string | Date) => sheetXml({ columns: [{ label: "V" }], rows: [[value]] });
+  it.each([1, 99, 1899])("writes a date of the year %i as ISO text", (year) => {
+    const d = new Date(2000, 0, 1);
+    d.setFullYear(year);
+    expect(xml(d)).toContain(`>${d.toISOString()}</t>`);
+  });
+  it("escapes what would be read as an escaped character", () => {
+    expect(xml("A_x0041_B_x_")).toContain(">A_x005F_x0041_B_x_</t>");
   });
 });

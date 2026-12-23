@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toolbar, useTable } from "../src";
-import type { Table } from "../src";
+import type { CellEdit, RowSave, Table } from "../src";
 
 interface Loop {
   id: string;
@@ -33,7 +33,11 @@ function Plant({
   editMode,
   virtual,
   selectable,
+  onRowSave = () => undefined,
+  onCellEdit,
 }: {
+  onRowSave?: (save: RowSave<Loop>) => void;
+  onCellEdit?: (edit: CellEdit<Loop>) => void;
   script: Loop[][];
   sort?: boolean;
   grid?: boolean;
@@ -51,7 +55,7 @@ function Plant({
   capture(t);
   const { Table: Frame, Column } = t;
   return (
-    <Frame aria-label="Loops" grid={grid} editMode={editMode} onRowSave={() => undefined} selectable={selectable} maxHeight={virtual ? "100px" : undefined}>
+    <Frame aria-label="Loops" grid={grid} editMode={editMode} onRowSave={onRowSave} onCellEdit={onCellEdit} selectable={selectable} maxHeight={virtual ? "100px" : undefined}>
       {selectable && <Toolbar />}
       <Column value="name" label="Loop" rowHeader />
       <Column value="level" label="Level" edit="number" />
@@ -187,6 +191,26 @@ describe("An open Row draft", () => {
     second();
     // The row's level moved on to 7 meanwhile; a draft is a copy of the row as it was opened (ADR-0036).
     expect((screen.getByLabelText("Edit Level: Loop a") as HTMLInputElement).value).toBe("1");
+  });
+
+  it("reports what was changed in it, not the old value of a field whose row moved on", () => {
+    const onRowSave = vi.fn();
+    render(<Plant script={SCRIPT} grid editMode="row" onRowSave={onRowSave} />);
+    open();
+    second();
+    fireEvent.change(screen.getByLabelText("Edit Note: Loop a"), { target: { value: "typed" } });
+    fireEvent.click(screen.getByRole("button", { name: /^Save/ }));
+    expect(onRowSave.mock.calls[0]![0].changes).toEqual({ note: "typed" });
+  });
+
+  it("reports nothing for a cell that was only opened while its value changed", () => {
+    const onCellEdit = vi.fn();
+    render(<Plant script={SCRIPT} grid onCellEdit={onCellEdit} />);
+    act(() => cellOf("1").focus());
+    fireEvent.click(cellOf("1"));
+    second();
+    fireEvent.keyDown(screen.getByLabelText("Edit Level: Loop a"), { key: "Enter" });
+    expect(onCellEdit).not.toHaveBeenCalled();
   });
 
   it("closes when its row is gone from `rows`, and only then", () => {

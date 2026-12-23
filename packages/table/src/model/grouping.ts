@@ -149,7 +149,7 @@ function compareKeys(a: unknown, b: unknown, compareText: (a: string, b: string)
   const ca = comparable(a);
   const cb = comparable(b);
   if (ca === undefined || cb === undefined) return ca === cb ? 0 : ca === undefined ? 1 : -1;
-  return typeof ca === "number" && typeof cb === "number" ? ca - cb : compareText(String(ca), String(cb));
+  return typeof ca === "number" && typeof cb === "number" ? (ca === cb ? 0 : ca - cb) : compareText(String(ca), String(cb));
 }
 
 export function groupRows<Z>(rows: readonly Z[], input: GroupingInput<Z>): RowGroup<Z>[] {

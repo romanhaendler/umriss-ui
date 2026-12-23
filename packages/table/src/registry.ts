@@ -234,7 +234,9 @@ export class Registry {
       const old = existing.spec;
       spec = holdEqual(old, spec, this.rows);
       if (this.signatures.get(key) !== signature) this.structure++;
-      if (old.value !== spec.value || old.ownSortValue !== spec.ownSortValue || old.ownGroupValue !== spec.ownGroupValue) {
+      /* The group lines' figures are computed with the model: another aggregate is another model, as another
+         accessor is. By its text, so that one written in the call costs nothing. */
+      if (old.value !== spec.value || old.ownSortValue !== spec.ownSortValue || old.ownGroupValue !== spec.ownGroupValue || !fnEqual(old.aggregate, spec.aggregate)) {
         this.values++;
       }
       if (
@@ -449,7 +451,7 @@ export class Registry {
         id: entry.spec.id,
         value: (row) => {
           const value = entry.read(row);
-          if (value === null || value === undefined) return undefined;
+          if (isAbsent(value)) return undefined;
           const { ownGroupValue, group } = entry.spec;
           if (ownGroupValue) return ownGroupValue(value as never);
           if (group) return periodStart(group, timeZone)(value);
@@ -531,6 +533,16 @@ export class Registry {
     return days ? "date" : undefined;
   }
 
+  /** The format of what a column writes outside its cells - group lines, figures, filter, a row's name:
+      `shownFormat`, and the day only where the values written are days too (a server's are not all held). */
+  writtenFormat(entry: ColumnEntry, values: readonly unknown[]): Format | undefined {
+    const { format } = entry.spec;
+    const hook = this.hook;
+    if (format !== undefined || !hook) return format;
+    const zone = hook.formats.timeZone;
+    return allDays(values, zone) ? this.shownFormat(entry, hook.rows, zone) : undefined;
+  }
+
   /** A format whose kind the column's first value does not have: the cells print
       raw. An empty column says nothing yet. */
   private warnFormat(entry: ColumnEntry, kind: ValueKind) {
@@ -582,12 +594,12 @@ export class Registry {
       const sortable = this.isSortable(entry, rows);
       const searchable = spec.searchable ?? kind === "text";
       const read = (row: unknown) => sortValue(entry.read(row), spec.ownSortValue);
-      /* A date, number or boolean is found by the text its cell shows, not by its sort key (epoch milliseconds, 1/0). */
+      /* A column is found by the text its cell shows, not by its sort key (epoch milliseconds, 1/0, a `sortValue`). */
       const format = this.shownFormat(entry, rows, formats.timeZone);
       /* The text a row's cell shows, kept per row for as long as these columns are: a search keystroke does not format every cell again. */
       const shownText = new WeakMap<object, string | undefined>();
       const searchValue =
-        searchable && kind !== "text" && kind !== "other" && kind !== "empty"
+        searchable && (kind !== "text" || spec.ownSortValue) && kind !== "other" && kind !== "empty"
           ? (row: unknown) => {
               const cacheable = typeof row === "object" && row !== null;
               if (cacheable && shownText.has(row)) return shownText.get(row);

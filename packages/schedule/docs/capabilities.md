@@ -55,6 +55,8 @@ Figures are the pointer walks of the benchmark page, as above (ms per event / re
 | | 200 subtasks | Wheel zoom | 0.36 / 19.0 | 0.09 / 19.1 |
 | | 5,000 subtasks | Pan | 2.27 / 23.3 | 0.07 / 24.2 |
 | | 5,000 subtasks | Wheel zoom | 2.21 / 23.1 | 0.05 / 22.1 |
+| A commit that changes many parts rebuilds and lays out once, and a change of lanes or groups alone derives no finding anew. Pan with lane labels written as elements, ms per event / ms to end of frame; 2026-12-23 | 1,000 subtasks | Pan | 0.28 / 48.5 | 0.11 / 20.3 |
+| A drag under way draws the overlay alone, and its ghost is assessed once per raster step. Drag of one movable bar, ms per event / ms to end of frame; 2026-12-23 | 5,000 subtasks | Drag | 1.00 / 19.6 | 0.18 / 17.5 |
 
 ### What was not tried
 

@@ -108,4 +108,87 @@ describe("exportRows", () => {
     });
     expect(screen.getByRole("alert").textContent).toBe("The export failed");
   });
+
+  const click = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Export/ }));
+    });
+  };
+
+  it("says an `exportRows` that throws before it returns, and the next click works", async () => {
+    const onExport = vi.fn();
+    const exportRows = vi.fn(async () => ALL).mockImplementationOnce(() => {
+      throw new Error("No session");
+    });
+    render(<Shop exportRows={exportRows} onExport={onExport} />);
+    await click();
+    expect(screen.getByRole("alert").textContent).toBe("No session");
+    expect((screen.getByRole("button", { name: "Export" }) as HTMLButtonElement).disabled).toBe(false);
+    await click();
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([["with `exportRows`", async () => ALL], ["of the page", undefined]])("says a file that cannot be written, %s", async (_, exportRows) => {
+    const onExport = vi.fn().mockImplementationOnce(() => {
+      throw new Error("Too many rows for a sheet");
+    });
+    render(<Shop exportRows={exportRows} onExport={onExport} />);
+    await click();
+    expect(screen.getByRole("alert").textContent).toBe("Too many rows for a sheet");
+    await click();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onExport).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the time of day of a row beyond the page, whose dates are all midnights", async () => {
+    const onExport = vi.fn();
+    interface Due {
+      id: string;
+      due: Date;
+    }
+    const page: Due[] = [{ id: "a", due: new Date(2026, 2, 3) }];
+    const all: Due[] = [...page, { id: "b", due: new Date(2026, 2, 4, 9, 5) }];
+    function Deadlines() {
+      const { Table: Frame, Column } = useTable(page, { rowKey: (i) => i.id, server: true, rowCount: 2, onRequest: () => {}, exportRows: async () => all });
+      return (
+        <Frame aria-label="Deadlines">
+          <Toolbar>
+            <Export onExport={onExport} />
+          </Toolbar>
+          <Column value="due" label="Due" />
+        </Frame>
+      );
+    }
+    render(<Deadlines />);
+    await click();
+    expect(lines(onExport.mock.calls[0]![0])).toEqual(["Due", new Date(2026, 2, 3).toISOString(), new Date(2026, 2, 4, 9, 5).toISOString()]);
+  });
+});
+
+describe("copying rows selected on an earlier page of a server", () => {
+  it("keeps their time of day, though the page now held has only days", () => {
+    interface Due {
+      id: string;
+      due: Date;
+    }
+    let table: Table<Due> | null = null;
+    const keep = (t: Table<Due>) => {
+      table = t;
+    };
+    function Deadlines({ page }: { page: Due[] }) {
+      const t = useTable(page, { rowKey: (i) => i.id, server: true, rowCount: 2, onRequest: () => {} });
+      keep(t);
+      return (
+        <t.Table aria-label="Deadlines" selectable>
+          <t.Column value="due" label="Due" />
+        </t.Table>
+      );
+    }
+    const first: Due[] = [{ id: "a", due: new Date(2026, 2, 4, 9, 5) }];
+    const second: Due[] = [{ id: "b", due: new Date(2026, 2, 3) }];
+    const { rerender } = render(<Deadlines page={first} />);
+    act(() => table!.selection.toggle("a"));
+    rerender(<Deadlines page={second} />);
+    expect(table!.selectionAsText()).toBe(`Due\n${new Date(2026, 2, 4, 9, 5).toISOString()}`);
+  });
 });

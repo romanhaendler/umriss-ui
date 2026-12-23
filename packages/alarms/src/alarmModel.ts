@@ -74,6 +74,11 @@ export type Transition = "raised" | "acknowledged" | "resolved";
  * `raised` always leads to `active-unacknowledged`, even out of an
  * acknowledged position: a renewed occurrence of the condition is a new
  * event and demands that somebody see it again.
+ *
+ * Pass `lifecycleAt(alarm, now)`, not the stored field: after a shelve has
+ * ended, the stored field may still say acknowledged where the list asks for
+ * an acknowledgement, and "resolved" would then take the alarm off unseen. The
+ * same holds before `disable` or `unsnooze` drop an ended shelve's record.
  */
 export function nextLifecycleState(state: LifecycleState, transition: Transition): LifecycleState {
   switch (transition) {
@@ -672,7 +677,8 @@ export function alarmModel(
         priority: type.priority,
         rank: priorityRank(type.priority),
         age: asOf - alarm.raised,
-        duration: (alarm.resolved ?? asOf) - alarm.raised,
+        /* Never negative: the source's clock may run ahead of the screen's. */
+        duration: Math.max(0, (alarm.resolved ?? asOf) - alarm.raised),
         frequency: count,
         chatters: chatter !== undefined && count >= chatter.atLeast,
         inFlood: inFlood.has(alarm.id),

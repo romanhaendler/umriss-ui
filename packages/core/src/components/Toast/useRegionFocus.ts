@@ -1,5 +1,6 @@
 /* The region's keyboard focus: the document-level Alt+T that moves it in, and
    the place it goes back to. */
+import { activeIn } from "../../lib/activeIn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
@@ -15,7 +16,7 @@ export function useRegionFocus(regionRef: RefObject<HTMLDivElement | null>, seen
     const back = returnFocusRef.current;
     returnFocusRef.current = null;
     if (back?.isConnected) back.focus();
-    else (regionRef.current?.ownerDocument.activeElement as HTMLElement | null)?.blur();
+    else (activeIn(regionRef.current) as HTMLElement | null)?.blur();
   }, [regionRef]);
 
   useEffect(() => {
@@ -26,7 +27,7 @@ export function useRegionFocus(regionRef: RefObject<HTMLDivElement | null>, seen
       /* `code`, not `key`: on a Mac, Alt+T types "†". */
       if (!event.altKey || event.ctrlKey || event.metaKey || event.code !== "KeyT") return;
       event.preventDefault();
-      const active = doc.activeElement;
+      const active = activeIn(regionRef.current);
       if (!regionRef.current?.contains(active)) {
         returnFocusRef.current = active instanceof HTMLElement ? active : null;
       }

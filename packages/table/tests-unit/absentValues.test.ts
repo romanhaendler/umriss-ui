@@ -8,6 +8,7 @@
 
 import { describe, expect, it } from "vitest";
 import { column, tableModel } from "../src/model/tableModel";
+import { sortValue } from "../src/values";
 
 interface Row {
   id: string;
@@ -63,4 +64,13 @@ describe("absent values in the search", () => {
     const projection = tableModel(ROWS, COLUMNS, { search: "null" });
     expect(ids(projection.filtered)).toEqual([]);
   });
+});
+
+it("an invalid date among dates sorts last and leaves the column one of days", async () => {
+  const rows = [{ id: "bad", at: new Date("") }, { id: "late", at: new Date(2026, 0, 2) }, { id: "early", at: new Date(2026, 0, 1) }];
+  const columns = [{ id: "at", label: "At", value: (r: (typeof rows)[number]) => sortValue(r.at) }];
+  for (const direction of ["asc", "desc"] as const) expect(tableModel(rows, columns, { sort: { column: "at", direction } }).filtered.at(-1)!.id).toBe("bad");
+  const { allDays } = await import("../src/model/day");
+  expect(allDays(rows.map((r) => r.at))).toBe(true);
+  expect(allDays(rows.map((r) => r.at), "Europe/Berlin")).toBe(allDays([rows[1]!.at, rows[2]!.at], "Europe/Berlin"));
 });

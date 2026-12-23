@@ -160,7 +160,10 @@ export function pathInView(path: DependencyPath, plotWidth: number, plotHeight: 
   let x1 = Math.max(path.x1, path.x2, path.c1x, path.c2x);
   let y0 = Math.min(path.y1, path.y2);
   let y1 = Math.max(path.y1, path.y2);
-  for (let i = 0; i + 1 < path.points.length; i += 2) {
+  /* A curve lies within its ends and control points, taken above, and its line
+     is sampled only for the hit. */
+  const points = path.kind === "curve" ? [] : path.points;
+  for (let i = 0; i + 1 < points.length; i += 2) {
     x0 = Math.min(x0, path.points[i]!);
     x1 = Math.max(x1, path.points[i]!);
     y0 = Math.min(y0, path.points[i + 1]!);
@@ -309,16 +312,41 @@ export function dependencyPath(
   const bend = Math.max(14, Math.abs(x2 - x1) / 2);
   const c1x = x1 + bend;
   const c2x = x2 - bend;
-  const points: number[] = [];
-  for (let i = 0; i <= 16; i++) {
-    const t = i / 16;
-    const u = 1 - t;
-    points.push(
-      u * u * u * x1 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * x2,
-      u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2,
-    );
+  return new Curve(dependency, ends, x1, y1, x2, y2, c1x, c2x);
+}
+
+/** A curve's path. A class and not a literal with a getter, which is several
+    times slower to make. */
+class Curve implements DependencyPath {
+  readonly kind = "curve";
+  private sampled: number[] | null = null;
+
+  constructor(
+    readonly dependency: Dependency,
+    readonly ends: DependencyEnds,
+    readonly x1: number,
+    readonly y1: number,
+    readonly x2: number,
+    readonly y2: number,
+    readonly c1x: number,
+    readonly c2x: number,
+  ) {}
+
+  /** Sampled when first read: every layout makes all paths, only a hit reads them. */
+  get points(): number[] {
+    if (this.sampled !== null) return this.sampled;
+    const { x1, y1, x2, y2, c1x, c2x } = this;
+    const points: number[] = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16;
+      const u = 1 - t;
+      points.push(
+        u * u * u * x1 + 3 * u * u * t * c1x + 3 * u * t * t * c2x + t * t * t * x2,
+        u * u * u * y1 + 3 * u * u * t * y1 + 3 * u * t * t * y2 + t * t * t * y2,
+      );
+    }
+    return (this.sampled = points);
   }
-  return { dependency, kind: "curve", ends, x1, y1, x2, y2, c1x, c2x, points };
 }
 
 /** Distance from a point to a dependency's curve, in pixels. */

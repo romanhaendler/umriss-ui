@@ -3,7 +3,7 @@
    rows (ADR-0036): not while the table loads, not when the row only changes
    page, and a Row draft is not left by paging. */
 
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Pagination, useTable } from "../src";
 
@@ -82,5 +82,16 @@ describe("A Row draft", () => {
     fireEvent.click(screen.getByRole("button", { name: /next page/i }));
     expect(screen.getByText("Page 1 of 2")).toBeTruthy();
     expect(screen.getByDisplayValue("30")).toBeTruthy();
+  });
+
+  it("whose row a sort took off the page says why it is not left, to the ear too", async () => {
+    draft();
+    const flow = () => fireEvent.click(screen.getByRole("button", { name: "Flow" }));
+    flow();
+    expect(screen.queryByDisplayValue("30")).toBeNull();
+    const said = () => [...document.querySelectorAll("[data-umriss-announcer]")].map((r) => r.textContent).join("");
+    fireEvent.click(screen.getByRole("button", { name: /next page/i }));
+    expect(screen.getByText("Page 1 of 2")).toBeTruthy();
+    await waitFor(() => expect(said()).toBe("Save or discard this row first"));
   });
 });

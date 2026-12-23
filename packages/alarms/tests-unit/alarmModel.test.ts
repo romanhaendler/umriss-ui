@@ -425,6 +425,13 @@ describe("alarmModel – age and duration", () => {
   });
 });
 
+describe("alarmModel – a clock ahead of the screen", () => {
+  it("gives no duration to what was raised after the as-of time", () => {
+    const early = alarmModel({ alarms: FOUR, types: TYPES, asOf: T0 - 500_000, keepDone: true });
+    for (const row of early.filtered.filter((r) => r.alarm.resolved === undefined)) expect(row.duration).toBe(0);
+  });
+});
+
 describe("alarmModel – acknowledging", () => {
   it("counts what an acknowledgement would change before it happens", () => {
     expect(countAcknowledgeable(FOUR, ["m-au", "m-gu", "m-aq"], T0)).toBe(2);

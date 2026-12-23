@@ -812,7 +812,8 @@ _Avoid_: render, renderer, cell, Anzeige, format (which chooses a standard
 presentation by name)
 
 **Absent value**:
-A value that is null, undefined or not a number. It is shown as absent, sorts last
+A value that is null, undefined, not a number or a date that names no point in time.
+It is shown as absent, sorts last
 in either direction and counts towards no aggregate. It is not zero and not an empty
 string. It is the table's counterpart of a chart's **Gap** and shares neither its
 word nor its encoding.

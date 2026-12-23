@@ -35,17 +35,17 @@ export const isDateFormat = (format: unknown): format is DateFormat => DATE_FORM
     caller; `empty` means: not a single value present. */
 export type ValueKind = "text" | "number" | "date" | "boolean" | "other" | "empty";
 
-/** A value is absent when it is null, undefined or not a number. Zero is a
-    value, and so is the empty string. */
+/** A value is absent when it is null, undefined, not a number or a `Date` that
+    names no point in time. Zero is a value, and so is the empty string. */
 export const isAbsent = (value: unknown): value is null | undefined =>
-  value === null || value === undefined || (typeof value === "number" && Number.isNaN(value));
+  value === null || value === undefined || (typeof value === "number" && Number.isNaN(value)) || (value instanceof Date && Number.isNaN(value.getTime()));
 
 export function kindOf(value: unknown): ValueKind {
   if (isAbsent(value)) return "empty";
   if (typeof value === "string") return "text";
   if (typeof value === "number") return "number";
   if (typeof value === "boolean") return "boolean";
-  if (value instanceof Date) return Number.isNaN(value.getTime()) ? "empty" : "date";
+  if (value instanceof Date) return "date";
   return "other";
 }
 

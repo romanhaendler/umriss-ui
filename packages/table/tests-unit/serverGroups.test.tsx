@@ -3,7 +3,7 @@
    answer names its group lines, and the table draws them - nothing is computed
    over the rows. A page counts lines. */
 
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Pagination, groupPath, useTable } from "../src";
 import type { ServerGroup, TableRequest } from "../src";
@@ -100,6 +100,22 @@ describe("the drawing", () => {
     expect(header.textContent).toContain("open");
     expect(header.textContent).toContain("30");
     expect(header.textContent).toContain("700");
+  });
+
+  const places = (selector: string) => Array.from(document.querySelectorAll(selector), (tr) => `${tr.getAttribute("aria-posinset")}/${tr.getAttribute("aria-setsize")}`);
+
+  it("counts a row among its group only where the table holds the whole group", () => {
+    render(<Server groups={[{ path: ["open"], count: 30, at: 0 }, { path: ["done"], count: 1, at: 3 }]} />);
+    expect(places("tbody tr[data-line=row]")).toEqual(["null/null", "null/null", "null/null", "1/1"]);
+  });
+
+  it("counts a group among its siblings only where the page holds them all", () => {
+    const groups = [{ path: ["open"], count: 3, at: 0 }, { path: ["done"], count: 1, at: 3 }];
+    render(<Server groups={groups} />);
+    expect(places("tbody tr[data-line=header]")).toEqual(["1/2", "2/2"]);
+    cleanup();
+    render(<Server groups={groups} rowCount={60} />);
+    expect(places("tbody tr[data-line=header]")).toEqual(["null/null", "null/null"]);
   });
 
   it("marks a group that began on an earlier page as continued", () => {

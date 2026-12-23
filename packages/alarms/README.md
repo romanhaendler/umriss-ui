@@ -32,6 +32,34 @@ Under a finger Acknowledge, Shelve and Unshelve are 26 px;
 `@umriss-ui/core/touch-scale.css` makes them 44 px, in any import order (core's
 README, **Touch**).
 
+## The smallest list that acknowledges
+
+```tsx
+import { useState } from "react";
+import { AlarmList, acknowledge, alarmModel } from "@umriss-ui/alarms";
+import type { Alarm, AlarmType } from "@umriss-ui/alarms";
+import { useTableSelection } from "@umriss-ui/table";
+
+const TYPES: readonly AlarmType[] = [{ id: "temp", label: "Temperature high", priority: "critical" }];
+const START: readonly Alarm[] = [{ id: "a-1", type: "temp", lifecycle: "active-unacknowledged", raised: Date.now() }];
+
+export function Alarms() {
+  const [alarms, setAlarms] = useState(START);
+  const view = alarmModel({ alarms, types: TYPES, asOf: Date.now() });
+  const selection = useTableSelection(view.filtered.map((row) => row.id));
+  return (
+    <AlarmList
+      view={view}
+      selection={selection}
+      onAcknowledge={(ids) => setAlarms((all) => acknowledge(all, ids, Date.now()).alarms)}
+    />
+  );
+}
+```
+
+The buttons stand only with a `selection`. `asOf` is the clock the ages and shelves are read by: a running
+screen renders anew as often as it wants them moved.
+
 ## The boundary
 
 The application generates its alarms, applies every transition and keeps the

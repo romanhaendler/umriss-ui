@@ -224,3 +224,32 @@ describe("a view in removed time", () => {
     }
   });
 });
+
+describe("a bar shorter than the raster step", () => {
+  /* From x 500 to 550 on the only lane. */
+  const short: Subtask = { id: "s", task: "a", lane: "press", from: 5 * HOUR, to: 5.5 * HOUR };
+
+  function drag(from: number, to: number) {
+    const { scene } = sceneWith({ intents: ["stretch"], snap: HOUR });
+    scene.registerLayer({ kind: "subtasks", data: [short], tasks: [] });
+    const reported: { from: number; to: number }[] = [];
+    scene.setHandlers({ onIntent: (intent) => intent.kind === "stretch" && reported.push({ from: intent.from, to: intent.to }) });
+    scene.pointerDown(pointer("pointerdown", 1, from, 20));
+    scene.pointerMove(pointer("pointermove", 1, to, 20));
+    scene.pointerUp(pointer("pointerup", 1, to, 20));
+    return reported;
+  }
+
+  it("is not lengthened by a drag that shortens its end", () => {
+    expect(drag(549, 520)).toEqual([]);
+  });
+
+  it("is not lengthened by a drag that shortens its start", () => {
+    expect(drag(501, 530)).toEqual([]);
+  });
+
+  it("is still stretched by a drag that lengthens it", () => {
+    expect(drag(549, 700)).toEqual([{ from: 5 * HOUR, to: 7 * HOUR }]);
+    expect(drag(501, 300)).toEqual([{ from: 3 * HOUR, to: 5.5 * HOUR }]);
+  });
+});

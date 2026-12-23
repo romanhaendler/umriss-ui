@@ -154,3 +154,9 @@ describe("The filter key", () => {
     expect(filterKey(new Date(7))).toBe(filterKey(new Date(7)));
   });
 });
+
+describe("an invalid date", () => {
+  it("is absent", () => {
+    expect(isAbsent(new Date(""))).toBe(true);
+  });
+});

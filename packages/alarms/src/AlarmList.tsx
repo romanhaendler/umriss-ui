@@ -49,8 +49,9 @@ import styles from "./AlarmList.module.css";
 export interface AlarmListProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The projection from `alarmModel`. */
   view: AlarmProjection;
-  /** The caller's selection helper; without it there is no bulk
-      acknowledgement. Deliberately the same one as for any other table: the
+  /** The caller's selection helper; without it the list has no buttons -
+      neither "Acknowledge" nor "Shelve" nor "Unshelve" -, and only the keys A
+      and Shift+A still acknowledge. Deliberately the same one as for any other table: the
       rules on "everything filtered" versus "this page" are already decided
       there. */
   selection?: TableSelection<string>;
@@ -247,6 +248,8 @@ export function AlarmList(props: AlarmListProps) {
   const { asOf, ages: given, freshness, ...rest } = props;
   if (freshness !== undefined) warnOnce("@umriss-ui/alarms", "deprecated:AlarmList freshness", "AlarmList freshness is deprecated and goes in the next major release; use ages.");
   const ages = given ?? freshness;
+  if (rest.selection === undefined && (rest.onSnooze !== undefined || rest.onUnsnooze !== undefined))
+    warnOnce("@umriss-ui/alarms", "AlarmList without selection", "AlarmList needs a selection (useTableSelection) to offer onSnooze and onUnsnooze; without one the list has no buttons.");
   if (asOf === undefined || ages === undefined) {
     return <Body {...rest} freshness={null} />;
   }
@@ -366,7 +369,7 @@ function Body({
      is right for a list whose data has stopped. */
   const [spoken, setSpoken] = useState({ at: viewAsOf, count: projection.activeUnacknowledged });
   /* With no row shown there is no time to read, so the change is spoken at once. */
-  if (spoken.count !== projection.activeUnacknowledged && (first === undefined || viewAsOf - spoken.at >= LIVE_INTERVAL_MS)) {
+  if (spoken.count !== projection.activeUnacknowledged && (first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
     setSpoken({ at: viewAsOf, count: projection.activeUnacknowledged });
   }
 

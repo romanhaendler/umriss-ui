@@ -49,6 +49,8 @@ function letters(n: number): string {
 /** The wall-clock fields of a date as days since 1899-12-30. */
 const serialOf = (d: Date, wall: Wall) => {
   const f = wall(d);
+  /* `Date.UTC` reads the years 0 to 99 as 1900 to 1999; no year before 1900 has a serial. */
+  if (f.year < 1900) return -Infinity;
   return (Date.UTC(f.year, f.month, f.day, f.hours, f.minutes, f.seconds, millis(d)) - EPOCH) / DAY;
 };
 
@@ -59,7 +61,8 @@ function text(raw: string): string {
     /* A cut must not leave half of a surrogate pair. */
     if (/[\uD800-\uDBFF]$/.test(s)) s = s.slice(0, -1);
   }
-  return escapeXml(s);
+  /* A spreadsheet reads `_xHHHH_` as an escaped character; its underscore escaped, it stays as written. */
+  return escapeXml(s.replace(/_(?=x[0-9a-fA-F]{4}_)/g, "_x005F_"));
 }
 
 const inline = (ref: string, s: string) => `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${text(s)}</t></is></c>`;

@@ -86,7 +86,8 @@ export function HeaderCell({
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLTableCellElement>) => {
-    if (!spec.resizable || !event.altKey) return;
+    /* The filter panel is a portal: its keys reach the head through React, and are the panel's. */
+    if (!spec.resizable || !event.altKey || !event.currentTarget.contains(event.target as Node)) return;
     const wider = event.key === "ArrowRight";
     const narrower = event.key === "ArrowLeft";
     const toContent = event.key === "Home";

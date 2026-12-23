@@ -76,10 +76,13 @@ function exportColumns(registry: Registry, rows: readonly unknown[]): ColumnEntr
 }
 
 /** Whether a column writes its dates as the zone's day: what the screen shows (`shownFormat`), so that a column's
-    format, not the rows that happen to be exported, decides. */
-const writesDays = (registry: Registry, e: ColumnEntry): boolean => {
+    format, not the rows that happen to be written, decides. Rows that may reach beyond the page a server's table
+    holds are `beyond`: their times of day count too. */
+const writesDays = (registry: Registry, e: ColumnEntry, beyond?: readonly unknown[]): boolean => {
   const hook = registry.hook;
-  return !!hook && !e.spec.ownExportValue && registry.shownFormat(e, hook.rows, hook.formats.timeZone) === "date";
+  if (!hook || e.spec.ownExportValue) return false;
+  const zone = hook.formats.timeZone;
+  return registry.shownFormat(e, hook.rows, zone) === "date" && (!beyond || e.spec.format !== undefined || allDays(beyond.map(e.read), zone));
 };
 
 /** How a column writes a date: the zone's day for a column of days (`day`; unset: when every date of the column
@@ -90,8 +93,8 @@ const dateWriter = (cells: Iterable<unknown>, day: boolean | undefined, own: boo
   return (cell: ExportCell) => (cell instanceof Date ? (days ? dayText(cell, timeZone) : cell.toISOString()) : cell);
 };
 
-const csvColumn = (registry: Registry, e: ColumnEntry, timeZone: string | undefined): CsvColumn<unknown> => {
-  const write = dateWriter([], writesDays(registry, e), !!e.spec.ownExportValue, timeZone);
+const csvColumn = (registry: Registry, e: ColumnEntry, timeZone: string | undefined, beyond?: readonly unknown[]): CsvColumn<unknown> => {
+  const write = dateWriter([], writesDays(registry, e, beyond), !!e.spec.ownExportValue, timeZone);
   return {
     id: e.spec.id,
     label: exportLabel(e),
@@ -120,7 +123,7 @@ export function sheetOf(registry: Registry, levelLabel: string, given?: readonly
     label: exportLabel(e),
     width: widths[e.spec.id],
     ...(e.spec.ownExportValue && { own: true as const }),
-    day: writesDays(registry, e),
+    day: writesDays(registry, e, given),
   }));
   const cells = (row: unknown) => entries.map((e) => exportCell(e.read(row), e.spec.ownExportValue));
   /* Rows handed in (every match of a server) are written as they are. */
@@ -166,7 +169,7 @@ export function selectionText(registry: Registry, formats: Formats, wording: Wor
   const hook = registry.hook;
   const rows = selectedInOrder(registry);
   if (!hook || rows.length === 0) return "";
-  const columns = exportColumns(registry, hook.rows).map((e) => csvColumn(registry, e, formats.timeZone));
+  const columns = exportColumns(registry, hook.rows).map((e) => csvColumn(registry, e, formats.timeZone, rows));
   /* A tree's copy carries the level first, as its export does. */
   const { exported } = registry.projection();
   if (exported) {

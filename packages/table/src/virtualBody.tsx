@@ -65,8 +65,9 @@ export function VirtualBody({
   const tabStopInWindow = tabStop >= virtual.from && tabStop < virtual.to ? tabStop : virtual.from;
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLTableSectionElement>) => {
-    if (event.defaultPrevented || count === 0) return;
     const target = event.target as HTMLElement;
+    /* A popover a cell opened is a portal: its keys reach the body through React, and are the popover's. */
+    if (event.defaultPrevented || count === 0 || !event.currentTarget.contains(target)) return;
     const row = target.closest<HTMLElement>("[data-row]");
     /* Only on the row itself: inside an input element the arrows belong to the
        element. */

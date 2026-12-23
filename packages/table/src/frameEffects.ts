@@ -64,10 +64,15 @@ export function useFocusAfterFold(registry: Registry, tableRef: TableRef) {
    layout knows them. */
 export function useHeldColumnWidths(registry: Registry, tableRef: TableRef, loading: boolean) {
   const previousWidths = useRef<number[] | null>(null);
+  /* What the held cells said before: rows kept through a poll are the same cells afterwards, and a width left
+     on them would hold their column when it is made narrower. */
+  const held = useRef(new Map<HTMLTableCellElement, { own: string; set: string }>());
   useLayoutEffect(() => {
     const body = tableRef.current?.tBodies[0];
     if (!body || !registry.server) return;
     if (!loading) {
+      for (const [cell, { own, set }] of held.current) if (cell.style.width === set) cell.style.width = own;
+      held.current.clear();
       const first = body.querySelector<HTMLTableRowElement>(":scope > tr[data-motion]");
       if (first) previousWidths.current = Array.from(first.cells, (cell) => cell.getBoundingClientRect().width);
       return;
@@ -75,7 +80,11 @@ export function useHeldColumnWidths(registry: Registry, tableRef: TableRef, load
     const widths = previousWidths.current;
     const first = body.rows[0];
     if (widths && first?.cells.length === widths.length) {
-      Array.from(first.cells).forEach((cell, i) => (cell.style.width = `${widths[i]}px`));
+      Array.from(first.cells).forEach((cell, i) => {
+        const own = held.current.get(cell)?.own ?? cell.style.width;
+        cell.style.width = `${widths[i]}px`;
+        held.current.set(cell, { own, set: cell.style.width });
+      });
     }
   });
 }

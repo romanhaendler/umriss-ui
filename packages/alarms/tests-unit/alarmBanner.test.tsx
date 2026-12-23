@@ -115,3 +115,17 @@ describe("AlarmBanner", () => {
     expect(filtered.unacknowledgedByPriority).toEqual({ critical: 0, high: 0, medium: 0, low: 1 });
   });
 });
+
+describe("AlarmBanner – an alarm back from a shelve", () => {
+  it("is read out again: the alert is emptied while it does not wait", () => {
+    const alert = () => screen.getByRole("alert").textContent;
+    const shelved = { ...alarm("2", "c"), availability: "snoozed" as const, snooze: { until: NOW + 1000, by: "x" } };
+    const { rerender } = render(<AlarmBanner view={view([alarm("1", "l")])} />);
+    rerender(<AlarmBanner view={view([alarm("1", "l"), alarm("2", "c")])} />);
+    const first = alert();
+    rerender(<AlarmBanner view={view([alarm("1", "l"), shelved])} />);
+    expect(alert()).toBe("");
+    rerender(<AlarmBanner view={alarmModel({ alarms: [alarm("1", "l"), shelved], types: TYPES, asOf: NOW + 1000 })} />);
+    expect(alert()).toBe(first);
+  });
+});

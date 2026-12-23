@@ -127,11 +127,13 @@ export function HeadRow({
 }
 
 export function FootRow({
+  hook,
   layout,
   gridMode,
   formats,
   wording,
 }: {
+  hook: HookSnapshot;
   layout: FrameLayout;
   gridMode: boolean;
   formats: Formats;
@@ -154,6 +156,7 @@ export function FootRow({
             /* A tree sums its top level: a parent already holds its children. */
             rows={projection.roots ?? projection.filtered}
             topLevel={projection.roots !== undefined}
+            hook={hook}
             formats={formats}
             wording={wording}
             pin={withEdge(pinAt(leading + i), edges.has(e))}
@@ -172,6 +175,7 @@ export function FootRow({
 function FooterCell({
   entry,
   rows,
+  hook,
   formats,
   wording,
   pin = NOT_PINNED,
@@ -181,6 +185,7 @@ function FooterCell({
 }: {
   entry: ColumnEntry;
   rows: readonly unknown[];
+  hook: HookSnapshot;
   formats: Formats;
   wording: Wording;
   pin?: PinnedCell;
@@ -199,7 +204,7 @@ function FooterCell({
         {busy ? (
           <span aria-hidden="true" className={styles.skeleton} style={{ width: "60%" }} />
         ) : (
-          <AggregateValue entry={entry} rows={rows} formats={formats} wording={wording} signed given={{ value: totals[entry.spec.id] }} />
+          <AggregateValue entry={entry} rows={rows} hook={hook} formats={formats} wording={wording} signed given={{ value: totals[entry.spec.id] }} />
         )}
         <VisuallyHidden>{` (${wording.footerOfMatches})`}</VisuallyHidden>
       </td>
@@ -212,7 +217,7 @@ function FooterCell({
       data-footer={kind}
       title={topLevel ? wording.footerTopLevel : undefined}
     >
-      <AggregateValue entry={entry} rows={rows} formats={formats} wording={wording} signed />
+      <AggregateValue entry={entry} rows={rows} hook={hook} formats={formats} wording={wording} signed />
       {topLevel && <VisuallyHidden>{` (${wording.footerTopLevel})`}</VisuallyHidden>}
     </td>
   );

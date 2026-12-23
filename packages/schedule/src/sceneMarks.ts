@@ -73,9 +73,9 @@ export function drawRefusedLanes(
     it: the danger tone, at the top, over the time that is short. */
 export function drawViolatedInFolds(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Viewport): void {
   const { data } = input;
-  if (data.violatedById.size === 0) return;
+  if (data.violatedById.size === 0 || !viewport.rows.rows.some((row) => row.kind === "miniature")) return;
   for (const violated of data.violatedById.values()) {
-    const dependency = data.dependencies.find((t) => t.id === violated.dependency);
+    const dependency = data.dependencyById.get(violated.dependency);
     const to = dependency === undefined ? undefined : data.subtaskById.get(successorOf(dependency));
     if (to === undefined) continue;
     const slot = slotAt(viewport, to.lane);

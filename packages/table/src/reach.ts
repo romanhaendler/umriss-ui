@@ -4,7 +4,7 @@
 
 import type { RowKey } from "./types";
 import type { Registry } from "./registry";
-import { pageLines } from "./model/grouping";
+import { pageStarts } from "./model/grouping";
 
 /** The row `scrollToRow` asked for, shown once it stands in the document: at
     the nearest edge, the sticky head kept clear by the scroll padding, and in
@@ -44,12 +44,7 @@ export function scrollToRow(registry: Registry, key: RowKey, column?: string): b
     state.virtual.showRow(at);
     moves = true;
   } else if (!registry.server && !registry.tree && registry.paginates() && state.pageSize > 0) {
-    const page = lines
-      ? Array.from({ length: state.pageCount }, (_, i) => i + 1).find((p) =>
-          pageLines(lines, p, state.pageSize).lines.some((l) => l.kind === "row" && hook.rowKey(l.row) === key),
-        )
-      : Math.floor(at / state.pageSize) + 1;
-    if (page === undefined) return false;
+    const page = lines ? pageStarts(lines, state.pageSize).filter((start) => start <= at).length : Math.floor(at / state.pageSize) + 1;
     if (page !== state.page) {
       state.setPage(page);
       moves = true;
