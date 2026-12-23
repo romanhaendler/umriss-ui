@@ -77,7 +77,7 @@ export function TagGroup({ ref, className, children, onKeyDown, onFocus, ...rest
   // The navigation reads the tags out of the DOM, so the order holds when the caller re-sorts.
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
 
     const all = tags();
     if (all.length === 0) return;
