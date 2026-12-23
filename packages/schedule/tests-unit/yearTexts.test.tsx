@@ -1,0 +1,130 @@
+/* Every text that writes an instant says which year where the plan does not lie
+   within one: the live region, the data table and its caption, the summary, the
+   visible range and the milestone's tooltip. The plot is laid out as in
+   readout.test.tsx (800 by 200 pixels). */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, within } from "@testing-library/react";
+import { LanguageProvider } from "@umriss-ui/core";
+import { GERMAN_FORMATS, GERMAN_WORDING } from "@umriss-ui/core/wording/de";
+import { useSchedule } from "../src";
+import type { Milestone, Subtask } from "../src";
+
+/* A named zone, so that the year and the clock change are Berlin's wherever the test runs. */
+const FORMATS = { timeZone: "Europe/Berlin" };
+const at = (iso: string) => Date.parse(iso);
+
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+    x: 0, y: 0, left: 0, top: 0, width: 800, height: 200, right: 800, bottom: 200, toJSON: () => ({}),
+  });
+});
+afterEach(() => vi.restoreAllMocks());
+
+function Plan({ work, domain, milestones = [] }: { work: Subtask[]; domain: [number, number]; milestones?: Milestone[] }) {
+  const { Schedule, Lane, Subtasks, Milestones, DataTable } = useSchedule({
+    initialView: { domain },
+  });
+  return (
+    <Schedule aria-label="Plan" zoomLimits={{ min: 3_600_000, max: 4 * 365 * 86_400_000 }}>
+      <Lane id="a" label="Office" />
+      <Subtasks data={work} tasks={[{ id: "o", color: "red", name: "Contract" }]} />
+      <Milestones data={milestones} />
+      <DataTable />
+    </Schedule>
+  );
+}
+
+const show = (ui: React.ReactElement, german = false) =>
+  render(
+    <LanguageProvider {...(german ? { wording: GERMAN_WORDING, formats: { ...GERMAN_FORMATS, ...FORMATS } } : { formats: FORMATS })}>{ui}</LanguageProvider>,
+  );
+const plotOf = (host: HTMLElement) => host.querySelector<HTMLElement>("[role='application']")!;
+const readout = (host: HTMLElement) => host.querySelector("[aria-live='polite']")?.textContent ?? "";
+const summary = (host: HTMLElement) => document.getElementById(plotOf(host).getAttribute("aria-describedby")!)!.textContent!;
+const rest = () => act(() => new Promise<void>((resolve) => setTimeout(resolve, 200)));
+const key = async (host: HTMLElement, name: string) => {
+  fireEvent.keyDown(plotOf(host), { key: name });
+  await rest();
+};
+const table = (host: HTMLElement) => {
+  fireEvent.click(within(host).getByRole("button", { name: /show data|daten zeigen/i }));
+  const found = within(host).getByRole("table");
+  return {
+    caption: found.querySelector("caption")!.textContent,
+    cells: within(found).getAllByRole("row").slice(1).map((row) => within(row).getAllByRole("cell").map((cell) => cell.textContent)),
+  };
+};
+
+const LEASE: Subtask[] = [{ id: "l", task: "o", lane: "a", name: "Lease", from: at("2024-07-01T00:00+02:00"), to: at("2026-07-01T00:00+02:00") }];
+const YEARS: [number, number] = [at("2024-01-01T00:00+01:00"), at("2027-01-01T00:00+01:00")];
+
+describe("a plan over several years", () => {
+  it("names both dates of a long subtask in the live region", async () => {
+    const { container } = show(<Plan work={LEASE} domain={YEARS} />);
+    await key(container, "ArrowRight");
+    expect(readout(container)).toBe("Office, Contract, Lease, 01/07/2024 00:00–01/07/2026 00:00");
+  });
+
+  it("says the years in the data table, its caption, the summary and the visible range", async () => {
+    const { container } = show(<Plan work={LEASE} domain={YEARS} />);
+    expect(summary(container)).toContain("from 01/01/2024 00:00 to 01/01/2027 00:00");
+    await key(container, "+");
+    expect(readout(container)).toMatch(/^From \d\d\/\d\d\/\d{4} \d\d:\d\d to \d\d\/\d\d\/\d{4} \d\d:\d\d\.$/);
+    const { caption, cells } = table(container);
+    expect(caption).toMatch(/from \d\d\/\d\d\/\d{4} /);
+    expect(cells[0]!.slice(2, 5)).toEqual(["01/07/2024 00:00", "01/07/2026 00:00", "730 days"]);
+  });
+
+  it("says them in German", async () => {
+    const { container } = show(<Plan work={LEASE} domain={YEARS} />, true);
+    await key(container, "ArrowRight");
+    expect(readout(container)).toBe("Office, Contract, Lease, 01.07.2024 00:00–01.07.2026 00:00");
+    expect(table(container).cells[0]!.slice(2, 5)).toEqual(["01.07.2024 00:00", "01.07.2026 00:00", "730 Tage"]);
+  });
+
+  it("dates a day's work and a milestone with the year where the plan crosses a year's end", async () => {
+    const work: Subtask[] = [{ id: "d", task: "o", lane: "a", name: "Move", from: at("2026-12-31T08:00+01:00"), to: at("2026-12-31T10:00+01:00") }];
+    const milestones = [{ id: "m", lane: "a", at: at("2027-01-01T09:00+01:00"), label: "Handover" }];
+    /* Only December in view: the plan alone calls for the year. */
+    const { container } = show(<Plan work={work} milestones={milestones} domain={[at("2026-12-31T06:00+01:00"), at("2026-12-31T14:00+01:00")]} />);
+    await key(container, "ArrowRight");
+    expect(readout(container)).toBe("Office, Contract, Move, 31/12/2026 08:00–10:00");
+    await key(container, "ArrowRight");
+    expect(readout(container)).toBe("Office, Milestone: Handover, 01/01/2027 09:00");
+  });
+});
+
+describe("a plan within one year", () => {
+  const DAY_VIEW: [number, number] = [at("2026-03-28T06:00+01:00"), at("2026-03-28T14:00+01:00")];
+
+  it("reads a subtask within one day without the year, and one over midnight with both dates", async () => {
+    const work: Subtask[] = [
+      { id: "d", task: "o", lane: "a", name: "Day", from: at("2026-03-28T08:00+01:00"), to: at("2026-03-28T10:00+01:00") },
+      { id: "n", task: "o", lane: "a", name: "Night", from: at("2026-03-28T22:00+01:00"), to: at("2026-03-29T04:00+02:00") },
+    ];
+    const { container } = show(<Plan work={work} domain={DAY_VIEW} />);
+    await key(container, "ArrowRight");
+    expect(readout(container)).toBe("Office, Contract, Day, 28/03 08:00–10:00");
+    await key(container, "ArrowRight");
+    expect(readout(container)).toBe("Office, Contract, Night, 28/03 22:00–29/03 04:00");
+  });
+
+  it("gives a length from two weeks on in whole days, an hour lost to the clock change aside", () => {
+    const work: Subtask[] = [
+      /* 92 calendar days, one hour short of them. */
+      { id: "q", task: "o", lane: "a", name: "Quarter", from: at("2026-03-01T00:00+01:00"), to: at("2026-06-01T00:00+02:00") },
+      { id: "s", task: "o", lane: "a", name: "Short", from: at("2026-03-02T00:00+01:00"), to: at("2026-03-15T12:00+01:00") },
+    ];
+    const { container } = show(<Plan work={work} domain={[at("2026-03-01T00:00+01:00"), at("2026-06-01T00:00+02:00")]} />);
+    expect(table(container).cells.map((cells) => cells[4])).toEqual(["92 days", "324 hrs"]);
+  });
+
+  it("writes the year in a milestone's tooltip all the same", async () => {
+    const milestones = [{ id: "m", lane: "a", at: at("2026-03-28T10:00+01:00"), label: "Handover" }];
+    const { container } = show(<Plan work={[]} milestones={milestones} domain={DAY_VIEW} />);
+    fireEvent.pointerMove(plotOf(container), { clientX: 400, clientY: 22, pointerId: 1 });
+    await rest();
+    expect(container.querySelector("[role='tooltip']")!.textContent).toBe("Milestone: Handover28/03/2026 10:00");
+  });
+});

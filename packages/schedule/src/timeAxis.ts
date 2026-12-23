@@ -215,6 +215,14 @@ export function timeText(formats: Formats, instant: number): string {
     : text;
 }
 
+/** How a text writes its dates: short where the plan and the view in question
+    lie within one calendar year of the zone, with the year otherwise - over
+    more than one, "01/07" alone would not say which. */
+export function dateIn(formats: Formats, plan: readonly [number, number], view: readonly [number, number]): (date: Date) => string {
+  const year = (instant: number) => zoneFields(instant, formats.timeZone).year;
+  return year(Math.min(plan[0], view[0])) === year(Math.max(plan[1], view[1])) ? formats.dateShort : formats.date;
+}
+
 /** The narrowest and the widest span zoom may reach. */
 export interface ZoomLimits {
   readonly min: number;

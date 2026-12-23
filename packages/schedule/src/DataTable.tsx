@@ -4,8 +4,8 @@
    subtask at a time. The part gives the schedule a disclosure key in the
    corner beside the bottom band, and the key opens a plain table of what the
    plot shows: one row per subtask whose occupied interval touches the span in
-   view, in lane order, every instant and duration written as the tooltip
-   writes it - with the date the tooltip leaves out.
+   view, in lane order, durations written as the tooltip writes them and every
+   instant with its date - and the year where the plan needs one.
 
    It lies over the lane headers and the plot (the bands stay, since they show
    the span it lists); while it is open they are hidden from the eye, from a
@@ -17,7 +17,7 @@ import { useFormats, useWording } from "@umriss-ui/core";
 import { useDataTable } from "./context";
 import { occupied } from "./model";
 import { useDuration } from "./ScheduleTooltip";
-import { timeText } from "./timeAxis";
+import { dateIn, timeText } from "./timeAxis";
 import styles from "./Schedule.module.css";
 
 /** The plan as a table, on demand: a key beside the bottom time band opens a
@@ -44,7 +44,8 @@ export function DataTable(): ReactNode {
   if (open && snapshot !== null) {
     const { from: spanFrom, to: spanTo } = snapshot.summary;
     const { data } = scene;
-    const instant = (at: number) => `${formats.dateShort(new Date(at))} ${timeText(formats, at)}`;
+    const date = dateIn(formats, data.extent, [spanFrom, spanTo]);
+    const instant = (at: number) => `${date(new Date(at))} ${timeText(formats, at)}`;
     const laneOrder = new Map(data.lanes.map((lane, index) => [lane.id, index] as const));
     const rows = data.subtasks
       .filter((subtask) => {

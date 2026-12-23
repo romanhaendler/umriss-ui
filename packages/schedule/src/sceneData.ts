@@ -60,6 +60,9 @@ export class SceneData {
   violatedById = new Map<string, ViolatedDependency>();
   depth = new Map<string, number>();
   inBlocked: InBlockedTime[] = [];
+  /** The first and the last instant of any subtask or milestone; reversed and
+      infinite where there is none. */
+  extent: [number, number] = [Infinity, -Infinity];
 
   private unchecked = false;
 
@@ -165,6 +168,14 @@ export class SceneData {
     this.violatedById = new Map(violatedDependencies(this.subtasks, this.dependencies).map((l) => [l.dependency, l] as const));
     this.depth = overlapDepth(this.subtasks);
     this.inBlocked = inBlockedTime(this.subtasks, this.blocked);
+    let [first, last] = [Infinity, -Infinity];
+    for (const instant of [...this.subtasks.flatMap((s) => [s.from, s.to]), ...this.milestones.map((m) => m.at)]) {
+      /* An unreadable time is warned of elsewhere and widens nothing. */
+      if (!Number.isFinite(instant)) continue;
+      first = Math.min(first, instant);
+      last = Math.max(last, instant);
+    }
+    this.extent = [first, last];
     this.unchecked = true;
     return true;
   }

@@ -203,6 +203,10 @@ the first of the month at the zone's midnight, and day lines, hours and calendar
 ends at 28 days by default; widen it (`zoomLimits={{ min: 3_600_000, max: 5 * 365 * 86_400_000 }}`) to let a reader
 zoom out that far.
 
+A text that writes an instant says which year wherever the plan and the view do not lie within one: the data table
+and its caption, the live region, the summary. The tooltips always do, and from two weeks on a length is given in
+whole days.
+
 ## The plant's time zone
 
 The schedule follows the `timeZone` of core's formats (`<LanguageProvider formats={{ timeZone: "Europe/Berlin" }}>`);

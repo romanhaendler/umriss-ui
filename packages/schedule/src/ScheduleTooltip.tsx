@@ -4,30 +4,33 @@
    @umriss-ui/core, so one provider switches it with everything else. */
 
 import type { ReactNode } from "react";
-import { MINUTE } from "@umriss-ui/charts";
+import { DAY, MINUTE } from "@umriss-ui/charts";
 import { formatDuration, useFormats, useWording } from "@umriss-ui/core";
 import { timeText } from "./timeAxis";
 import { predecessorOf, successorOf } from "./model";
 import type { ScheduleTooltipTarget } from "./scene";
 import styles from "./Schedule.module.css";
 
-/** A duration in hours and minutes, from the wording. */
+/** A duration in hours and minutes, from the wording; from two weeks on in
+    whole days, rounded, so that the hour a clock change takes or gives does
+    not show. */
 export function useDuration(): (ms: number) => string {
   const wording = useWording();
-  return (ms) => formatDuration(ms, wording);
+  return (ms) =>
+    Math.abs(ms) >= 14 * DAY ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true }) : formatDuration(ms, wording);
 }
 
-/** A span as one reading, the year included: the times on one day under that
-    day's date, otherwise each end with its own date - across a year boundary
-    or a leap day the times alone ("22:00-03:00") would not say which. */
-export function useSpanText(): (from: number, to: number) => string {
+/** A span as one reading: the times on one day under that day's date,
+    otherwise each end with its own date - the times alone ("22:00-03:00")
+    would not say which. The date is written with its year unless `date` says
+    otherwise. */
+export function useSpanText(): (from: number, to: number, date?: (date: Date) => string) => string {
   const formats = useFormats();
   const wording = useWording();
-  return (from, to) => {
+  return (from, to, date = formats.date) => {
     const [a, b] = [new Date(from), new Date(to)];
-    const day = formats.date(a);
-    if (day === formats.date(b)) return `${day} ${wording.scheduleGhostTimes(timeText(formats, from), timeText(formats, to))}`;
-    return wording.scheduleGhostTimes(`${day} ${timeText(formats, from)}`, `${formats.date(b)} ${timeText(formats, to)}`);
+    if (formats.date(a) === formats.date(b)) return `${date(a)} ${wording.scheduleGhostTimes(timeText(formats, from), timeText(formats, to))}`;
+    return wording.scheduleGhostTimes(`${date(a)} ${timeText(formats, from)}`, `${date(b)} ${timeText(formats, to)}`);
   };
 }
 
@@ -42,17 +45,17 @@ export function lagText(wording: { scheduleDependency: string }, duration: (ms: 
     by its name - the findings are spoken, never only coloured. The lane's
     label is the header's own node, so an application's label is read as it
     is shown. */
-export function ScheduleReadout({ target, lane, lead }: { target: ScheduleTooltipTarget; lane: ReactNode; lead?: { side: "leadIn" | "leadOut"; length: number } | undefined }): ReactNode {
+export function ScheduleReadout({ target, lane, lead, date }: { target: ScheduleTooltipTarget; lane: ReactNode; lead?: { side: "leadIn" | "leadOut"; length: number } | undefined; date: (date: Date) => string }): ReactNode {
   const formats = useFormats();
   const wording = useWording();
   const duration = useDuration();
-  const time = (instant: number) => timeText(formats, instant);
+  const spanText = useSpanText();
   if (target.kind === "subtask") {
     const { subtask, task } = target;
     const parts = [
       task?.name ?? subtask.task,
       subtask.name ?? subtask.id,
-      `${formats.dateShort(new Date(subtask.from))} ${wording.scheduleGhostTimes(time(subtask.from), time(subtask.to))}`,
+      spanText(subtask.from, subtask.to, date),
       ...target.overlapping.map((other) => wording.scheduleOverlapWith(other.name ?? other.id)),
       ...target.violatedDependencies.map((violated) => wording.scheduleViolatedBy(duration(violated.shortBy))),
       ...target.blocked.map((blocked) => wording.scheduleInBlockedTime(blocked.label)),
@@ -70,7 +73,7 @@ export function ScheduleReadout({ target, lane, lead }: { target: ScheduleToolti
     return (
       <>
         {lane}
-        {`, ${wording.scheduleMilestone(milestone.label ?? milestone.id)}, ${formats.dateShort(new Date(milestone.at))} ${time(milestone.at)}`}
+        {`, ${wording.scheduleMilestone(milestone.label ?? milestone.id)}, ${date(new Date(milestone.at))} ${timeText(formats, milestone.at)}`}
       </>
     );
   }
@@ -86,7 +89,6 @@ export function ScheduleReadout({ target, lane, lead }: { target: ScheduleToolti
 export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarget }): ReactNode {
   const formats = useFormats();
   const wording = useWording();
-  const time = (instant: number) => timeText(formats, instant);
   const duration = useDuration();
   const spanText = useSpanText();
 
@@ -124,7 +126,7 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
     return (
       <>
         <span className={styles.tooltipHead}>{wording.scheduleMilestone(milestone.label ?? milestone.id)}</span>
-        <span className={styles.tooltipTimes}>{`${formats.dateShort(new Date(milestone.at))} ${time(milestone.at)}`}</span>
+        <span className={styles.tooltipTimes}>{`${formats.date(new Date(milestone.at))} ${timeText(formats, milestone.at)}`}</span>
       </>
     );
   }

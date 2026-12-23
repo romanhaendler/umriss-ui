@@ -138,7 +138,7 @@ describe("what a planner reads", () => {
     } as ScheduleTooltipTarget;
     const { container } = render(<ScheduleTooltipContent target={target} />);
     expect(container.textContent).not.toMatch(/0 ?min/);
-    const read = render(<ScheduleReadout target={target} lane={null} />);
+    const read = render(<ScheduleReadout target={target} lane={null} date={String} />);
     expect(read.container.textContent).not.toMatch(/0 ?min/);
   });
 });

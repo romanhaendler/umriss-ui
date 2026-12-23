@@ -50,10 +50,10 @@ describe("the pointer", () => {
     const { container } = render(<Plan />);
     fireEvent.pointerMove(plotOf(container), { clientX: 600, clientY: 22, pointerId: 1 });
     await rest();
-    expect(tooltip(container)).toBe("Milestone: Release17/03 12:00");
+    expect(tooltip(container)).toBe("Milestone: Release17/03/2026 12:00");
     fireEvent.pointerMove(plotOf(container), { clientX: 700, clientY: 66, pointerId: 1 });
     await rest();
-    expect(tooltip(container)).toBe("Milestone: m-bare17/03 13:00");
+    expect(tooltip(container)).toBe("Milestone: m-bare17/03/2026 13:00");
   });
 
   it("is on a milestone only at its mark", async () => {

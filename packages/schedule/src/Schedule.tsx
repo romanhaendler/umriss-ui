@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -395,7 +395,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const ghost = snapshot.ghost;
   const spoken = snapshot.spoken;
   const summary = snapshot.summary;
-  const instant = (at: number) => `${formats.dateShort(new Date(at))} ${timeText(formats, at)}`;
+  const date = dateIn(formats, scene.data.extent, [summary.from, summary.to]);
+  const instant = (at: number) => `${date(new Date(at))} ${timeText(formats, at)}`;
   /* What a group's chevron controls: every row that lies inside it - its heads
      and lanes while it is open, its one miniature row while it is folded, so
      the ids point at elements that exist either way. By the row's own key and
@@ -751,6 +752,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
               key={spoken.count}
               target={spoken.target}
               lead={spoken.lead}
+              date={date}
               lane={spoken.lane === null ? null : (scene.data.lanes.find((lane) => lane.id === spoken.lane)?.label ?? spoken.lane)}
             />
           )}
