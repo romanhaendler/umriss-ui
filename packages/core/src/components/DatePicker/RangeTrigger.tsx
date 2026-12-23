@@ -122,18 +122,16 @@ export function RangeTrigger({
     .filter(Boolean)
     .join(" ");
   /* A new value is said, in the wording's language: a day picked in a panel that closes
-     at once is otherwise heard nowhere. Only after the panel has been open: a text
-     that hydration, a load or the application brings was picked by nobody. */
+     at once is otherwise heard nowhere. Only with the panel open or just closed: a text
+     that hydration, a load, a reset or the application brings was picked by nobody. */
   const shown = useRef<HTMLSpanElement>(null);
   const said = useRef<string | null>(null);
-  const used = useRef(false);
+  const wasOpen = useRef(false);
   useEffect(() => {
     const text = hasValue ? (shown.current?.textContent ?? "") : null;
-    if (panel.open) used.current = true;
-    if (used.current && text && text !== said.current) {
-      announce(wording.pickerPicked(text), triggerRef.current);
-      if (!panel.open) used.current = false;
-    }
+    // shortcut: a pick the application hands back in a later commit than the closing one is not said.
+    if ((panel.open || wasOpen.current) && text && text !== said.current) announce(wording.pickerPicked(text), triggerRef.current);
+    wasOpen.current = panel.open;
     said.current = text;
   });
   return (
