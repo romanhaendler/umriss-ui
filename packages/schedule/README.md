@@ -85,6 +85,9 @@ takes the tick raster, a step, or a step with an offset - handovers at 06:00,
 
 Dependent subtasks never move by themselves: `ripple` computes the cascade for
 the application to apply, or not, and `shiftTask` the moves of a whole task.
+A dependency may join subtasks of different tasks. It belongs to the task of its
+predecessor - a click on it selects that task - and `ripple` pushes work of
+other tasks through it, so ask before applying its moves.
 `findings`, `overlaps` and `violatedDependencies` return what the schedule draws as
 data.
 
@@ -226,7 +229,6 @@ it never does stands in ADR-0032).
 
 * **Stacked overlap** — overlapping subtasks packed into sub-lanes on request;
   today an overlap is always drawn offset, as the finding it is.
-* **Dependencies across tasks** — a dependency joins two subtasks of one task.
 
 Done from this list: **blocked time** per lane and **milestones**.
 

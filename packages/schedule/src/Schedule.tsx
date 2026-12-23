@@ -137,7 +137,8 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
   selectedTask?: string | null;
   /** Called when a click selects a task or clears the selection, with the
       subtask that was clicked - null where the click was on a dependency or on
-      nothing. It is called again when another subtask of the same task is
+      nothing. A dependency belongs to the task of its predecessor, so a click
+      on one that joins two tasks names that task. It is called again when another subtask of the same task is
       clicked. */
   onSelectedTaskChange?: (task: string | null, subtask: string | null) => void;
   /** What the application is dragging in from outside while it drags it - its

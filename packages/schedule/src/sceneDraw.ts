@@ -632,8 +632,10 @@ function drawDependency(ctx: CanvasRenderingContext2D, input: DrawInput, path: D
   const { data, colours } = input;
   const task = data.taskOfDependency(path.dependency);
   const isViolated = violated ?? data.violatedById.has(path.dependency.id);
-  const selected = task !== null && task === input.selectedTask;
-  const colour = isViolated ? colours.alarm : workColour(colours, input, task, null);
+  const selected = data.joins(path.dependency, input.selectedTask);
+  /* Selected, it keeps its predecessor's colour in full, whichever of its two
+     tasks the planner took. */
+  const colour = isViolated ? colours.alarm : workColour(colours, selected ? { selectedTask: null, selectedSubtask: null } : input, task, null);
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;
   ctx.lineWidth = emphasised || selected ? 2 : 1.25;

@@ -254,6 +254,11 @@ export class SceneData {
     return this.subtaskById.get(predecessorOf(dependency))?.task ?? null;
   }
 
+  /** Whether either of a dependency's two subtasks belongs to a task. */
+  joins(dependency: Dependency, task: string | null): boolean {
+    return task !== null && (this.taskOfDependency(dependency) === task || this.subtaskById.get(successorOf(dependency))?.task === task);
+  }
+
   /** What a tooltip is about: the hovered subtask or dependency with what this
       data knows about it - its task, and the findings it stands in. */
   tooltipTargetFor(hit: ScheduleHit): ScheduleTooltipTarget | null {
@@ -277,12 +282,14 @@ export class SceneData {
     if (hit.kind !== "dependency") return null;
     const dependency = hit.dependency;
     const task = this.taskOfDependency(dependency);
+    const to = this.subtaskById.get(successorOf(dependency));
     return {
       kind: "dependency",
       dependency,
       task: task !== null ? this.tasks.get(task) : undefined,
+      successorTask: to !== undefined ? this.tasks.get(to.task) : undefined,
       from: this.subtaskById.get(predecessorOf(dependency)),
-      to: this.subtaskById.get(successorOf(dependency)),
+      to,
       violated: this.violatedById.get(dependency.id),
     };
   }
@@ -316,8 +323,11 @@ export type ScheduleTooltipTarget =
       readonly kind: "dependency";
       /** The hovered dependency. */
       readonly dependency: Dependency;
-      /** Its task, where the tasks name it. */
+      /** Its task, which is its predecessor's, where the tasks name it. */
       readonly task: Task | undefined;
+      /** The task of the subtask it reaches, where the tasks name it: the same
+          as `task`, or another one. */
+      readonly successorTask: Task | undefined;
       /** The subtask it leaves. */
       readonly from: Subtask | undefined;
       /** The subtask it reaches. */

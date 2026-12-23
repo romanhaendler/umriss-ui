@@ -89,8 +89,9 @@ export interface Milestone {
   readonly label?: string;
 }
 
-/** Two subtasks of one task in order: the later one may not begin before the
-    earlier one ends plus a lag. Always from an end to a start. */
+/** Two subtasks in order, of one task or of two: the later one may not begin
+    before the earlier one ends plus a lag. Always from an end to a start. It
+    belongs to the task of its predecessor. */
 export type Dependency = DependencyFields & (DependencyNamed | DependencyLegacy);
 
 /** A dependency named by its two subtasks. */
