@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, SHORT_DAY, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -377,7 +377,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     const date = new Date(start);
     if (width >= dateRoomLong) return formats.dateLong(date);
     if (width >= dateRoomMedium) return formats.date(date);
-    if (width >= dateRoom) return formats.dateShort(date);
+    if (width >= Math.floor(dateRoom * SHORT_DAY)) return formats.dateShort(date);
     return "";
   };
 

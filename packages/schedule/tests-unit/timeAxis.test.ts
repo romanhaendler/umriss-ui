@@ -11,7 +11,7 @@ import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, SHORT_DAY, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -478,7 +478,7 @@ describe("gridLines", () => {
           told.set(day.start, day.named);
         }
         const xs = bands.days.filter((day) => day.named).map((day) => day.x);
-        const least = (DATE_ROOM * fontScale) - (HOUR * 840) / span - 1;
+        const least = DATE_ROOM * fontScale * SHORT_DAY - 1;
         expect(Math.min(Infinity, ...gaps(xs)), at).toBeGreaterThanOrEqual(least);
         if (bands.days.length > 0) expect(xs.length, at).toBeGreaterThan(0);
       }

@@ -39,6 +39,14 @@ describe("a time that cannot be read", () => {
     for (const name of ['subtask "bad"', 'milestone "never"', 'subtask "good" has leadIn']) expect(said).toContain(name);
   });
 
+  it("is said for a time without end, and as what it is", async () => {
+    render(<Plan good={{ id: "endless", to: Infinity }} />);
+    await rest();
+    const said = vi.mocked(console.warn).mock.calls.flat().join("\n");
+    expect(said).toContain('subtask "endless" has from');
+    expect(said).not.toContain("hairline");
+  });
+
   it("is passed over by the keys", async () => {
     const { container } = render(<Plan />);
     for (const key of ["ArrowRight", "End", "ArrowDown"]) {

@@ -15,7 +15,6 @@ import { zoneFields, zoneInstant, type Formats } from "@umriss-ui/core";
 import {
   calendarFrom,
   DAY,
-  HOUR,
   inDoubledHour,
   localOffset,
   MINUTE,
@@ -35,6 +34,10 @@ export const TICK_SPACING = 56;
 
 /** The room the shortest date of the day band needs, and a year alone. */
 export const DATE_ROOM = 44;
+
+/** The part of that room a date also makes do with: the day a clock change takes
+    an hour from is no reason to leave its date out. */
+export const SHORT_DAY = 23 / 24;
 
 /** The room a month with its year needs ("Sept 2025"). */
 export const MONTH_ROOM = 68;
@@ -276,8 +279,7 @@ export function namedDays(
   const midnight = (k: number) => zoneInstant({ year, month, day: opening + k * run }, timeZone).getTime();
   /* Where the run `k` runs after the first day's begins on the axis. */
   const at = (k: number) => toWorkingTimeClamped(midnight(k), calendar);
-  /* The hour a clock change takes is no reason to leave a date out. */
-  const fits = (gap: number) => gap > 0 && gap >= room - HOUR;
+  const fits = (gap: number) => gap > 0 && gap >= room * SHORT_DAY;
   const beginning = calendarFrom(calendar).intervals[0]?.from ?? -Infinity;
   let k = 0;
   while (midnight(k) > beginning && !fits(at(k) - at(k - 1))) k--;

@@ -202,3 +202,12 @@ describe("what was spoken", () => {
     expect(readout(container)).toBe(words);
   });
 });
+
+describe("the bands", () => {
+  it("both write the date of the day a clock change shortens", () => {
+    const from = at("2026-03-24T00:00+01:00");
+    const { container } = show(<Plan work={[]} domain={[from, from + (800 / 45) * 86_400_000]} />);
+    for (const name of ["day label", "time label"])
+      expect([...container.querySelectorAll(`[data-schedule-overlay='${name}']`)].map((label) => label.textContent)).toContain("29/03");
+  });
+});

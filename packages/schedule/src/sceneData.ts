@@ -214,10 +214,10 @@ export class SceneData {
     twice("lane", this.lanes.map((l) => l.id));
     for (const s of given) {
       /* Seconds since 1970 stay under 1e11 until the year 5138; milliseconds pass it in 1973. */
-      const notMs = (v: unknown) => typeof v !== "number" || (v !== 0 && Math.abs(v) < 1e11);
+      const notMs = (v: number) => !Number.isFinite(v) || (v !== 0 && Math.abs(v) < 1e11);
       if (notMs(s.from) || notMs(s.to))
         warnOnce(`ms:${s.id}`, `subtask "${s.id}" has from: ${String(s.from)}, to: ${String(s.to)}, which are not times in milliseconds since 1970 (as Date.getTime() gives); a string, a Date or seconds are not drawn. Pass date.getTime().`);
-      if (!(s.to > s.from))
+      else if (!(s.to > s.from))
         warnOnce(`span:${s.id}`, `subtask "${s.id}" does not end after it starts (from ${s.from}, to ${s.to}); a point in time is a Milestone, and a span with no length is drawn as a hairline.`);
       if (!readable(s.leadIn ?? 0, s.leadOut ?? 0))
         warnOnce(`lead:${s.id}`, `subtask "${s.id}" has leadIn: ${String(s.leadIn)}, leadOut: ${String(s.leadOut)}, which are not lengths in milliseconds; it is not drawn.`);
