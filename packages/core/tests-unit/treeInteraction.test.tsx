@@ -536,3 +536,75 @@ describe("Unloaded branches", () => {
     expect(onChecked).not.toHaveBeenCalled();
   });
 });
+
+describe("The keys act on the focused row", () => {
+  function Searched({ search = "Vertrag", onChecked = vi.fn() }) {
+    const tree = useTree(TREE, { reader: READER, defaultActive: "c", search, onCheckedChange: onChecked });
+    return (
+      <TreeView tree={tree} aria-label="Ablage" checkable>
+        {(e) => e.node.name}
+      </TreeView>
+    );
+  }
+  const keyOn = (el: Element, key: string, more = {}) => fireEvent.keyDown(el, { key, ...more });
+
+  it("ticks the row that has the focus, not an active node the search hides", () => {
+    const onChecked = vi.fn();
+    render(<Searched onChecked={onChecked} />);
+    press(" ");
+    expect([...onChecked.mock.lastCall![0]]).toEqual(["a1"]);
+  });
+
+  it("starts the arrows at the tab stop while the active node is hidden", () => {
+    render(<Searched />);
+    press("ArrowDown");
+    expect(tabStops()).toEqual(["a1"]);
+  });
+
+  it("acts on the first row without an active node", () => {
+    const onActivate = vi.fn();
+    render(<Fixture defaultActive={null} onActivate={onActivate} />);
+    press("Enter");
+    expect(onActivate.mock.lastCall![0].id).toBe("a");
+  });
+
+  it("moves on from the first row without an active node, losing no press", () => {
+    render(<Fixture defaultActive={null} />);
+    press("ArrowDown");
+    expect(tabStops()).toEqual(["b"]);
+  });
+
+  it("acts on the row a press on its chevron left the focus on", () => {
+    const onActivate = vi.fn();
+    render(<Fixture defaultActive="c" onActivate={onActivate} />);
+    keyOn(node("Anlagen"), "Enter");
+    expect(onActivate.mock.lastCall![0].id).toBe("a");
+  });
+
+  it("leaves the keys of a control inside a node's content alone", () => {
+    const onActivate = vi.fn();
+    function WithButton() {
+      const tree = useTree(TREE, { reader: READER, defaultActive: "a", onActivate });
+      return (
+        <TreeView tree={tree} aria-label="Ablage">
+          {(e) => <button type="button">Edit {e.node.name}</button>}
+        </TreeView>
+      );
+    }
+    render(<WithButton />);
+    const button = screen.getByRole("button", { name: "Edit Anlagen" });
+    for (const key of ["Enter", " ", "ArrowDown", "v"]) expect(keyOn(button, key), key).toBe(true);
+    expect(onActivate).not.toHaveBeenCalled();
+    expect(tabStops()).toEqual(["a"]);
+  });
+
+  it("leaves Alt, Ctrl and Cmd with an arrow to the browser", () => {
+    const onChecked = vi.fn();
+    render(<Fixture checkable onChecked={onChecked} />);
+    for (const more of [{ altKey: true }, { ctrlKey: true }, { metaKey: true }, { altKey: true, shiftKey: true }]) {
+      expect(keyOn(screen.getByRole("tree"), "ArrowDown", more)).toBe(true);
+    }
+    expect(tabStops()).toEqual(["a"]);
+    expect(onChecked).not.toHaveBeenCalled();
+  });
+});
