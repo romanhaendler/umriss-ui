@@ -629,16 +629,31 @@ export interface Wording {
   scheduleShowData: string;
   scheduleHideData: string;
   /** The open table's caption: the span it lists, both ends formatted, and
-      whether milestones stand among the subtasks. */
-  scheduleTableCaption: (from: string, to: string, milestones?: boolean) => string;
+      whether milestones and blocked times stand among the subtasks. */
+  scheduleTableCaption: (from: string, to: string, milestones?: boolean, blockedTimes?: boolean) => string;
   /** The table's column heads. */
+  /** The lane groups' path, where the plan has groups. */
+  scheduleColumnGroup: string;
   scheduleColumnLane: string;
   scheduleColumnTask: string;
   scheduleColumnSubtask: string;
   scheduleColumnFrom: string;
   scheduleColumnTo: string;
   scheduleColumnDuration: string;
+  /** A subtask's predecessors, where it has any. */
+  scheduleColumnFollows: string;
+  /** A subtask's appearances and progress, where it has any. */
+  scheduleColumnState: string;
   scheduleColumnFindings: string;
+  /** The table's row of a lane without anything in view. */
+  scheduleNothingInView: string;
+  /** A subtask's appearances in words, in the table and the live region. */
+  scheduleProvisional: string;
+  scheduleFixed: string;
+  scheduleMuted: string;
+  scheduleOpenEnd: string;
+  /** A subtask's progress in per cent, the number already formatted. */
+  scheduleProgress: (percent: string) => string;
 
   /* -------- @umriss-ui/dashboard ----------------------------------- */
   /* The dashboard's entries stand here for the table's reason: one provider
@@ -1187,14 +1202,24 @@ export const DEFAULT_WORDING: Wording = {
     "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears.",
   scheduleShowData: "Show data",
   scheduleHideData: "Hide data",
-  scheduleTableCaption: (from, to, milestones) => `${milestones ? "Subtasks and milestones" : "Subtasks"} from ${from} to ${to}.`,
+  scheduleTableCaption: (from, to, milestones, blockedTimes) =>
+    `${milestones && blockedTimes ? "Subtasks, milestones and blocked times" : milestones ? "Subtasks and milestones" : blockedTimes ? "Subtasks and blocked times" : "Subtasks"} from ${from} to ${to}.`,
+  scheduleColumnGroup: "Group",
   scheduleColumnLane: "Lane",
   scheduleColumnTask: "Task",
   scheduleColumnSubtask: "Subtask",
   scheduleColumnFrom: "From",
   scheduleColumnTo: "To",
   scheduleColumnDuration: "Duration",
+  scheduleColumnFollows: "Follows",
+  scheduleColumnState: "State",
   scheduleColumnFindings: "Findings",
+  scheduleNothingInView: "Nothing in view",
+  scheduleProvisional: "provisional",
+  scheduleFixed: "fixed",
+  scheduleMuted: "muted",
+  scheduleOpenEnd: "open end",
+  scheduleProgress: (percent) => `${percent} % done`,
   dashboardEdit: "Edit",
   dashboardEditing: "Editing the dashboard",
   dashboardCancel: "Cancel",

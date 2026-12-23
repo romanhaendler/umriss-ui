@@ -162,6 +162,11 @@
     font-weight: var(--u-weight-medium);
   }
 
+  /* The rows of the selected task. */
+  .dataTable > tbody > tr[aria-current] > * {
+    background: var(--u-color-accent-subtle);
+  }
+
   .dayBand,
   .tickBand {
     position: relative;
@@ -559,6 +564,12 @@
 
     .ghostLabel {
       outline: 1px solid CanvasText;
+    }
+
+    .dataTable > tbody > tr[aria-current] > * {
+      forced-color-adjust: none;
+      background: Highlight;
+      color: HighlightText;
     }
   }
 
