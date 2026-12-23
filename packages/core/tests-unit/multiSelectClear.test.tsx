@@ -70,3 +70,19 @@ describe("MultiSelect - keys between the field, its chips and the search", () =>
     expect(fireEvent.keyDown(document.activeElement!, { key: " " })).toBe(false);
   });
 });
+
+describe("MultiSelect - the counter behind the chips", () => {
+  it("does not stand while every chosen value has its chip", () => {
+    render(<MultiSelect options={OPTIONS} value={["a"]} onValueChange={vi.fn()} aria-label="Letters" />);
+    expect(screen.queryByRole("button", { name: /more selected/i })).toBeNull();
+    expect(screen.queryByText("+0")).toBeNull();
+  });
+
+  it("opens the chosen ones only", () => {
+    const options = Array.from({ length: 201 }, (_, i) => ({ value: `${i}`, label: `Item ${i}` }));
+    const value = options.slice(1).map((option) => option.value);
+    render(<MultiSelect options={options} value={value} onValueChange={vi.fn()} aria-label="Letters" />);
+    fireEvent.click(screen.getByText(/^\+\d+$/, { selector: "button" }));
+    expect(screen.getAllByRole("option")).toHaveLength(200);
+  });
+});
