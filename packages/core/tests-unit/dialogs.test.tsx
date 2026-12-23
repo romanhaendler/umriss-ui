@@ -192,6 +192,20 @@ describe("a Modal", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("closes on no other key, and takes the Escape it closes on", () => {
+    const onClose = vi.fn();
+    render(<Modal open onClose={onClose} />);
+    fireEvent.keyDown(dialogs()[0], { key: "a" });
+    fireEvent.keyDown(dialogs()[0], { key: "Enter" });
+    expect(onClose).not.toHaveBeenCalled();
+    expect(fireEvent.keyDown(dialogs()[0], { key: "Escape" })).toBe(false);
+  });
+
+  it("leaves closing to onClose: the browser's own Escape is cancelled", () => {
+    render(<Modal open onClose={() => {}} />);
+    expect(fireEvent(dialogs()[0], new Event("cancel", { cancelable: true }))).toBe(false);
+  });
+
   it("renders the children of a ModalHeader as its heading", () => {
     render(
       <Modal open onClose={() => {}}>
