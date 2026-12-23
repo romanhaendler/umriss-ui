@@ -1059,6 +1059,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "It is controlled: you hold `open`, and `onClose` reports Escape, the cross and a click on the backdrop. Whether it closes is yours, so a window with unsaved edits can ask first.",
           "The title in `ModalHeader` names the dialog for a screen reader. The height follows the content; where it does not fit, only `ModalBody` scrolls.",
+          "A `<form>` around body and footer takes `style={{ display: \"contents\" }}`, so that the body still scrolls under a footer that stays; the fields in it stand in a [Stack](#/stack-and-grid), which spaces them.",
           "It is the browser's modal dialog: focus stays inside, the page behind cannot be scrolled, and focus returns to the opener on closing.",
           "Focus lands on the first control in the window other than the cross, else on the window itself. A field with `autoFocus` inside takes it instead.",
         ],
