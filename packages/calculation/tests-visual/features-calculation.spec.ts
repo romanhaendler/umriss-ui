@@ -80,20 +80,25 @@ test("metrics never push the frame wider than its place, at any width on the way
   const ids = ["two-teams", "not-recorded", "business-line", "staff-movement", "staff-cost", "whole-company", "compact-report"];
   for (const id of ids) await expect(frameOf(page, id)).toBeVisible();
   /* The sweep runs in the page: a round trip per frame and width outlasts the
-     time limit on a busy machine. Two frames after each width, the component's
-     ResizeObserver has answered. */
+     time limit on a busy machine. The width is set in a frame, so the
+     component's ResizeObserver has answered by the next; only what is too wide
+     then gets a few frames more. */
   const wider = await page.evaluate(async (ids) => {
     const nextFrame = () => new Promise(requestAnimationFrame);
     const frames = ids.map((id) => [id, document.querySelector<HTMLElement>(`[data-example="${id}"] [class*=frame]`)!] as const);
     const found: string[] = [];
+    /* Laid out, but not painted: WebKit paints longer than all the rest takes. */
+    document.body.style.visibility = "hidden";
+    await nextFrame();
     /* Every 10 px, so that no width where the flag could flip is skipped. */
     for (let width = 900; width >= 300; width -= 10) {
       for (const [, frame] of frames) frame.style.width = `${width}px`;
-      await nextFrame();
-      await nextFrame();
-      for (const [id, frame] of frames) {
-        if (frame.scrollWidth !== frame.clientWidth) found.push(`${id} at ${width} px: ${frame.scrollWidth}`);
+      let wide = frames;
+      for (let more = 0; wide.length > 0 && more < 5; more++) {
+        await nextFrame();
+        wide = wide.filter(([, frame]) => frame.scrollWidth !== frame.clientWidth);
       }
+      for (const [id, frame] of wide) found.push(`${id} at ${width} px: ${frame.scrollWidth}`);
     }
     return found;
   }, ids);
