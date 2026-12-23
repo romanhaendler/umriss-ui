@@ -286,7 +286,7 @@ describe("editing by key proposes what the drag would", () => {
     expect(scene.key(key("o", { altKey: true, code: "KeyO" }))).toBe(true);
     vi.advanceTimersByTime(500);
     expect(intents).toEqual([]);
-    expect(scene.getSnapshot().spoken?.refused).toBe(true);
+    expect(scene.getSnapshot().spoken?.refused).toBe("blocked");
   });
 
   describe("a step that blocked time refuses is read out, as the lead chord's is", () => {
@@ -298,7 +298,7 @@ describe("editing by key proposes what the drag would", () => {
       expect(scene.key(key(chord.shiftKey === true ? "ArrowRight" : "ArrowDown", { altKey: true, ...chord }))).toBe(true);
       vi.advanceTimersByTime(500);
       expect(intents).toEqual([]);
-      expect(scene.getSnapshot().spoken?.refused).toBe(true);
+      expect(scene.getSnapshot().spoken?.refused).toBe("blocked");
     };
 
     it("for a stretch into it", () => refusedBy({ lane: "press", from: 5 * HOUR, to: 6 * HOUR }, { shiftKey: true }));
@@ -312,7 +312,7 @@ describe("editing by key proposes what the drag would", () => {
       scene.key(key("ArrowRight", { altKey: true }));
       vi.advanceTimersByTime(500);
       expect(intents).toEqual([]);
-      expect(scene.getSnapshot().spoken?.refused).toBe(true);
+      expect(scene.getSnapshot().spoken?.refused).toBe("blocked");
     });
 
     it("and says nothing of a step nothing refuses", () => {
@@ -321,7 +321,7 @@ describe("editing by key proposes what the drag would", () => {
       onP2(scene);
       scene.key(key("ArrowRight", { altKey: true }));
       vi.advanceTimersByTime(500);
-      expect(scene.getSnapshot().spoken?.refused).toBe(false);
+      expect(scene.getSnapshot().spoken?.refused).toBe(undefined);
     });
   });
 
@@ -434,5 +434,100 @@ describe("zooming by key", () => {
     scene.pointerMove(pointer("pointermove", 170, 20));
     expect(scene.key(key("-"))).toBe(false);
     expect(span(scene)).toBeCloseTo(8 * HOUR);
+  });
+});
+
+describe("a working calendar of 08:00-17:00 on five days", () => {
+  const at = (day: number, hour: number) => day * 24 * HOUR + hour * HOUR;
+  /* Day 0 is a Thursday: 4, 5 and 6 would be Monday on; the calendar alone decides. */
+  const week = [0, 1, 4, 5, 6].map((d) => ({ from: at(d, 8), to: at(d, 17) }));
+  const one = (from: number, to: number, options: Partial<SceneOptions> = {}) => {
+    const set = sceneWith({ calendar: week, intents: ["move", "stretch", "leadIn", "leadOut"], ...options });
+    set.scene.updateLayer(3, { kind: "subtasks", data: [{ id: "m", task: "a", lane: "press", from, to }], tasks: [{ id: "a", color: "red" }] });
+    set.scene.focus(true);
+    return set;
+  };
+  const alt = (k: string, init: KeyboardEventInit = {}) => key(k, { altKey: true, ...init });
+
+  it("ends work at closing time, not at the next opening", () => {
+    const { scene, intents } = one(at(4, 14), at(4, 16));
+    scene.key(alt("ArrowRight", { shiftKey: true }));
+    expect(intents).toEqual([{ kind: "stretch", subtask: "m", from: at(4, 14), to: at(4, 17) }]);
+  });
+
+  it("steps an end on from closing time to the next day, and back", () => {
+    const later = one(at(4, 14), at(4, 17));
+    later.scene.key(alt("ArrowRight", { shiftKey: true }));
+    expect(later.intents).toMatchObject([{ to: at(5, 9) }]);
+    const sooner = one(at(4, 14), at(5, 9));
+    sooner.scene.key(alt("ArrowLeft", { shiftKey: true }));
+    expect(sooner.intents).toMatchObject([{ to: at(4, 17) }]);
+  });
+
+  it("gives a lead-out of one hour up to closing time", () => {
+    const { scene, intents } = one(at(4, 14), at(4, 16));
+    scene.key(alt("o", { code: "KeyO" }));
+    expect(intents).toEqual([{ kind: "leadOut", subtask: "m", leadOut: HOUR }]);
+  });
+
+  it("drags an end to closing time", () => {
+    /* Thu 08:00 to Fri 17:00 is eighteen hours of working time over 800 pixels... */
+    const scene0 = one(at(4, 14), at(4, 16), { intents: ["stretch"] });
+    const { scene, intents } = scene0;
+    scene.setDomain([at(4, 8), at(5, 17)]);
+    scene.getSnapshot();
+    const x = (working: number) => (working / (18 * HOUR)) * 800;
+    scene.pointerDown(pointer("pointerdown", x(8 * HOUR) - 1, 20));
+    scene.pointerMove(pointer("pointermove", x(9 * HOUR), 20));
+    scene.pointerUp(pointer("pointerup", x(9 * HOUR), 20));
+    expect(intents).toEqual([{ kind: "stretch", subtask: "m", from: at(4, 14), to: at(4, 17) }]);
+  });
+
+  it("moves by one step of a day raster, not by a day of working time", () => {
+    const right = one(at(4, 8), at(4, 10), { snap: 24 * HOUR });
+    right.scene.key(alt("ArrowRight"));
+    expect(right.intents).toMatchObject([{ kind: "move", from: at(5, 8) }]);
+    /* Back over the weekend: Monday's one step earlier is Friday. */
+    const left = one(at(4, 8), at(4, 10), { snap: 24 * HOUR });
+    left.scene.key(alt("ArrowLeft"));
+    expect(left.intents).toMatchObject([{ kind: "move", from: at(1, 8) }]);
+  });
+});
+
+describe("a lane that refuses, by key", () => {
+  const three = (canMoveTo: (lane: string) => boolean) => {
+    const set = sceneWith({ intents: ["lane"] });
+    set.scene.registerLane({ id: "paint", label: "Paint" });
+    set.scene.setOptions({ ...OPTIONS, intents: ["lane"] });
+    set.scene.setHandlers({ onIntent: (i) => set.intents.push(i), canMoveTo: (_, lane) => canMoveTo(lane) });
+    set.scene.focus(true);
+    return set;
+  };
+
+  it("is passed over", () => {
+    const { scene, intents } = three((lane) => lane !== "weld");
+    scene.key(key("ArrowDown", { altKey: true }));
+    expect(intents).toEqual([{ kind: "lane", subtask: "p1", lane: "paint" }]);
+  });
+
+  it("is read out where no lane behind it takes the work", () => {
+    vi.useFakeTimers();
+    const { scene, intents } = three(() => false);
+    scene.key(key("ArrowDown", { altKey: true }));
+    vi.advanceTimersByTime(200);
+    expect(intents).toEqual([]);
+    expect(scene.getSnapshot().spoken?.refused).toBe("lane");
+  });
+});
+
+describe("the context menu from the keys", () => {
+  it("is about the active subtask, wherever the browser puts the event", () => {
+    const { scene } = sceneWith();
+    const reported: unknown[] = [];
+    scene.setHandlers({ onInteraction: (e) => reported.push(e) });
+    scene.focus(true);
+    scene.contextMenu(new MouseEvent("contextmenu", { button: 0, clientX: 700, clientY: 60 }));
+    /* Press 1 runs from x 100 to 200 in the first lane. */
+    expect(reported).toMatchObject([{ type: "contextmenu", hit: { kind: "subtask", subtask: { id: "p1" } }, clientX: 150 }]);
   });
 });
