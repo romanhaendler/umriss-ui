@@ -49,7 +49,7 @@ import styles from "./AlarmList.module.css";
 export interface AlarmListProps extends Omit<ComponentPropsWithRef<"div">, "children"> {
   /** The projection from `alarmModel`. */
   view: AlarmProjection;
-  /** The caller's selection helper. Without it the list has no buttons -
+  /** The caller's selection helper; without it the list has no buttons -
       neither "Acknowledge" nor "Shelve" nor "Unshelve" -, and only the keys A
       and Shift+A still acknowledge. Deliberately the same one as for any other table: the
       rules on "everything filtered" versus "this page" are already decided
