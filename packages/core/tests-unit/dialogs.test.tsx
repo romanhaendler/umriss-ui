@@ -187,7 +187,10 @@ describe("a Modal", () => {
 
   it("stays when it is opened again before its exit has ended", () => {
     const { rerender } = render(<Modal open onClose={() => {}} />);
+    // jsdom has no stylesheet: without the token the exit takes no time.
+    dialogs()[0].style.setProperty("--u-duration-exit", "200ms");
     rerender(<Modal open={false} onClose={() => {}} />);
+    expect(dialogs()[0].open).toBe(true);
     rerender(<Modal open onClose={() => {}} />);
     afterExit();
     expect(dialogs()[0].open).toBe(true);

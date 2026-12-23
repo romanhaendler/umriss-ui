@@ -52,3 +52,16 @@ describe("NumberInput - the arrow keys", () => {
     expect(input.value).toBe("2");
   });
 });
+
+describe("NumberInput - steppers at a bound", () => {
+  it("offer no step beyond it", () => {
+    const enabled = (value: number) => {
+      cleanup();
+      render(<NumberInput aria-label="Value" defaultValue={value} min={0} max={5} steppers />);
+      return screen.getAllByRole("button").map((button) => !(button as HTMLButtonElement).disabled);
+    };
+    expect(enabled(0).filter(Boolean)).toHaveLength(1);
+    expect(enabled(3).filter(Boolean)).toHaveLength(2);
+    expect(enabled(5).filter(Boolean)).toHaveLength(1);
+  });
+});
