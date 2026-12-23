@@ -8,7 +8,9 @@
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_FORMATS } from "@umriss-ui/core";
 import { useTable } from "../src";
+import { filterOf, satisfies } from "../src/columnFilter";
 import type { Table } from "../src";
 
 interface Order {
@@ -135,5 +137,22 @@ describe("The input of the range", () => {
     fireEvent.click(screen.getByRole("button", { name: "Filter Due date" }));
     const period = screen.getByRole("dialog", { name: "Filter Due date" });
     expect(within(period).getByRole("button", { name: /Select range/i })).toBeTruthy();
+  });
+});
+
+describe("a period's day bounds", () => {
+  it("are read once per condition, not once per row", () => {
+    let reads = 0;
+    const condition = {
+      get from() {
+        reads++;
+        return new Date(2026, 8, 2);
+      },
+      to: new Date(2026, 8, 30),
+    };
+    const range = filterOf("range")!;
+    const found = ORDERS.filter((o) => satisfies(range, o.due, condition, DEFAULT_FORMATS));
+    expect(found.map((o) => o.id)).toEqual(["b", "c", "e"]);
+    expect(reads).toBeLessThan(3);
   });
 });

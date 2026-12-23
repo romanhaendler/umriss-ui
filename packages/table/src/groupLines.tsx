@@ -151,9 +151,7 @@ function GroupCheckbox({ group, entry, hook, formats, wording }: { group: RowGro
       aria-label={wording.selectGroup(groupText(entry, group.value, formats, wording, hook))}
       checked={all}
       indeterminate={chosen > 0 && !all}
-      onCheckedChange={() => {
-        for (const key of keys) if (selection.isSelected(key) === all) selection.toggle(key);
-      }}
+      onCheckedChange={() => selection.set(keys, !all)}
     />
   );
 }

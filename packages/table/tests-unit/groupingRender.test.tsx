@@ -5,8 +5,8 @@
    has 13 orders on three lines for eight customers. */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import { Pagination, useTable } from "../src";
+import { describe, expect, it, vi } from "vitest";
+import { Pagination, useTable, useTableSelection } from "../src";
 import type { Table } from "../src";
 
 interface Order {
@@ -278,5 +278,29 @@ describe("the focus survives a fold", () => {
     outside.focus();
     fireEvent.click(fold("Fold Line 1, 6"));
     expect(document.activeElement).toBe(outside);
+  });
+});
+
+describe("a group's box and a selection held by the application", () => {
+  it("changes it in one update", () => {
+    const set = vi.fn();
+    const toggle = vi.fn();
+    function Held() {
+      const own = useTableSelection<string>(["a", "b", "c"]);
+      const { Table, Column } = useTable(
+        [{ id: "a", line: "1" }, { id: "b", line: "1" }, { id: "c", line: "1" }],
+        { rowKey: (r) => r.id, selection: { ...own, set, toggle }, defaultGrouping: "line" },
+      );
+      return (
+        <Table selectable aria-label="Held">
+          <Column value="id" label="Id" />
+          <Column value="line" label="Line" groupable />
+        </Table>
+      );
+    }
+    render(<Held />);
+    fireEvent.click(screen.getByRole("checkbox", { name: "Select 1" }));
+    expect(set.mock.calls).toEqual([[["a", "b", "c"], true]]);
+    expect(toggle).not.toHaveBeenCalled();
   });
 });
