@@ -366,7 +366,7 @@ function Body({
      is right for a list whose data has stopped. */
   const [spoken, setSpoken] = useState({ at: viewAsOf, count: projection.activeUnacknowledged });
   /* With no row shown there is no time to read, so the change is spoken at once. */
-  if (spoken.count !== projection.activeUnacknowledged && (first === undefined || viewAsOf - spoken.at >= LIVE_INTERVAL_MS)) {
+  if (spoken.count !== projection.activeUnacknowledged && (first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
     setSpoken({ at: viewAsOf, count: projection.activeUnacknowledged });
   }
 
