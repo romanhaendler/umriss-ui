@@ -198,7 +198,7 @@ export default function PriceATour() {
         </Text>
       </Stack>
 
-      <Grid minItemWidth="180px" gap={4}>
+      <Grid minItemWidth="11.25rem" gap={4}>
         <Stat label="Distance" value={tour.km} unit="km" />
         <Stat label="Hours at work" value={hours} unit="h" decimals={1} data-callout="2" />
         <Stack gap={2} data-callout="3">
@@ -211,7 +211,7 @@ export default function PriceATour() {
         </Stack>
       </Grid>
 
-      <Grid minItemWidth="320px" gap={4}>
+      <Grid minItemWidth="20rem" gap={4}>
         <Card>
           <CardHeader title="Cost of the tour" />
           <CardBody data-callout="4">

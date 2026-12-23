@@ -133,7 +133,7 @@ export default function WorkThroughTheAlerts() {
   return (
     <Stack gap={4}>
       <div data-callout="1">
-        <Grid minItemWidth="180px" gap={3}>
+        <Grid minItemWidth="11.25rem" gap={3}>
           <Stat label="Unacknowledged" value={waiting} />
           <Stat label="Open incidents" value={INCIDENTS.filter((i) => i.resolved === undefined).length} />
           <Stack gap={1}>

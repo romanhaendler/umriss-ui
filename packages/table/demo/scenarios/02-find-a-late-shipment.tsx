@@ -236,7 +236,7 @@ function Fact({ name, value }: { name: string; value: string }) {
 function Detail({ row }: { row: Row }) {
   const formats = useFormats();
   return (
-    <Grid minItemWidth="160px" gap={4}>
+    <Grid minItemWidth="10rem" gap={4}>
       <Fact name="Window" value={`${formats.time(new Date(row.window[0]), false)}–${formats.time(new Date(row.window[1]), false)}`} />
       <Fact name="Arrival" value={formats.time(new Date(row.arrival), false)} />
       <Fact name="Driver" value={row.driver} />
