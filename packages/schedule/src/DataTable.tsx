@@ -54,12 +54,16 @@ export function DataTable(): ReactNode {
         const own = occupied(subtask);
         return laneOrder.has(subtask.lane) && scene.drawnInView(own.from, own.to);
       })
-      .map((subtask) => ({ lane: subtask.lane, at: subtask.from, subtask, milestone: undefined }));
+      .map((subtask) => ({ lane: subtask.lane, at: subtask.from, subtask, milestone: undefined, blocked: undefined }));
     const marks = data.milestones
       .filter((milestone) => laneOrder.has(milestone.lane) && scene.drawnInView(milestone.at, milestone.at))
-      .map((milestone) => ({ lane: milestone.lane, at: milestone.at, subtask: undefined, milestone }));
-    /* The milestones go in first: the sort keeps a milestone before a subtask that starts at its instant. */
-    const entries = [...marks, ...rows].sort((a, b) => (laneOrder.get(a.lane) as number) - (laneOrder.get(b.lane) as number) || a.at - b.at);
+      .map((milestone) => ({ lane: milestone.lane, at: milestone.at, subtask: undefined, milestone, blocked: undefined }));
+    const stops = scene.view
+      .shownBlocked()
+      .filter((blocked) => laneOrder.has(blocked.lane) && scene.drawnInView(blocked.from, blocked.to))
+      .map((blocked) => ({ lane: blocked.lane, at: blocked.from, subtask: undefined, milestone: undefined, blocked }));
+    /* The sort is stable: at one instant a milestone, then a blocked time, then a subtask. */
+    const entries = [...marks, ...stops, ...rows].sort((a, b) => (laneOrder.get(a.lane) as number) - (laneOrder.get(b.lane) as number) || a.at - b.at);
     const laneLabel = (id: string) => data.lanes.find((lane) => lane.id === id)?.label;
     table = (
       <table className={styles.dataTable}>
@@ -82,7 +86,7 @@ export function DataTable(): ReactNode {
           </tr>
         </thead>
         <tbody>
-          {entries.map(({ subtask, milestone }) => {
+          {entries.map(({ subtask, milestone, blocked }) => {
             if (milestone !== undefined)
               return (
                 <tr key={`milestone ${milestone.id}`}>
@@ -92,6 +96,18 @@ export function DataTable(): ReactNode {
                   <td>{instant(milestone.at)}</td>
                   <td />
                   <td />
+                  <td />
+                </tr>
+              );
+            if (blocked !== undefined)
+              return (
+                <tr key={`blocked ${blocked.id}`}>
+                  <td>{laneLabel(blocked.lane)}</td>
+                  <td />
+                  <th scope="row">{[wording.scheduleBlockedTime, blocked.label].filter(Boolean).join(", ")}</th>
+                  <td>{instant(blocked.from)}</td>
+                  <td>{instant(blocked.to)}</td>
+                  <td>{duration(blocked.to - blocked.from)}</td>
                   <td />
                 </tr>
               );

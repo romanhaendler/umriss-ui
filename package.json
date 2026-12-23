@@ -9,6 +9,8 @@
     "previews": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/previews.mjs",
     "prepare": "node scripts/prepare.mjs",
     "check": "node scripts/check.mjs",
+    "check:affected": "node scripts/check.mjs --affected",
+    "affected": "node --disable-warning=ExperimentalWarning --experimental-strip-types scripts/affected.ts",
     "screenshot": "node scripts/screenshot.mjs",
     "changelog": "node scripts/changelog.ts",
     "check:site": "pnpm -r --if-present check:site",

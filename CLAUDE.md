@@ -29,6 +29,7 @@ Generated and checked in; do not edit it, and do not infer absence from `types.t
 ## Checking a change
 
 - `pnpm check <package>`: shrink guard, eslint, `typecheck` and `test:unit` of one package (`core`, `charts`, `table`, `schedule`, `calculation`, `dashboard`, `alarms`, `demo`); without a name, all of them. Stops at the first failure.
+- `pnpm check:affected [base]`: the quick checks of the packages that differ from `base` (default `origin/main`), their quick layout checks in Chromium included; `pnpm affected` lists them with the reason.
 - `pnpm check:site`: the demo gates (props, core's README table, and that each `packages/<pkg>/API.md` is current; `pnpm --filter @umriss-ui/<pkg> props` rewrites it).
 - `pnpm semgrep`: Semgrep over the packages' `src` and the workflows (needs Docker; CI runs it too).
 - `pnpm typecheck`: `typecheck` and `typecheck:demo` of every package.

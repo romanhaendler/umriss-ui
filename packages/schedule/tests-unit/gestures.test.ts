@@ -105,3 +105,33 @@ describe("a new calendar", () => {
     expect(scene.view.domain[1]).toBeCloseTo(to);
   });
 });
+
+describe("a milestone on a subtask's edge", () => {
+  /* The milestone stands on the bar's end, at x 400 and the lane's middle. */
+  function press(selectFirst: boolean, intents: SceneOptions["intents"] = ["stretch"]) {
+    const { scene } = sceneWith({ intents });
+    scene.registerLayer({ kind: "milestones", data: [{ id: "m", lane: "press", at: 4 * HOUR }] });
+    const reported: string[] = [];
+    scene.setHandlers({ onIntent: (intent) => reported.push(intent.kind) });
+    if (selectFirst) {
+      scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+      scene.pointerUp(pointer("pointerup", 1, 300, 20));
+    }
+    scene.pointerDown(pointer("pointerdown", 1, 400, 22));
+    scene.pointerMove(pointer("pointermove", 1, 500, 22));
+    scene.pointerUp(pointer("pointerup", 1, 500, 22));
+    return reported;
+  }
+
+  it("leaves the selected subtask its edge", () => {
+    expect(press(true)).toEqual(["stretch"]);
+  });
+
+  it("is hit first where the subtask is not selected", () => {
+    expect(press(false)).toEqual([]);
+  });
+
+  it("is hit first where the caller handles no stretch", () => {
+    expect(press(true, ["move"])).toEqual([]);
+  });
+});

@@ -85,6 +85,9 @@ takes the tick raster, a step, or a step with an offset - handovers at 06:00,
 
 Dependent subtasks never move by themselves: `ripple` computes the cascade for
 the application to apply, or not, and `shiftTask` the moves of a whole task.
+A dependency may join subtasks of different tasks. It belongs to the task of its
+predecessor - a click on it selects that task - and `ripple` pushes work of
+other tasks through it, so ask before applying its moves.
 `findings`, `overlaps` and `violatedDependencies` return what the schedule draws as
 data.
 
@@ -96,7 +99,9 @@ subtask under the application's own id.
 ## What a bar says
 
 `barLabel` writes a line into every bar, cut off where the bar is too narrow and
-left out where nothing would be readable. `appearance` adds what a colour
+left out where nothing would be readable. The text lies on nothing: it takes the
+first part of its bar that is wide enough to read and free of milestones and of
+bars drawn over it. `appearance` adds what a colour
 cannot say - `"provisional"`, `"fixed"`, `"muted"`, `"open"` - and `progress`
 draws the share that is done as a rail along the bar. `route`, `anchor` and
 `endMarks` decide how a dependency is drawn, per schedule or per dependency, without
@@ -183,7 +188,11 @@ is joined to the plot's summary.
 maintenance — as plain data, `{ id, lane, from, to, label? }`. It is drawn
 hatched behind the work; a subtask that covers some of it is a finding
 (`inBlockedTime`, and the third argument of `findings`), and a drag does not
-put work into it.
+put work into it. It is read-only. The pointer's tooltip names it and its ends,
+where no work lies over it, and a hit on it is `{ kind: "blocked" }`; the keys
+walk to it in time order among the work of its lane, and the live region reads
+it. The summary counts the blocked times, and the data table (`DataTable`) lists
+those in view. One that the calendar removes as a whole is none of these.
 
 ## Milestones
 
@@ -226,7 +235,6 @@ it never does stands in ADR-0032).
 
 * **Stacked overlap** — overlapping subtasks packed into sub-lanes on request;
   today an overlap is always drawn offset, as the finding it is.
-* **Dependencies across tasks** — a dependency joins two subtasks of one task.
 
 Done from this list: **blocked time** per lane and **milestones**.
 
