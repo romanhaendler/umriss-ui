@@ -827,8 +827,10 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      reported nor acted on. A server holds the page only, so there every
      selected key counts. */
   const inView = useMemo(() => (server ? null : new Set(b.filtered.map(rowKey))), [server, b.filtered, rowKey]);
-  const seenSelected = inView ? [...selection.selected].filter((key) => inView.has(key)) : [...selection.selected];
-  const seenSignature = seenSelected.join("\u0000");
+  const { seenSelected, seenSignature } = useMemo(() => {
+    const seen = inView ? [...selection.selected].filter((key) => inView.has(key)) : [...selection.selected];
+    return { seenSelected: seen, seenSignature: seen.join("\u0000") };
+  }, [selection.selected, inView]);
   const reportedSelection = seenSelected.length === selection.selected.size ? selection : { ...selection, count: seenSelected.length };
 
   /* The application hears the selected keys after a change, from an effect and
