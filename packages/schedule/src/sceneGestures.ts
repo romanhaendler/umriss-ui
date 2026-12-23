@@ -832,10 +832,16 @@ export class SceneGestures {
         }
         return { ...s, from, to: from + (s.to - s.from), lane };
       }
-      case "stretch-from":
-        return { ...s, from: Math.min(at, s.to - Math.max(step.step, MINUTE)) };
-      case "stretch-to":
-        return { ...s, to: Math.max(at, s.from + Math.max(step.step, MINUTE)) };
+      /* A main time is at least a step or a minute, and the floor never turns a
+         shortening into a lengthening: a bar already shorter keeps its end. */
+      case "stretch-from": {
+        const floor = s.to - Math.max(step.step, MINUTE);
+        return { ...s, from: Math.min(at, at >= s.from ? Math.max(s.from, floor) : floor) };
+      }
+      case "stretch-to": {
+        const floor = s.from + Math.max(step.step, MINUTE);
+        return { ...s, to: Math.max(at, at <= s.to ? Math.min(s.to, floor) : floor) };
+      }
       case "leadIn":
         return { ...s, leadIn: Math.max(0, s.from - at) };
       case "leadOut":

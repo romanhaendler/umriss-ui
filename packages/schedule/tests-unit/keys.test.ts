@@ -531,3 +531,15 @@ describe("the context menu from the keys", () => {
     expect(reported).toMatchObject([{ type: "contextmenu", hit: { kind: "subtask", subtask: { id: "p1" } }, clientX: 150 }]);
   });
 });
+
+describe("a bar shorter than the raster step", () => {
+  const short: Subtask = { id: "s", task: "a", lane: "press", from: 4 * HOUR, to: 4.5 * HOUR };
+
+  it("is not lengthened by Alt+Shift+←", () => {
+    const { scene, intents } = sceneWith();
+    scene.registerLayer({ kind: "subtasks", data: [short], tasks: [] });
+    scene.keys.show({ kind: "subtask", id: "s" });
+    scene.key(key("ArrowLeft", { altKey: true, shiftKey: true }));
+    expect(intents).toEqual([]);
+  });
+});
