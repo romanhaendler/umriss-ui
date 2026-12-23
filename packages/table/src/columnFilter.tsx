@@ -97,6 +97,9 @@ function builtIn<B>(filter: ColumnFilter<unknown, B>, more: BuiltIn<B>): Filter 
 
 export const isBuiltIn = (filter: Filter): boolean => BUILT_IN.has(filter);
 
+/** The range and text inputs ask for bounds and terms; only a list and a filter of one's own read the column's values. */
+export const readsNoValues = (filter: Filter | undefined): boolean => filter === RANGE || filter === TEXT;
+
 /** The filter behind a spec, or none. */
 export function filterOf(spec: FilterSpec | undefined): Filter | undefined {
   if (spec === "list") return LIST;
@@ -338,12 +341,19 @@ const upperBound = (bound: number | Date | undefined, timeZone?: string): { valu
       ? { value: bound, open: false }
       : undefined;
 
+/* The bounds of a condition, read once and not for every row: a day's start and end are a zone's calendar lookups. */
+const boundsOf = new WeakMap<Range, { timeZone: string | undefined; from: number | undefined; to: ReturnType<typeof upperBound> }>();
+
 function rangeMatches(value: unknown, condition: Range, timeZone: string | undefined): boolean {
   // An infinite value is a value: an open bound keeps it.
   const number = isDate(value) ? value.getTime() : typeof value === "number" && !Number.isNaN(value) ? value : undefined;
   if (number === undefined) return false;
-  const from = lowerBound(condition.from, timeZone);
-  const to = upperBound(condition.to, timeZone);
+  let bounds = boundsOf.get(condition);
+  if (!bounds || bounds.timeZone !== timeZone) {
+    bounds = { timeZone, from: lowerBound(condition.from, timeZone), to: upperBound(condition.to, timeZone) };
+    boundsOf.set(condition, bounds);
+  }
+  const { from, to } = bounds;
   if (from !== undefined && number < from) return false;
   if (to !== undefined && (to.open ? number >= to.value : number > to.value)) return false;
   return true;

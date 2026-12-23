@@ -1,7 +1,8 @@
 /* What the table costs, measured from outside with the clock: the first render,
    a scroll step, a sort, a search keystroke, a page turned, a group folded, a
-   column hidden and a re-render of the caller with nothing changed. The page
-   adds nothing to the table. Not photographed: it measures the moment it runs.
+   column hidden and a re-render of the caller with nothing changed; in grid
+   mode an arrow key, grouped a tick of a group's box. The page adds nothing to
+   the table. Not photographed: it measures the moment it runs.
 
    A figure is the synchronous time of `flushSync` around the change - render,
    commit and layout effects, not the paint. Every change but the scroll is the
@@ -19,7 +20,7 @@ import { Badge, Button, Stack, Text } from "@umriss-ui/core";
 import { Pagination, Search, Toolbar, useTable } from "../../../src";
 
 export const title = "Measure two hundred thousand rows";
-export const lead = "Load up to 200 000 rows and run a change: the times say what rendering, scrolling, sorting, searching, paging, folding and hiding cost here.";
+export const lead = "Load up to 200 000 rows and run a change: the times say what rendering, scrolling, sorting, searching, paging, folding and hiding cost here, and what an arrow key in grid mode and a group's box cost.";
 
 interface Request {
   id: string;
@@ -53,19 +54,30 @@ function generate(count: number): Request[] {
 }
 
 /** `virtual`: a virtualised table with a footer aggregate. `grouped`: the same,
-    grouped by service with share bars. `paged`: pages instead of a window, the
-    only mode in which a page can be turned. */
-type Mode = "virtual" | "grouped" | "paged";
+    grouped by service with share bars and selectable. `paged`: pages instead of
+    a window, the only mode in which a page can be turned. `grid`: `virtual` in
+    grid mode. `tree`: every hundredth request holds the 99 after it. */
+type Mode = "virtual" | "grouped" | "paged" | "grid" | "tree";
 
 const SIZES = [10_000, 50_000, 200_000] as const;
-const MODES: readonly Mode[] = ["virtual", "grouped", "paged"];
+const MODES: readonly Mode[] = ["virtual", "grouped", "paged", "grid", "tree"];
+const BRANCH = 100;
 
 /* The table under measurement. `tick` is not read: a new value only makes the
    caller render this component again, with the accessors below written inline
    as the examples write them. */
 function Measured({ rows, mode, onTable }: { rows: Request[]; mode: Mode; tick: number; onTable: (t: Handle) => void }) {
-  const t = useTable(rows, {
+  /* One object for each mount, so that a re-render measures the table and not a new tree. */
+  const [tree] = useState(() => {
+    if (mode !== "tree") return undefined;
+    const children = new Map<string, Request[]>();
+    for (let i = 0; i < rows.length; i += BRANCH) children.set(rows[i]!.id, rows.slice(i + 1, i + BRANCH));
+    return { roots: rows.filter((_, i) => i % BRANCH === 0), childRows: (r: Request) => children.get(r.id) };
+  });
+  const t = useTable(tree?.roots ?? rows, {
     rowKey: (r) => r.id,
+    childRows: tree?.childRows,
+    defaultBranches: 1,
     virtual: mode !== "paged",
     pageSize: 50,
     defaultGrouping: mode === "grouped" ? "service" : undefined,
@@ -73,7 +85,7 @@ function Measured({ rows, mode, onTable }: { rows: Request[]; mode: Mode; tick: 
   onTable(t);
   const { Table, Column } = t;
   return (
-    <Table maxHeight="340px" stickyHeader aria-label="Requests">
+    <Table maxHeight="340px" stickyHeader aria-label="Requests" grid={mode === "grid"} selectable={mode === "grouped"}>
       <Toolbar>
         <Search placeholder="Request or service" />
       </Toolbar>
@@ -102,7 +114,7 @@ interface Handle {
   toggleColumn: (column: string) => void;
 }
 
-const FIGURES = ["first-render", "scroll", "sort", "search", "page", "fold", "hide", "rerender"] as const;
+const FIGURES = ["first-render", "scroll", "sort", "search", "page", "fold", "hide", "rerender", "arrow", "group"] as const;
 type Figure = (typeof FIGURES)[number];
 type Status = "idle" | "running" | "done";
 
@@ -204,6 +216,19 @@ export default function Benchmark() {
       show("scroll", total / SCROLL_STEPS);
     });
 
+  /* An arrow key down and back up from the first cell of the second row. */
+  const measureArrow = () => {
+    const cell = host.current?.querySelector<HTMLElement>("tbody tr:nth-child(2) th, tbody tr:nth-child(2) td");
+    if (load.mode !== "grid" || !cell) return void run(() => show("arrow", null));
+    cell.focus();
+    void repeat("arrow", true, () => document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
+  };
+
+  const measureGroup = () => {
+    const box = () => host.current!.querySelector<HTMLInputElement>('tbody input[type="checkbox"]')!;
+    void repeat("group", load.mode === "grouped", () => box().click(), () => box().click());
+  };
+
   const t = () => table.current!;
   const mode = load.mode;
 
@@ -267,6 +292,8 @@ export default function Benchmark() {
           Hide column
         </Button>
         <Button size="sm" data-role="measure-rerender" onClick={() => void repeat("rerender", true, () => setTick((n) => n + 1))}>Re-render</Button>
+        <Button size="sm" data-role="measure-arrow" onClick={measureArrow}>Arrow key</Button>
+        <Button size="sm" data-role="measure-group" onClick={measureGroup}>Tick group</Button>
       </Stack>
       <dl style={{ display: "flex", flexWrap: "wrap", gap: "1.5rem", margin: 0 }}>
         <div>

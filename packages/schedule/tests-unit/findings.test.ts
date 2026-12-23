@@ -161,3 +161,10 @@ describe("inBlockedTime", () => {
     expect(findings(work, [], [leave]).inBlockedTime).toHaveLength(1);
   });
 });
+
+describe("what covers no time of another", () => {
+  it("offsets neither a subtask touching its neighbour nor one of no length", () => {
+    const depth = overlapDepth([subtask("a", "press", 0, 60), subtask("b", "press", 60, 90), subtask("c", "press", 30, 30)]);
+    expect([...depth.values()]).toEqual([0, 0, 0]);
+  });
+});

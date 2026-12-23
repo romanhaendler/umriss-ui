@@ -67,9 +67,25 @@ describe("fineTicks", () => {
     expect(ticks).toEqual([
       { wallClock: t("2026-03-17T06:00:00+01:00"), workingTime: 0 },
       { wallClock: t("2026-03-17T07:00:00+01:00"), workingTime: HOUR },
-      { wallClock: t("2026-03-17T08:00:00+01:00"), workingTime: 2 * HOUR },
+      // The seam: 08:00 and 10:00 are one place, and it says when work goes on.
+      { wallClock: t("2026-03-17T10:00:00+01:00"), workingTime: 2 * HOUR },
       { wallClock: t("2026-03-17T11:00:00+01:00"), workingTime: 3 * HOUR },
       { wallClock: t("2026-03-17T12:00:00+01:00"), workingTime: 4 * HOUR },
+    ]);
+  });
+
+  it("names the next opening at a seam, not the close before it", () => {
+    const calendar = [
+      { from: t("2026-03-17T06:00:00+01:00"), to: t("2026-03-17T18:00:00+01:00") },
+      { from: t("2026-03-18T06:00:00+01:00"), to: t("2026-03-18T18:00:00+01:00") },
+    ];
+    const ticks = fineTicks([0, 24 * HOUR], 6 * HOUR, calendar);
+    expect(ticks.map((k) => k.wallClock)).toEqual([
+      t("2026-03-17T06:00:00+01:00"),
+      t("2026-03-17T12:00:00+01:00"),
+      t("2026-03-18T06:00:00+01:00"),
+      t("2026-03-18T12:00:00+01:00"),
+      t("2026-03-18T18:00:00+01:00"),
     ]);
   });
 });

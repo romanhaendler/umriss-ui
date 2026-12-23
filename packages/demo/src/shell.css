@@ -458,7 +458,7 @@ body {
 /* ---------------- Narrow windows ---------------- */
 
 @media (max-width: 900px) {
-  /* Two lines: wordmark, search and theme on the first, the five packages on
+  /* Two lines: wordmark, search and theme on the first, the packages on
      the second, scrolling sideways inside themselves if they must - the page
      never does. The four links out move to the foot of the sidebar. */
   /* The header's height, which page.css keeps a jump's target clear of. */

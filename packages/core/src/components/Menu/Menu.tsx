@@ -9,6 +9,7 @@ import type {
   ReactNode,
   Ref,
 } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { elementRef } from "../../lib/elementRef";
 import { mergeRefs } from "../../lib/mergeRefs";
@@ -64,7 +65,7 @@ export function handleMenuKeyDown(
       close();
       break;
     default:
-      if (event.key.length === 1 && event.key !== " " && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (event.key.length === 1 && event.key !== " " && !chorded(event)) {
         event.preventDefault();
         typeahead(items, index, event.key);
       }

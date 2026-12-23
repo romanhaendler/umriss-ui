@@ -1,5 +1,5 @@
-/* What every build of the library shares - the three library builds, the three
-   demo builds and the unit tests alike, because the demos and the tests run the
+/* What every build of the library shares - the library builds, the demo
+   builds and the unit tests alike, because the demos and the tests run the
    sources and have to run what ships (ADR-0021):
 
    - `box-sizing` and squircle corners on the library's own elements, and only

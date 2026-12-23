@@ -164,3 +164,31 @@ describe("exportRows", () => {
     expect(lines(onExport.mock.calls[0]![0])).toEqual(["Due", new Date(2026, 2, 3).toISOString(), new Date(2026, 2, 4, 9, 5).toISOString()]);
   });
 });
+
+describe("copying rows selected on an earlier page of a server", () => {
+  it("keeps their time of day, though the page now held has only days", () => {
+    interface Due {
+      id: string;
+      due: Date;
+    }
+    let table: Table<Due> | null = null;
+    const keep = (t: Table<Due>) => {
+      table = t;
+    };
+    function Deadlines({ page }: { page: Due[] }) {
+      const t = useTable(page, { rowKey: (i) => i.id, server: true, rowCount: 2, onRequest: () => {} });
+      keep(t);
+      return (
+        <t.Table aria-label="Deadlines" selectable>
+          <t.Column value="due" label="Due" />
+        </t.Table>
+      );
+    }
+    const first: Due[] = [{ id: "a", due: new Date(2026, 2, 4, 9, 5) }];
+    const second: Due[] = [{ id: "b", due: new Date(2026, 2, 3) }];
+    const { rerender } = render(<Deadlines page={first} />);
+    act(() => table!.selection.toggle("a"));
+    rerender(<Deadlines page={second} />);
+    expect(table!.selectionAsText()).toBe(`Due\n${new Date(2026, 2, 4, 9, 5).toISOString()}`);
+  });
+});

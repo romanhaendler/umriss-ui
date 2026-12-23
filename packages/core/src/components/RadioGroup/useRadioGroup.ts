@@ -18,6 +18,7 @@ import { idPart } from "../../lib/idPart";
 import { useFormField } from "../FormField";
 import { useFieldValue } from "../../lib/useFieldValue";
 import type { FieldValueProps } from "../../lib/useFieldValue";
+import { chorded } from "../../lib/chorded";
 
 /** What the mechanics need of a possibility. */
 export interface RadioChoice<T extends string | number> {
@@ -89,7 +90,7 @@ export function useRadioGroup<T extends string | number>({
     // Composed with the caller's: `rest` would replace it.
     onKeyDown?.(event);
     // With Alt, Ctrl or Meta the arrow is the browser's: Alt+ArrowLeft goes back.
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || chorded(event)) return;
     const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
     const backward = event.key === "ArrowUp" || event.key === "ArrowLeft";
     if (!forward && !backward) return;

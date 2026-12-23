@@ -290,5 +290,6 @@ export function apiMd({ packageName, exports, entries }: ApiMdJob): string {
     out.push("## Types in full", "");
     for (const one of standing) full(one.name);
   }
-  return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
+  /* A `#/` address is one of the demo's router and leads nowhere from this file. */
+  return `${out.join("\n").replace(/\[([^\]]*)\]\(#\/[^)\s]*\)/g, "$1").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
 }

@@ -17,7 +17,7 @@
    source. So the code shown is the code that ran.
 
    Every example carries its own data in the file, so that the file copied
-   alone runs, and a check makes sure of it (`@umriss-ui/demo/checks/ownData`).
+   alone runs, and a check makes sure of it (`ownData.repo.test.ts`).
 
    A scenario is read the same way from `demo/scenarios/NN-<anchor>.tsx`: a
    composed screen with its job as `title`, who uses it as `lead`, the

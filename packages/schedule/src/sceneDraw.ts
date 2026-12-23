@@ -76,14 +76,27 @@ export const canvasTokens = (forced: boolean): Readonly<Record<keyof typeof TOKE
 const forcedColours = () =>
   typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(forced-colors: active)").matches;
 
-/** The tokens and the task colours, resolved to values a canvas can draw. */
-export function resolveSceneColours(root: Element, data: SceneData): Colours {
+/** A colour whose value can change with no change of its text or of the theme. */
+const FOLLOWS_THE_PAGE = /var\(|currentcolor/i;
+
+/** The tokens and the task colours, resolved to values a canvas can draw.
+    `painted` holds the literal colours already asked, which are not asked again. */
+export function resolveSceneColours(root: Element, data: SceneData, painted: Map<string, string>): Colours {
   const forced = forcedColours();
+  const paintOf = (task: { color: string }) => (forced ? FORCED.text : task.color);
   const taskColours: Record<string, string> = {};
-  for (const task of data.tasks.values()) taskColours[`task:${task.id}`] = forced ? FORCED.text : task.color;
+  for (const task of data.tasks.values()) {
+    const text = paintOf(task);
+    /* Keyed apart from the tokens' names. */
+    if (!painted.has(text)) taskColours[`task:${text}`] = text;
+  }
   const resolved: Record<string, string> = resolveColours<string>(root, { ...canvasTokens(forced), ...taskColours });
+  for (const [key, text] of Object.entries(taskColours)) if (!FOLLOWS_THE_PAGE.test(text)) painted.set(text, resolved[key]!);
   const tasks = new Map<string, string>();
-  for (const task of data.tasks.values()) tasks.set(task.id, resolved[`task:${task.id}`] ?? task.color);
+  for (const task of data.tasks.values()) {
+    const text = paintOf(task);
+    tasks.set(task.id, painted.get(text) ?? resolved[`task:${text}`] ?? task.color);
+  }
   return {
     line: resolved.line!,
     lineStrong: resolved.lineStrong!,
@@ -97,6 +110,13 @@ export function resolveSceneColours(root: Element, data: SceneData): Colours {
     tasks,
     forced,
   };
+}
+
+/** Whether two resolutions paint the same. */
+export function sameColours(a: Colours, b: Colours): boolean {
+  if (a.forced !== b.forced || a.tasks.size !== b.tasks.size) return false;
+  for (const [task, colour] of b.tasks) if (a.tasks.get(task) !== colour) return false;
+  return (Object.keys(TOKENS) as (keyof typeof TOKENS)[]).every((name) => a[name] === b[name]);
 }
 
 /** The three channels of a resolved colour, or null where it is not one the
@@ -374,6 +394,12 @@ function drawStrip(ctx: CanvasRenderingContext2D, input: DrawInput, box: Subtask
   ctx.globalAlpha = 1;
 }
 
+type Face = { readonly fill: string | null; readonly onDark: boolean };
+const HOLLOW: Face = { fill: null, onDark: false };
+/* A plan has a handful of fills and asks for every bar in view, twice a frame;
+   the answers go with the resolved colours they follow from. */
+const faces = new WeakMap<object, Map<string, Face>>();
+
 /** What a bar's face actually is, once its appearance has had its say - and
     what colour text and marks lying ON it have to take.
 
@@ -390,17 +416,24 @@ export function barFace(
   look: ResolvedAppearance,
   colour: string,
   colours: Pick<Colours, "surface" | "text" | "onAccent">,
-): { fill: string | null; onDark: boolean } {
+): Face {
   /* A hollow bar IS the surface, so what lies on it takes the page's own text
      colour - which is what `onDark: false` asks the label's CSS for. */
-  if (look.provisional) return { fill: null, onDark: false };
+  if (look.provisional) return HOLLOW;
+  let known = faces.get(colours);
+  if (known === undefined) faces.set(colours, (known = new Map()));
+  const key = look.muted ? `muted ${colour}` : colour;
+  let face = known.get(key);
+  if (face !== undefined) return face;
   const fill = look.muted ? mix(colour, colours.surface, 0.5) : colour;
   /* Which of the two colours a label may take reads better on this fill -
      measured, not decided by a threshold: a muted bar is the task colour mixed
      half into the surface and lands in the middle, where one theme wants the
      light answer and the other the dark one. Asking which of the two actually
      contrasts is right in both, and needs no tuning. */
-  return { fill, onDark: contrast(fill, colours.onAccent) > contrast(fill, colours.text) };
+  face = { fill, onDark: contrast(fill, colours.onAccent) > contrast(fill, colours.text) };
+  known.set(key, face);
+  return face;
 }
 
 /** Two resolved colours mixed, opaquely - not an alpha over the surface, which

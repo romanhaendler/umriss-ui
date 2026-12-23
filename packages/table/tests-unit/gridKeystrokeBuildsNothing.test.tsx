@@ -39,3 +39,26 @@ describe("A keystroke in an open cell editor of a grid in a virtual window", () 
     expect(rowKey.mock.calls.length).toBeLessThan(200);
   });
 });
+
+describe("A scroll step of a grid in a virtual window", () => {
+  it("reads the key of no more rows than the window renders", () => {
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(100);
+    const rowKey = vi.fn((p: Pump) => p.id);
+    function Grid() {
+      const { Table, Column } = useTable(PUMPS, { rowKey, virtual: true });
+      return (
+        <Table grid aria-label="Pumps" maxHeight="100px">
+          <Column value="name" label="Pump" rowHeader />
+          <Column value="flow" label="Flow" />
+        </Table>
+      );
+    }
+    const { container } = render(<Grid />);
+    const area = container.querySelector("table")!.parentElement!;
+    rowKey.mockClear();
+    area.scrollTop = 3600;
+    act(() => void fireEvent.scroll(area));
+    expect(screen.getByText("Pump 100")).toBeTruthy();
+    expect(rowKey.mock.calls.length).toBeLessThan(200);
+  });
+});

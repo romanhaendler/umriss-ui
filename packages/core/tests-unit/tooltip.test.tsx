@@ -68,6 +68,26 @@ describe("Tooltip", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
+  it("keeps every press on it from what surrounds the trigger", () => {
+    const heard = vi.fn();
+    render(
+      <div onPointerDown={heard} onMouseDown={heard} onClick={heard} onDoubleClick={heard} onContextMenu={heard}>
+        <Tooltip content="Hint">
+          <button>Target</button>
+        </Tooltip>
+      </div>,
+    );
+    fireEvent.pointerEnter(screen.getByText("Target"));
+    show();
+    const tip = screen.getByRole("tooltip");
+    fireEvent.pointerDown(tip);
+    fireEvent.mouseDown(tip);
+    fireEvent.click(tip);
+    fireEvent.doubleClick(tip);
+    fireEvent.contextMenu(tip);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
   it("appears on keyboard focus too and links itself with the target", () => {
     render(
       <Tooltip content="Hint">

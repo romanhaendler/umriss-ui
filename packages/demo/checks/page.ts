@@ -11,7 +11,7 @@
    WHAT stands there lands in the clipboard.
 
    Like the shell's suite it stands once and runs against every demo: their
-   `funktionen-pageId.spec.ts` calls `checkPage` with a page that has three
+   `features-page.spec.ts` calls `checkPage` with a page that has three
    examples, and with a second one. */
 
 import { test, expect } from "@playwright/test";
@@ -325,7 +325,7 @@ export interface InstallProbes {
 }
 
 /** The page that installs and the landing: the command stands on both and
-    copies itself, exactly. It runs against all five demos - those without `checkPage` call
+    copies itself, exactly. It runs against every demo - those without `checkPage` call
     it alone. */
 export function checkInstall({ open, pages, command }: InstallProbes): void {
   test("the install command stands on the page that installs and copies itself", async ({ page, context }) => {
@@ -387,7 +387,7 @@ export interface FirstExampleProbes {
 }
 
 /** A page's first example starts with the component: no head row, its code
-    toggle under the stage. It runs against all five demos - the card is the
+    toggle under the stage. It runs against every demo - the card is the
     shell's, so one page each stands for every page. */
 export function checkFirstExample({ open, pageId, title }: FirstExampleProbes): void {
   test("the first example starts with its stage, and its code toggle follows it", async ({ page }) => {

@@ -176,3 +176,16 @@ describe("alarmModel - hidden, never absent", () => {
     expect(projection.hiddenAlarms).toBe(2);
   });
 });
+
+describe("hidden alarms and the figures that call somebody", () => {
+  const types: AlarmType[] = [{ id: "temp", label: "Temperature", priority: "high" }];
+
+  it("counts no hidden alarm among the unacknowledged of a priority", () => {
+    const model = alarmModel({ alarms: [base, { ...disabledOne, id: "a2" }], types, asOf: T0 });
+    expect(model.unacknowledgedByPriority.high).toBe(1);
+  });
+
+  it("leaves a suppressed alarm suppressed when somebody snoozes it", () => {
+    expect(snooze(suppressed, T0 + MIN, "J. Weber")).toBe(suppressed);
+  });
+});

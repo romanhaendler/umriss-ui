@@ -3,7 +3,7 @@
    numbers with the provider's formats.
 
    The counterparts of the tests that ran in @umriss-ui/core against
-   `TableFilterStrip` and `TableFilter` (`sprache.test.tsx`), which the table now
+   `TableFilterStrip` and `TableFilter` (`language.test.tsx`), which the table now
    holds in its own toolbar.
 
    The ratio shows both registers at once: the words come from the wording,

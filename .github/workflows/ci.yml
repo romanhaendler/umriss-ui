@@ -119,8 +119,10 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The demos' smoke tests and the shell's read the generated files.
-      - run: pnpm -r --if-present run props
+      # A demo's smoke test reads its own package's generated files.
+      - env:
+          PKG: ${{ matrix.package }}
+        run: pnpm --filter "@umriss-ui/$PKG" --if-present run props
       - env:
           PKG: ${{ matrix.package }}
           TESTS: ${{ matrix.tests }}

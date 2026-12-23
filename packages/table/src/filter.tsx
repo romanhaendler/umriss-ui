@@ -13,7 +13,7 @@ import { cx } from "./cx";
 import { warnOnce } from "./dev";
 import type { HookSnapshot, Registry, ColumnEntry } from "./registry";
 import type { RowFilter } from "./rowFilter";
-import { description, filterOf, isBuiltIn, occurringValues } from "./columnFilter";
+import { description, filterOf, isBuiltIn, occurringValues, readsNoValues } from "./columnFilter";
 import styles from "./Table.module.css";
 
 /** The panel of a column's filter, at an anchor - the funnel in the header or
@@ -55,9 +55,10 @@ export function FilterPanel({
      keeps its list, so that a closing popover does not flash empty. */
   const [wasOpen, setWasOpen] = useState(open);
   const [closedWith, setClosedWith] = useState<ReturnType<typeof occurringValues>>({ values: [], absent: false });
+  const skip = readsNoValues(filterOf(entry.spec.filter));
   const computed = useMemo(
-    () => (!open && !wasOpen ? null : offered ? occurringValues(offered, (value) => value, formats) : occurringValues(hook.admitted, entry.read, formats)),
-    [open, wasOpen, offered, hook.admitted, entry, formats],
+    () => (skip || (!open && !wasOpen) ? null : offered ? occurringValues(offered, (value) => value, formats) : occurringValues(hook.admitted, entry.read, formats)),
+    [skip, open, wasOpen, offered, hook.admitted, entry, formats],
   );
   if (open !== wasOpen) {
     setWasOpen(open);

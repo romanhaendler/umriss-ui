@@ -1,5 +1,6 @@
 import { Children, Fragment, isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, SelectHTMLAttributes } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { typeaheadIndex } from "../../lib/typeahead";
 import { isControlled, useFormReset } from "../../lib/useFieldValue";
@@ -210,7 +211,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     } else if (key === "Enter" || (key === " " && event.timeStamp - typed.current.at >= 500)) {
       event.preventDefault();
       choose(activeIndex);
-    } else if (key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    } else if (key.length === 1 && !chorded(event)) {
       event.preventDefault();
       typeTo(key, event.timeStamp);
     }

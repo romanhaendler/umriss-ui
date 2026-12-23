@@ -4,34 +4,34 @@
    the ends. */
 
 import { describe, expect, it } from "vitest";
-import { rangeFromDays, order, orderByDay, startOfDay, endOfDay } from "../src/components/DatePicker/contract";
+import { rangeFromDays, order, orderByDay } from "../src/components/DatePicker/contract";
+import { dayEnd, dayStart } from "../src/components/DatePicker/zoned";
 
 const stamp = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ` +
   `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}:${String(d.getSeconds()).padStart(2, "0")}`;
 
-describe("startOfDay and endOfDay", () => {
+describe("dayStart and dayEnd", () => {
   it("sets the start to local midnight", () => {
-    expect(stamp(startOfDay(new Date(2026, 5, 15, 14, 30, 45)))).toBe("2026-06-15 00:00:00");
+    expect(stamp(dayStart(new Date(2026, 5, 15, 14, 30, 45), undefined))).toBe("2026-06-15 00:00:00");
   });
 
   it("sets the end to the last representable moment of the day", () => {
-    expect(stamp(endOfDay(new Date(2026, 5, 15, 8, 0, 0), false))).toBe("2026-06-15 23:59:00");
-    expect(stamp(endOfDay(new Date(2026, 5, 15, 8, 0, 0), true))).toBe("2026-06-15 23:59:59");
+    expect(stamp(dayEnd(new Date(2026, 5, 15, 8, 0, 0), false, undefined))).toBe("2026-06-15 23:59:00");
+    expect(stamp(dayEnd(new Date(2026, 5, 15, 8, 0, 0), true, undefined))).toBe("2026-06-15 23:59:59");
   });
 
   it("is applicable more than once without shifting the value", () => {
-    const once = startOfDay(new Date(2026, 5, 15, 14, 30));
-    expect(stamp(startOfDay(once))).toBe(stamp(once));
-    const end = endOfDay(new Date(2026, 5, 15), true);
-    expect(stamp(endOfDay(end, true))).toBe(stamp(end));
+    const once = dayStart(new Date(2026, 5, 15, 14, 30), undefined);
+    expect(stamp(dayStart(once, undefined))).toBe(stamp(once));
+    const end = dayEnd(new Date(2026, 5, 15), true, undefined);
+    expect(stamp(dayEnd(end, true, undefined))).toBe(stamp(end));
   });
 
   /* On 29.03.2026 the hour from 02:00 to 03:00 is dropped. Midnight exists
      nonetheless. */
   it("hits midnight on the day of the change as well", () => {
-    expect(stamp(startOfDay(new Date(2026, 2, 29, 14, 0)))).toBe("2026-03-29 00:00:00");
-    expect(startOfDay(new Date(2026, 2, 29, 14, 0)).getHours()).toBe(0);
+    expect(stamp(dayStart(new Date(2026, 2, 29, 14, 0), undefined))).toBe("2026-03-29 00:00:00");
   });
 });
 

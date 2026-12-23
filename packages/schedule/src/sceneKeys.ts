@@ -264,8 +264,10 @@ export class SceneKeys {
       refused = from !== s.from && entersBlockedTime(moved(from), s, blocked);
       if (from !== s.from && !refused) intent = { kind: "move", subtask: s.id, from, to: moved(from).to };
     } else if (event.shiftKey && intents.includes("stretch")) {
-      /* The drag's floor: a main time never shorter than a step or a minute. */
-      const to = Math.max(gestures.stepped(s.to, direction * step.step, step, "end"), s.from + Math.max(step.step, MINUTE));
+      /* The drag's floor: a main time never shorter than a step or a minute,
+         and a bar already shorter is not lengthened by the key that shortens. */
+      const floor = s.from + Math.max(step.step, MINUTE);
+      const to = Math.max(gestures.stepped(s.to, direction * step.step, step, "end"), direction < 0 ? Math.min(s.to, floor) : floor);
       refused = to !== s.to && entersBlockedTime({ ...s, to }, s, blocked);
       if (to !== s.to && !refused) intent = { kind: "stretch", subtask: s.id, from: s.from, to };
     }

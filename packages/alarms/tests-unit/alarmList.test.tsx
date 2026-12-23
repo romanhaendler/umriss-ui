@@ -329,7 +329,7 @@ describe("Column names from the wording", () => {
   });
 });
 
-/* The density, pulled here from `anbieter.test.tsx` in
+/* The density, pulled here from `provider.test.tsx` in
    @umriss-ui/core when the alarm list left there. It is the
    case where it gets delicate: compact of its own accord – a provider that says
    nothing about the density must not pull it to "regular". */
@@ -567,5 +567,29 @@ describe("The grid's name", () => {
   it("is the caller's aria-labelledby when given", () => {
     const { getByRole } = render(<><h2 id="h">Line 2</h2><AlarmList view={projectionOf()} aria-labelledby="h" /></>);
     expect(getByRole("grid", { name: "Line 2" })).toBeTruthy();
+  });
+});
+
+describe("the heading", () => {
+  it("can be left out, and the grid keeps its name", () => {
+    const view = alarmModel({ alarms: [], types: [], asOf: 0 });
+    render(<AlarmList view={view} hideHeading />);
+    expect(screen.queryByText(DEFAULT_WORDING.alarmList)).toBeNull();
+    expect(screen.getByRole("grid", { name: DEFAULT_WORDING.alarmList })).toBeTruthy();
+  });
+});
+
+describe("a flood with nothing in the last ten minutes", () => {
+  it("names the flood's own count over the rule's window", () => {
+    const now = Date.UTC(2026, 2, 17, 10, 30);
+    const alarms = Array.from({ length: 3 }, (_, i) => ({
+      id: `f${i}`,
+      type: "t",
+      lifecycle: "active-unacknowledged" as const,
+      raised: now - (20 + i) * 60_000,
+    }));
+    render(<AlarmList view={alarmModel({ alarms, types: [{ id: "t", label: "Trip", priority: "high" }], asOf: now, flood: { windowMs: 30 * 60_000, atLeast: 3 } })} />);
+    expect(screen.getByText(DEFAULT_WORDING.alarmFloodHint(3, 30))).toBeTruthy();
+    expect(screen.queryByText(DEFAULT_WORDING.alarmFloodHint(0, 10))).toBeNull();
   });
 });

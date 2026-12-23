@@ -289,6 +289,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   }, [now]);
   const nowAt = now === true ? clock : typeof now === "number" ? now : null;
 
+  /* A layout effect: the parts register in effects, which all run after it. */
+  useLayoutEffect(() => {
+    scene.attach();
+  }, [scene]);
+
   useLayoutEffect(() => {
     const raster = snapKind ?? { step: snapStep ?? 0, offset: snapOffset ?? 0 };
     scene.setOptions({ laneHeight, calendar, zoomLimits: { min: limitMin, max: limitMax }, snap: raster, intents, now: nowAt, timeZone, weekStart: formats.weekStart, route, attach, ends });
@@ -303,6 +308,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   /* No dependency list: after every commit, behind the effects of the parts
      that registered in it. */
   useEffect(() => {
+    scene.settle();
     scene.data.warnOfMalformedData();
   });
 

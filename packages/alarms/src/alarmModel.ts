@@ -365,6 +365,9 @@ export interface Flood {
   from: number;
   to: number;
   count: number;
+  /** The window of the rule that found it, in milliseconds; `detectFlood`
+      always sets it. */
+  windowMs?: number;
   /** Ids of the alarms involved. */
   alarms: readonly string[];
   /** Id of the flood's earliest alarm, by the same rule as first-out. The list
@@ -419,9 +422,18 @@ export function detectFlood(
     from: smallest(times),
     to: largest(times),
     count: involved.length,
+    windowMs: rule.windowMs,
     alarms: involved.map((m) => m.id),
     first: earliest(involved).id,
   };
+}
+
+/** The flood mark's words: the rate of the last ten minutes, and, where a
+    longer rule still holds a flood with nothing that new, its own count over
+    its own window. */
+export function floodText(flood: Flood, rate: number, wording: Wording): string {
+  const own = rate === 0 && flood.windowMs !== undefined;
+  return wording.alarmFloodHint(own ? flood.count : rate, (own ? flood.windowMs! : RATE_WINDOW_MS) / 60_000);
 }
 
 /* --- Acknowledging ------------------------------------------------------ */

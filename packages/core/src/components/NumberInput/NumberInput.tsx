@@ -1,6 +1,7 @@
 import { useShapeWarning } from "../../lib/useShapeWarning";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { InputHTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { useHold } from "../../lib/useHold";
 import { cx } from "../../lib/cx";
 import { useFormField } from "../FormField";
 import { mergeRefs } from "../../lib/mergeRefs";
@@ -196,11 +197,6 @@ export function NumberInput(props: NumberInputProps) {
     commit(next);
     return true;
   };
-  // The repetition reads this render's bounds, state and callbacks, not those of the press.
-  const stepRef = useRef(stepBy);
-  // eslint-disable-next-line react-hooks/refs
-  stepRef.current = stepBy;
-
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
@@ -209,27 +205,7 @@ export function NumberInput(props: NumberInputProps) {
     stepBy(event.key === "ArrowUp" ? 1 : -1, event.shiftKey ? 10 : 1);
   };
 
-  // Holding down: repeat briskly after a short run-up.
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const stopHold = () => {
-    if (holdTimer.current !== null) {
-      clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-  };
-  useEffect(() => stopHold, []);
-
-  const startHold = (direction: 1 | -1, shift: boolean) => {
-    // A second press replaces the first one's repetition.
-    stopHold();
-    stepBy(direction, shift ? 10 : 1);
-    const repeat = (delay: number) => {
-      holdTimer.current = setTimeout(() => {
-        if (stepRef.current(direction, shift ? 10 : 1, true)) repeat(Math.max(40, delay * 0.9));
-      }, delay);
-    };
-    repeat(400);
-  };
+  const hold = useHold(stepBy, 40);
 
   // A unit given as text is read with the field, as its description.
   const describedBy =
@@ -251,15 +227,15 @@ export function NumberInput(props: NumberInputProps) {
         // Focus stays in the input field, no text selection while holding.
         event.preventDefault();
         if (event.button !== 0) return;
-        startHold(direction, event.shiftKey);
+        hold.start(direction, event.shiftKey ? 10 : 1);
       }}
       // A click without a pointer press: a screen reader's or a switch's activation.
       onClick={(event) => {
         if (event.detail === 0) stepBy(direction, event.shiftKey ? 10 : 1);
       }}
-      onPointerUp={stopHold}
-      onPointerLeave={stopHold}
-      onPointerCancel={stopHold}
+      onPointerUp={hold.stop}
+      onPointerLeave={hold.stop}
+      onPointerCancel={hold.stop}
       onContextMenu={(event) => event.preventDefault()}
     >
       {glyph}

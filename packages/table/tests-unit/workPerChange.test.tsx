@@ -67,3 +67,31 @@ describe("work per change", () => {
     expect(flexCalls()).toBe(first);
   });
 });
+
+describe("a render of the caller with many rows selected", () => {
+  it("does not walk the selection again", () => {
+    let walks = 0;
+    class Counted extends Set<string> {
+      override [Symbol.iterator]() {
+        walks++;
+        return super[Symbol.iterator]();
+      }
+    }
+    const selected = new Counted(KEYS.slice(0, 10_000));
+    const few = ROWS.slice(0, 20);
+    const set = () => {};
+    function Held({ tick }: { tick: number }) {
+      const own = useTableSelection(KEYS);
+      const { Table, Column } = useTable(few, { rowKey: (r) => r.id, selection: { ...own, selected, set } });
+      return (
+        <Table selectable aria-label={`Rows ${tick}`}>
+          <Column value="id" label="Id" />
+        </Table>
+      );
+    }
+    const { rerender } = render(<Held tick={0} />);
+    walks = 0;
+    rerender(<Held tick={1} />);
+    expect(walks).toBe(0);
+  });
+});

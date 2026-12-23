@@ -991,3 +991,15 @@ describe("setAnchor", () => {
     expect([...s.checked]).toEqual([]);
   });
 });
+
+describe("what stays of a tree", () => {
+  it("keeps a branch whose children are not loaded through a search: it may hold a match", () => {
+    const f = treeModel([{ id: "u", name: "Unread", unloaded: true }], EDGE_READER, edgeSnapshot({ search: "zzz" }));
+    expect(ids(f)).toEqual(["u"]);
+  });
+
+  it("opens the way to a node and not the node itself", () => {
+    const { snapshot: next } = revealPath(TREE, READER, snapshot(), ["a", "a2"]);
+    expect([...next.expanded]).toEqual(["a"]);
+  });
+});

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { idPart } from "../../lib/idPart";
 import { mergeRefs } from "../../lib/mergeRefs";
@@ -131,7 +132,7 @@ export function TabList({
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (chorded(event)) return;
     const enabledTabs = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'),
     );

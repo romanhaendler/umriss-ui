@@ -317,3 +317,17 @@ describe("toWorkingTimeClamped", () => {
     expect(toWorkingTimeClamped(Number.NaN, shifts)).toBeNaN();
   });
 });
+
+describe("edges of a calendar", () => {
+  it("keeps the longer interval where a shorter one lies inside it", () => {
+    expect(workingCalendar([{ from: 0, to: 10 }, { from: 2, to: 5 }]).total).toBe(10);
+  });
+
+  it("gives a time that is no time no place, not the end of the axis", () => {
+    expect(toWorkingTimeClamped(Number.NaN, [{ from: 0, to: 10 }])).toBeNaN();
+  });
+
+  it("counts a break on either edge of the extent", () => {
+    expect(breaks(shifts, 8 * HOUR, 8 * HOUR)).toEqual([8 * HOUR]);
+  });
+});

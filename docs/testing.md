@@ -107,8 +107,8 @@ The logic that can be checked without a DOM lies deliberately outside the React
 bodies. Placement follows ownership: with the module it belongs to, and in
 `src/lib/` only once two or more need it.
 
-The time zone is pinned to `Europe/Berlin` in `packages/core/vitest.config.ts`,
-`packages/table/vitest.config.ts` and `packages/schedule/vitest.config.ts`: the clock-change tests check concrete
+The time zone is pinned to `Europe/Berlin` in the `vitest.config.ts` of every
+library package: the clock-change tests check concrete
 transitions (29.03.2026 forward, 25.10.2026 back).
 
 ## Conventions
@@ -148,7 +148,7 @@ transitions (29.03.2026 forward, 25.10.2026 back).
   package's `tests-visual/pages.ts`).
 * **A demo resolves the neighbouring package's stylesheet from source, and that
   is the one path exception.** `@umriss-ui/core/styles.css` exists only after a
-  build, so the demos of `@umriss-ui/table` and `@umriss-ui/charts` alias it to a
+  build, so every demo but core's aliases it to a
   short `demo/ui-styles.css` that imports the tokens out of
   `packages/core/src/styles/`. The lint forbids exactly this route for `.ts` and
   `.tsx` and cannot see it in CSS; the reason stands in both files and in the
@@ -246,7 +246,7 @@ re-sorts them should expect baselines to wander.
 ## Three ways to run the visual suite
 
 * **Quick:** `pnpm test:visual:quick <package>` (`core`, `charts`, `table`,
-  `schedule`, `calculation`, `dashboard`) builds only that demo and runs the light project's
+  `schedule`, `calculation`, `dashboard`, `alarms`) builds only that demo and runs the light project's
   tests tagged `{ tag: "@quick" }`: the page-head and scenario screenshots, the
   phone and narrow-width layout checks, and the shell's sideways-scroll checks.
   A test that should belong takes the tag in its `test(...)` or `describe(...)`

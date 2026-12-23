@@ -5,7 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { expect, it } from "vitest";
 
-it("loads in Node without a bundler, the five in their fixed order", () => {
+it("loads in Node without a bundler, the packages in their fixed order", () => {
   /* A file URL, not a path: Node's import() reads `C:\...` as a URL scheme. */
   const file = new URL("../src/packages.ts", import.meta.url).href;
   const ids = execFileSync(

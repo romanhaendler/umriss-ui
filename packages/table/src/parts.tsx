@@ -1,6 +1,6 @@
 /* The parts the hook hands out: Table, Column, RowDetail, RowActions, Action, GroupKey.
    They come into being ONCE per hook call and keep their identity - a new
-   identity per render would remount every column (Ticket 02). The state of the
+   identity per render would remount every column. The state of the
    table they read from the registry, which the hook writes on every pass.
 
    The table renders its rows itself. Because everything that makes up a column

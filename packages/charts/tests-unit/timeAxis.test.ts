@@ -202,6 +202,12 @@ describe("computeLayout - a time axis", () => {
     expect(x.ticks).toEqual([]);
   });
 
+  it("labels readings a few seconds apart with their seconds", () => {
+    const x = xOf({ time: true, extent: [at(3, 16, 7), at(3, 16, 7) + 20_000], tickCount: 4 });
+    expect(x.domain).toEqual([at(3, 16, 7), at(3, 16, 7) + 20_000]);
+    expect(x.ticks.map((t) => t.label)).toEqual(["16 Mar 07:00:00", "07:00:05", "07:00:10", "07:00:15", "07:00:20"]);
+  });
+
   it("labels a calendar axis the same way, dd.MM. is gone", () => {
     const calendar = [
       { from: at(3, 16, 6), to: at(3, 16, 22) },
@@ -241,5 +247,22 @@ describe("A lone instant and a doubled hour", () => {
       expect(hi).toBeGreaterThanOrEqual(to);
       expect(hi - lo).toBeLessThan(to - from + 15 * 60_000);
     }
+  });
+});
+
+describe("the edges of the time axis", () => {
+  it("takes the step that yields exactly the asked count", () => {
+    expect(timeStepFor(10 * MINUTE, 10)).toMatchObject({ unit: "minute", n: 1 });
+  });
+
+  it("widens to the half hours of a zone 5:45 off UTC", () => {
+    const step = { unit: "minute" as const, n: 30, ms: 30 * MINUTE };
+    const t = Date.UTC(2026, 2, 17, 6, 20);
+    // 12:05 in Kathmandu: the half hours around it are 12:00 and 12:30.
+    expect(timeDomain(t, t, step, "Asia/Kathmandu")).toEqual([Date.UTC(2026, 2, 17, 6, 15), Date.UTC(2026, 2, 17, 6, 45)]);
+  });
+
+  it("writes the year into an instant that asks for it", () => {
+    expect(timeText(at(3, 17, 15, 23), false, "en-GB", undefined, true)).toBe("17 Mar 2026 15:23");
   });
 });

@@ -26,7 +26,7 @@
 
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { TOLERATED, STANDARDS, OPEN, findings } from "@umriss-ui/demo/checks/accessibility";
+import { STANDARDS, findings } from "@umriss-ui/demo/checks/accessibility";
 import { CONFIGURATOR_PAGES, PAGES } from "./pages";
 import { allWithCode, open } from "./navigation";
 import { failToSave } from "./insideAModal";
@@ -100,22 +100,4 @@ test("a toast inside a modal is accessible", async ({ page }, testInfo) => {
   const result = await new AxeBuilder({ page }).include("dialog[open]").withTags(STANDARDS).analyze();
 
   expect(findings(result), `toast in a modal (${testInfo.project.name})`).toEqual([]);
-});
-
-test("every tolerated colour carries a written reason", () => {
-  /* The rule as a test: never across the board. An entry without a
-     reason is a switching-off that disguises itself as a decision. */
-  for (const entry of TOLERATED) {
-    expect(entry.reason.length, `${entry.foreground} on ${entry.background}`).toBeGreaterThan(40);
-    expect(entry.upTo).toBeGreaterThan(0);
-  }
-  /* And the list stays short. If it grows, that is a signal and not a side
-     matter. */
-  expect(TOLERATED.length).toBeLessThanOrEqual(6);
-});
-
-test("the open findings point at a follow-up", () => {
-  for (const entry of OPEN) {
-    expect(entry.reason).toContain(".scratch/");
-  }
 });

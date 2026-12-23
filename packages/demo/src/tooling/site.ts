@@ -286,7 +286,7 @@ export function whatsNewFaults(html: string, home: string, files: ReadonlyMap<st
     all of it on its first opening (about a fifth of it over the wire). */
 export const SEARCH_BUDGET = 500_000;
 
-/** The site's search index, `search.json` at its root: the five packages'
+/** The site's search index, `search.json` at its root: every package's
     fragments (`demo/.generated/search.json`, as text) in one list. */
 export function siteSearch(fragments: readonly string[]): string {
   return JSON.stringify(fragments.flatMap((fragment) => JSON.parse(fragment) as unknown[]));

@@ -1,6 +1,6 @@
 /* The shell of a demo: header bar, sidebar, scenarios page, jump palette.
 
-   It is the same one for all six demos (ADR-0020); what makes a demo a particular one arrives as `demo`.
+   It is the same one for every demo (ADR-0020); what makes a demo a particular one arrives as `demo`.
 
    Why no tabs. The pages of a demo fit into no tab bar, and tabs assert ONE
    level while two exist here: rubric and page. What component libraries
@@ -59,7 +59,7 @@ import { LanguageSwitch, ShownGerman, useLanguage, type German } from "./Languag
 import { EDIT_LINK, editHref } from "./tooling/edit";
 
 /* The most finds the palette draws: a single letter finds a few thousand
-   across five packages, and drawing them all made every keystroke wait. The
+   across the packages, and drawing them all made every keystroke wait. The
    best fifty and a line saying how many more - typing on narrows them. */
 const MAX_FINDS = 50;
 
@@ -206,7 +206,7 @@ export function Shell({ demo, sentence, german }: ShellProps) {
           Skip to content
         </a>
         {/* One bar for every page of every demo: the way to the front page, to
-            the four other packages and out of the site. The wordmark and the
+            the other packages and out of the site. The wordmark and the
             other packages leave this demo, so they are plain links and a full
             load; the current package's link is a link into this demo, which the
             click handler above moves without one. */}

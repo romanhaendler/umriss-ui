@@ -65,7 +65,7 @@ verbatim under the line `Data from the <world> world, written out here so the
 example runs on its own.` The values, seeds and generators are the world's, so
 nothing rendered changed. `packages/demo/src/worlds` stays the source those
 copies are taken from, and what the world tests read; an example imports only
-its package and npm (`checks/ownData`), and the code view has no tabs any more.
+its package and npm (`ownData.repo.test.ts`), and the code view has no tabs any more.
 The plant check finds the plant world by that line instead of by the import.
 
 `packages/demo/src/worlds` and the plant-words check were removed later; the examples keep the data they carry.

@@ -6,7 +6,7 @@
    not checked are class names, effects and the rank formula - that stands in
    search.test.ts, and there purely without a DOM.
 
-   The models are baumBedienung.test.tsx (the keyboard) and popover.test.tsx
+   The models are treeInteraction.test.tsx (the keyboard) and popover.test.tsx
    (dismissing, focus). */
 
 import { describe, expect, it, vi } from "vitest";

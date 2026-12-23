@@ -115,6 +115,18 @@ describe("what was picked is described and said", () => {
     expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
   });
 
+  it("says nothing about a value that follows a panel closed without a pick", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<DatePicker value={null} />);
+    const trigger = document.querySelector("button[aria-haspopup]")!;
+    fireEvent.click(trigger);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    rerender(<DatePicker value={new Date(2026, 5, 10)} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
+  });
+
   it("says a range", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 5, 1));

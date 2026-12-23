@@ -107,12 +107,17 @@ Not tried, because the figures leave nothing to win: memoised rows and cells (a
 re-render costs 1 to 3 ms at 200,000 rows with some thirty rows drawn, and a
 scroll step replaces nearly every row, so a held row would be drawn anyway); a
 row's position in its group and a group checkbox's state without a scan of the
-group (a grouped scroll step is 2.7 ms at 200,000 rows); the per-render maps of
-tree rows and of the grid, built once per projection (they are built from the
-rows drawn, not from all of them); the frame's layout effects reading boxes only
+group (a grouped scroll step is 2.7 ms at 200,000 rows); the frame's layout effects reading boxes only
 when rows can have moved (the 60 ms of a scroll run that a profile shows is the
 browser laying out the new rows, paid by whichever read comes first, and a scroll
 step does move rows).
+
+The maps of tree rows and the lines of the grid cover every row, not the ones
+drawn: they are built once per projection and kept while a window moves, an
+arrow key walks or an editor is typed in. An arrow key in a grid without a
+window re-renders every row (some 60 ms at 500 rows of seven columns, of which
+the pass that places the tab stop is 4 ms): `virtual` or pages are the answer,
+not memoised rows.
 
 ## Where the figures stand
 

@@ -8,6 +8,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ColumnMenu, Pagination, csv, useTable } from "../src";
 import type { Table, TableView } from "../src";
+import { buildTree } from "../src/tree";
 
 interface Unit {
   id: string;
@@ -310,5 +311,26 @@ describe("tree rows - grid mode", () => {
     expect(document.activeElement).toBe(fold);
     fireEvent.keyDown(fold, { key: "ArrowRight" });
     expect(current?.branches).toEqual(["v"]);
+  });
+});
+
+describe("the lookups of a tree", () => {
+  it("are made once per flattening, not on every render", () => {
+    let reads = 0;
+    const entries = ["a", "b"].map((key, level) => ({
+      get key() {
+        reads++;
+        return key;
+      },
+      level,
+    })) as unknown as Parameters<typeof buildTree>[0];
+    const hook = { rowKey: (row: { id: string }) => row.id } as unknown as Parameters<typeof buildTree>[1];
+    const snapshot = { branches: [] } as unknown as Parameters<typeof buildTree>[2];
+    buildTree(entries, hook, snapshot, undefined);
+    reads = 0;
+    const tree = buildTree(entries, hook, snapshot, undefined);
+    expect(tree.parent("b")).toBe("a");
+    expect(tree.entry({ id: "b" })).toBe(entries[1]);
+    expect(reads).toBe(0);
   });
 });
