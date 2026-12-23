@@ -63,5 +63,7 @@ describe("NumberInput - steppers at a bound", () => {
     expect(enabled(0).filter(Boolean)).toHaveLength(1);
     expect(enabled(3).filter(Boolean)).toHaveLength(2);
     expect(enabled(5).filter(Boolean)).toHaveLength(1);
+    // A press on a stepper leaves the focus and the selection alone.
+    expect(fireEvent.pointerDown(screen.getAllByRole("button")[0]!, { button: 2 })).toBe(false);
   });
 });

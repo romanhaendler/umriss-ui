@@ -76,3 +76,20 @@ describe("TimeInput", () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("TimeInput - a held stepper", () => {
+  it("ends when the press ends, and keeps the focus off the button", () => {
+    vi.useFakeTimers();
+    try {
+      render(<TimeInput aria-label="Start" defaultValue="07:00" />);
+      const up = screen.getByRole("button", { name: /increase hour/i, hidden: true });
+      // fireEvent answers false for a default that was prevented.
+      expect(fireEvent.pointerDown(up, { button: 0 })).toBe(false);
+      fireEvent.pointerUp(up);
+      act(() => vi.advanceTimersByTime(2000));
+      expect(hour().value).toBe("08");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
