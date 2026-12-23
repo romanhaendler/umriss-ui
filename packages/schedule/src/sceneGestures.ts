@@ -400,6 +400,9 @@ export class SceneGestures {
           this.gesture = { kind: "pan", pointerId: rest[0], lastX: rest[1].x, lastY: rest[1].y };
         } else if (this.touches.size === 0) {
           this.gesture = { kind: "none" };
+        } else {
+          /* Another pair goes on: from its own distance, not the old pair's. */
+          this.gesture = { kind: "pinch", distance: this.touchDistance() };
         }
         return;
       }
@@ -438,6 +441,8 @@ export class SceneGestures {
       this.cursor = "default";
       this.host.interactionChanged();
       for (const intent of intents) this.host.handlers().onIntent?.(intent);
+      /* The pointer is where it let go, not where it picked the bar up. */
+      if (event.pointerType !== "touch") this.hoverAt(event.clientX, event.clientY, x, y);
     }
   }
 
@@ -511,6 +516,8 @@ export class SceneGestures {
     if (this.gesture.kind !== "edit" && this.gesture.kind !== "place") return false;
     this.stopAutoPan();
     this.closeGestureFolds();
+    /* The hover is from where the bar was picked up; the next move reads anew. */
+    if (this.gesture.kind === "edit") this.setHover({ kind: "nothing" }, "nothing");
     this.gesture = { kind: "none" };
     this.refused = false;
     this.blocked = false;
@@ -519,12 +526,30 @@ export class SceneGestures {
     return true;
   }
 
+  /** The plot goes away: no release will come for what is pressed. */
+  reset(): void {
+    this.cancelEdit();
+    this.press.dispose();
+    this.armed = false;
+    this.touches.clear();
+    this.gesture = { kind: "none" };
+    this.cursor = "default";
+  }
+
   contextMenu(event: MouseEvent): void {
     if (this.host.handlers().onInteraction === undefined) return;
     event.preventDefault();
     /* Android fires one for the long press that grabs a bar; it is the grab's.
        A loading plan takes no pointer. */
     if (this.armed || this.editing || this.loading) return;
+    /* The menu key and Shift+F10 carry coordinates of the browser's choosing:
+       where the keys hold the hover, the menu is about their target. */
+    if (this.byKeyboard && event.button !== 2 && this.gesture.kind === "none") {
+      const rect = this.host.plotElement()?.getBoundingClientRect();
+      const at = this.hoverPoint;
+      this.report("contextmenu", this.hover, (rect?.left ?? 0) + at.x, (rect?.top ?? 0) + at.y, at.x, at.y);
+      return;
+    }
     const { x, y } = this.local(event.clientX, event.clientY);
     this.report("contextmenu", this.host.view.hitAt(x, y), event.clientX, event.clientY, x, y);
   }
@@ -543,8 +568,9 @@ export class SceneGestures {
     const dy = event.deltaY * unit;
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
-      /* A pinch sends small deltas, a mouse wheel large ones. */
-      const rate = Math.abs(dy) < 50 ? 0.01 : 0.0015;
+      /* A pinch sends small deltas in pixels, a mouse wheel large ones - or
+         lines, which are a wheel however few. */
+      const rate = event.deltaMode === 0 && Math.abs(dy) < 50 ? 0.01 : 0.0015;
       if (view.zoomAt(x, Math.exp(dy * rate))) this.host.viewMoved(true);
       return;
     }
