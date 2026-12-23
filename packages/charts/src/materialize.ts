@@ -64,19 +64,67 @@ export interface ExtraChannels<T> {
   xGap?: (v: number) => boolean;
 }
 
-/** Accessors run exactly here - once per change of data or accessor.
-    With a baseline accessor a second channel arises; a fixed value only enters
-    the extent and occupies no memory. */
-export function materializeSeries<T>(
+/** The x channel of a set of rows on one axis. Every series over the same rows
+    on the same axis shares it: it is never changed in place. */
+export interface PlacedRows {
+  x: Float64Array;
+  xMin: number;
+  xMax: number;
+  /** Marks the readings without a place (`unplacedReadings`); null where every one has one. */
+  unplaced: Uint8Array | null;
+}
+
+/** Reads where each row lies on its x axis. */
+export function placeRows<T>(
   data: readonly T[],
   xAccessor: (d: T, index: number) => number,
+  extra?: Pick<ExtraChannels<T>, "rows" | "xMap" | "xGap">,
+): PlacedRows {
+  const rows = extra?.rows ?? null;
+  const map = extra?.xMap ?? null;
+  const isGap = extra?.xGap ?? null;
+  const n = rows === null ? data.length : rows.length;
+  const x = new Float64Array(n);
+  let xMin = Number.POSITIVE_INFINITY;
+  let xMax = Number.NEGATIVE_INFINITY;
+  let unplaced: Uint8Array | null = null;
+  for (let i = 0; i < n; i++) {
+    const r = rows === null ? i : (rows[i] as number);
+    const xRaw = xAccessor(data[r] as T, r);
+    // An x that is no place - an infinity or NaN - takes the place of the point
+    // before it (−∞ before the first), so that the channel stays ascending.
+    const placeless = !Number.isFinite(xRaw);
+    const xv = placeless
+      ? i > 0 ? (x[i - 1] as number) : Number.NEGATIVE_INFINITY
+      : map === null ? xRaw : map(xRaw);
+    x[i] = xv;
+    // Such a point - and one in removed time, which keeps its position - counts
+    // neither in the extent nor as a value.
+    if (placeless || (isGap !== null && isGap(xRaw))) {
+      (unplaced ??= new Uint8Array(n))[i] = 1;
+      continue;
+    }
+    if (xv < xMin) xMin = xv;
+    if (xv > xMax) xMax = xv;
+  }
+  if (unplaced !== null) unplacedReadings.set(x, unplaced);
+  return { x, xMin, xMax, unplaced };
+}
+
+/** Accessors run exactly here and in `placeRows` - once per change of data or
+    accessor. The rows' places come as read already, or as the function that
+    reads them. With a baseline accessor a second channel arises; a fixed value
+    only enters the extent and occupies no memory. */
+export function materializeSeries<T>(
+  data: readonly T[],
+  xAccessor: ((d: T, index: number) => number) | PlacedRows,
   yAccessor: ValueFunction<T>,
   baseline?: Baseline<T>,
   extra?: ExtraChannels<T>,
 ): Material {
+  const { x, xMin, xMax, unplaced: unplacedFlags } = typeof xAccessor === "function" ? placeRows(data, xAccessor, extra) : xAccessor;
   const rows = extra?.rows ?? null;
-  const n = rows === null ? data.length : rows.length;
-  const x = new Float64Array(n);
+  const n = x.length;
   const y = new Float64Array(n);
   const baseAccessor = typeof baseline === "function" ? baseline : null;
   const y0 = baseAccessor === null ? null : new Float64Array(n);
@@ -101,10 +149,6 @@ export function materializeSeries<T>(
   const outlierAccessor = boxAccessors?.outliers ?? null;
   const offsets = box?.outlierOffsets ?? null;
   const outliers: number[] = [];
-  const map = extra?.xMap ?? null;
-  const isGap = extra?.xGap ?? null;
-  let xMin = Number.POSITIVE_INFINITY;
-  let xMax = Number.NEGATIVE_INFINITY;
   let yMin = Number.POSITIVE_INFINITY;
   let yMax = Number.NEGATIVE_INFINITY;
   // A fixed baseline pulls the extent only where there is data: an empty series
@@ -113,26 +157,10 @@ export function materializeSeries<T>(
     yMin = baseline;
     yMax = baseline;
   }
-  let unplacedFlags: Uint8Array | null = null;
   for (let i = 0; i < n; i++) {
     const r = rows === null ? i : (rows[i] as number);
     const d = data[r] as T;
-    const xRaw = xAccessor(d, r);
-    // An x that is no place - an infinity or NaN - takes the place of the point
-    // before it (−∞ before the first), so that the channel stays ascending.
-    const placeless = !Number.isFinite(xRaw);
-    const xv = placeless
-      ? i > 0 ? (x[i - 1] as number) : Number.NEGATIVE_INFINITY
-      : map === null ? xRaw : map(xRaw);
-    x[i] = xv;
-    // Such a point - and one in removed time, which keeps its position - counts
-    // neither in the extent nor as a value.
-    const unplaced = placeless || (isGap !== null && isGap(xRaw));
-    if (unplaced) (unplacedFlags ??= new Uint8Array(n))[i] = 1;
-    if (!unplaced) {
-      if (xv < xMin) xMin = xv;
-      if (xv > xMax) xMax = xv;
-    }
+    const unplaced = unplacedFlags !== null && unplacedFlags[i] === 1;
     const yv = unplaced ? Number.NaN : valueOf(yAccessor(d, r));
     y[i] = yv;
     // Comparisons with NaN are always false - gaps thereby drop out of the extent.
@@ -181,7 +209,6 @@ export function materializeSeries<T>(
     }
   }
   if (box !== null && outlierAccessor !== null) box.outliers = Float64Array.from(outliers);
-  if (unplacedFlags !== null) unplacedReadings.set(x, unplacedFlags);
   return { series: { x, y, y0, w, box, length: n }, extent: { xMin, xMax, yMin, yMax } };
 }
 
