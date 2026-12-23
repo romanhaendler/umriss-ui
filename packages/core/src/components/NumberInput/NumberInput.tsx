@@ -326,6 +326,8 @@ export function NumberInput(props: NumberInputProps) {
           setFocused(false);
           // Adopt the actual field content, not the state (which may be one render stale).
           const shown = event.currentTarget.value;
+          // Passed through: a text that only writes the value is no edit, and must not round or clamp it.
+          if (shown === (value === null ? "" : write(value))) return;
           // An unreadable paste or a dangling exponent stays to be corrected, not emptied.
           if (shown.trim() !== "" && shown.trim() !== "-" && read(shown) === null) {
             setUnreadable(true);

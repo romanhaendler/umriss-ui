@@ -60,6 +60,32 @@ describe.each([
   });
 });
 
+describe("NumberInput, passed through", () => {
+  it.each([
+    ["a value with more places than shown", { value: 3.14159, decimals: 2 }],
+    ["a value outside the bounds", { value: 500, max: 100 }],
+    ["no value", { value: null }],
+  ])("reports nothing for %s", (_, props) => {
+    const changed = vi.fn();
+    render(<NumberInput aria-label="f" {...props} onValueChange={changed} />);
+    const before = textbox().value;
+    fireEvent.focus(textbox());
+    fireEvent.blur(textbox());
+    expect(changed).not.toHaveBeenCalled();
+    expect(textbox().value).toBe(before);
+  });
+
+  it("still clamps what was typed", () => {
+    const changed = vi.fn();
+    render(<NumberInput aria-label="f" defaultValue={1} max={100} onValueChange={changed} />);
+    fireEvent.focus(textbox());
+    fireEvent.change(textbox(), { target: { value: "500" } });
+    fireEvent.blur(textbox());
+    expect(textbox().value).toBe("100");
+    expect(changed).toHaveBeenLastCalledWith(100);
+  });
+});
+
 describe("FormField", () => {
   it.each([false, ""])("keeps the hint where error is %j", (error) => {
     render(
