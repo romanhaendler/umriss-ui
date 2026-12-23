@@ -135,6 +135,11 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) {
+    setOpen(false);
+    setQuery(null);
+  }
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLSpanElement>(null);
@@ -315,9 +320,10 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
             setQuery(event.target.value);
             // Text erased in a clearable field is the choice erased, as the cross does it; leaving would otherwise bring the old choice back.
             if (clearable && event.target.value === "" && value !== null) onChange(null);
-            setActiveIndex(0);
             onSearch?.(event.target.value);
             if (!open) openPanel(!filter);
+            // After the opening, which puts the cursor on the chosen row of the old list.
+            setActiveIndex(0);
             // After the opening's count, which is the old query's: the later wins.
             if (filter || creatable) sayCount(countFor(event.target.value));
           }}

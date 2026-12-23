@@ -3,11 +3,12 @@
    tooltip and the data table. Functions over the scene they speak for. */
 
 import { formatFn, formatValue } from "./format";
-import { lowerBound } from "./hit";
+import { lowerBound, valuedAt } from "./hit";
 import type { ChartScene } from "./scene";
 import { stackOf, normalizes } from "./sceneConfig";
 import { type SeriesEntry, type Candidate, type LimitText, type StackTotal } from "./sceneModel";
 import type { MaterializedSeries } from "./types";
+import { MINUTE } from "./workingTime";
 
 
 
@@ -37,7 +38,12 @@ export function scheduleReadout(s: ChartScene): void {
 export function say(s: ChartScene, text: string): void {
   if (s.readoutTimer !== null) clearTimeout(s.readoutTimer);
   s.readoutTimer = null;
-  if (s.readoutEl !== null) s.readoutEl.textContent = text;
+  // An element of its own each time: the same words twice are said twice.
+  if (s.readoutEl !== null) {
+    const span = s.readoutEl.ownerDocument.createElement("span");
+    span.textContent = text;
+    s.readoutEl.replaceChildren(span);
+  }
 }
 
 export function readoutText(s: ChartScene): string {
@@ -59,11 +65,14 @@ export function readoutText(s: ChartScene): string {
 }
 
 /** The two ends of a named range of an x axis. Different instants that would
-    read alike - a full year's two New Years - are written with the year. */
+    read alike are written with the seconds where they lie within a minute, else
+    with the year - a full year's two New Years. */
 export function rangeTexts(s: ChartScene, xAxisId: string, from: number, to: number): [string, string] {
   const a = s.xLabel(xAxisId, from);
   const b = s.xLabel(xAxisId, to);
-  return a === b && from !== to ? [s.xLabel(xAxisId, from, false, true), s.xLabel(xAxisId, to, false, true)] : [a, b];
+  if (a !== b || from === to) return [a, b];
+  const seconds = Math.abs(to - from) < MINUTE;
+  return [s.xLabel(xAxisId, from, seconds, !seconds), s.xLabel(xAxisId, to, seconds, !seconds)];
 }
 
 /** The labelled limits with their value in their own axis' format, a band's
@@ -115,8 +124,9 @@ export function totalText(s: ChartScene, entry: SeriesEntry, total: number): str
 export function totalCell(s: ChartScene, members: readonly SeriesEntry[], last: SeriesEntry, x: number): string {
   for (const m of members) {
     const mat = m.materialized as MaterializedSeries;
-    const at = lowerBound(mat.x, mat.length, x);
-    const total = at < mat.length && mat.x[at] === x ? (m.stacked as NonNullable<SeriesEntry["stacked"]>).total[at] : undefined;
+    const sums = (m.stacked as NonNullable<SeriesEntry["stacked"]>).total;
+    const at = valuedAt(mat.x, sums, mat.length, lowerBound(mat.x, mat.length, x));
+    const total = at < mat.length && mat.x[at] === x ? sums[at] : undefined;
     if (total !== undefined && !Number.isNaN(total)) return totalText(s, last, total);
   }
   return "";
@@ -139,6 +149,8 @@ export function summaryText(s: ChartScene): string {
   const w = s.wording;
   const series = s.walkable();
   const parts: string[] = [];
+  // "No data" stands inside the plot, whose content no reader is given.
+  if (s.layoutSnapshot.empty && !s.loading) parts.push(s.emptyText ?? w.empty);
   const all = s.seriesInOrder();
   if (series.length > 0) parts.push(w.seriesList(series.map((e) => s.nameFor(e, all.indexOf(e)))));
   const first = series[0];
@@ -183,7 +195,14 @@ export function visibleRange(s: ChartScene, entry: SeriesEntry): [number, number
   let maxAt = from;
   // ponytail: reads every visible point once per summary; debounced above,
   // so a zoom pays it once when it rests, not per frame.
-  for (let i = lowerBound(mat.x, mat.length, from); i < mat.length && (mat.x[i] as number) <= to; i++) {
+  // A matrix' x runs row by row and cannot be searched: all of its cells.
+  const cells = mat.w !== null;
+  for (let i = cells ? 0 : lowerBound(mat.x, mat.length, from); i < mat.length; i++) {
+    const x = mat.x[i] as number;
+    if (cells ? x < from || x > to : x > to) {
+      if (cells) continue;
+      break;
+    }
     const v = values[i] as number;
     if (!Number.isFinite(v) || Number.isNaN(mat.y[i] as number)) continue;
     if (v < min) {

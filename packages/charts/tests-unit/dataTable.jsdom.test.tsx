@@ -238,3 +238,28 @@ describe("The caption and the limits", () => {
     expect(caption(host)).toBe("Values from t0 to t4. Limits: Alarm 12.5 °C, Target 10 °C – 11 °C, Shift t2.");
   });
 });
+
+describe("Removed time and rows without an x", () => {
+  it("are no rows", async () => {
+    const hour = 3_600_000;
+    const monday = Date.UTC(2026, 2, 16);
+    const calendar = [0, 1, 2, 3, 4].map((d) => ({ from: monday + d * 24 * hour + 8 * hour, to: monday + d * 24 * hour + 16 * hour }));
+    const rows = [...Array.from({ length: 168 }, (_, i) => ({ t: monday + i * hour, a: i })), { t: Number.NaN, a: 1 }];
+    function Week() {
+      const { Chart, XAxis, YAxis, Line } = useChart(rows);
+      return (
+        <Chart aria-label="Week">
+          <XAxis value="t" time calendar={calendar} />
+          <YAxis />
+          <Line value="a" name="A" />
+          <DataTable />
+        </Chart>
+      );
+    }
+    const host = await mount(<Week />);
+    await toggle(host);
+    // Eight hours and both of their ends, five days; none of the removed ones.
+    expect(host.querySelectorAll(".uc-data-panel tbody tr")).toHaveLength(45);
+    expect(tableOf(host).filter((row) => row.endsWith("|"))).toEqual([]);
+  });
+});

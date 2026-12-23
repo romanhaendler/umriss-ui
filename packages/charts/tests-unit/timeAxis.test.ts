@@ -4,7 +4,7 @@
    (vitest.config.ts); 29 March 2026 is the spring clock change there. */
 
 import { describe, expect, it } from "vitest";
-import { timeLabels, timeStepFor, timeText, timeTicks } from "../src/time";
+import { timeDomain, timeLabels, timeStepFor, timeText, timeTicks } from "../src/time";
 import { CLASS_TICK, computeLayout, type AxisInput, type AxisLayout } from "../src/layout";
 import { DAY, HOUR, MINUTE, toWallClock } from "../src/workingTime";
 
@@ -210,5 +210,36 @@ describe("computeLayout - a time axis", () => {
     const x = xOf({ calendar, extent: [0, 32 * HOUR], domainMode: "data", tickCount: 8 });
     expect(x.ticks.map((t) => t.label)).toEqual(["16 Mar 06:00", "12:00", "18:00", "17 Mar 06:00", "12:00", "18:00"]);
     expect(x.format(4 * HOUR)).toBe("16 Mar 10:00");
+  });
+});
+
+describe("A lone instant and a doubled hour", () => {
+  it("labels the one reading of an axis", () => {
+    const t = Date.UTC(2026, 2, 16, 15, 23, 17);
+    for (const domainMode of ["nice", "data"] as const) {
+      const axis = computeLayout({
+        width: 900,
+        height: 300,
+        padding: { top: 8, right: 8, bottom: 8, left: 8 },
+        axes: [{ key: "x:x", id: "x", orientation: "x", position: "bottom", grid: false, extent: [t, t], domainMode, time: true }],
+        measure: (text) => ({ width: text.length * 7, height: 14 }),
+        hysteresis: new Map(),
+      }).axes[0] as AxisLayout;
+      expect(axis.ticks.length).toBeGreaterThan(0);
+      expect(axis.domain).toEqual([t - 30_000, t + 30_000]);
+    }
+  });
+
+  it("holds both ends of minutes in the hour a clock change doubles, and across the removed one", () => {
+    const ranges: ReadonlyArray<[number, number]> = [
+      [Date.UTC(2026, 9, 25, 1, 3), Date.UTC(2026, 9, 25, 1, 33)],
+      [Date.UTC(2026, 2, 29, 0, 48), Date.UTC(2026, 2, 29, 1, 17)],
+    ];
+    for (const [from, to] of ranges) {
+      const [lo, hi] = timeDomain(from, to, timeStepFor(to - from, 6), "Europe/Berlin");
+      expect(lo).toBeLessThanOrEqual(from);
+      expect(hi).toBeGreaterThanOrEqual(to);
+      expect(hi - lo).toBeLessThan(to - from + 15 * 60_000);
+    }
   });
 });

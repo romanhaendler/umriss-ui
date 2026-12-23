@@ -72,6 +72,9 @@ export function FileInput(props: FileInputProps) {
   const input = useRef<HTMLInputElement>(null);
   const [rejected, setRejected] = useState<string[]>([]);
   const [dragging, setDragging] = useState(false);
+  const zone = useRef<HTMLDivElement>(null);
+  // The removal whose focus still has to find a place: the row's index and how many there were.
+  const removed = useRef<{ index: number; count: number } | null>(null);
   const isInvalid = invalid ?? field?.invalid ?? false;
 
   /* The input holds what the list shows. `DataTransfer` is how a script
@@ -87,6 +90,18 @@ export function FileInput(props: FileInputProps) {
       for (const file of files) transfer.items.add(file);
       element.files = transfer.files;
     } else if (files.length === 0) element.value = "";
+  });
+
+  /* A removed row takes its button along: the focus goes to the neighbour's, at last to the input.
+     Not where it has been taken elsewhere meanwhile (an owner who removes later). */
+  useEffect(() => {
+    const pending = removed.current;
+    if (!pending || files.length >= pending.count) return;
+    removed.current = null;
+    const active = (zone.current?.getRootNode() as Document | ShadowRoot | undefined)?.activeElement;
+    if (active && active !== document.body && !zone.current?.contains(active)) return;
+    const buttons = zone.current?.querySelectorAll<HTMLButtonElement>("li > button");
+    (buttons?.[pending.index] ?? buttons?.[pending.index - 1] ?? input.current)?.focus();
   });
 
   // A reset empties the input itself; the list follows it, to the files the field started with.
@@ -106,6 +121,8 @@ export function FileInput(props: FileInputProps) {
        choose a file `accept` refuses, and the line beneath the list is out
        of their way. */
     if (refused.length > 0) announce(refused.map((name) => wording.fileNotAccepted(name)).join(". "), input.current);
+    // Nothing taken, something refused: the list stays as it was.
+    if (taken.length === 0 && refused.length > 0) return;
     commit(multiple ? taken : taken.slice(0, 1));
   };
 
@@ -117,6 +134,7 @@ export function FileInput(props: FileInputProps) {
 
   return (
     <div
+      ref={zone}
       className={cx(styles.zone, dragging && styles.dragging, isInvalid && styles.invalidZone, className)}
       style={style}
       data-dragging={dragging ? "" : undefined}
@@ -176,6 +194,7 @@ export function FileInput(props: FileInputProps) {
                 disabled={disabled}
                 onClick={() => {
                   setRejected([]);
+                  removed.current = { index, count: files.length };
                   commit(files.filter((_, i) => i !== index));
                 }}
               >

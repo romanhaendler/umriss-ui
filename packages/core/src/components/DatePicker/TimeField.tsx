@@ -17,6 +17,11 @@ export interface TimeFieldProps {
   next?: React.RefObject<HTMLInputElement | null>;
   own?: React.RefObject<HTMLInputElement | null>;
   disabled?: boolean;
+  /** The number stays: no typing, counting or pasting. */
+  readOnly?: boolean;
+  /** For each spinbutton of a field that is invalid or required. */
+  invalid?: boolean;
+  required?: boolean;
   /** Which number of a pasted "14:30" the field takes: the hour's is the first, the minute's and second's the last. */
   pasteTakes?: "first" | "last";
   /** Shown while the value is empty; an empty field then stays empty when focus passes through it. */
@@ -25,7 +30,7 @@ export interface TimeFieldProps {
   inputProps?: InputHTMLAttributes<HTMLInputElement>;
 }
 
-export function TimeField({ value, onValue, max, label, next, own, disabled = false, pasteTakes = "last", placeholder, inputProps }: TimeFieldProps) {
+export function TimeField({ value, onValue, max, label, next, own, disabled = false, readOnly = false, invalid, required, pasteTakes = "last", placeholder, inputProps }: TimeFieldProps) {
   const wording = useWording();
   // The ref mirrors the current value, so that the hold repetition never
   // calculates on stale closures.
@@ -39,9 +44,14 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
   const fresh = useRef(true);
 
   const step = (direction: 1 | -1) => {
+    if (disabled || readOnly) return;
     const current = Number.parseInt(valueRef.current, 10) || 0;
     onValue(pad2((current + direction + max + 1) % (max + 1)));
   };
+  // The repetition reads this render's state and callbacks, not those of the press.
+  const stepRef = useRef(step);
+  // eslint-disable-next-line react-hooks/refs
+  stepRef.current = step;
 
   // Held down: after a short run-up, repeat briskly.
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -54,11 +64,13 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
   useEffect(() => stopHolding, []);
 
   const startHolding = (direction: 1 | -1) => {
+    // A second press replaces the first one's repetition.
+    stopHolding();
     step(direction);
     own?.current?.focus();
     const repeat = (delay: number) => {
       holdTimer.current = setTimeout(() => {
-        step(direction);
+        stepRef.current(direction);
         repeat(Math.max(60, delay * 0.9));
       }, delay);
     };
@@ -66,7 +78,7 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    if ((event.key !== "ArrowUp" && event.key !== "ArrowDown") || readOnly) return;
     event.preventDefault();
     step(event.key === "ArrowUp" ? 1 : -1);
   };
@@ -83,8 +95,12 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
         aria-label={label}
         aria-valuemin={0}
         aria-valuemax={max}
-        aria-valuenow={Number.parseInt(value, 10) || 0}
+        // An empty field has no number; 0 would be read as midnight.
+        aria-valuenow={value === "" ? undefined : Number.parseInt(value, 10) || 0}
+        aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
         disabled={disabled}
+        readOnly={readOnly}
         className={styles.timeField}
         value={value}
         onChange={(event) => {
@@ -111,7 +127,7 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
         onPaste={(event) => {
           /* "30", "14" or "14:30": the field takes its own number of what was pasted, clamped. */
           const numbers = event.clipboardData.getData("text").match(/\d+/g);
-          if (!numbers) return;
+          if (!numbers || readOnly) return;
           event.preventDefault();
           fresh.current = true;
           onValue(pad2(Math.min(max, Number.parseInt((pasteTakes === "first" ? numbers[0] : numbers.at(-1))!, 10))));
@@ -123,7 +139,7 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
         onBlur={(event) => {
           // Always clamp the actual content of the field, never the (possibly
           // not yet re-rendered) prop.
-          if (placeholder !== undefined && event.currentTarget.value === "") return;
+          if (readOnly || (placeholder !== undefined && event.currentTarget.value === "")) return;
           const number = Math.min(max, Number.parseInt(event.currentTarget.value, 10) || 0);
           onValue(pad2(number));
         }}
@@ -133,11 +149,15 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
           type="button"
           tabIndex={-1}
           aria-label={wording.timeFieldIncrease(label)}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           onPointerDown={(event) => {
             event.preventDefault();
-            if (event.button !== 0 || disabled) return;
+            if (event.button !== 0) return;
             startHolding(1);
+          }}
+          // A click without a pointer press: a screen reader's or a switch's activation.
+          onClick={(event) => {
+            if (event.detail === 0) step(1);
           }}
           onPointerUp={stopHolding}
           onPointerLeave={stopHolding}
@@ -152,11 +172,15 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
           type="button"
           tabIndex={-1}
           aria-label={wording.timeFieldDecrease(label)}
-          disabled={disabled}
+          disabled={disabled || readOnly}
           onPointerDown={(event) => {
             event.preventDefault();
-            if (event.button !== 0 || disabled) return;
+            if (event.button !== 0) return;
             startHolding(-1);
+          }}
+          // A click without a pointer press: a screen reader's or a switch's activation.
+          onClick={(event) => {
+            if (event.detail === 0) step(-1);
           }}
           onPointerUp={stopHolding}
           onPointerLeave={stopHolding}

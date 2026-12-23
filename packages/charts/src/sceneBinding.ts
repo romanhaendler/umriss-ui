@@ -6,7 +6,7 @@ import { warnOnce } from "./dev";
 import { TextMeasurer } from "./measure";
 import type { ChartScene } from "./scene";
 import { paintSeriesLayer, paintOverlayLayer } from "./sceneDraw";
-import { pointerMove } from "./sceneHit";
+import { clearActive, pointerMove } from "./sceneHit";
 import { reapplyKey } from "./sceneKeys";
 import { updateLayout } from "./sceneLayout";
 import { materialize } from "./sceneMaterial";
@@ -26,6 +26,19 @@ export function bind(
   if (s.container !== null && s.container !== container) {
     warnOnce("chart-twice", "The Chart of one useChart is drawn twice at once: one Chart per useChart - a second chart is a second call.");
   }
+  // Nothing of an earlier mount holds for this one: its canvases are unsized -
+  // the first size reported to them is no repeat -, and its Active point and
+  // pointers are gone.
+  clearActive(s);
+  s.rangeStart = null;
+  s.pointers.clear();
+  s.downAt = null;
+  s.pinch = 0;
+  s.travelled = false;
+  s.cssWidth = 0;
+  s.cssHeight = 0;
+  s.pendingWidth = null;
+  s.pendingHeight = null;
   s.container = container;
   s.themeRoot = themeRoot;
   s.seriesCanvas = seriesCanvas;

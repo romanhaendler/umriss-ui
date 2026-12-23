@@ -136,3 +136,91 @@ describe("a milestone on a subtask's edge", () => {
     expect(press(true, ["move"])).toEqual([]);
   });
 });
+
+describe("after a drop", () => {
+  it("reads the hover where the pointer let go", () => {
+    const { scene } = sceneWith();
+    scene.pointerMove(pointer("pointermove", 1, 300, 20));
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    scene.pointerMove(pointer("pointermove", 1, 600, 20));
+    scene.pointerUp(pointer("pointerup", 1, 600, 20));
+    expect(scene.getSnapshot().tooltip).toBeNull();
+  });
+
+  it("shows no tooltip where the drag was cancelled", () => {
+    const { scene } = sceneWith();
+    scene.pointerMove(pointer("pointermove", 1, 300, 20));
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    scene.pointerMove(pointer("pointermove", 1, 600, 20));
+    scene.cancelEdit();
+    expect(scene.getSnapshot().tooltip).toBeNull();
+  });
+});
+
+describe("a pinch of three fingers", () => {
+  it("does not jump when one of the first two lifts", () => {
+    const { scene } = sceneWith();
+    scene.pointerDown(pointer("pointerdown", 1, 100, 20, "touch"));
+    scene.pointerDown(pointer("pointerdown", 2, 200, 20, "touch"));
+    scene.pointerDown(pointer("pointerdown", 3, 600, 20, "touch"));
+    scene.pointerUp(pointer("pointerup", 1, 100, 20, "touch"));
+    const span = scene.view.domain[1] - scene.view.domain[0];
+    scene.pointerMove(pointer("pointermove", 3, 601, 20, "touch"));
+    expect((scene.view.domain[1] - scene.view.domain[0]) / span).toBeCloseTo(1, 1);
+  });
+});
+
+describe("a plot that goes away under a finger", () => {
+  it("forgets the press: the next mount hovers", () => {
+    const { scene } = sceneWith();
+    scene.pointerDown(pointer("pointerdown", 1, 100, 20, "touch"));
+    scene.unbind();
+    scene.bind(document.createElement("div"), document.createElement("div"), document.createElement("canvas"), document.createElement("canvas"));
+    scene.pointerMove(pointer("pointermove", 2, 300, 20));
+    expect(scene.getSnapshot().tooltip).not.toBeNull();
+  });
+});
+
+describe("Ctrl with the wheel", () => {
+  it("takes three lines of a mouse wheel for a notch, not a pinch", () => {
+    const { scene } = sceneWith();
+    const span = scene.view.domain[1] - scene.view.domain[0];
+    scene.wheel(new WheelEvent("wheel", { ctrlKey: true, deltaMode: 1, deltaY: 3, clientX: 400 }));
+    expect((scene.view.domain[1] - scene.view.domain[0]) / span).toBeLessThan(1.2);
+  });
+});
+
+describe("a view in removed time", () => {
+  const at = (day: number, hour: number) => day * 24 * HOUR + hour * HOUR;
+  const calendar = [0, 1, 4].map((d) => ({ from: at(d, 8), to: at(d, 17) }));
+
+  it("is widened to the narrowest span, and can be left", () => {
+    const { scene } = sceneWith({ calendar });
+    scene.setDomain([at(2, 0), at(3, 0)]);
+    expect(scene.view.domain[1] - scene.view.domain[0]).toBe(HOUR);
+    const before = scene.visibleDomain();
+    scene.view.pan(400, 0);
+    expect(scene.visibleDomain()).not.toEqual(before);
+  });
+
+  it("is widened where it lies behind the calendar's end", () => {
+    const { scene } = sceneWith({ calendar });
+    scene.setDomain([at(9, 0), at(10, 0)]);
+    const [from, to] = scene.visibleDomain();
+    expect(to - from).toBe(HOUR);
+  });
+
+  it("is never reported without a length", () => {
+    const { scene } = sceneWith({ calendar });
+    const frame = globalThis.requestAnimationFrame;
+    globalThis.requestAnimationFrame = undefined as never;
+    try {
+      scene.setDomain([at(0, 8), at(4, 17)]);
+      scene.wheel(new WheelEvent("wheel", { deltaX: 3000, cancelable: true }));
+      const [from, to] = scene.getView().domain!;
+      expect(to).toBeGreaterThan(from);
+    } finally {
+      globalThis.requestAnimationFrame = frame;
+    }
+  });
+});

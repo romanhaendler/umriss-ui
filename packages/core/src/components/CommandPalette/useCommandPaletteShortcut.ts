@@ -69,8 +69,10 @@ export function useCommandPaletteShortcut(onOpen: () => void, options: CommandPa
       /* The real target: inside a shadow root `event.target` is the host. */
       const target = event.composedPath()[0] ?? event.target;
       if (inModal(target)) return;
-      /* The physical key too: on Russian, Greek or Hebrew layouts `key` is not a Latin k. */
-      if ((event.key === "k" || event.key === "K" || event.code === "KeyK") &&(event.metaKey || event.ctrlKey)) {
+      /* The physical key only where the layout types no ASCII there (Russian, Greek, Hebrew):
+         on Bépo or Colemak it types another letter with a shortcut of its own. */
+      const isK = event.key.toLowerCase() === "k" || (event.code === "KeyK" && event.key.charCodeAt(0) > 127);
+      if (isK && (event.metaKey || event.ctrlKey) && !event.altKey) {
         event.preventDefault();
         latest.current.onOpen();
         return;

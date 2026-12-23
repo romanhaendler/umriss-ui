@@ -420,6 +420,8 @@ const CANON_EXCEPTIONS: Readonly<Record<string, string>> = {
     "A disabled button must reach 3:1, which opacity cannot give, and a dimmed accent stays the brightest block in the dark theme: sunken ground and muted type instead.",
   "core/Button/Button.module.css: .ghost:disabled": "The same repaint for the ghost button: no ground, muted type, 4.5:1 on the surface.",
   "core/Button/Button.module.css: .plain:disabled": "The plain button is muted at rest already: no ground, and the muted type at 70 %, weaker than an enabled one and still 3:1 on the surface.",
+  'core/DatePicker/DatePicker.module.css: .head > button[aria-disabled="true"]':
+    "The month arrow at a bound, repainted as the ghost button it is when disabled; it is not `:disabled`, so that it keeps the focus.",
   "core/Button/Button.module.css: .button.danger:focus-visible":
     "A danger fill next to a red-adjacent accent ring reads as one shape (1.3:1); a surface-coloured gap separates them so the ring reaches 3:1.",
 };

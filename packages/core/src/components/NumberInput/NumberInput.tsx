@@ -185,15 +185,26 @@ export function NumberInput(props: NumberInputProps) {
   // eslint-disable-next-line react-hooks/refs
   valueRef.current = value;
 
-  const stepBy = (direction: 1 | -1, factor = 1) => {
+  const readOnly = rest.readOnly;
+  /* False where there is nothing left to do, which ends a held stepper. `held` is a repetition: at
+     the bound it reports nothing again. */
+  const stepBy = (direction: 1 | -1, factor = 1, held = false) => {
+    if (disabled || readOnly) return false;
     const base = read(textRef.current) ?? valueRef.current ?? 0;
-    commit(stepNumber(base, direction, step, factor, min));
+    const next = stepNumber(base, direction, step, factor, min);
+    if (held && clampNumber(next, constraints) === base) return false;
+    commit(next);
+    return true;
   };
+  // The repetition reads this render's bounds, state and callbacks, not those of the press.
+  const stepRef = useRef(stepBy);
+  // eslint-disable-next-line react-hooks/refs
+  stepRef.current = stepBy;
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    if ((event.key !== "ArrowUp" && event.key !== "ArrowDown") || readOnly) return;
     event.preventDefault();
     stepBy(event.key === "ArrowUp" ? 1 : -1, event.shiftKey ? 10 : 1);
   };
@@ -209,11 +220,12 @@ export function NumberInput(props: NumberInputProps) {
   useEffect(() => stopHold, []);
 
   const startHold = (direction: 1 | -1, shift: boolean) => {
+    // A second press replaces the first one's repetition.
+    stopHold();
     stepBy(direction, shift ? 10 : 1);
     const repeat = (delay: number) => {
       holdTimer.current = setTimeout(() => {
-        stepBy(direction, shift ? 10 : 1);
-        repeat(Math.max(40, delay * 0.9));
+        if (stepRef.current(direction, shift ? 10 : 1, true)) repeat(Math.max(40, delay * 0.9));
       }, delay);
     };
     repeat(400);
@@ -226,8 +238,8 @@ export function NumberInput(props: NumberInputProps) {
       .join(" ") || undefined;
 
   const current = read(text) ?? value;
-  const canIncrease = !disabled && (max === undefined || current === null || current < max);
-  const canDecrease = !disabled && (min === undefined || current === null || current > min);
+  const canIncrease = !disabled && !readOnly && (max === undefined || current === null || current < max);
+  const canDecrease = !disabled && !readOnly && (min === undefined || current === null || current > min);
 
   const stepperButton = (direction: 1 | -1, allowed: boolean, label: string, glyph: ReactNode) => (
     <button
@@ -240,6 +252,10 @@ export function NumberInput(props: NumberInputProps) {
         event.preventDefault();
         if (event.button !== 0) return;
         startHold(direction, event.shiftKey);
+      }}
+      // A click without a pointer press: a screen reader's or a switch's activation.
+      onClick={(event) => {
+        if (event.detail === 0) stepBy(direction, event.shiftKey ? 10 : 1);
       }}
       onPointerUp={stopHold}
       onPointerLeave={stopHold}
@@ -326,6 +342,8 @@ export function NumberInput(props: NumberInputProps) {
           setFocused(false);
           // Adopt the actual field content, not the state (which may be one render stale).
           const shown = event.currentTarget.value;
+          // Passed through: a text that only writes the value is no edit, and must not round or clamp it.
+          if (shown === (value === null ? "" : write(value))) return;
           // An unreadable paste or a dangling exponent stays to be corrected, not emptied.
           if (shown.trim() !== "" && shown.trim() !== "-" && read(shown) === null) {
             setUnreadable(true);

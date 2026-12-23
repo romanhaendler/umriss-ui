@@ -5,7 +5,7 @@
 import { colorAt } from "./barPaint";
 import { type BarPlacement } from "./bars";
 import { cellSize, cellIndex } from "./cells";
-import { nearestIndex, nearestPoint } from "./hit";
+import { nearestIndex, nearestPoint, valuedAt } from "./hit";
 import { type AxisLayout } from "./layout";
 import type { ChartScene } from "./scene";
 import { matrixColors, matrixBuckets, nameFor } from "./sceneColors";
@@ -285,14 +285,19 @@ export function hitIn(
 } | null {
   const config = entry.config;
   const n = mat.length;
+  // A key asks at a reading's own pixel, and the way there and back may land a
+  // hair below it: a hundredth of a pixel keeps the segment that begins there.
+  const nudge = 0.01 / Math.abs(xAxis.scale.m || 1);
 
   if (config.kind === "state") {
     const lane = lanePx(s, config, yAxis);
     // A band is hit only within its lane; otherwise the topmost lane of a stack
     // would catch everything lying beneath it.
     if (mouseY < lane.top || mouseY > lane.bottom) return null;
-    const index = segmentIndex(mat.x, n, targetX);
+    let index = segmentIndex(mat.x, n, targetX + nudge);
     if (index < 0) return null;
+    // At the reading's own instant the rows without an x behind it do not hide it.
+    if (targetX - (mat.x[index] as number) <= nudge) index = valuedAt(mat.x, mat.y, n, index);
     const code = mat.y[index] as number;
     if (Number.isNaN(code)) return null; // a hole is no hit
     const from = mat.x[index] as number;
@@ -350,12 +355,13 @@ export function hitIn(
   // is at is the nearest in the plane, not the nearest in x.
   // A step line's value at the pointer is the sample its hold began with,
   // not the nearer one after it.
-  const index =
+  const found =
     config.kind === "scatter" && mode === "nearest"
       ? nearestPoint(mat.x, mat.y, n, targetX, targetY, xAxis.scale, yAxis.scale)
       : config.kind === "line" && config.step === true
-        ? segmentIndex(mat.x, n, targetX)
+        ? segmentIndex(mat.x, n, targetX + nudge)
         : nearestIndex(mat.x, n, targetX);
+  const index = valuedAt(mat.x, mat.y, n, found);
   if (index < 0) return null;
   const top = mat.y[index] as number;
   if (Number.isNaN(top)) return null; // gaps are no hits

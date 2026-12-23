@@ -73,7 +73,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Escape", action: "Lets go of the active subtask." },
           { key: "Alt+← / Alt+→", action: "Proposes a move by one step of the raster, where the application handles `move`." },
           { key: "Alt+Shift+← / →", action: "Proposes a new end, where the application handles `stretch`." },
-          { key: "Alt+↑ / Alt+↓", action: "Proposes the lane above or below, where the application handles `lane`." },
+          { key: "Alt+↑ / Alt+↓", action: "Proposes the next lane above or below that takes the work, where the application handles `lane`." },
           { key: "Alt+I / Alt+O", action: "Proposes a lead-in or a lead-out one raster step longer, where the application handles `leadIn` or `leadOut`; with Shift, one step shorter. Refused, and said so, where it would run into blocked time." },
         ],
         accessibility: [
@@ -210,7 +210,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Time axis and calendar",
         sentence: "A day band that names the days and a time band whose ticks follow the zoom, from quarter hours to days; zoomed far out, both name months and years. A working calendar cuts the hours nobody works out of the axis.",
         about: [
-          "The calendar is a list of intervals in which time counts, nothing more; deriving it from opening hours and holidays is the application's business. A dotted line marks each seam that can be told from the lines beside it, and a drag that would end in removed time stops at the seam where time counts again.",
+          "The calendar is a list of intervals in which time counts, nothing more; deriving it from opening hours and holidays is the application's business. A dotted line marks each seam that can be told from the lines beside it, and a drag or a key that would put a time into removed time stops at the seam: a start at the opening, an end at the closing time before it.",
         ],
         alternatives: [{ when: "Time a single lane is not available", use: "blocked-time" }],
         keysOf: ["schedule"],
@@ -407,7 +407,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         keys: [
           { key: "Alt+← Alt+→", action: "Proposes moving the active subtask one raster step earlier or later, stepping over blocked time." },
-          { key: "Alt+↑ Alt+↓", action: "Proposes the lane above or below, where the application handles `lane` and `canMoveTo` allows it." },
+          { key: "Alt+↑ Alt+↓", action: "Proposes the next lane above or below, where the application handles `lane`; a lane `canMoveTo` or blocked time refuses is passed over." },
           { key: "Escape", action: "Cancels a drag in flight: the ghost goes and nothing is reported." },
         ],
         limits: [

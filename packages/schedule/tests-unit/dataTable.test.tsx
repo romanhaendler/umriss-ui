@@ -312,3 +312,26 @@ describe("the table says the whole plan", () => {
     expect(host.querySelector("caption")!.textContent).toBe("Subtasks from 17/03 06:00 to 17/03 14:00.");
   });
 });
+
+describe("the wheel over the open table", () => {
+  it("is the table's: the lanes behind it stay where they are", () => {
+    function Tall() {
+      const { Schedule, Lane, Subtasks, DataTable } = useSchedule({ initialView: { domain: [at(6), at(14)] } });
+      return (
+        <Schedule aria-label="Plan">
+          {Array.from({ length: 12 }, (_, i) => (
+            <Lane key={i} id={i === 0 ? "press" : `lane${i}`} label={`Lane ${i}`} />
+          ))}
+          <Subtasks data={WORK} tasks={[{ id: "o1", color: "red" }, { id: "o2", color: "blue" }]} />
+          <DataTable />
+        </Schedule>
+      );
+    }
+    const { container } = render(<Tall />);
+    fireEvent.click(key(container)!);
+    const panel = document.getElementById(key(container)!.getAttribute("aria-controls")!)!;
+    const wheel = new WheelEvent("wheel", { deltaY: 100, bubbles: true, cancelable: true });
+    act(() => void panel.dispatchEvent(wheel));
+    expect(wheel.defaultPrevented).toBe(false);
+  });
+});

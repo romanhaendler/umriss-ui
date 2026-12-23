@@ -112,6 +112,8 @@ export function DateTimePicker(props: DateTimePickerProps) {
   const bounds = useDayBounds(min, max);
 
   const [open, setOpen] = useState(false);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) setOpen(false);
   const [view, setView] = useState<Date>(() => startOfMonth(value ? gridDay(value, timeZone) : zoneToday(timeZone)));
   const [active, setActive] = useState<Date>(() => (value ? gridDay(value, timeZone) : zoneToday(timeZone)));
   const [day, setDay] = useState<Date | null>(() => (value ? gridDay(value, timeZone) : null));

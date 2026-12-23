@@ -3,7 +3,9 @@
    `Lane`, `Subtasks` and `Dependencies` register their configuration on mount and
    deregister on unmount; a change of props only updates the entry. The order in
    the JSX is the registration order - the order of the lanes from top to
-   bottom, and the drawing order of the layers. Outside a `Schedule` they
+   bottom, and the drawing order of the layers. Every render also tells the
+   scene where the part stands among the others, so that a lane added in the
+   middle or a list sorted anew stays in that order. Outside a `Schedule` they
    throw: a lane that silently draws nothing is a lane nobody finds. */
 
 import { createContext, useContext, useEffect, useRef } from "react";
@@ -53,7 +55,9 @@ function useRegistration<C>(
   }, [scene]);
 
   useEffect(() => {
-    if (idRef.current !== null) update(scene, idRef.current, config);
+    if (idRef.current === null) return;
+    update(scene, idRef.current, config);
+    scene.data.declare(idRef.current);
   });
 }
 

@@ -509,3 +509,65 @@ describe("ChartScene - zoom on a single point", () => {
     scene.unbind();
   });
 });
+
+describe("ChartScene bound anew and at another pixel ratio", () => {
+  it("sizes the new canvases after unbind and bind, though the size is the same", async () => {
+    const scene = bound();
+    await frame();
+    scene.unbind();
+    const root = document.createElement("div");
+    scene.bind(root, document.createElement("canvas"), document.createElement("canvas"), root);
+    scene.requestResize(400, 300);
+    expect(scene.pendingWidth).toBe(400);
+    scene.unbind();
+  });
+
+  it("keeps a size reported in the frame the pixel ratio changes", async () => {
+    const scene = bound();
+    await frame();
+    scene.requestResize(500, 300);
+    scene.onDprChange();
+    await frame();
+    expect(scene.getLayoutSnapshot().layout.width).toBe(500);
+    scene.unbind();
+  });
+
+  it("reads each point of a step line at its own x, at every width", async () => {
+    const scene = bound();
+    const id = scene.registerSeries({ ...line, step: true, name: "B" });
+    scene.setData(Array.from({ length: 30 }, (_, i) => ({ t: Date.UTC(2026, 0, 1) + i * 60_000, a: i })));
+    scene.registerTooltip({ mode: "x" });
+    const wrong: string[] = [];
+    for (let width = 300; width < 340; width++) {
+      scene.requestResize(width, 300);
+      await frame();
+      scene.key(new KeyboardEvent("keydown", { key: "Home" }));
+      for (let i = 0; i < 30; i++) {
+        const x = scene.getHoverSnapshot().hover?.hit.points.find((p) => p.seriesName === "B")?.xValue;
+        if (x !== Date.UTC(2026, 0, 1) + i * 60_000) wrong.push(`${width}: ${i} read ${x}`);
+        scene.key(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+      }
+    }
+    expect(wrong).toEqual([]);
+    scene.unregisterSeries(id);
+    scene.unbind();
+  });
+
+  it("zooms by a mouse notch counted in lines as by one counted in pixels, not as by a pinch", async () => {
+    const root = document.createElement("div");
+    const scene = new ChartScene();
+    scene.bind(root, document.createElement("canvas"), document.createElement("canvas"), root);
+    scene.registerAxis({ ...xAxis, zoomable: true });
+    scene.registerAxis(yAxis);
+    scene.registerSeries(line);
+    scene.requestResize(400, 300);
+    scene.setData(Array.from({ length: 101 }, (_, i) => ({ t: i, a: i })));
+    await frame();
+    scene.wheel(new WheelEvent("wheel", { ctrlKey: true, deltaMode: 1, deltaY: -3, cancelable: true }));
+    await frame();
+    const [from, to] = scene.getView().domains?.x ?? [0, 0];
+    expect(100 / (to - from)).toBeLessThan(1.2);
+    expect(100 / (to - from)).toBeGreaterThan(1);
+    scene.unbind();
+  });
+});

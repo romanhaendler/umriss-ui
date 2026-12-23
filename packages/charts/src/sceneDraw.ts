@@ -175,16 +175,16 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
   return items;
 }
 
-/** The text of every cell in the matrix' format, and the font it stands in:
+/** The text of a cell in the matrix' format, and the font it stands in:
     the tick's size and the chart's font, one line at the tick's leading. */
 function cellLabels(s: ChartScene, entry: SeriesEntry, mat: MaterializedSeries, theme: ResolvedTheme) {
   const w = mat.w;
-  const texts: string[] = [];
-  for (let i = 0; i < mat.length; i++) {
+  // Formatted when a cell is written, not for every cell of every frame.
+  const text = (i: number) => {
     const v = w === null ? Number.NaN : (w[i] as number);
-    texts.push(Number.isFinite(v) ? formatY(s, entry, v) : "");
-  }
-  return { texts, font: `${theme.sizeTick}px ${theme.font}`, lineHeight: theme.sizeTick * 1.25 };
+    return Number.isFinite(v) ? formatY(s, entry, v) : "";
+  };
+  return { text, font: `${theme.sizeTick}px ${theme.font}`, lineHeight: theme.sizeTick * 1.25 };
 }
 
 /** Whether a channel ascends, found once per materialised channel: a channel

@@ -198,6 +198,11 @@ function domainOf(
     return fixed;
   }
   const [min, max] = axis.extent;
+  // One instant stands in the middle of its minute: a domain without a readable
+  // step would leave the reading without any time.
+  if (axis.time === true && calendarOf(axis) === undefined && min === max && Number.isFinite(min)) {
+    return [min - MINUTE / 2, min + MINUTE / 2];
+  }
   // A working time axis gets no "nice" domain. Working time is
   // milliseconds, and a rounded-up end would lie outside [0, total] - there is no
   // wall clock time back there, and the tick generation needs it. The data span

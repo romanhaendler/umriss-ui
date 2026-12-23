@@ -51,7 +51,8 @@ export interface DialogChoreography {
    * Belongs on the <dialog> element's `onClose` - instead of the caller's
    * `onClose`. It lets the close event through when the browser closed the
    * dialog, and swallows it when the choreography did: the gesture that
-   * triggered the closing has then already reported it.
+   * triggered the closing has then already reported it. A dialog the browser
+   * closed is shown again where `open` stays true.
    */
   onDialogClose: (event?: SyntheticEvent<HTMLDialogElement>) => void;
   /**
@@ -105,6 +106,9 @@ export function useDialogChoreography(
      focus. */
   const opener = useRef<HTMLElement | null>(null);
   const locked = useRef(false);
+  /* Counts the closings by the browser: `open` may still be true afterwards,
+     and the effect below then shows the dialog again. */
+  const [closedByBrowser, setClosedByBrowser] = useState(0);
 
   const release = () => {
     if (locked.current) {
@@ -147,6 +151,7 @@ export function useDialogChoreography(
       return;
     }
     onClose();
+    setClosedByBrowser((count) => count + 1);
   };
 
   const onDialogCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
@@ -228,7 +233,7 @@ export function useDialogChoreography(
     return () => window.clearTimeout(timer);
     /* `openNow` and `closeNow` read refs only. */
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, exit]);
+  }, [open, exit, closedByBrowser]);
 
   /* Unless a field took the focus by `autoFocus`, the first field gets it - not
      the header's close cross, which the platform's focusing steps would pick -
