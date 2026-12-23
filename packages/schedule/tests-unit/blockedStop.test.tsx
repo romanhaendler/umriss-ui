@@ -178,3 +178,13 @@ describe("a blocked time the calendar removes", () => {
     expect(container.querySelector("table")!.textContent).toContain("StoreNothing in view");
   });
 });
+
+describe("the browser's own answer to the plot's pointer", () => {
+  it("is taken for a context menu the caller hears of, and for a zoom", () => {
+    const { container } = render(<Plan onInteraction={vi.fn()} />);
+    // fireEvent answers false for a default that was prevented.
+    expect(fireEvent.contextMenu(plotOf(container), { clientX: 100, clientY: 20 })).toBe(false);
+    expect(fireEvent.wheel(plotOf(container), { deltaY: -40, ctrlKey: true, clientX: 100 })).toBe(false);
+    expect(fireEvent.wheel(plotOf(container), { deltaX: 40, clientX: 100 })).toBe(false);
+  });
+});
