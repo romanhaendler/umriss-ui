@@ -157,3 +157,30 @@ describe("the grid's keys", () => {
     }
   });
 });
+
+describe("leaving the panel by choosing", () => {
+  it("returns the focus to the trigger", () => {
+    render(<DatePicker defaultValue={new Date(2026, 9, 14)} />);
+    open("14/10/2026");
+    fireEvent.click(day("Thursday, 15 October 2026"));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "15/10/2026" }));
+  });
+
+  it("keeps a digit and Enter typed into the panel from landing twice or in a form", () => {
+    render(<DatePicker defaultValue={new Date(2026, 9, 14)} />);
+    open("14/10/2026");
+    expect(fireEvent.keyDown(document.activeElement!, { key: "1" })).toBe(false);
+    expect(fireEvent.keyDown(screen.getByRole("textbox"), { key: "Enter" })).toBe(false);
+  });
+});
+
+describe("the range picker's two months", () => {
+  it("take the focus along with the active day", () => {
+    render(<DateRangePicker defaultValue={{ from: new Date(2026, 9, 14), to: new Date(2026, 9, 15) }} />);
+    fireEvent.click(screen.getByRole("button", { name: /14\/10\/2026/ }));
+    const before = document.activeElement;
+    fireEvent.keyDown(before!, { key: "ArrowDown" });
+    expect(document.activeElement).not.toBe(before);
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Wednesday, 21 October 2026");
+  });
+});
