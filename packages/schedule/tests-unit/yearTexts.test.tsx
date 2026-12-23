@@ -26,7 +26,7 @@ function Plan({ work, domain, milestones = [] }: { work: Subtask[]; domain: [num
     initialView: { domain },
   });
   return (
-    <Schedule aria-label="Plan" zoomLimits={{ min: 3_600_000, max: 4 * 365 * 86_400_000 }}>
+    <Schedule aria-label="Plan" intents={["move"]} zoomLimits={{ min: 3_600_000, max: 4 * 365 * 86_400_000 }}>
       <Lane id="a" label="Office" />
       <Subtasks data={work} tasks={[{ id: "o", color: "red", name: "Contract" }]} />
       <Milestones data={milestones} />
@@ -126,5 +126,21 @@ describe("a plan within one year", () => {
     fireEvent.pointerMove(plotOf(container), { clientX: 400, clientY: 22, pointerId: 1 });
     await rest();
     expect(container.querySelector("[role='tooltip']")!.textContent).toBe("Milestone: Handover28/03/2026 10:00");
+  });
+});
+
+describe("the ghost of a drag", () => {
+  it("names both dates of work that ends on another day, and the times alone within one", () => {
+    const work: Subtask[] = [
+      { id: "n", task: "o", lane: "a", name: "Night", from: at("2026-03-17T22:00+01:00"), to: at("2026-03-18T04:00+01:00") },
+    ];
+    /* 800 px for 16 hours: an hour is 50 px. */
+    const { container } = show(<Plan work={work} domain={[at("2026-03-17T16:00+01:00"), at("2026-03-18T08:00+01:00")]} />);
+    const plot = plotOf(container);
+    fireEvent.pointerDown(plot, { clientX: 450, clientY: 22, pointerId: 1, button: 0, buttons: 1 });
+    fireEvent.pointerMove(plot, { clientX: 350, clientY: 22, pointerId: 1, buttons: 1 });
+    expect(container.querySelector("[data-ghost]")!.textContent).toBe("17/03 20:00–18/03 02:00");
+    fireEvent.pointerMove(plot, { clientX: 550, clientY: 22, pointerId: 1, buttons: 1 });
+    expect(container.querySelector("[data-ghost]")!.textContent).toBe("00:00–06:00");
   });
 });

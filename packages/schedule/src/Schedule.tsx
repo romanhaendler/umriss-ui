@@ -47,7 +47,7 @@ import { ScheduleContext } from "./context";
 import { warnDeprecated } from "./dev";
 import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTarget } from "./scene";
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
-import { ScheduleReadout, ScheduleTooltipContent } from "./ScheduleTooltip";
+import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
 import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
@@ -264,6 +264,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const overlayRef = useRef<HTMLCanvasElement | null>(null);
   const formats = useFormats();
   const wording = useWording();
+  const spanText = useSpanText();
   const timeZone = formats.timeZone;
   const zoneLabel = useTimeZoneLabel();
 
@@ -704,7 +705,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 visibility: ghostAt.at === ghostKey ? undefined : "hidden",
               }}
             >
-              {wording.scheduleGhostTimes(timeText(formats, ghost.from), timeText(formats, ghost.to))}
+              {formats.date(new Date(ghost.from)) === formats.date(new Date(ghost.to))
+                ? wording.scheduleGhostTimes(timeText(formats, ghost.from), timeText(formats, ghost.to))
+                : spanText(ghost.from, ghost.to, date)}
               {ghost.refused && <span className={styles.refusal}>{wording.scheduleLaneRefused}</span>}
               {ghost.blocked && <span className={styles.refusal}>{wording.scheduleBlockedTime}</span>}
               {ghost.overlap && <span className={styles.finding}>{wording.scheduleOverlap}</span>}
