@@ -264,11 +264,14 @@ export function Popover({
       anchorRef.current?.contains(node) ||
       (insideRefsRef.current ?? []).some((ref) => ref.current?.contains(node));
 
-    // An outside click does not take the focus back – the pointer is elsewhere already.
+    /* An outside click does not take the focus back – the pointer is elsewhere already. Only a press that
+       moves no focus (a `preventDefault`, as on a field's cross) leaves it in the panel that goes. */
     const handlePointerDown = (event: MouseEvent) => {
       /* The first node of the composed path: inside a shadow root `target` is
          retargeted to the host, which no ref contains. */
-      if (!isInside(event.composedPath()[0] as Node)) closeRef.current(false, "outside");
+      if (isInside(event.composedPath()[0] as Node)) return;
+      const panel = panelRef.current;
+      closeRef.current(event.defaultPrevented && !!panel && panel.contains(activeIn(panel)), "outside");
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       // While an input method composes, Escape drops its candidate.
