@@ -7,7 +7,7 @@ import { StrictMode, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ColumnMenu, Export, Pagination, Search, Toolbar, useTable } from "../src";
-import type { TableRequest, Table } from "../src";
+import type { TableRequest, TableView, Table } from "../src";
 
 interface Order {
   id: string;
@@ -49,7 +49,7 @@ let exported: string[] = [];
 /** A table over the fake server: every view is answered after LATENCY, the
     previous page stays in the meantime, and a late answer to an older view is
     dropped - the caller's business, done the way the demo does it. */
-function Server({ grid = false, filterOptions = true, groupable }: { grid?: boolean; filterOptions?: boolean; groupable?: boolean }) {
+function Server({ grid = false, filterOptions = true, groupable, defaultGrouping, start }: { grid?: boolean; filterOptions?: boolean; groupable?: boolean; defaultGrouping?: string; start?: TableView }) {
   const [data, setData] = useState<{ rows: Order[]; rowCount: number }>({ rows: [], rowCount: 0 });
   const [loading, setLoading] = useState(true);
   const [asked, setAsked] = useState(0);
@@ -57,6 +57,8 @@ function Server({ grid = false, filterOptions = true, groupable }: { grid?: bool
     rowKey: (o) => o.id,
     pageSize: 10,
     server: true,
+    defaultGrouping,
+    initialView: start,
     rowCount: data.rowCount,
     onRequest: (view) => {
       reports.push(view);
@@ -272,6 +274,14 @@ describe("Server mode - selection (M5)", () => {
 });
 
 describe("Server mode - what the table does not do over one page", () => {
+  it("asks for the grouping the application fixes, from the first request on", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(<Server groupable={false} defaultGrouping="line" start={{ grouping: ["number"] }} />);
+    settle();
+    expect(reports.map((r) => r.grouping)).toEqual([["line"]]);
+    warn.mockRestore();
+  });
+
   it("has no footer, and offers grouping - the server answers it, nothing is passed over (M3)", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const { container } = render(<Server groupable />);
