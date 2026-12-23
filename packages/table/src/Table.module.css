@@ -236,7 +236,9 @@
     /* `all: unset` drops the base's border-box, which every own element keeps (ADR-0021). */
     box-sizing: border-box;
     display: block;
-    max-width: 100%;
+    /* The whole cell: a button is otherwise only as wide as its content, and a
+       flex column's contained value (`.sized`) gives it none. */
+    width: 100%;
     cursor: pointer;
     border-radius: var(--u-radius-sm);
   }
@@ -372,11 +374,15 @@
     contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--u-space-3));
   }
 
-  .alignEnd > .value {
+  /* The value stands in the cell itself, or in the row header's button or link
+     or beside a tree's fold. */
+  .alignEnd > .value,
+  .alignEnd :is(.rowButton, .rowLink, .treeText) > .value {
     margin-left: auto;
   }
 
-  .alignCenter > .value {
+  .alignCenter > .value,
+  .alignCenter :is(.rowButton, .rowLink, .treeText) > .value {
     margin-inline: auto;
   }
 
