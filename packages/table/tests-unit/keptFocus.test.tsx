@@ -112,6 +112,44 @@ describe("a row that leaves with the focus in it", () => {
   });
 });
 
+describe("a grid whose rows leave", () => {
+  it("keeps the focus on a cell when the rows come back that took an open row draft with them", () => {
+    function Drafted({ rows }: { rows: Order[] }) {
+      const { Table: Frame, Column } = useTable(rows, { rowKey: (o) => o.id });
+      return (
+        <Frame aria-label="Orders" grid editMode="row" onRowSave={() => undefined}>
+          <Column value="id" label="Order" rowHeader />
+          <Column value="line" label="Line" edit="text" />
+        </Frame>
+      );
+    }
+    const { rerender } = render(<Drafted rows={ORDERS} />);
+    fireEvent.click(document.querySelector("tbody td")!);
+    expect(active().tagName).toBe("INPUT");
+    rerender(<Drafted rows={[]} />);
+    expect(active().tagName).toBe("TD");
+    rerender(<Drafted rows={ORDERS} />);
+    expect(active()).not.toBe(document.body);
+  });
+
+  it("keeps the focus in the table when a column's filter goes with the last row", () => {
+    function Filtered({ rows }: { rows: Order[] }) {
+      const { Table: Frame, Column } = useTable(rows, { rowKey: (o) => o.id });
+      return (
+        <Frame aria-label="Orders" grid>
+          <Column value="id" label="Order" rowHeader />
+          <Column value="line" label="Line" filter="list" />
+        </Frame>
+      );
+    }
+    const { rerender } = render(<Filtered rows={ORDERS} />);
+    press("Filter Line");
+    act(() => screen.getByRole("checkbox", { name: "One" }).focus());
+    rerender(<Filtered rows={[]} />);
+    expect(active()).toBe(area());
+  });
+});
+
 describe("the pager", () => {
   it("moves a focus from a step that fewer rows disable, on one page to the page size", () => {
     render(<Orders />);

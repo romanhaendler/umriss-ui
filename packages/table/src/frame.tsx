@@ -302,7 +302,11 @@ export function Frame({
           aria-colcount={gridMode ? columnCount : undefined}
           aria-readonly={gridMode && !dataColumns.some((e) => e.spec.edit !== undefined) ? true : undefined}
           onKeyDown={gridEvents?.onKeyDown}
-          onFocus={gridEvents?.onFocus ?? ((event) => holdFocus(registry, event))}
+          onFocus={(event) => {
+            gridEvents?.onFocus(event);
+            /* A cell of the grid finds its successor itself (`GridFocus`). */
+            if (!gridEvents || !(event.target as Element).closest("[data-grid-line]")) holdFocus(registry, event);
+          }}
           onClick={(event) => {
             gridEvents?.onClick(event);
             if (onCurrentRowChange) chooseRow(event, hook.rowKey, onCurrentRowChange);
@@ -310,7 +314,10 @@ export function Frame({
           }}
           onAuxClick={rowHref && followRow}
           onMouseDown={rowHref && holdRowPress}
-          onBlur={gridEvents?.onBlur ?? ((event) => releaseFocus(registry, event))}
+          onBlur={(event) => {
+            gridEvents?.onBlur(event);
+            releaseFocus(registry, event);
+          }}
           data-depth={lines ? grouping.length : undefined}
           style={lines ? ({ "--_table-header-levels": grouping.length - 1 } as CSSProperties) : undefined}
           {...name}

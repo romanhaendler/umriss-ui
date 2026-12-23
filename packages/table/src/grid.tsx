@@ -268,7 +268,7 @@ export function GridFocus({
       const now = active ? indexOf.get(active.line) : undefined;
       const moved = now !== undefined && now !== active!.lineIndex ? lines[now]!.row : undefined;
       if (moved !== undefined && registry.hook && scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
-      (stop ?? fallback)?.focus({ preventScroll: true });
+      target?.focus({ preventScroll: true });
     }
   });
   return null;

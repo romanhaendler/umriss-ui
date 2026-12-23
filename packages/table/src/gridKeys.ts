@@ -267,6 +267,8 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse }: Editi
   if (!place) return;
   const line = lines.findIndex((l) => l.key === place.line);
   const column = ids[place.column] ?? "";
+  /* Also where the focus is sent back below: until it is, this is the cell that may leave with it. */
+  grid.focus.hold(place.cell);
   if (editing?.row) {
     if (editing.line !== place.line) return refuse();
     if (column in editing.drafts && column !== editing.column) grid.setState((s) => ({ ...s, editing: s.editing && { ...s.editing, column } }));
@@ -277,7 +279,6 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse }: Editi
   /* A field hands itself the focus as its calendar closes - behind the edit the day has just ended, whose
      wish for the cell stands. */
   if (!editing || editing.row || editing.line !== place.line || editing.column !== column) grid.focus.want(null);
-  grid.focus.hold(place.cell);
   /* From the state as the key just left it: a key moves the Active cell
      and focuses it in one event, and the focus must not undo the goal. */
   grid.setState((s) => {
