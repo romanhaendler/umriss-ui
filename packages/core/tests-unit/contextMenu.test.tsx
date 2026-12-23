@@ -44,6 +44,15 @@ function openAtPoint() {
 }
 
 describe("ContextMenu - opening at a point", () => {
+  it("renders for a point that is no number", () => {
+    render(
+      <ContextMenu open position={{ x: Number.NaN, y: Number.NaN }} onOpenChange={() => {}} aria-label="Nowhere">
+        <MenuItem>Split</MenuItem>
+      </ContextMenu>,
+    );
+    expect(screen.getByRole("menu")).toBeTruthy();
+  });
+
   it("stays closed until it is opened", () => {
     render(<Harness />);
     expect(screen.queryByRole("menu")).toBeNull();
