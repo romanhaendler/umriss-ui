@@ -1,13 +1,38 @@
-/* Screenshot comparisons of the demo of @umriss-ui/schedule, light and dark
-   (through the projects in playwright.config.ts). The clock is frozen.
+/* Screenshot comparisons of the demo of @umriss-ui/schedule, light and dark.
+   One load, two pictures: the light project photographs, switches the system to
+   dark and photographs again, so the dark project skips this file. The clock is
+   frozen.
 
    The same two kinds of picture as in the other demos: one per example with
    the code COLLAPSED, one per page from the head down to the first example.
    Both derived, not enumerated (`pages.ts`). */
 
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator, type Page, type TestInfo } from "@playwright/test";
 import { EXAMPLE_ADDRESSES, PAGES, SCENARIO_IDS } from "./pages";
-import { aloneStage, open, openExample, openScenario } from "./navigation";
+import { aloneStage, drawn, open, openExample, openScenario } from "./navigation";
+
+test.skip(({ colorScheme }) => colorScheme === "dark", "the light project takes the dark picture too");
+
+/* `name` without its theme: each baseline carries its project's name twice. */
+async function bothThemes(page: Page, testInfo: TestInfo, target: Locator, name: string) {
+  const project = testInfo.project;
+  const light = project.name;
+  // Soft, so that a different light picture does not hide the dark one.
+  await expect.soft(target).toHaveScreenshot(`${name}-${light}.png`);
+  // The other engines' quick projects compare no picture.
+  if (light !== "schedule-light") return;
+  await page.emulateMedia({ colorScheme: "dark" });
+  // The demo follows the system by setting this, and the canvases repaint on it.
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+  await drawn(page);
+  // Playwright appends the project's name to the file, with no option per call.
+  project.name = "schedule-dark";
+  try {
+    await expect(target).toHaveScreenshot(`${name}-${project.name}.png`);
+  } finally {
+    project.name = light;
+  }
+}
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-03-17T10:30:00"));
@@ -19,7 +44,7 @@ for (const pageId of PAGES.filter((one) => one !== "api")) {
     await open(page, pageId);
     const target = page.locator(`[data-block="${pageId}"] .pageHead`);
     await target.scrollIntoViewIfNeeded();
-    await expect(target).toHaveScreenshot(`page-${pageId}-${testInfo.project.name}.png`);
+    await bothThemes(page, testInfo, target, `page-${pageId}`);
   });
 }
 
@@ -28,7 +53,7 @@ for (const scenarioId of SCENARIO_IDS) {
   test(`Scenario ${scenarioId}`, { tag: "@quick" }, async ({ page }, testInfo) => {
     await openScenario(page, scenarioId);
     const target = await aloneStage(page, scenarioId);
-    await expect(target).toHaveScreenshot(`scenario-${scenarioId}-${testInfo.project.name}.png`);
+    await bothThemes(page, testInfo, target, `scenario-${scenarioId}`);
   });
 }
 
@@ -44,7 +69,7 @@ test("Example schedule--loading reloading", async ({ page }, testInfo) => {
   await target.getByRole("button", { name: "Reload" }).click();
   await expect(target.locator("[aria-busy='true']")).toHaveCount(2);
   await page.mouse.move(0, 0);
-  await expect(target).toHaveScreenshot(`example-schedule--loading--reloading-${testInfo.project.name}.png`);
+  await bothThemes(page, testInfo, target, `example-schedule--loading--reloading`);
 });
 
 /* The plan opened as a table, to be compared by eye with the chart's open data table. */
@@ -55,7 +80,7 @@ test("Example tooltip--read-the-plan-as-a-table open", async ({ page }, testInfo
   await target.getByRole("button", { name: "Show data" }).click();
   await expect(target.getByRole("table")).toBeVisible();
   await page.mouse.move(0, 0);
-  await expect(target).toHaveScreenshot(`example-tooltip--read-the-plan-as-a-table--open-${testInfo.project.name}.png`);
+  await bothThemes(page, testInfo, target, `example-tooltip--read-the-plan-as-a-table--open`);
 });
 
 for (const { pageId, exampleId, name } of EXAMPLE_ADDRESSES) {
@@ -64,6 +89,6 @@ for (const { pageId, exampleId, name } of EXAMPLE_ADDRESSES) {
     const target = page.locator(`[data-example="${exampleId}"]`);
     await target.scrollIntoViewIfNeeded();
     await expect(target.locator(".codeBlock")).toBeHidden();
-    await expect(target).toHaveScreenshot(`example-${name}-${testInfo.project.name}.png`);
+    await bothThemes(page, testInfo, target, `example-${name}`);
   });
 }
