@@ -27,16 +27,16 @@ const line: LineSeriesConfig = {
 
 const frame = () => new Promise<void>((r) => requestAnimationFrame(() => r()));
 
-async function hover(t: number) {
+async function hover(t: number, series: LineSeriesConfig = line, rows?: Row[]) {
   const root = document.createElement("div");
   document.body.appendChild(root);
   const scene = new ChartScene();
   scene.bind(root, document.createElement("canvas"), document.createElement("canvas"), root);
   scene.registerAxis(xAxis);
   scene.registerAxis(yAxis);
-  scene.registerSeries(line);
+  scene.registerSeries(series);
   scene.registerTooltip({ mode: "x" });
-  scene.setData([
+  scene.setData(rows ?? [
     { t: 0, a: 10 },
     { t: 5, a: 20 },
     { t: 100, a: 30 },
@@ -73,5 +73,18 @@ describe("maxGap under downsampling", () => {
     let longest = 0;
     for (let i = 1; i < out.length; i++) longest = Math.max(longest, (out.x[i] as number) - (out.x[i - 1] as number));
     expect(longest).toBeGreaterThanOrEqual(10_000);
+  });
+});
+
+describe("the hold of a step line", () => {
+  const step: LineSeriesConfig = { ...line, step: true, maxGap: undefined };
+  const value = async (rows: unknown[]) => (await hover(80, step, rows as Row[]))?.points[0]?.yValue;
+
+  it("ends at a gap, as it is drawn", async () => {
+    expect(await value([{ t: 40, a: 50 }, { t: 40, a: null }, { t: 90, a: 70 }])).toBeUndefined();
+  });
+
+  it("ends at a gap that a row without an x stands for", async () => {
+    expect(await value([{ t: 40, a: 50 }, { t: null, a: null }, { t: 90, a: 70 }])).toBeUndefined();
   });
 });
