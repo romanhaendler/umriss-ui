@@ -1,4 +1,5 @@
 import { fieldBlur } from "../../lib/fieldBlur";
+import { activeIn } from "../../lib/activeIn";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
@@ -181,7 +182,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     if (!open) return;
     const panel = panelRef.current;
     if (!panel) return;
-    if (!document.activeElement?.closest(`.${styles.grid}`)) return;
+    if (!activeIn(panel)?.closest(`.${styles.grid}`)) return;
     panel.querySelector<HTMLButtonElement>('[data-active="true"]')?.focus();
   }, [active, open]);
 

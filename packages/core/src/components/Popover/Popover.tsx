@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { CSSProperties, FocusEvent, ReactNode, RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cx } from "../../lib/cx";
@@ -346,8 +347,7 @@ export function Popover({
   useEffect(() => {
     const panel = panelRef.current;
     if (!standing || !open || role !== "dialog" || !panel) return;
-    const root = panel.getRootNode();
-    const active = isShadowRoot(root) ? root.activeElement : panel.ownerDocument.activeElement;
+    const active = activeIn(panel);
     if (active && panel.contains(active)) return;
     (firstTabStop(panel) ?? panel).focus({ preventScroll: true });
   }, [standing, open, role]);

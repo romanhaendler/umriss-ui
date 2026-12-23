@@ -1,4 +1,5 @@
 import { cloneElement, createContext, useCallback, useContext, useId, useRef, useState } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type {
   ButtonHTMLAttributes,
   HTMLAttributes,
@@ -40,7 +41,7 @@ export function handleMenuKeyDown(
 ) {
   const items = Array.from(panel?.querySelectorAll<HTMLButtonElement>(MENU_ITEMS) ?? []);
   if (items.length === 0) return;
-  const index = items.findIndex((item) => item === document.activeElement);
+  const index = items.findIndex((item) => item === activeIn(item));
 
   switch (event.key) {
     case "ArrowDown":

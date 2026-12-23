@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
 import { fireEvent, render, screen } from "@testing-library/react";
+import { ContextMenu, Menu, MenuItem, Modal, MultiSelect, Tab, TabList, Tabs, Tag, TagGroup, Button } from "../src";
 import { Popover, useCommandPaletteShortcut } from "../src";
 import { announce } from "../src/lib/announce";
 import { clippedAway } from "../src/components/Popover/position";
@@ -102,6 +103,111 @@ describe("a shadow root", () => {
     act(() => vi.advanceTimersByTime(500));
     expect(shadow.querySelector("[data-umriss-announcer]")?.textContent).toBe("three results");
     expect(document.querySelector("body > [data-umriss-announcer]")).toBeNull();
+  });
+
+  /* A key on the element that has the focus in the root. */
+  const key = (shadow: ShadowRoot, name: string) => fireEvent.keyDown(shadow.activeElement!, { key: name });
+
+  it("walks a Menu with the arrows", () => {
+    const shadow = mountInShadow(
+      <Menu trigger={<Button>Actions</Button>}>
+        <MenuItem>Archive</MenuItem>
+        <MenuItem>Delete</MenuItem>
+        <MenuItem>Export</MenuItem>
+      </Menu>,
+    );
+    fireEvent.click(shadow.querySelector("button")!);
+    expect(shadow.activeElement?.textContent).toBe("Archive");
+    key(shadow, "ArrowDown");
+    key(shadow, "ArrowDown");
+    expect(shadow.activeElement?.textContent).toBe("Export");
+  });
+
+  it("moves from the chosen tab, not from the list's start", () => {
+    const shadow = mountInShadow(
+      <Tabs defaultValue="b">
+        <TabList aria-label="Views">
+          <Tab value="a">A</Tab>
+          <Tab value="b">B</Tab>
+          <Tab value="c">C</Tab>
+        </TabList>
+      </Tabs>,
+    );
+    shadow.querySelectorAll("button")[1]!.focus();
+    key(shadow, "ArrowRight");
+    expect(shadow.activeElement?.textContent).toBe("C");
+  });
+
+  it("walks a TagGroup", () => {
+    const shadow = mountInShadow(
+      <TagGroup aria-label="Areas">
+        <Tag onRemove={() => undefined}>One</Tag>
+        <Tag onRemove={() => undefined}>Two</Tag>
+      </TagGroup>,
+    );
+    shadow.querySelector<HTMLElement>("[data-tag]")!.focus();
+    key(shadow, "ArrowRight");
+    expect(shadow.activeElement?.textContent).toBe("Two");
+  });
+
+  it("does not report a blur while the focus moves into a MultiSelect's panel", () => {
+    const onBlur = vi.fn();
+    const shadow = mountInShadow(<MultiSelect aria-label="Letters" value={[]} options={[{ value: "a", label: "Alpha" }]} onBlur={onBlur} />);
+    const trigger = shadow.querySelector("button")!;
+    trigger.focus();
+    fireEvent.click(trigger);
+    act(() => shadow.querySelector<HTMLElement>('[role="option"]')!.focus());
+    expect(onBlur).not.toHaveBeenCalled();
+  });
+
+  it("walks a MultiSelect's options", () => {
+    const shadow = mountInShadow(
+      <MultiSelect
+        aria-label="Letters"
+        value={[]}
+        options={[
+          { value: "a", label: "Alpha" },
+          { value: "b", label: "Beta" },
+        ]}
+      />,
+    );
+    fireEvent.click(shadow.querySelector("button")!);
+    shadow.querySelector<HTMLElement>('[role="option"]')!.focus();
+    key(shadow, "ArrowDown");
+    expect(shadow.activeElement?.textContent).toBe("Beta");
+  });
+
+  it.each([
+    ["a ContextMenu", (open: boolean) => (
+      <ContextMenu open={open} onOpenChange={() => undefined} position={{ x: 0, y: 0 }} aria-label="Row">
+        <MenuItem>Open</MenuItem>
+      </ContextMenu>
+    )],
+    ["a Modal", (open: boolean) => (
+      <Modal open={open} onClose={() => undefined} title="Edit">
+        <input />
+      </Modal>
+    )],
+  ])("gets the focus back from %s", (_, surface) => {
+    const shadow = mountInShadow(null);
+    const root = roots.at(-1)!;
+    const show = (open: boolean) =>
+      act(() =>
+        root.render(
+          <>
+            <button>opener</button>
+            {surface(open)}
+          </>,
+        ),
+      );
+    show(false);
+    shadow.querySelector("button")!.focus();
+    show(true);
+    expect(shadow.activeElement?.textContent).not.toBe("opener");
+    // A ContextMenu gives it back when it is dismissed, a Modal when it closes.
+    if (shadow.activeElement?.getAttribute("role") === "menuitem") fireEvent.keyDown(shadow.activeElement, { key: "Escape" });
+    else show(false);
+    expect(shadow.activeElement?.textContent).toBe("opener");
   });
 
   it("does not open the palette for a '/' typed in an input of the root", () => {
