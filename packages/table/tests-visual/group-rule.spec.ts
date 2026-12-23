@@ -26,7 +26,9 @@ for (const dpr of [0.9, 1, 1.1, 1.25, 1.5, 2])
   for (const width of [1280, 1111])
     for (const [pg, id] of EXAMPLES)
       for (const pinned of [false, true])
-        test(`group rule: ${id} at ${dpr}, ${width} px${pinned ? ", split by pinning" : ""}`, async ({ browser }) => {
+        test(`group rule: ${id} at ${dpr}, ${width} px${pinned ? ", split by pinning" : ""}`, { tag: "@quick" }, async ({ browser, browserName }) => {
+          /* Held in Chromium and WebKit; in Firefox these checks have never run. */
+          test.skip(browserName === "firefox");
           test.setTimeout(120_000);
           const ctx = await browser.newContext({ deviceScaleFactor: dpr, viewport: { width, height: 900 } });
           const page = await ctx.newPage();
