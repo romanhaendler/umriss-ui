@@ -9,6 +9,8 @@ import { MultiSelect } from "../src/components/MultiSelect";
 import { DateRangePicker, DateTimeRangePicker, DatePicker, DateTimePicker } from "../src/components/DatePicker";
 import { ColorPicker } from "../src/components/ColorPicker";
 import { useCommandPaletteShortcut } from "../src/components/CommandPalette";
+import { ContextMenu } from "../src/components/ContextMenu";
+import { MenuItem } from "../src/components/Menu";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { ANNOUNCE_REST, resetAnnouncer } from "../src/lib/announce";
@@ -175,5 +177,25 @@ describe("the palette's shortcut", () => {
   });
   it("opens from the K key on a layout without a Latin k", () => {
     expect(press({ key: "л", code: "KeyK", ctrlKey: true })).toEqual({ opened: true, prevented: true });
+  });
+});
+
+describe("ContextMenu - another position while open", () => {
+  it("moves there", () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+      const { left, top } = (this as HTMLElement).style;
+      return new DOMRect(parseFloat(left) || 0, parseFloat(top) || 0, 0, 0);
+    });
+    const menu = (x: number, y: number) => (
+      <ContextMenu open position={{ x, y }} onOpenChange={() => {}} aria-label="Row">
+        <MenuItem>Remove</MenuItem>
+      </ContextMenu>
+    );
+    const { rerender } = render(menu(20, 30));
+    const panel = () => screen.getByRole("menu");
+    expect([panel().style.left, panel().style.top]).toEqual(["20px", "30px"]);
+    rerender(menu(200, 300));
+    expect([panel().style.left, panel().style.top]).toEqual(["200px", "300px"]);
+    expect(document.activeElement).toBe(screen.getByRole("menuitem"));
   });
 });
