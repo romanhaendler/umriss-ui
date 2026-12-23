@@ -3,6 +3,7 @@
    immediately on the second click, the DateTimeRangePicker jumps into the first
    time field (HANDOFF A.5 §5, this logic stays untouched). */
 
+import { useEffect, useRef } from "react";
 import { cx } from "../../lib/cx";
 import { Calendar } from "./Calendar";
 import { addMonths } from "./grid";
@@ -59,17 +60,26 @@ export interface MonthPairProps extends CalendarPairInput {
 export function MonthPair({ view, onView, ...input }: MonthPairProps) {
   const shared = calendarPairProps(input);
   const right = addMonths(view, 1);
+  const pairRef = useRef<HTMLDivElement>(null);
+  /* A year forward or back from one month lands in the other: the calendar the
+     key was pressed in has lost the day, the other never saw the key. */
+  const keyMoved = useRef(false);
+  useEffect(() => {
+    if (!keyMoved.current) return;
+    keyMoved.current = false;
+    pairRef.current?.querySelector<HTMLButtonElement>('[data-active="true"]')?.focus();
+  }, [input.active, view]);
   const showMonth = (month: Date) => {
     const next = windowView(view, month);
     if (next) onView(next);
   };
   return (
-    <div className={styles.monthPair}>
+    <div ref={pairRef} className={styles.monthPair}>
       <div className={styles.monthColumn}>
-        <Calendar autoFocus view={view} onView={showMonth} withoutNext {...shared} />
+        <Calendar autoFocus view={view} onView={showMonth} withoutNext keyMovedInPair={keyMoved} {...shared} />
       </div>
       <div className={styles.monthColumn}>
-        <Calendar view={right} onView={showMonth} withoutPrevious {...shared} />
+        <Calendar view={right} onView={showMonth} withoutPrevious keyMovedInPair={keyMoved} {...shared} />
       </div>
     </div>
   );
