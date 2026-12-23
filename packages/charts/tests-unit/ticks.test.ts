@@ -205,3 +205,9 @@ describe("A span of float noise", () => {
     }
   });
 });
+
+describe("alignedTicks around a constant series", () => {
+  it("widens it by one on either side rather than standing it on the edge", () => {
+    expect(alignedTicks(5, 5, [0, 100], [0, 50, 100])!.domain).toEqual([4, 6]);
+  });
+});

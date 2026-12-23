@@ -4,7 +4,7 @@
    Thursday. The week starts on Monday. */
 
 import { describe, expect, it } from "vitest";
-import { bandBounds, viewFollows, monthGrid, addDays, dayStep, shiftMonth } from "../src/components/DatePicker/grid";
+import { bandBounds, viewFollows, monthGrid, addDays, dayStep, shiftMonth, sameDay } from "../src/components/DatePicker/grid";
 
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -121,5 +121,11 @@ describe("shiftMonth", () => {
   it("takes the last day of a shorter month", () => {
     expect(iso(shiftMonth(new Date(2026, 0, 31), 1))).toBe("2026-02-28");
     expect(iso(shiftMonth(new Date(2024, 2, 31), -1))).toBe("2024-02-29");
+  });
+});
+
+describe("sameDay", () => {
+  it("tells the same date of two years apart", () => {
+    expect(sameDay(new Date(2025, 4, 1), new Date(2026, 4, 1))).toBe(false);
   });
 });

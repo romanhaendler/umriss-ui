@@ -71,3 +71,16 @@ describe("stackSeries", () => {
     expect(a!.top[0]).toBe(0);
   });
 });
+
+describe("negative members", () => {
+  it("stands the second on the first, downward", () => {
+    const [, b] = stackSeries([member([0], [-2]), member([0], [-1])]);
+    expect(b!.bottom[0]).toBe(-2);
+    expect(b!.top[0]).toBe(-3);
+  });
+
+  it("counts them by their size in a normalised stack, the first included", () => {
+    const [a, b] = stackSeries([member([0], [-1]), member([0], [3])], true);
+    expect([a!.value[0], b!.value[0]]).toEqual([-25, 75]);
+  });
+});

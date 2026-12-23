@@ -243,3 +243,20 @@ describe("A lone instant and a doubled hour", () => {
     }
   });
 });
+
+describe("the edges of the time axis", () => {
+  it("takes the step that yields exactly the asked count", () => {
+    expect(timeStepFor(10 * MINUTE, 10)).toMatchObject({ unit: "minute", n: 1 });
+  });
+
+  it("widens to the half hours of a zone 5:45 off UTC", () => {
+    const step = { unit: "minute" as const, n: 30, ms: 30 * MINUTE };
+    const t = Date.UTC(2026, 2, 17, 6, 20);
+    // 12:05 in Kathmandu: the half hours around it are 12:00 and 12:30.
+    expect(timeDomain(t, t, step, "Asia/Kathmandu")).toEqual([Date.UTC(2026, 2, 17, 6, 15), Date.UTC(2026, 2, 17, 6, 45)]);
+  });
+
+  it("writes the year into an instant that asks for it", () => {
+    expect(timeText(at(3, 17, 15, 23), false, "en-GB", undefined, true)).toBe("17 Mar 2026 15:23");
+  });
+});
