@@ -143,7 +143,7 @@ export default function ReviewCostCentres() {
   return (
     <Stack gap={4}>
       <div data-callout="1">
-        <Grid minItemWidth="180px" gap={3}>
+        <Grid minItemWidth="11.25rem" gap={3}>
           <Stat label="Budget Q1" value={budget} unit="€" decimals={0} />
           <Stat label={`Actual, ${CLOSED_MONTHS} months closed`} value={total((r) => r.actual)} unit="€" decimals={0} />
           <Stat label="Outlook against budget" value={((outlook - budget) / budget) * 100} unit="%" decimals={1} limits={VARIANCE} />

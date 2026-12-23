@@ -635,7 +635,7 @@ function ControlRoomBody() {
       </Stack>
 
       <Region id="room-status" title="Line status">
-        <Grid minItemWidth="200px" gap={4}>
+        <Grid minItemWidth="12.5rem" gap={4}>
           <Stat
             data-callout="2"
             label="Kiln K1 · zone 3"
@@ -738,7 +738,7 @@ function ControlRoomBody() {
         </Schedule>
       </Region>
 
-      <Grid columns={2} gap={4}>
+      <Grid minItemWidth="24rem" gap={4}>
         <Region id="room-quality" title="Tile length">
           <tileLength.Chart timeZone={timeZone} aria-label="Tile length after firing, individuals chart">
             <tileLength.XAxis value="t" domain={[at(0), at(LAST)]} time />
