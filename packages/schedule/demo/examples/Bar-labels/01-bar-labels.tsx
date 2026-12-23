@@ -6,7 +6,8 @@ export const title = "Write into the bars";
 export const lead = "`barLabel` returns the text for each bar: here the work item's name, cut where the bar is narrow and left out of the short reviews.";
 
 /* Pan into the afternoon: a bar that begins before the view keeps its text at
-   the edge, the way the day band keeps its date. */
+   the edge, the way the day band keeps its date. Where a milestone stands on a
+   bar's start, the text begins after its mark. */
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;
@@ -33,7 +34,7 @@ const WORK: readonly Subtask[] = [
 ];
 
 export default function BarLabels() {
-  const { Schedule, Lane, Subtasks } = useSchedule({ initialView: { domain: DAY } });
+  const { Schedule, Lane, Subtasks, Milestones } = useSchedule({ initialView: { domain: DAY } });
   return (
     <Schedule
       aria-label="Tuesday, 17 March, with the work items written in"
@@ -44,6 +45,7 @@ export default function BarLabels() {
         <Lane key={person.id} id={person.id} label={person.label} />
       ))}
       <Subtasks data={WORK} tasks={PROJECTS} />
+      <Milestones data={[{ id: "approved", lane: "chloe", at: at(9, 30), label: "Design approved" }]} />
     </Schedule>
   );
 }

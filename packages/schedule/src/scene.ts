@@ -22,11 +22,10 @@ import type { ReactNode } from "react";
 import { HOUR, subscribeTheme, toWorkingTimeClamped } from "@umriss-ui/charts";
 import { zoneDayStart, zoneFields, zoneInstant } from "@umriss-ui/core";
 import { resolveAppearance } from "./appearance";
-import { slotAt, xOf } from "./geometry";
+import { barLabelBox, inView, milestoneMark, slotAt, xOf } from "./geometry";
 import { SceneData, type GroupConfig, type LaneConfig, type LayerConfig, type ScheduleTooltipTarget } from "./sceneData";
 import type { Subtask } from "./model";
 import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, workColour, type Colours } from "./sceneDraw";
-import { barLabelBox, inView } from "./geometry";
 import { SceneGestures, type GhostSummary, type PlacingItem, type SceneHandlers } from "./sceneGestures";
 import { SceneKeys, type Spoken } from "./sceneKeys";
 import { SceneView, type SceneOptions, type Bands } from "./sceneView";
@@ -570,9 +569,20 @@ export class ScheduleScene {
     const view = this.view;
     if (view.width <= 0) return [];
     const colours = this.colours;
+    const viewport = view.viewport();
+    /* Each lane's marks are placed once, however many bars it holds. */
+    const marksByLane = new Map<string, { x: number; half: number }[]>();
+    const marksOf = (lane: string) => {
+      let marks = marksByLane.get(lane);
+      if (marks === undefined) {
+        marks = (this.data.milestonesByLane.get(lane) ?? []).flatMap((m) => milestoneMark(viewport, m) ?? []);
+        marksByLane.set(lane, marks);
+      }
+      return marks;
+    };
     return view.boxes.flatMap((box) => {
       if (!inView(box, view.width, view.height)) return [];
-      const place = barLabelBox(box, view.width);
+      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane));
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
          the surface and takes the text colour, a muted one is the mix and not

@@ -78,3 +78,34 @@ describe("barLabelBox", () => {
     expect(barLabelBox(box(900, 1200), 800)).toBeNull();
   });
 });
+
+describe("barLabelBox beside milestones", () => {
+  const mark = (x: number) => ({ x, half: 7 });
+
+  it("begins after a mark on the bar's start", () => {
+    expect(barLabelBox(box(100, 300), 800, [mark(100)])).toEqual({ x: 108, width: 192, y: 10, height: 23 });
+  });
+
+  it("passes two marks close together", () => {
+    expect(barLabelBox(box(100, 300), 800, [mark(100), mark(114)])?.x).toBe(122);
+  });
+
+  it("begins after a mark at the view's edge, the start of a bar that began earlier", () => {
+    expect(barLabelBox(box(-200, 300), 800, [mark(2)])?.x).toBe(10);
+  });
+
+  it("begins after a mark that stands where the label does, past the cap", () => {
+    const fixed = box(100, 300, { subtask: { id: "s", task: "t", lane: "l", from: 0, to: 0, appearance: ["fixed"] } });
+    expect(barLabelBox(fixed, 800, [mark(100)])?.x).toBe(108);
+  });
+
+  it("is left where it was by a mark before the start or further along the text", () => {
+    const plain = barLabelBox(box(100, 300), 800);
+    for (const x of [92, 120, 200, 300]) expect(barLabelBox(box(100, 300), 800, [mark(x)])).toEqual(plain);
+  });
+
+  it("is left out where the rest is too narrow", () => {
+    expect(barLabelBox(box(100, 171), 800, [mark(100)])).toBeNull();
+    expect(barLabelBox(box(100, 172), 800, [mark(100)])).not.toBeNull();
+  });
+});

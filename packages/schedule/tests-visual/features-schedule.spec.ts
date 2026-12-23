@@ -461,6 +461,17 @@ test("a bar says what the caller writes into it, cut off where it must be", asyn
   await expect(example.locator('[data-bar-label="w-116"]')).toHaveCount(0);
 });
 
+test("a milestone on a bar's start does not cover its label", { tag: "@quick" }, async ({ page }) => {
+  await openExample(page, "bar-labels", "bar-labels");
+  const example = page.locator('[data-example="bar-labels"]');
+  const plot = await plotOf(page, example, DAY_OF_PLAN);
+  /* The mark is 7 px to each side and ringed by one: the label begins there. */
+  const after = (await example.locator('[data-bar-label="w-104"]').boundingBox())!;
+  expect(Math.abs(after.x - (plot.x(9, 30) + 8))).toBeLessThanOrEqual(1);
+  const without = (await example.locator('[data-bar-label="w-102"]').boundingBox())!;
+  expect(Math.abs(without.x - plot.x(8))).toBeLessThanOrEqual(1);
+});
+
 test("a bar that began before the view keeps its label at the edge", async ({ page }) => {
   await openExample(page, "bar-labels", "bar-labels");
   const example = page.locator('[data-example="bar-labels"]');

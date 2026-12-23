@@ -55,6 +55,8 @@ export class SceneData {
   blocked: BlockedTime[] = [];
   /** Every milestone, whichever layer declared it. */
   milestones: Milestone[] = [];
+  /** The same by lane, in time order. */
+  milestonesByLane = new Map<string, Milestone[]>();
   tasks = new Map<string, Task>();
   overlaps: Overlap[] = [];
   violatedById = new Map<string, ViolatedDependency>();
@@ -162,6 +164,12 @@ export class SceneData {
       } else {
         this.blocked.push(...layer.data);
       }
+    }
+    this.milestonesByLane = new Map();
+    for (const milestone of [...this.milestones].sort((a, b) => a.at - b.at)) {
+      const lane = this.milestonesByLane.get(milestone.lane);
+      if (lane === undefined) this.milestonesByLane.set(milestone.lane, [milestone]);
+      else lane.push(milestone);
     }
     this.subtaskById = new Map(this.subtasks.map((s) => [s.id, s] as const));
     this.overlaps = overlaps(this.subtasks);
