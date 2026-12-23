@@ -35,6 +35,7 @@
    members as a table, or its declaration as it is written. */
 
 import ts from "typescript";
+import { createProgram } from "./program.ts";
 import { parametersNamed, type Ctx } from "./propsContext.ts";
 import { defineReferenced, flagHeader } from "./propsDefinitions.ts";
 import { readType } from "./propsInherit.ts";
@@ -183,7 +184,7 @@ export function readProps(
   entries: readonly string[] = [],
   alsoDefine: readonly string[] = [],
 ): Reading {
-  const program = ts.createProgram([...files, ...entries], {
+  const program = createProgram([...files, ...entries], {
     target: ts.ScriptTarget.ES2022,
     jsx: ts.JsxEmit.ReactJSX,
     moduleResolution: ts.ModuleResolutionKind.Bundler,

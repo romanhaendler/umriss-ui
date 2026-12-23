@@ -21,6 +21,7 @@ import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import ts from "typescript";
+import { createProgram } from "../src/tooling/program";
 import { missingFrom, renderLlms } from "../src/tooling/llms";
 import { apiHtml, apiSection } from "../src/tooling/apiTable";
 import { adrLinks, linkedTables, readPackage } from "../src/tooling/props";
@@ -42,7 +43,7 @@ const ENTRIES: Readonly<Record<string, readonly string[]>> = {
 /** Every name the entries export - values and types alike, re-exports
     followed, as the compiler sees the module. */
 function exportedNames(files: readonly string[]): string[] {
-  const program = ts.createProgram([...files], { jsx: ts.JsxEmit.ReactJSX, allowImportingTsExtensions: true, noEmit: true });
+  const program = createProgram([...files], { jsx: ts.JsxEmit.ReactJSX, allowImportingTsExtensions: true, noEmit: true });
   const checker = program.getTypeChecker();
   return files.flatMap((file) => {
     const symbol = checker.getSymbolAtLocation(program.getSourceFile(file)!);
