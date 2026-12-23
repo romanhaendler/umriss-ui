@@ -116,6 +116,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   const [triggers] = useState(() => new Map<string, HTMLElement>());
   const addButton = useRef<HTMLButtonElement>(null);
   const editButton = useRef<HTMLButtonElement>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const redoButton = useRef<HTMLButtonElement>(null);
 
   const { editing } = editor;
   const total = view.widgets.length;
@@ -166,11 +168,18 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
 
   /* A bar button that is pressed is replaced or disabled by what it does; the focus goes on to the one that stands in its place
      (the bar's "Add widget" in the mode, "Edit" outside it). */
-  const successor = useRef<"add" | "edit" | null>(null);
+  const successor = useRef<"add" | "edit" | "undo" | "redo" | null>(null);
   useEffect(() => {
     const next = successor.current;
     successor.current = null;
-    (next === "add" ? addButton.current : next === "edit" ? editButton.current : null)?.focus();
+    /* Undo and Redo keep the focus until the step taken was the last; then the other of the two has it. */
+    const to = {
+      add: addButton.current,
+      edit: editButton.current,
+      undo: redoButton.current?.disabled ? undoButton.current : null,
+      redo: undoButton.current?.disabled ? redoButton.current : null,
+    };
+    if (next) to[next]?.focus();
   });
 
   const listed = [...types.values()].filter((type) => !catalogue || catalogue.includes(type.name));
@@ -299,8 +308,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           {editing ? (
             <>
               <span className={styles.mode}>{wording.dashboardEditing}</span>
-              <Button size="sm" disabled={!editor.canUndo} onClick={editor.undo}>{wording.dashboardUndo}</Button>
-              <Button size="sm" disabled={!editor.canRedo} onClick={editor.redo}>{wording.dashboardRedo}</Button>
+              <Button ref={undoButton} size="sm" disabled={!editor.canUndo} onClick={() => { successor.current = "redo"; editor.undo(); }}>{wording.dashboardUndo}</Button>
+              <Button ref={redoButton} size="sm" disabled={!editor.canRedo} onClick={() => { successor.current = "undo"; editor.redo(); }}>{wording.dashboardRedo}</Button>
               <Button size="sm" disabled={!editor.canReset} onClick={() => { successor.current = "add"; editor.reset(); }}>{wording.dashboardReset}</Button>
               <Button ref={addButton} size="sm" onClick={() => editor.setCatalogue(true)}>{wording.dashboardAddWidget}</Button>
               <Button size="sm" onClick={() => { successor.current = "edit"; editor.cancel(); }}>{wording.dashboardCancel}</Button>

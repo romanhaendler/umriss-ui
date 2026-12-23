@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useDashboard } from "../src";
+import { HeadingType } from "../src";
 import type { DashboardView } from "../src";
 
 const DEFAULT: DashboardView = {
@@ -13,16 +14,17 @@ const DEFAULT: DashboardView = {
   ],
 };
 
-type Hand = { undo: () => void; redo: () => void; reset: () => void };
+type Hand = { undo: () => void; redo: () => void; reset: () => void; done: () => void };
 const hand = {} as Hand;
 
 function Harness({ onViewChange, initialView }: { onViewChange?: (v: DashboardView) => void; initialView?: DashboardView }) {
-  const { Dashboard, WidgetType, undo, redo, reset } = useDashboard({ defaultView: DEFAULT, initialView, onViewChange });
+  const { Dashboard, WidgetType, undo, redo, reset, done } = useDashboard({ defaultView: DEFAULT, initialView, onViewChange });
   useEffect(() => {
-    Object.assign(hand, { undo, redo, reset });
+    Object.assign(hand, { undo, redo, reset, done });
   });
   return (
     <Dashboard aria-label="Start">
+      <HeadingType />
       <WidgetType
         name="figure"
         label="Figure"
@@ -167,5 +169,27 @@ describe("undo, redo and reset", () => {
     expect(order()).toEqual(["b", "c", "a"]);
     act(() => hand.reset());
     expect(order()).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("the focus at the end of the history", () => {
+  const stand = (name: string) => {
+    button(name).focus();
+    press(name);
+  };
+
+  it("goes on to Redo from the last Undo, and back from the last Redo", () => {
+    render(<Harness />);
+    press("Edit");
+    moveToEnd("Orders");
+    moveToEnd("Backlog");
+    stand("Undo");
+    expect(document.activeElement).toBe(button("Undo"));
+    stand("Undo");
+    expect(document.activeElement).toBe(button("Redo"));
+    stand("Redo");
+    expect(document.activeElement).toBe(button("Redo"));
+    stand("Redo");
+    expect(document.activeElement).toBe(button("Undo"));
   });
 });
