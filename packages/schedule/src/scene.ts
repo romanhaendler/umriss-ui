@@ -582,14 +582,16 @@ export class ScheduleScene {
       return marks;
     };
     const visible = view.boxes.filter((box) => inView(box, view.width, view.height));
-    const byLane = new Map<string, typeof visible>();
+    /* Only a bar moved down by an overlap is drawn over another: few of thousands. */
+    const lowered = new Map<string, typeof visible>();
     for (const box of visible) {
-      const lane = byLane.get(box.subtask.lane);
-      if (lane === undefined) byLane.set(box.subtask.lane, [box]);
+      if (box.depth === 0) continue;
+      const lane = lowered.get(box.subtask.lane);
+      if (lane === undefined) lowered.set(box.subtask.lane, [box]);
       else lane.push(box);
     }
     return visible.flatMap((box) => {
-      const above = byLane.get(box.subtask.lane)!.filter((other) => other.depth > box.depth);
+      const above = lowered.get(box.subtask.lane)?.filter((other) => other.depth > box.depth);
       const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), above);
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
