@@ -170,3 +170,13 @@ describe("Breadcrumb", () => {
     }
   });
 });
+
+it("lets a click that asks for a new tab or window through", () => {
+  const selected = vi.fn();
+  render(<Breadcrumb items={[{ label: "Plant", href: "#/", onSelect: selected }, { label: "Line 3" }]} />);
+  const link = screen.getByRole("link", { name: "Plant" });
+  for (const key of ["ctrlKey", "metaKey", "shiftKey", "altKey"]) {
+    expect(fireEvent.click(link, { [key]: true }), key).toBe(true);
+  }
+  expect(selected).not.toHaveBeenCalled();
+});
