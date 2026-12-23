@@ -52,3 +52,10 @@ for (const kind of ["button", "link"]) {
     });
   }
 }
+
+for (const kind of ["button", "link"]) {
+  test(`a row header ${kind} leaves a first column as wide as its \`width\``, { tag: "@quick" }, async ({ page }) => {
+    const header = page.getByRole("table", { name: `${kind} width`, exact: true }).getByRole("columnheader", { name: "Name" });
+    expect((await header.boundingBox())!.width).toBeCloseTo(220, 0);
+  });
+}

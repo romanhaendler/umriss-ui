@@ -370,7 +370,9 @@
   }
 
   .td:first-child > .value.sized,
-  .td:last-child > .value.sized {
+  .td:last-child > .value.sized,
+  .td:first-child :is(.rowButton, .rowLink) > .value.sized,
+  .td:last-child :is(.rowButton, .rowLink) > .value.sized {
     contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--u-space-3));
   }
 
