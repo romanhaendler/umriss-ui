@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { drawSeriesLayer, type SeriesDrawItem } from "../src/draw";
 import { LinearScale } from "../src/scale";
 import { FALLBACK_THEME } from "../src/theme";
+import { ownFieldsEqual } from "../src/sceneConfig";
+import type { SeriesConfig } from "../src/types";
 
 type Op = [name: string, ...args: number[]];
 
@@ -167,5 +169,14 @@ describe("maxGap on an area", () => {
   it("is one section while no step exceeds it", () => {
     const { filled } = draw(areaOf([0, 10, 100, 110], [10, 20, 30, 40], { maxGap: 90 }));
     expect(filled[0]?.ops.filter(([o]) => o === "closePath").length).toBe(1);
+  });
+});
+
+describe("maxGap on a registered series", () => {
+  it("takes another value for a line and an area", () => {
+    for (const kind of ["line", "area"] as const) {
+      const config = { kind, accessor: (d: unknown) => d as number, xAxisId: "x", yAxisId: "y", maxGap: 1 } as never as SeriesConfig;
+      expect(ownFieldsEqual(config, { ...config, maxGap: 2 } as SeriesConfig)).toBe(false);
+    }
   });
 });

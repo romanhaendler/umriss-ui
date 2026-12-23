@@ -219,8 +219,9 @@ export function wheel(s: ChartScene, event: WheelEvent): void {
   const dy = event.deltaY * unit;
   if (event.ctrlKey || event.metaKey) {
     event.preventDefault();
-    // A pinch sends small deltas, a mouse wheel large ones.
-    zoomAt(s, event.offsetX, Math.exp(dy * (Math.abs(dy) < 50 ? 0.01 : 0.0015)));
+    // A pinch sends small deltas in pixels, a mouse wheel large ones or lines.
+    const pinch = event.deltaMode === 0 && Math.abs(dy) < 50;
+    zoomAt(s, event.offsetX, Math.exp(dy * (pinch ? 0.01 : 0.0015)));
   } else if (Math.abs(dx) > Math.abs(dy) || event.shiftKey) {
     event.preventDefault();
     panBy(s, -(event.shiftKey && dx === 0 ? dy : dx));

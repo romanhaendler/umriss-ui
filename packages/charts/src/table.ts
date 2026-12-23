@@ -16,6 +16,7 @@
 
 import { downsample, type Course } from "./downsample";
 import { lowerBound } from "./hit";
+import { unplacedReadings } from "./materialize";
 
 /** Above this many rows the table shows the downsampled course. */
 export const TABLE_LIMIT = 500;
@@ -69,9 +70,20 @@ function changes(c: Course): Course {
 }
 
 function windowOf(c: Course, from: number, to: number): Course {
+  const gone = unplacedReadings.get(c.x);
   const lo = lowerBound(c.x, c.length, from);
   let hi = lowerBound(c.x, c.length, to);
   while (hi < c.length && (c.x[hi] as number) <= to) hi++;
+  if (gone !== undefined && gone.subarray(lo, hi).includes(1)) {
+    const keep: number[] = [];
+    for (let i = lo; i < hi; i++) if (gone[i] !== 1) keep.push(i);
+    return {
+      x: Float64Array.from(keep, (i) => c.x[i] as number),
+      y: Float64Array.from(keep, (i) => c.y[i] as number),
+      y0: c.y0 === null ? null : Float64Array.from(keep, (i) => c.y0?.[i] as number),
+      length: keep.length,
+    };
+  }
   return {
     x: c.x.subarray(lo, hi),
     y: c.y.subarray(lo, hi),

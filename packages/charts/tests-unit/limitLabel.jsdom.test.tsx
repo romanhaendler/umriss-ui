@@ -7,7 +7,7 @@
    14 px line, as in the layout tests. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { LimitLine, useChart } from "../src";
+import { LimitBand, LimitLine, useChart } from "../src";
 import { renderChart } from "./renderChart";
 
 interface Row {
@@ -94,5 +94,24 @@ describe("A limit's label on an x axis", () => {
   it("leaves every tick label where it stands clear of them", async () => {
     const host = await chart(<LimitLine orientation="x" value={50} label="Hi" />);
     expect(xTicks(host)).toEqual(["0", "20", "40", "60", "80", "100"]);
+  });
+});
+
+describe("A limit's label outside the view", () => {
+  it("is not there for an x limit outside the domain, nor a y limit outside a fixed one", async () => {
+    const host = await chart(
+      <>
+        <LimitLine orientation="x" value={150} label="Later" />
+        <LimitLine value={80} label="Above" />
+        <LimitBand from={60} to={70} label="Above band" />
+      </>,
+    );
+    expect(label(host)).toBeNull();
+  });
+
+  it("stands in the visible part of a band open to Infinity", async () => {
+    const host = await chart(<LimitBand from={40} to={Infinity} label="Too high" />);
+    expect(label(host)?.textContent).toBe("Too high");
+    expect(Number.parseFloat(label(host)?.style.top ?? "")).toBeGreaterThanOrEqual(0);
   });
 });

@@ -251,6 +251,7 @@ export function ownFieldsEqual(previous: SeriesConfig, next: SeriesConfig): bool
         a.strokeWidth === next.strokeWidth &&
         a.markers === next.markers &&
         a.step === next.step &&
+        a.maxGap === next.maxGap &&
         listEqual(a.dash as number[] | undefined, next.dash as number[] | undefined)
       );
     }
@@ -259,6 +260,7 @@ export function ownFieldsEqual(previous: SeriesConfig, next: SeriesConfig): bool
       return (
         fnEqual(a.baseline, next.baseline) &&
         a.fillOpacity === next.fillOpacity &&
+        a.maxGap === next.maxGap &&
         a.strokeWidth === next.strokeWidth &&
         listEqual(a.dash as number[] | undefined, next.dash as number[] | undefined)
       );
