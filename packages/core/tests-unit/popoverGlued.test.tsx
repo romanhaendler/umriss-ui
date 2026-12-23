@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Where a Popover's box is laid out: absolute in the body (the page scrolls it
    along), fixed in a dialog. jsdom has no layout, so the rectangles are set by hand. */
 

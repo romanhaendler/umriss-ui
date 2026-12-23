@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The shared announcer.
 
    What a screen reader would hear is what the one polite region holds once

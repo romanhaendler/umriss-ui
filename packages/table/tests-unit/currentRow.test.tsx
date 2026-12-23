@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The current row (ADR-0071): the application holds its key; the table marks
    the row and reports a click on it. */
 

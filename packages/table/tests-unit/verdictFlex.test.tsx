@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A verdict column's `flex` and `minWidth` reach its head, as any column's do. */
 
 import { render } from "@testing-library/react";

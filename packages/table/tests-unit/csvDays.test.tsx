@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DEFAULT_FORMATS, DEFAULT_WORDING,LanguageProvider } from "@umriss-ui/core";

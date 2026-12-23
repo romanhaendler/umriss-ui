@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A list of more than 500 options is drawn through a window; a shorter one,
    and a grouped one, whole. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A column's first sort takes its own direction; the cycle goes on from there. */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

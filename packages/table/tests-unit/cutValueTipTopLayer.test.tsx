@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The tip of a cut value in a dialog stands in the top layer, as core's
    tooltip does. jsdom has no Popover API: the test supplies it. */
 

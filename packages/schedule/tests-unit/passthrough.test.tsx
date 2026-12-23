@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pass-through guard of the schedule: the schedule is a composite - ref,
    class, style and the rest reach its root <div>; the name reaches the figure
    root and the plot (the plot's `aria-label` reads "<label>, plot";

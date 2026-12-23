@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A table fills a parent of definite height. jsdom lays nothing out, so the
    frame answers the browser's question - does `height: 100%` resolve? - by a
    faked box: 100 px tall, and 7 px shorter when asked to be. */

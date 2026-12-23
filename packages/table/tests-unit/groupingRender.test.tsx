@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a grouped table draws (ADR-0029): group headers for
    the outer levels, a span for the innermost, a group of one row as that row,
    folded groups as one line, and a page that begins inside a group. The case

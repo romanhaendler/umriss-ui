@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The shelve panel offers the application's reasons above a free-text field.
    Checked at the seam a caller has: what `onSnooze` receives. */
 

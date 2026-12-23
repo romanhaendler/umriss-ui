@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Segmented control. One choice out of a few short
    possibilities, drawn as one field - and in what it says and how the keys
    move, a radio group. What is checked is what a person observes: what the

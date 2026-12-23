@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A field without a `FormField` (props-to-examples, the follow-up to 04).
 
    `invalid` by hand is "only necessary without `FormField`", as its JSDoc

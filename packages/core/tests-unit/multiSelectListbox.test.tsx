@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The MultiSelect's options are a multiselectable listbox of options with one Tab stop and roving focus. */
 
 import { afterEach, describe, expect, it } from "vitest";

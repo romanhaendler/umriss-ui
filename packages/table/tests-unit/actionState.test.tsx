@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Ticket 32: `disabled` and `hidden` per row on `Action`. Seam: the public
    `useTable` parts rendered as a table. */
 

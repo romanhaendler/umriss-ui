@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The text filter: `filter="text"` for text columns. Operators contains, does
    not contain, starts with, ends with, equals and is empty; up to two terms
    joined by AND or OR; matching without regard to case. The condition is plain

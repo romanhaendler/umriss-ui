@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Pinned columns in a rendered table: the blocks in
    head, body, foot and export, what sticks with them, the view, and the lines of
    a grouped and of a virtualised table.

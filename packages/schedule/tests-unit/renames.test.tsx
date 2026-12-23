@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The names a rename left behind keep working for a minor and warn once; where
    both the old and the new are given, the new one wins. A warning is once per
    name for the life of the module, so each name is read in one test only. */

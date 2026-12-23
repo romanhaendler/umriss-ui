@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Groups from the server: the request carries the grouping and the folds, the
    answer names its group lines, and the table draws them - nothing is computed
    over the rows. A page counts lines. */

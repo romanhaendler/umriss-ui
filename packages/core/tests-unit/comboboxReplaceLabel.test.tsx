@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The chosen label is selected on focus, on a click and on the first keystroke, so typing replaces it. */
 
 import { afterEach, describe, expect, it } from "vitest";

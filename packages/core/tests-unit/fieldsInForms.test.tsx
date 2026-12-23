@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Fields in a form: reset, blur, focus, invalid and the one accessible name - what a form library
    (TanStack Form, react-hook-form, Formik) or a plain form expects of a native control. */
 

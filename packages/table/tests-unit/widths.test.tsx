@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Widths, sticky parts, density, virtualisation.
 
    The proof in the browser - that the column really sticks, that a virtualised

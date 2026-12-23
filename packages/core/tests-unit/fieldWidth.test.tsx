@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Where a field's width is said (ADR-0041): the root that
    carries it, and what `chars` writes there. The layout itself - what the
    width does in a row, a column, a phone - stands in the browser suite

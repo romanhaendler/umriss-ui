@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* ColorPicker among the other fields: posting, emptying. */
 
 import { describe, expect, it, vi } from "vitest";

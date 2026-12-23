@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Characterisation of the formats - both sets, character for character.
 
    This file was written before the formats moved into the language seam and

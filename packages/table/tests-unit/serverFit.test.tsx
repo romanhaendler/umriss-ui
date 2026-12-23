@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Server mode in a filled frame: the request carries the fitted page. jsdom
    lays nothing out - the layout mock of fittedPage.test.tsx: rows of 20 px, a
    head of one row, a scroll area `area` tall - and a ResizeObserver the test

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A creatable Combobox takes typed text as its value: an `Add "…"` row, or
    Enter on text that fits no option. */
 

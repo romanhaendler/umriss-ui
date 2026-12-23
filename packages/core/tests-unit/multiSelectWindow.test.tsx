@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A MultiSelect of more than 500 options draws only the checkboxes in view;
    the keys and the bulk actions still reach every option. */
 

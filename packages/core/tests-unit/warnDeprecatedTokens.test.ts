@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The stylesheet scan: an old token that the application's CSS sets or reads is named once, in development. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

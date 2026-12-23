@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Editing in place: the edit lifecycle at the table's
    public interface - started by Enter, F2 or typing, committed by Enter or
    Tab, cancelled by Escape, held open by a message that does not validate,

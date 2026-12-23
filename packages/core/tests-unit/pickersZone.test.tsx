@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pickers in the formats' zone. The workspace runs at Europe/Berlin, so
    zones elsewhere (New York, Kolkata) tell the reader's day from the zone's. */
 

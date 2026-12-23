@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A table under formats that name a time zone: the cell, the day group and the
    day filter follow the zone, and the head of a time column names it where the
    reader's own is another. The run's zone is Europe/Berlin (vitest.config.ts). */

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A pointer that moves along one subtask changes the tooltip's place and
    nothing else: the snapshot's headers, bars and summary keep their identity
    and the data canvas is not drawn again. Another hit redraws the overlay

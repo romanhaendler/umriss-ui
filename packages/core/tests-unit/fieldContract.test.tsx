@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The field contract (ADR-0081): the state prop names its callback and the callback hands over the
    finished value. Each field is held to the same three things - controlled, uncontrolled, and a `value`
    of `undefined` that reads as empty. */

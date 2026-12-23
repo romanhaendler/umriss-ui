@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* ADR-0036 at the table's public interface: a click opens a cell's editor,
    the pointer says a cell edits, `editMode="row"` edits a row as one Row
    draft saved on purpose, and a grid adds and deletes rows by its own

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A confirmation that returns a promise and settles with the dialog still open can be given again. */
 
 import { describe, expect, it, vi } from "vitest";

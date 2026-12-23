@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The accordion at the seam a caller has: the APG
    disclosure pattern for sections - each header a button inside a heading,
    `aria-expanded` and `aria-controls` on it, the panel a region named by its

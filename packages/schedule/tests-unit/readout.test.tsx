@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a screen reader hears of a schedule: the plot's role
    and name, a summary it is described by, and a polite readout once the keys
    rest - never after the pointer. In English and in German. jsdom lays out

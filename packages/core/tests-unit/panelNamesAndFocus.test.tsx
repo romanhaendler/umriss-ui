@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The MultiSelect's panel and the date pickers' dialogs are named after their field; the panel's
    buttons keep the focus where it was and say what they did. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Grouping in the interface: the option, the view, the
    group key without a column, the column menu and the chip in the table
    toolbar. */

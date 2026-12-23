@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* ADR-0081 beyond the fields: Tabs, Accordion, Splitter and useTree name their callback after the
    state (`onValueChange`, `onExpandedChange` ...). */
 

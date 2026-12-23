@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* scrollToRow and focusCell on useTable's return: a caller outside the table
    brings a row into view and puts the focus on a cell. */
 

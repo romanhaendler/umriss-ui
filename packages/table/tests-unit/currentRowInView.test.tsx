@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A current row set from outside is brought into view; focus stays put. */
 
 import { render, screen } from "@testing-library/react";

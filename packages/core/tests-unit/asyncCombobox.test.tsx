@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A Combobox that searches with the application: it reports what is typed,
    shows the options as given, says "Loading", and keeps the chosen label. */
 

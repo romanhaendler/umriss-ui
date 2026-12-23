@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 import { layoutHeight, linePitch } from "../src/pinned";
 

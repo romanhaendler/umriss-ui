@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The date-time and the boolean editor: the time of day is kept, a toggle
    commits, a Row draft takes both. The run's zone is Europe/Berlin. */
 

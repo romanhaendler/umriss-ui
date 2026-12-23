@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The root provider.
 
    The most important block stands first: **without a provider** everything

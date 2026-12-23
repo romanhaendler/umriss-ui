@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An accessor held for its source text is stale when it reads a value from outside its row that has changed.
    Development says so once per column (or for the rowKey); a `key` on the column that changes with the value
    is the way out and keeps the column's sort and width. Each test has its own ids: a warning is once per id. */

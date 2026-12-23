@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A label wider than its column (ADR-0042): the column keeps its width, the
    label gives way and the arrow and the funnel stay. The widths themselves are
    the browser's; here the label's tip and the warning. */

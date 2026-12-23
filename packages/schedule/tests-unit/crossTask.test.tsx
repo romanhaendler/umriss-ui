@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A dependency joining subtasks of two tasks: the keys and the pointer name
    both, and it shows as selected when either task is. jsdom lays out nothing,
    so every element is given the plot's size: 800 by 200 pixels, eight hours

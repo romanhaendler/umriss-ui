@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The select draws its own list under a pointer and the keys (ADR-0043); a
    finger, `multiple` and a disabled select keep the system's. The <select>
    stays the field: the value, the change event and the form are its own. */

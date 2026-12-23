@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The schedule holds its own view (ADR-0047): a start
    through `initialView`, read once, every change the planner makes reported
    once through `onViewChange`, and `setView` and the setters on what `useSchedule` hands back. jsdom lays out nothing, so every

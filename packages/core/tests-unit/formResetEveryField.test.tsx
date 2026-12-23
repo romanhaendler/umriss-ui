@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A form's reset restores every uncontrolled field to its defaultValue, reports it, and leaves the
    shown value and the posted one in step; a controlled field only tells its owner. */
 

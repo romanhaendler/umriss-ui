@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A time of day alone only where the day is the as-of day in the formats' zone. */
 
 import { expect, it } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Operating the tree. What is checked is what a person
    observes: where the tab stop sits, where the arrow keys lead, what the
    screen reader gets to know and that activating and checking stay two

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A bounded list renders the rows in view; an unbounded one renders them all. */
 
 import { describe, expect, it } from "vitest";

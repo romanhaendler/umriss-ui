@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `onSelectionChange` hands the application the selected keys after each
    change, from an effect: a parent may store them in state without a loop. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Row selection (table-model). The finest behaviour in the package, and until
    now asserted exclusively by the two red Playwright tests: Playwright cannot
    click the hidden checkbox, so the semantics were effectively unchecked. Here

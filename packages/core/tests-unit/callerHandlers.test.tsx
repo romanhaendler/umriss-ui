@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a caller hands in beside the component's own work.
 
    Several components took an event handler from the caller through `...rest`

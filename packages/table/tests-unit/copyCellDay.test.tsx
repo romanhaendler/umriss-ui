@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The single-cell copy writes what the row copy writes for that cell, in the plant's zone. */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";

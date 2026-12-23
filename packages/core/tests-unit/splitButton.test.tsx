@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The button group and the split button.
 
    The core of the check: the main action and the trigger are two separate ways.

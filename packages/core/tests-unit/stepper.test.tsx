@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The stepper at the seam a caller has: an ordered
    list of steps, each done, current, upcoming or failed. The state is said as
    a word to a screen reader - `aria-current="step"` for the one being worked

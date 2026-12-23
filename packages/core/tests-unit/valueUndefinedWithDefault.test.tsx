@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `value={undefined}` beside a `defaultValue` is an uncontrolled field: the default shows, React does not warn;
    without a default the field stays controlled and empty (ADR-0081). */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Column groups: a second head row over the columns of a `ColumnGroup`, spans
    that follow what is visible, a group that cannot be left by reordering, and
    the groups' names in the export. */

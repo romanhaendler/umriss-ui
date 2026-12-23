@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The keyboard through the scene: the active subtask
    is the hover the pointer would make, pointer and keys hand it over, the view
    follows it, the brackets follow a dependency, and Alt proposes exactly the

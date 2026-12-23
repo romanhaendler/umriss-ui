@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import Example from "../demo/examples/AlarmBanner/02-a-critical-alert-arrives";

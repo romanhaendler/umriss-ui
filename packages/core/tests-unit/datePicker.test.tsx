@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The four pickers as components.
 
    Up to here no test renders a picker: the pure modules below them - time,

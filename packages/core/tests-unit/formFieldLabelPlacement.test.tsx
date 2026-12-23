@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `labelPlacement="start"` changes the layout only: the wiring is the one of
    "top". */
 

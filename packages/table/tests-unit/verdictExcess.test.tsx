@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The sign before a VerdictColumn's excess says on which side of the limit the value lies. */
 
 import { render } from "@testing-library/react";

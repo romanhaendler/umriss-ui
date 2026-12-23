@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The toast's counter name, shortcut hint and focus after an action; the
    announcer's reset between tests. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A selection of thousands keeps the hidden measuring row small. */
 
 import { afterEach, describe, expect, it } from "vitest";

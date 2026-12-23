@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A fit reports nothing to onViewChange, and a re-cut keeps the focused row and its focus on a
    page the user holds focus in. Same layout as pageAnchor.test.tsx. */
 

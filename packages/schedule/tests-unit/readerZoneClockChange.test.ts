@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The reader's own zone with no zone named: the same rules as a named one on
    the day the clock goes back. Reader's zone Europe/Berlin (vitest.config.ts),
    25 October 2026: a day of 25 hours, 02:00 CEST then 02:00 CET. */

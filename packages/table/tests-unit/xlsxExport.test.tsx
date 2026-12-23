@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `<Export format={xlsx} />` mounted: the file name and MIME type follow the
    format and the language, the sheet's name is the wording's. */
 

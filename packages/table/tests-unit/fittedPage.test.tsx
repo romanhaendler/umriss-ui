@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* In a filled frame a page holds as many whole lines as the scroll area has
    room for. jsdom lays nothing out: the frame answers the framed probe, a row
    is 20 px, the head and the foot are one row each, and the scroll area's

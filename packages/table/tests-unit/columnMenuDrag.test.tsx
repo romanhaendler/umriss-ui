@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Dragging a column by its grip in the ColumnMenu's list. jsdom has no layout:
    the entries' boxes are stubbed - 20 px high, 24 px apart, from the top of the
    list - and the pointer is placed by hand. */

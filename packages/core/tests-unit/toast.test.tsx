@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The role of a message follows its tone.
 
    `Alert` always gave `warning` and `danger` `role="alert"`; the toast

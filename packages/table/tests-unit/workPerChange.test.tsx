@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A render that changes nothing the layout or the selection depends on does
    no work: no measurement of flex heads, no serialising of the selection. */
 

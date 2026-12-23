@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A row brought into view is shown once it is rendered: the Active cell of a
    row on another page, the current row of a grouped paged table, the scroll
    area. The parts keep the names they compute and the defaults a caller may

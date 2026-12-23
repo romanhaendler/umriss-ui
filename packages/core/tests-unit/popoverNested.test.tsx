@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A surface opened from inside a popover's panel belongs to that panel: a
    press in it is not an outside press, and Escape closes the innermost one. */
 

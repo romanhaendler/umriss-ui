@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Sums from the server: `totals` fill the footer's aggregates over every
    match; the rows on the page do not enter them. */
 

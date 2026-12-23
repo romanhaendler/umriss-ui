@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The month pair. The assurance that the two months do not drift apart - the right one is always the
    month following the left one, and both are furnished alike. */
 

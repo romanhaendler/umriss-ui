@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Where the focus lands when a MultiSelect's panel opens: on its first enabled
    option when a touch opened it (no keyboard over the list), on the search
    when a mouse, a pen or a key did, and on the trigger when a touch finds

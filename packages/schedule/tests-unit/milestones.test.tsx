@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a caller sees of a milestone: the pointer's tooltip, the keys' walk and
    the readout, the summary's count, and a drag that never starts on it.
    The plot is laid out as in readout.test.tsx: 800 by 200 pixels, 06-14 h in

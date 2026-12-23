@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A grouped server table does what a grouped table does with its groups: fold
    all, select a group, export, and number its lines for a screen reader. */
 

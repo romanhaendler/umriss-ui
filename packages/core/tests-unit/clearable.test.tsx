@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The cross of a `clearable` field clears it - controlled or not - and
    reports the empty value once; `onClear` alone still works and warns. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The modal closes once.
 
    Before, every gesture reported `onClose` twice: once from the gesture

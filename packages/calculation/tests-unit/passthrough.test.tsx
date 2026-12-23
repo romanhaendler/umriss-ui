@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The pass-through guard of the calculation: a composite - ref, class, style and
    the rest reach its surface, the three names reach the list. The operators,
    the givens, `Chain`, `Interim` and `Ref` are read by `Calculation`, never

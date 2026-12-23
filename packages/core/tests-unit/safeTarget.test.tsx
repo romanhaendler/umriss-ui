@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Link targets: `Link` and `Breadcrumb` write an `href` only for a safe scheme. */
 
 import { describe, expect, it, vi } from "vitest";

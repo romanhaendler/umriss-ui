@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `aggregateLabel`: the name of an aggregate of one's own. */
 
 import { render } from "@testing-library/react";

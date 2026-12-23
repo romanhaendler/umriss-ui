@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a table says: a sort, a folded group, a refused cell edit - through core's one voice - the two terms of
    the text filter told apart, and a table without a name warned about once. */
 

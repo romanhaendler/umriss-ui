@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* UmrissProvider names an old token that the application's own stylesheet sets or reads, once. */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

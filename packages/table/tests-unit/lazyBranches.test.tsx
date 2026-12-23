@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Tree rows whose children load on opening: `childRows` answers `null` for a
    branch not loaded, opening it calls `onBranchOpen`, a promise shows a
    loading line and a rejection its message with "Try again". */

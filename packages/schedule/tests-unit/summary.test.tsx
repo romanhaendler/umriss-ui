@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The summary a plot is described by, for the plan the server renders without
    it: after mount it counts the lanes and subtasks in view. */
 

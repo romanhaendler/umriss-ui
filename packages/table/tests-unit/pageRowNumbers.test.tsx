@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A page tells assistive technology where its rows stand in the whole set:
    aria-rowcount and aria-rowindex count head, rows and footer of every page,
    and paging by the pager's steps says the new range politely. */

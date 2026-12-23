@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* `required` on the FormField tells the screen reader too.
 
    The comment promised `aria-required` on the field; what was set was only the

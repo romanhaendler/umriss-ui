@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A dialog's children are in the tree while the dialog is open and gone once
    its exit has ended: a closed dialog keeps no state of its children, and
    React's own `autoFocus` runs on a visible field. No source reads React's

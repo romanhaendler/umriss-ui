@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Every text that writes an instant says which year where the plan does not lie
    within one: the live region, the data table and its caption, the summary, the
    visible range and the milestone's tooltip. The plot is laid out as in

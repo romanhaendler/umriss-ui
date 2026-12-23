@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Shift+A and S act on the whole selection, also on the alarms a bounded
    list has not rendered: the cut is made over the filtered set, not the DOM. */
 

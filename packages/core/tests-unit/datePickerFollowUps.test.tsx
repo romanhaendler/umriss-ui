@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The typed field's keyboard, the midnight warning without a named zone, and
    `min`/`max` under a named zone. The workspace runs at Europe/Berlin. */
 

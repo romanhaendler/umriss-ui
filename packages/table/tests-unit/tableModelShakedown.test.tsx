@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The table's model: ISO weeks, a cleared sort in the view, flex shares, mixed
    numbers and strings, open filter bounds, editOptions that is no array, and
    the day-only date column. */

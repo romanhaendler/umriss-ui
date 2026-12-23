@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* One interface for column filters, typed conditions.
 
    The list filter and a filter of one's own go through the same door:

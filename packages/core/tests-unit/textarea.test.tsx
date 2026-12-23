@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The caller's onInput adds behaviour instead of taking it away.
 
    `Textarea` set its own `onInput` and spread `...rest` afterwards. Whoever

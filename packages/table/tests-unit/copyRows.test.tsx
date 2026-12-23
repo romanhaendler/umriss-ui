@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Copying rows: `selectionAsText()` and the key
    that writes it. The text is the export's values, tab-separated, under a
    header line; the key is heard on the frame and leaves the browser's own copy

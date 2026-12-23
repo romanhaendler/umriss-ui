@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A long press on a bar grabs it: the ghost follows the finger and the lift
    reports what a mouse drag would. Driven through the scene with fake timers;
    the plot sits at the origin, an hour is 100 pixels, the bar runs from x 200

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What a caller hands in as wording is a part: one overridden key, a complete
    object and the German file all compile, a key that does not exist does not
    (`tsc` checks the `@ts-expect-error` line). */

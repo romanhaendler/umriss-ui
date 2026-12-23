@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The table's date editor uses core's DatePicker unchanged: under a named zone
    it takes and hands out the instant of the zone's midnight. The run's zone is
    Europe/Berlin (vitest.config.ts). */

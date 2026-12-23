@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The schedule plans in the zone the formats name. The reader's zone is
    Europe/Berlin (vitest.config.ts); instants are ISO text with their offset. */
 

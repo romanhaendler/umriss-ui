@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* An accessor written in the call costs what a stable one costs: a new function
    of the same text is not a change. */
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A Select's windowed list: positions in the set, and End reaches the last
    option and draws it. 2,000 options stand for thousands, as jsdom reads
    native options in quadratic time. */

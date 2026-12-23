@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The seam for formatting and wording.
 
    The characterisation in formatsCharacterisation.test.tsx holds down *what*

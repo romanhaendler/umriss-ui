@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* What the on-screen keyboard is told in the library's own fields, and the
    palette's close for a finger. */
 

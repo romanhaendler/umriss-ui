@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The drawer at the seam a caller has: a Modal that
    enters from an edge. The focus trap, Escape and the return of the focus are
    the native dialog's and are checked in the browser

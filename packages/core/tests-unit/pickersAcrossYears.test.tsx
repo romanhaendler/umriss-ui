@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A span picked across a year's end: the running preview and the two time heads
    say the years, which "31/12" and "02/01" alone would not. */
 

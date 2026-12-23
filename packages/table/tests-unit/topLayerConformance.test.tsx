@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The top layer's rule stands twice, on purpose: core's tooltip decides in
    `lib/portalTarget.ts`, which core does not export, and the table's tip for a
    cut value repeats the step (ADR-0063). Nothing held the two together, so this

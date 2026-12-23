@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* The projection is computed in stages: a page turned, a group folded, a
    column hidden or moved does not sort the rows again; a change of the sort, a
    filter, the search or the rows does. */

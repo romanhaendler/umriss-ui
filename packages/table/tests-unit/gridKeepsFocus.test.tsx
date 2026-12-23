@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* Grid mode: the keys and the editor keep focus and input - a removed row, the
    column groups' row, Space on a head, Cmd with the arrows, a click that
    selects, and the names a screen reader reads. */

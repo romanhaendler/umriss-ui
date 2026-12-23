@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A reader's larger root font size grows the lanes and spreads the axis labels
    by the same ratio; at the default size nothing moves. */
 

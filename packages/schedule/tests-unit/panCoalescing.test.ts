@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /* A pan or a zoom costs the layout once per frame, however many events the
    frame holds - and whatever reads the view in between sees the current one. */
 
