@@ -88,7 +88,8 @@ export function useRadioGroup<T extends string | number>({
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     // Composed with the caller's: `rest` would replace it.
     onKeyDown?.(event);
-    if (event.defaultPrevented) return;
+    // With Alt, Ctrl or Meta the arrow is the browser's: Alt+ArrowLeft goes back.
+    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
     const backward = event.key === "ArrowUp" || event.key === "ArrowLeft";
     if (!forward && !backward) return;
@@ -110,7 +111,10 @@ export function useRadioGroup<T extends string | number>({
     const inputs = Array.from(
       groupRef.current?.querySelectorAll<HTMLInputElement>('input[type="radio"]') ?? [],
     );
-    inputs.find((input) => input.value === String(next.value))?.focus();
+    const input = inputs.find((candidate) => candidate.value === String(next.value));
+    input?.focus();
+    // Uncontrolled, the mark is the input's own, and focusing does not set it.
+    if (!controlled && input) input.checked = true;
     select(next);
   };
 

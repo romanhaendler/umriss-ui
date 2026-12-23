@@ -26,11 +26,12 @@ export function Checkbox({ ref, label, indeterminate = false, invalid, className
   const innerRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => innerRef.current as HTMLInputElement);
 
+  // After every render: the browser clears the flag on a click, whatever the prop says.
   useEffect(() => {
     if (innerRef.current) {
       innerRef.current.indeterminate = indeterminate;
     }
-  }, [indeterminate]);
+  });
 
   const field = useFormField();
   const inputId = id ?? field?.id;
@@ -55,6 +56,11 @@ export function Checkbox({ ref, label, indeterminate = false, invalid, className
         aria-labelledby={ownName}
         className={cx(styles.input, isInvalid && styles.invalid)}
         {...rest}
+        // Also here: a click that changes no state brings no render.
+        onClick={(event) => {
+          event.currentTarget.indeterminate = indeterminate;
+          rest.onClick?.(event);
+        }}
         /* Without a handler there is none to give React: its own warning for a controlled field with none stands. */
         onChange={
           onChange || onCheckedChange

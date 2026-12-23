@@ -53,6 +53,7 @@ export function TimeInput(props: TimeInputProps) {
     invalid,
     size: ownSize,
     disabled = false,
+    readOnly,
     className,
     style,
     id,
@@ -99,7 +100,7 @@ export function TimeInput(props: TimeInputProps) {
   };
 
   const blank = parts[0] === "" ? "--" : undefined;
-  const common = { disabled, placeholder: blank } as const;
+  const common = { disabled, readOnly, placeholder: blank, invalid: isInvalid, required: field?.required } as const;
 
   return (
     <span
@@ -109,7 +110,7 @@ export function TimeInput(props: TimeInputProps) {
       aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : field?.labelId)}
       aria-describedby={ariaDescribedBy ?? field?.describedBy}
       data-invalid={isInvalid || undefined}
-      id={id ?? field?.id}
+      id={id}
       className={cx(styles.group, size === "sm" && styles.sm, isInvalid && styles.invalid, className)}
       style={style}
       onBlur={(event: FocusEvent<HTMLSpanElement>) =>
@@ -120,7 +121,7 @@ export function TimeInput(props: TimeInputProps) {
       }
     >
       <FormPost entries={[[name, posted(value, (text) => text, formValue)]]} disabled={disabled} />
-      <TimeField {...common} own={hourRef} inputProps={rest} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
+      <TimeField {...common} own={hourRef} inputProps={{ ...rest, id: id ? undefined : field?.id }} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
       <span className={styles.separator} aria-hidden="true">:</span>
       <TimeField {...common} own={minuteRef} value={parts[1]} onValue={change(1)} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
       {withSeconds && (
