@@ -108,4 +108,35 @@ describe("exportRows", () => {
     });
     expect(screen.getByRole("alert").textContent).toBe("The export failed");
   });
+
+  const click = async () => {
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Export/ }));
+    });
+  };
+
+  it("says an `exportRows` that throws before it returns, and the next click works", async () => {
+    const onExport = vi.fn();
+    const exportRows = vi.fn(async () => ALL).mockImplementationOnce(() => {
+      throw new Error("No session");
+    });
+    render(<Shop exportRows={exportRows} onExport={onExport} />);
+    await click();
+    expect(screen.getByRole("alert").textContent).toBe("No session");
+    expect((screen.getByRole("button", { name: "Export" }) as HTMLButtonElement).disabled).toBe(false);
+    await click();
+    expect(onExport).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([["with `exportRows`", async () => ALL], ["of the page", undefined]])("says a file that cannot be written, %s", async (_, exportRows) => {
+    const onExport = vi.fn().mockImplementationOnce(() => {
+      throw new Error("Too many rows for a sheet");
+    });
+    render(<Shop exportRows={exportRows} onExport={onExport} />);
+    await click();
+    expect(screen.getByRole("alert").textContent).toBe("Too many rows for a sheet");
+    await click();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(onExport).toHaveBeenCalledTimes(2);
+  });
 });
