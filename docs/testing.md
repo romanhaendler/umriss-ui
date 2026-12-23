@@ -256,7 +256,8 @@ re-sorts them should expect baselines to wander.
   `layout`); the table's two geometry specs run in WebKit in the full suite as well.
   A check that differs by engine for a reason that is not the library's carries
   `test.skip(browserName === "...", "<reason>")` with that reason.
-* **Full:** `pnpm test:visual` (20-50 minutes). `DEMOS=table,charts`
+* **Full:** `pnpm test:visual` (20-50 minutes), before every release but a small fix
+  ([`releasing.md`](releasing.md)). `DEMOS=table,charts`
   (comma-separated, unset = all) limits `webServer` and `projects` to those
   packages, in any playwright call.
 * **On main:** `pnpm test:visual:on-main '<pattern>'` exports `main` with
