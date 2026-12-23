@@ -136,3 +136,13 @@ describe("focusCell", () => {
     expect(t().page).toBe(1);
   });
 });
+
+describe("scrollToRow in grouped pages", () => {
+  it("finds a row on the last page, beyond a folded group", () => {
+    const { container } = render(<Paged grouping="group" />);
+    act(() => void fireEvent.click(container.querySelector("tbody button[aria-expanded]")!));
+    act(() => expect(t().scrollToRow("29")).toBe(true));
+    expect(ids(container)).toContain("T-29");
+    expect(t().scrollToRow("0")).toBe(false);
+  });
+});
