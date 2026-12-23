@@ -3,7 +3,8 @@
    The column menu offers every groupable column and every group key; pressing
    one adds a level, pressing it again takes the level away, and at three levels
    the others wait. The table toolbar carries one tag for the whole grouping -
-   "Grouped by Line › Customer" - so that the order of the levels shows. */
+   "Grouped by Line › Customer" - so that the order of the levels shows. A
+   fixed grouping has neither. */
 
 import { Menu, MenuItem, MenuSeparator, Tag, TagGroup, useWording } from "@umriss-ui/core";
 import type { HookSnapshot, Registry } from "./registry";
@@ -18,7 +19,7 @@ const labelOf = (registry: Registry, hook: HookSnapshot, id: string): string =>
 export function GroupingChoice({ registry, hook }: { registry: Registry; hook: HookSnapshot }) {
   const wording = useWording();
   const entries = registry.groupingEntries(hook.rows);
-  if (entries.length === 0) return null;
+  if (!registry.tableGroupable || entries.length === 0) return null;
   const { grouping, setGrouping } = hook.publicSnapshot;
   return (
     <section className={styles.groupingChoice} aria-label={wording.grouping}>
@@ -52,19 +53,20 @@ export function GroupingChoice({ registry, hook }: { registry: Registry; hook: H
   );
 }
 
-/** In a table with tree rows the column menu offers no grouping - tree rows
-    and grouping both build levels - but opens and closes every branch, with
-    the grouping menu's words. */
-export function TreeChoice({ registry, hook }: { registry: Registry; hook: HookSnapshot }) {
+/** Unfold all and fold all, where the column menu has no grouping to offer: in
+    a table with tree rows - tree rows and grouping both build levels - for its
+    branches, and in one with a fixed grouping, which has no tag, for its
+    groups. */
+export function FoldChoice({ registry, hook }: { registry: Registry; hook: HookSnapshot }) {
   const wording = useWording();
-  if (!registry.tree) return null;
   const snapshot = hook.publicSnapshot;
+  if (!registry.tree && (registry.tableGroupable || snapshot.grouping.length === 0)) return null;
   return (
     <div className={cx(styles.groupingChoice, styles.groupingOptions)}>
-      <button type="button" className={styles.groupingOption} onClick={snapshot.unfoldAllBranches}>
+      <button type="button" className={styles.groupingOption} onClick={registry.tree ? snapshot.unfoldAllBranches : snapshot.unfoldAllGroups}>
         {wording.unfoldAll}
       </button>
-      <button type="button" className={styles.groupingOption} onClick={snapshot.foldAllBranches}>
+      <button type="button" className={styles.groupingOption} onClick={registry.tree ? snapshot.foldAllBranches : snapshot.foldAllGroups}>
         {wording.foldAll}
       </button>
     </div>
@@ -76,7 +78,7 @@ export function GroupingTag({ registry, hook }: { registry: Registry; hook: Hook
   const wording = useWording();
   const snapshot = hook.publicSnapshot;
   const { grouping } = snapshot;
-  if (grouping.length === 0) return null;
+  if (!registry.tableGroupable || grouping.length === 0) return null;
   const labels = grouping.map((id) => labelOf(registry, hook, id));
   return (
     /* In a tag group, as the conditions stand: the tag is one stop, its button

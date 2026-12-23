@@ -595,8 +595,11 @@ export interface TableProps<Z, Key extends RowKey = string> extends Omit<HTMLAtt
   /** Renders the link of `rowHref`, for a client-side router. Render one `<a>`
       with all of `props`, its `href` and `className` too. */
   renderRowLink?: (props: RowLinkProps, row: Z) => ReactNode;
-  /** `false`: the user cannot group this table - the column menu offers no
-      grouping, and a grouping handed in is passed over. */
+  /** `false`: the user cannot group this table, and the hook's
+      `defaultGrouping`, where it names one, is a fixed grouping. It has no tag
+      and no choice, and a grouping from a view or `setGrouping` is passed over.
+      Folding stays. Leave it out where the user may change or remove the
+      grouping. */
   groupable?: boolean;
   /** Grid mode: the table is one tab stop, and the arrows walk its cells -
       Home and End in the row, Ctrl+Home and Ctrl+End to the table's ends,

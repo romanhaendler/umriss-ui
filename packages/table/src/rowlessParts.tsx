@@ -16,7 +16,7 @@ import { warnOnce } from "./dev";
 import { TableToolbar } from "./toolbar";
 import { useToolbarSize } from "./toolbarSize";
 import type { ToolbarSize } from "./toolbarSize";
-import { GroupingChoice, TreeChoice } from "./groupingChoice";
+import { GroupingChoice, FoldChoice } from "./groupingChoice";
 import type { PartKind, Registry } from "./registry";
 import { dropPlace } from "./columnDrag";
 import { orderColumns } from "./model/tableModel";
@@ -437,7 +437,7 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
           {wording.fitAllColumns}
         </Button>
         <GroupingChoice registry={registry} hook={hook} />
-        <TreeChoice registry={registry} hook={hook} />
+        <FoldChoice registry={registry} hook={hook} />
       </Popover>
     </>
   );

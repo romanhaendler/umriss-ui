@@ -39,6 +39,7 @@ import type { Active, Editing, GridHandle, GridState } from "./gridState";
 import { editingActions, same } from "./gridEditing";
 import type { GridInput } from "./gridEditing";
 import { FOCUSABLE, GROUP_LINE, cellsOf, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
+import { cx } from "./cx";
 import styles from "./Table.module.css";
 
 export { NEW_LINE, useGridState };
@@ -348,7 +349,7 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
     field = <Input size="sm" value={isAbsent(draft) ? "" : String(draft)} onChange={(event) => setDraft(event.target.value)} />;
   }
   return (
-    <div ref={anchor} className={styles.editor}>
+    <div ref={anchor} className={cx(styles.editor, typeof spec.edit !== "function" && styles.sidedEditor)}>
       <FormField className={styles.editorField} label={<VisuallyHidden>{label}</VisuallyHidden>} error={error ?? undefined}>
         {field}
       </FormField>

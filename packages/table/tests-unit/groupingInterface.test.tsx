@@ -3,7 +3,7 @@
    toolbar. */
 
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ColumnMenu, Toolbar, csv, useTable } from "../src";
 import type { Table, TableView } from "../src";
 
@@ -36,19 +36,24 @@ function Orders({
   start,
   defaultGrouping,
   groupable,
+  bare,
 }: {
   start?: TableView;
   defaultGrouping?: string | readonly string[];
   groupable?: boolean;
+  /** Without a toolbar of the application's. */
+  bare?: boolean;
 }) {
   const t = useTable(ORDERS, { rowKey: (o) => o.id, defaultGrouping, initialView: start });
   capture(t);
   const { Table: Frame, Column, GroupKey } = t;
   return (
     <Frame groupable={groupable}>
-      <Toolbar>
-        <ColumnMenu />
-      </Toolbar>
+      {!bare && (
+        <Toolbar>
+          <ColumnMenu />
+        </Toolbar>
+      )}
       <Column value="id" label="Order" rowHeader />
       <Column value="line" label="Line" />
       <Column value="customer" label="Customer" />
@@ -142,5 +147,54 @@ describe("the grouping's tag in the table toolbar", () => {
     fireEvent.click(within(tag).getByRole("button", { name: "Remove grouping" }));
     expect(current!.grouping).toEqual([]);
     expect(screen.queryByRole("list", { name: "Grouped by" })).toBeNull();
+  });
+});
+
+describe("a grouping the application fixes, with groupable={false} and defaultGrouping", () => {
+  const headers = () => Array.from(document.querySelectorAll("tbody tr[data-group-path], tbody [aria-expanded]"));
+
+  it("has no toolbar of its own, and the column menu only folds", () => {
+    render(<Orders groupable={false} defaultGrouping="line" bare />);
+    expect(current!.grouping).toEqual(["line"]);
+    expect(headers().length).toBeGreaterThan(0);
+    expect(screen.queryByRole("list", { name: "Grouped by" })).toBeNull();
+    expect(screen.queryByRole("toolbar")).toBeNull();
+  });
+
+  it("offers no tag and no entry to group by, but unfolds and folds all", () => {
+    render(<Orders groupable={false} defaultGrouping="line" />);
+    expect(screen.queryByRole("list", { name: "Grouped by" })).toBeNull();
+    const menu = within(openMenu());
+    expect(menu.queryByRole("button", { name: /^Group by / })).toBeNull();
+    fireEvent.click(menu.getByRole("button", { name: "Fold all" }));
+    expect(current!.folded).toHaveLength(2);
+    fireEvent.click(menu.getByRole("button", { name: "Unfold all" }));
+    expect(current!.folded).toEqual([]);
+  });
+
+  it("passes over a view's grouping and setGrouping, says so, and reports none", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(<Orders groupable={false} defaultGrouping="line" start={{ grouping: ["customer"] }} />);
+    expect(current!.grouping).toEqual(["line"]);
+    act(() => current!.setView({ grouping: ["shift"] }));
+    expect(current!.grouping).toEqual(["line"]);
+    expect(warn).not.toHaveBeenCalled();
+    act(() => current!.setGrouping([]));
+    expect(current!.grouping).toEqual(["line"]);
+    expect(current!.view.grouping).toBeUndefined();
+    expect(warn.mock.calls.some(([m]) => String(m).includes("`setGrouping` is passed over"))).toBe(true);
+    warn.mockRestore();
+  });
+
+  it("follows an application that changes it", () => {
+    const { rerender } = render(<Orders groupable={false} defaultGrouping="line" />);
+    rerender(<Orders groupable={false} defaultGrouping={["customer", "shift"]} />);
+    expect(current!.grouping).toEqual(["customer", "shift"]);
+    expect(current!.view.grouping).toBeUndefined();
+  });
+
+  it("groups by a column that keeps itself out of the choice", () => {
+    render(<Orders groupable={false} defaultGrouping="quantity" />);
+    expect(current!.grouping).toEqual(["quantity"]);
   });
 });

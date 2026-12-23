@@ -2016,6 +2016,26 @@
     gap: 0;
   }
 
+  /* The library's own fields keep their column's side, which the cell already
+     computes: the text is inherited from it, a checkbox is placed by it. An
+     editor of the caller's own is left alone. */
+  .sidedEditor :is(input, select, button[aria-haspopup]) {
+    text-align: inherit;
+    text-align-last: inherit;
+  }
+
+  .sidedEditor button[aria-haspopup] > span {
+    flex: 1;
+  }
+
+  .alignCenter > .sidedEditor .editorField > :has(> input[type="checkbox"]) {
+    align-self: center;
+  }
+
+  .alignEnd > .sidedEditor .editorField > :has(> input[type="checkbox"]) {
+    align-self: flex-end;
+  }
+
   /* A cell that edits says so under the pointer (ADR-0036): a text cursor
      where one types, a pointer where one picks, and the edge a field shows
      under the pointer - drawn inside the cell, where the neighbours cannot
