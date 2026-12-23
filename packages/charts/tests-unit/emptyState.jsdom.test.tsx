@@ -99,3 +99,18 @@ describe("Chart empty", () => {
     expect(Number.parseFloat(empty?.style.width ?? "0")).toBeGreaterThan(0);
   });
 });
+
+describe("Chart empty, to a screen reader", () => {
+  const described = async (host: HTMLElement) => {
+    await act(() => new Promise<void>((r) => setTimeout(r, 200)));
+    return document.getElementById(host.querySelector(".uc-plot")?.getAttribute("aria-describedby") ?? "")?.textContent ?? "";
+  };
+
+  it("begins the summary with the empty text", async () => {
+    expect(await described(await render([]))).toMatch(/^No data/);
+  });
+
+  it("begins it with the chart's own text", async () => {
+    expect(await described(await render([], { empty: "Nothing measured yet" }))).toMatch(/^Nothing measured yet/);
+  });
+});

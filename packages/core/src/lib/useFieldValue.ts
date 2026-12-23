@@ -58,11 +58,28 @@ export function useFieldValue<V, E = V>(
     stopListening.current = null;
     const form = (element as HTMLInputElement | null)?.form ?? element?.closest("form");
     if (!form) return;
-    const onReset = () => toDefault.current();
-    form.addEventListener("reset", onReset);
-    stopListening.current = () => form.removeEventListener("reset", onReset);
+    stopListening.current = onFormReset(form, () => toDefault.current());
   }, []);
   return [value, report, controlled, bind];
+}
+
+/* Listens where the reset ends up, not on the form: only there has the application's own `onReset`
+   (React's, at the root) had its say, and a prevented reset changes nothing. Returns the removal. */
+function onFormReset(form: Element, restore: () => void): () => void {
+  const root = form.getRootNode();
+  const onReset = (event: Event) => {
+    if (event.target === form && !event.defaultPrevented) restore();
+  };
+  // An event a script made without `bubbles` never gets there: the form is its last stop.
+  const onOwn = (event: Event) => {
+    if (!event.bubbles) onReset(event);
+  };
+  root.addEventListener("reset", onReset);
+  form.addEventListener("reset", onOwn);
+  return () => {
+    root.removeEventListener("reset", onReset);
+    form.removeEventListener("reset", onOwn);
+  };
 }
 
 /**
@@ -78,9 +95,7 @@ export function useFormReset(input: RefObject<{ form: HTMLFormElement | null } |
   useEffect(() => {
     const form = input.current?.form;
     if (!form) return;
-    const onReset = () => latest.current();
-    form.addEventListener("reset", onReset);
-    return () => form.removeEventListener("reset", onReset);
+    return onFormReset(form, () => latest.current());
   }, [input]);
 }
 

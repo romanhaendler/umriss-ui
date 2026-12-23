@@ -140,7 +140,7 @@ export function Input(props: InputProps) {
             : undefined
         }
       />
-      {clearable && hasContent && !disabled && (
+      {clearable && hasContent && !disabled && !rest.readOnly && (
         <button
           type="button"
           tabIndex={-1}

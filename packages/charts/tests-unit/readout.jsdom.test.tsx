@@ -103,3 +103,25 @@ describe("The summary", () => {
     expect(summary(r.host)).toContain("Plus and minus zoom");
   });
 });
+
+describe("The summary of a zoomed matrix", () => {
+  it("takes its range from every row in view", async () => {
+    const cells = [0, 1, 2].flatMap((row) => Array.from({ length: 10 }, (_, column) => ({ column, row, v: row * 100 + column })));
+    function Grid() {
+      const { Chart, XAxis, YAxis, Matrix } = useChart(cells);
+      return (
+        <Chart aria-label="Grid">
+          <XAxis value="column" domain={[3.5, 6.5]} />
+          <YAxis />
+          <Matrix row="row" level="v" name="V" />
+        </Chart>
+      );
+    }
+    const r = await renderChart(<Grid />);
+    unmount = r.unmount;
+    await rest(150);
+    const text = r.host.querySelector(".uc-sr:not([aria-live])")?.textContent ?? "";
+    expect(text).toContain("4");
+    expect(text).toContain("206");
+  });
+});

@@ -80,7 +80,7 @@ export function FormField({ ref, label, hint, error, required = false, fieldId, 
   const id = fieldId ?? generatedId;
   const messageId = `${id}-message`;
   const labelId = `${id}-label`;
-  const hasMessage = Boolean(error ?? hint);
+  const hasMessage = Boolean(error || hint);
 
   const control = (
     <>
@@ -91,7 +91,7 @@ export function FormField({ ref, label, hint, error, required = false, fieldId, 
       </FormFieldContext>
       {hasMessage && (
         <p id={messageId} className={cx(styles.message, error ? styles.error : styles.hint)}>
-          {error ?? hint}
+          {error || hint}
         </p>
       )}
     </>

@@ -179,3 +179,22 @@ describe("A clearable field in a form that resets", () => {
     expect(container.querySelector("button")).toBeNull();
   });
 });
+
+describe("a reset the application prevents", () => {
+  it("changes no field", () => {
+    const changed = vi.fn();
+    const { container } = render(
+      <form onReset={(event) => event.preventDefault()}>
+        <NumberInput aria-label="n" defaultValue={5} onValueChange={changed} />
+        <Input aria-label="i" clearable defaultValue="" onValueChange={changed} />
+      </form>,
+    );
+    fireEvent.change(screen.getByRole("textbox", { name: "n" }), { target: { value: "9" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "i" }), { target: { value: "x" } });
+    changed.mockClear();
+    act(() => container.querySelector("form")!.reset());
+    expect(changed).not.toHaveBeenCalled();
+    expect((screen.getByRole("textbox", { name: "n" }) as HTMLInputElement).value).toBe("9");
+    expect(screen.getByRole("button", { name: "Clear input" })).toBeTruthy();
+  });
+});

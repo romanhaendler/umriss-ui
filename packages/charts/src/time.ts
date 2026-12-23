@@ -59,6 +59,15 @@ export function timeTicks(from: number, to: number, step: TimeStep, zone?: strin
 
 /** A domain widened to the step boundaries around it - "nice" on a time axis. */
 export function timeDomain(min: number, max: number, step: TimeStep, zone?: string): [number, number] {
+  if (step.unit === "minute") {
+    // In real time with each end's own offset: the wall clock of a doubled hour
+    // names its first occurrence, which may lie before both ends.
+    const bound = (t: number, round: (v: number) => number) => {
+      const offset = offsetAt(t, zone);
+      return round((t + offset) / step.ms) * step.ms - offset;
+    };
+    return [bound(min, Math.floor), bound(max, Math.ceil)];
+  }
   const upper = floorFields(max, step.unit, step.n, zone);
   const end = instantOf(upper, step.unit, step.n, 0, zone);
   const lower = instantOf(floorFields(min, step.unit, step.n, zone), step.unit, step.n, 0, zone);

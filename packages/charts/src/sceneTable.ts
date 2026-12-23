@@ -3,7 +3,7 @@
 
 import { withVerdict } from "./barPaint";
 import { type Course } from "./downsample";
-import { lowerBound } from "./hit";
+import { lowerBound, valuedAt } from "./hit";
 import type { ChartScene } from "./scene";
 import { boxAt, stackOf } from "./sceneConfig";
 import { type SeriesEntry, type DataTableGroup } from "./sceneModel";
@@ -121,7 +121,7 @@ export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all:
 export function boxCells(s: ChartScene, entry: SeriesEntry, course: Course, i: number): string[] {
   const mat = entry.materialized as MaterializedSeries;
   const median = i < 0 ? Number.NaN : (course.y[i] as number);
-  const at = lowerBound(mat.x, mat.length, course.x[i] as number);
+  const at = valuedAt(mat.x, mat.y, mat.length, lowerBound(mat.x, mat.length, course.x[i] as number));
   const v = Number.isNaN(median) || mat.box === null ? null : { ...boxAt(mat.box, at), median };
   return s.boxParts(entry, v).map((p) => p.value);
 }
@@ -131,7 +131,7 @@ export function boxCells(s: ChartScene, entry: SeriesEntry, course: Course, i: n
     ponytail: as in boxCells, two bars at one x read the first's when thinned. */
 function pointOf(entry: SeriesEntry, course: Course, i: number): number {
   const mat = entry.materialized as MaterializedSeries;
-  if (course.x.buffer !== mat.x.buffer) return lowerBound(mat.x, mat.length, course.x[i] as number);
+  if (course.x.buffer !== mat.x.buffer) return valuedAt(mat.x, mat.y, mat.length, lowerBound(mat.x, mat.length, course.x[i] as number));
   return (course.x.byteOffset - mat.x.byteOffset) / mat.x.BYTES_PER_ELEMENT + i;
 }
 

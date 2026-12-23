@@ -24,6 +24,15 @@ export function nearestIndex(x: Float64Array, n: number, target: number): number
   return dHi < dLo ? hi : lo;
 }
 
+/** `i`, or where it is a gap in `y`, a reading with a value among those of the
+    same x - a row without an x stands at its neighbour's, with none. */
+export function valuedAt(x: Float64Array, y: Float64Array, n: number, i: number): number {
+  if (i < 0 || !Number.isNaN(y[i] as number)) return i;
+  for (let j = i - 1; j >= 0 && x[j] === x[i]; j--) if (!Number.isNaN(y[j] as number)) return j;
+  for (let j = i + 1; j < n && x[j] === x[i]; j++) if (!Number.isNaN(y[j] as number)) return j;
+  return i;
+}
+
 /** The first index whose x is not below `v`; n where there is none. */
 export function lowerBound(x: Float64Array, n: number, v: number): number {
   let lo = 0;
