@@ -607,7 +607,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "VerdictColumn",
         sentence: "A column that judges each value against limits – ok, warning, alarm or unknown – and shows by how much it is out (also called a threshold or status column). Use it wherever a number has a line it must not cross, one line for the column or one per row.",
         about: [
-          "A missing value reads “unknown”: a fourth verdict, not a blank cell. Each verdict carries a shape and a word as well as a colour, and a value past a limit shows its excess beside it.",
+          "A missing value reads “unknown”: a fourth verdict, not a blank cell. Each verdict carries a shape and a word as well as a colour, and a value past a limit shows its excess, signed, beside it.",
           "It sorts by the verdict's weight – ok, unknown, warning, alarm – so values far out on either side meet at one end; `sortBy=\"value\"` sorts by the number. It exports the value, not the verdict. The limit set is the one @umriss-ui/core and @umriss-ui/charts read (ADR-0006).",
           "`limits` and `format` may be functions of the row, for a table of different measures. A row whose `limits` gives `undefined` has no rule: its value stands alone, it sorts last by verdict and `aggregate=\"worst\"` leaves it out.",
         ],

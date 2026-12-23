@@ -5,6 +5,8 @@
    a `Column` from the hook, `assess`, `verdictWeight`, the formats and the
    wording; it imports only @umriss-ui/core and React.
 
+   - The excess beside the value is signed by the side of the limit: plus above
+     an upper one, minus below a lower one.
    - `limits` and `format` may be functions of the row. A row with no limits has
      no verdict: the value stands alone, sorting by verdict and `"worst"` leave
      it out, and without a value either it is absent like any other.
@@ -84,7 +86,12 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
       </span>
       {value}
       {assessment.excess !== undefined && (
-        <span className={styles.excess}>+{writeNumber(formats, assessment.excess, written)}</span>
+        <span className={styles.excess}>
+          {/* The excess is a distance; the side says which way. The true minus sign, because a
+              screen reader often passes over a hyphen. */}
+          {assessment.limit!.side === "lower" ? "\u2212" : "+"}
+          {writeNumber(formats, assessment.excess, written)}
+        </span>
       )}
       <VisuallyHidden>{word}</VisuallyHidden>
     </span>

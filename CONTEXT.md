@@ -549,7 +549,7 @@ _Avoid_: Bewertung as an English word, evaluation, rating, judgement, score
 
 **Excess**:
 How far beyond the violated limit a value lies. Always positive, absent when
-nothing is violated.
+nothing is violated; where it is written, the limit's side gives it its sign.
 _Avoid_: Abweichung (which is measured against the target), delta
 
 **Deviation**:
