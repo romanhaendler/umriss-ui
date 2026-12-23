@@ -296,6 +296,8 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     start?.grouping ? [...start.grouping] : listOf(options.defaultGrouping),
   );
   const [foldedState, setFoldedState] = useState<readonly string[]>(() => start?.folded ?? []);
+  /* Server mode: the grouping the folds were made under - `null` until the columns have said what it is. */
+  const [foldedUnder, setFoldedUnder] = useState<string | null>(null);
   /* Server mode: the group whose box is ticked. It stands for rows the table
      does not hold, so it is a state of its own, ended by any other selection. */
   const [chosenGroup, setChosenGroup] = useState<{ path: string; count: number; key: string; except: readonly RowKey[] } | null>(null);
@@ -418,7 +420,10 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
       ? registry.effectiveGrouping(groupingWanted, rowsUnknown)
       : groupingWanted.slice(0, MOST_LEVELS);
   const groupingPrefix = groupingNow.join("|");
-  const foldedSet = useMemo(() => new Set(foldedState), [foldedState]);
+  /* A fold names a group of the grouping it was made under: under another one a server is not told it. */
+  if (server && foldedUnder === null && registered && foldedState.length > 0) setFoldedUnder(groupingPrefix);
+  const foldsStand = !server || foldedUnder === null || foldedUnder === groupingPrefix;
+  const foldedSet = useMemo(() => new Set(foldsStand ? foldedState : []), [foldedState, foldsStand]);
   const model = groupingNow.length && !server ? registry.groupingModel(groupingNow, rowsUnknown, formats.timeZone) : null;
   const grouping = useMemo(
     () => (model && model.levels.length ? { ...model, folded: foldedSet, compareText: formats.compareText } : undefined),
@@ -564,7 +569,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     : listOf(options.defaultGrouping);
   /* A server's page holds the groups it shows, not all of them: a fold on
      another page stays. */
-  const folded = server ? [...foldedState] : b.groups ? livePaths(b.groups, foldedState) : registered ? [] : [...foldedState];
+  const folded = server ? [...foldedSet] : b.groups ? livePaths(b.groups, foldedState) : registered ? [] : [...foldedState];
   const declared = registry.declaredPins();
   const pinnedView = pinsForView(pinsChosen, declared, known);
   const groupedView: TableView = {
@@ -585,6 +590,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     setConditions(outsideConditions(next.conditions));
     setGroupingState(next.grouping ? [...next.grouping] : listOf(options.defaultGrouping));
     setFoldedState(next.folded ?? []);
+    setFoldedUnder(null);
     setPinsChosen(next.pinned ? { ...next.pinned } : null);
     setBranchesState(next.branches ?? defaultBranches);
     setApplied((n) => n + 1);
@@ -598,14 +604,19 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     /* A fold names a group of the grouping it was made under. */
     if (server) {
       setFoldedState([]);
+      setFoldedUnder(null);
       setChosenGroup(null);
     }
     setPage(1);
   };
+  const changeFolds = (change: (old: readonly string[]) => readonly string[]) => {
+    setFoldedState((old) => change(foldsStand ? old : []));
+    if (server) setFoldedUnder(groupingPrefix);
+  };
   const toggleFold = (path: string) => {
     if (!foldablePaths(b.groups).includes(path)) return;
     registry.noteFocusBeforeFold();
-    setFoldedState((old) => (old.includes(path) ? old.filter((p) => p !== path) : [...old, path]));
+    changeFolds((old) => (old.includes(path) ? old.filter((p) => p !== path) : [...old, path]));
   };
 
   /* Without a pagination bar there are no pages (registry.ts). */
@@ -753,10 +764,11 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change of the search or the conditions, with that render's selection
   }, [matchKey, selection.allMatching]);
   /* A group is chosen instead of rows: ticking a row, a page or all that match
-     ends it, and so does a new search or condition (the group is one of the old
-     request's). */
-  if (chosenGroup && (selection.count > 0 || selection.allMatching)) setChosenGroup(null);
-  const groupNow = chosenGroup?.key === matchKey ? chosenGroup : null;
+     ends it, and so does a new search, condition or grouping (the group is one of
+     the old request's). */
+  const groupKey = `${groupingPrefix}\n${matchKey}`;
+  if (chosenGroup && (chosenGroup.key !== groupKey || selection.count > 0 || selection.allMatching)) setChosenGroup(null);
+  const groupNow = chosenGroup?.key === groupKey ? chosenGroup : null;
   /* The keys of the page's rows that stand in the chosen group. */
   const inGroup = useMemo(() => {
     const keys = new Set<RowKey>();
@@ -906,7 +918,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     foldAllGroups: () => {
       registry.noteFocusBeforeFold();
       /* A server's page names its own groups: the folds of the others stay. */
-      setFoldedState((old) => (server ? [...new Set([...old, ...foldablePaths(b.groups)])] : foldablePaths(b.groups)));
+      changeFolds((old) => (server ? [...new Set([...old, ...foldablePaths(b.groups)])] : foldablePaths(b.groups)));
     },
     unfoldAllGroups: () => {
       registry.noteFocusBeforeFold();
@@ -955,7 +967,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     isPicked: picked,
     chooseGroup: (group) => {
       if (group) selection.clear();
-      setChosenGroup(group && { ...group, key: matchKey, except: [] });
+      setChosenGroup(group && { ...group, key: groupKey, except: [] });
     },
     pick,
     pickAll,
