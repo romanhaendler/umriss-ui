@@ -72,6 +72,8 @@ export function useHeldColumnWidths(registry: Registry, tableRef: TableRef, load
       if (first) previousWidths.current = Array.from(first.cells, (cell) => cell.getBoundingClientRect().width);
       return;
     }
+    /* Rows kept through a poll hold their columns themselves; a width left on their cells would stay with them. */
+    if (body.querySelector(":scope > tr[data-motion]")) return;
     const widths = previousWidths.current;
     const first = body.rows[0];
     if (widths && first?.cells.length === widths.length) {
