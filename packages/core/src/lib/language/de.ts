@@ -311,8 +311,8 @@ export const GERMAN_WORDING: Wording = {
   filteredOfTotal: (matches, total, count) => `${matches} von ${total} ${count === 1 ? "Eintrag" : "Einträge"}`,
 
   verdictOk: "In Ordnung",
-  verdictWarning: "Warngrenze überschritten",
-  verdictAlarm: "Alarmgrenze überschritten",
+  verdictWarning: "Warngrenze verletzt",
+  verdictAlarm: "Alarmgrenze verletzt",
   verdictUnknown: "Kein Wert",
   statAbsentValue: "—",
   target: "Ziel",

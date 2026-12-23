@@ -1368,7 +1368,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "A value over time with axes and limit lines", use: "`Line` and `LimitLine` from @umriss-ui/charts" },
         ],
         accessibility: [
-          "A `group` whose name says what the tile shows: the label, the value with its unit, and where the verdict is not OK its words, as in \"p95 latency at 09:50: 498 ms, Alarm limit exceeded\". A missing value is named \"No value\". The verdict also stands in the tile as a word, so the colour is never alone; the history line is hidden from screen readers.",
+          "A `group` whose name says what the tile shows: the label, the value with its unit, and where the verdict is not OK its words, as in \"p95 latency at 09:50: 498 ms, Alarm limit breached\". A missing value is named \"No value\". The verdict also stands in the tile as a word, so the colour is never alone; the history line is hidden from screen readers.",
           "It announces nothing: a value that changes or a verdict that turns is read when a reader reaches the tile. Where a change must be heard at once, say it in an [Alert](#/alert).",
         ],
         limits: [

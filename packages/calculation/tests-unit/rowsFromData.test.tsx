@@ -287,6 +287,6 @@ describe("A line shows its contribution", () => {
       </Calculation>,
     );
     expect(rows()).toContain("+ Variance 25 €");
-    expect(rowOf("Variance").querySelector(":scope > [class*=assessment]")?.textContent).toContain("Alarm limit exceeded");
+    expect(rowOf("Variance").querySelector(":scope > [class*=assessment]")?.textContent).toContain("Alarm limit breached");
   });
 });

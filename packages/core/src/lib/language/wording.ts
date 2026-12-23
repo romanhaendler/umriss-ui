@@ -478,7 +478,8 @@ export interface Wording {
 
   /* -------- Stat, verdict, freshness ------------------------------ */
   /** The four outcomes of an assessment, as a word beside the value. Colour
-      alone carries no meaning - the word stands here for that reason. */
+      alone carries no meaning - the word stands here for that reason. One word
+      serves a value above an upper limit and one below a lower one. */
   verdictOk: string;
   verdictWarning: string;
   verdictAlarm: string;
@@ -1108,8 +1109,8 @@ export const DEFAULT_WORDING: Wording = {
   filteredOfTotal: (matches, total, count) => `${matches} of ${total} ${count === 1 ? "entry" : "entries"}`,
 
   verdictOk: "OK",
-  verdictWarning: "Warning limit exceeded",
-  verdictAlarm: "Alarm limit exceeded",
+  verdictWarning: "Warning limit breached",
+  verdictAlarm: "Alarm limit breached",
   verdictUnknown: "No value",
   statAbsentValue: "—",
   target: "Target",

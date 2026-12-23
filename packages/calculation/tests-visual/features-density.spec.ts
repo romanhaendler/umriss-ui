@@ -98,7 +98,7 @@ test("narrow, a compact verdict moves beneath its label and is drawn in full", {
   /* The frame is the list's parent; it measures its own width, not the window's. */
   await list.evaluate((el) => void (el.parentElement!.style.width = "400px"));
   const label = (await list.getByText("Maintenance window", { exact: true }).boundingBox())!;
-  const verdict = list.getByText("Warning limit exceeded", { exact: true });
+  const verdict = list.getByText("Warning limit breached", { exact: true });
   const badge = (await verdict.boundingBox())!;
   expect(badge.y).toBeGreaterThan(label.y + label.height / 2);
   /* The cell it stands in cuts what reaches past it. */

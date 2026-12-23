@@ -29,7 +29,7 @@ const cells = (container: HTMLElement) => Array.from(container.querySelectorAll(
 
 describe("the excess of a VerdictColumn", () => {
   it("stands with a minus below a lower limit and a plus above an upper one", () => {
-    expect(cells(render(<Uptime />).container)).toEqual(["▲70−15Warning limit exceeded", "■100+2Alarm limit exceeded"]);
+    expect(cells(render(<Uptime />).container)).toEqual(["▲70−15Warning limit breached", "■100+2Alarm limit breached"]);
   });
 });
 
@@ -43,6 +43,6 @@ describe("the excess under a format that signs numbers", () => {
         </Table>
       );
     }
-    expect(cells(render(<Signed />).container)).toEqual(["▲+70−15Warning limit exceeded", "■+100+2Alarm limit exceeded"]);
+    expect(cells(render(<Signed />).container)).toEqual(["▲+70−15Warning limit breached", "■+100+2Alarm limit breached"]);
   });
 });

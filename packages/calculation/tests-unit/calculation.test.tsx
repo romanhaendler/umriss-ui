@@ -200,7 +200,7 @@ describe("The statement", () => {
         </Sum>
       </Calculation>,
     );
-    expect(assessmentOf("Scrap cost")).toContain("Inside: Alarm limit exceeded");
+    expect(assessmentOf("Scrap cost")).toContain("Inside: Alarm limit breached");
     fireEvent.click(toggle("Scrap cost"));
     expect(assessmentOf("Scrap cost")).not.toContain("Inside");
   });
