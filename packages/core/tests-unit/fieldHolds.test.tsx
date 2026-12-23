@@ -82,3 +82,33 @@ describe("Checkbox", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("FileInput", () => {
+  const file = (name: string) => new File(["x"], name);
+  const drop = (container: HTMLElement, files: File[]) =>
+    fireEvent.drop(container.firstElementChild!, { dataTransfer: { files, types: ["Files"] } });
+
+  it("keeps the list where every offered file is refused", () => {
+    const changed = vi.fn();
+    const { container } = render(<FileInput accept=".csv" defaultValue={[file("a.csv")]} onValueChange={changed} />);
+    drop(container, [file("b.pdf")]);
+    expect(changed).not.toHaveBeenCalled();
+    expect(screen.getByRole("listitem").textContent).toContain("a.csv");
+    expect(container.textContent).toContain("b.pdf is not an accepted type");
+  });
+
+  it("hands the focus to the neighbour, and at last to the input", () => {
+    render(<FileInput multiple defaultValue={[file("a"), file("b"), file("c")]} />);
+    const remove = (name: string) => {
+      const button = stepper(`Remove ${name}`);
+      button.focus();
+      fireEvent.click(button);
+    };
+    remove("b");
+    expect(document.activeElement).toBe(stepper("Remove c"));
+    remove("c");
+    expect(document.activeElement).toBe(stepper("Remove a"));
+    remove("a");
+    expect(document.activeElement).toBe(screen.getByLabelText("Choose files"));
+  });
+});
