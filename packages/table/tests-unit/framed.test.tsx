@@ -25,11 +25,15 @@ function Case({ n, maxHeight, paged = true }: { n: number; maxHeight?: string; p
   );
 }
 
+/* The reads of the parent's box: each one comes with taking the frame out of flow. */
+let parentReads = 0;
+
 /* A parent with a definite height: the frame follows a percentage style. */
 function definiteParent(definite: boolean, contentSized = false) {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
     const asked = this.style.height.startsWith("calc(100% - ");
     const isParent = this.parentElement === document.body;
+    if (isParent) parentReads += 1;
     /* A content-sized parent is as tall as its frame; without it, nothing. */
     const parentHeight = contentSized && this.firstElementChild?.getAttribute("style")?.includes("position: absolute") ? 0 : 100;
     const height = isParent ? parentHeight : this.hasAttribute("data-bounded") || !definite ? 40 : asked ? 93 : 100;
@@ -58,6 +62,13 @@ describe("framed", () => {
     definiteParent(false);
     render(<Case n={20} />);
     expect(screen.getByRole("status").textContent).toBe("false");
+  });
+
+  it("leaves the frame in flow in a flowing parent: that costs a layout of every row, twice", () => {
+    definiteParent(false);
+    parentReads = 0;
+    render(<Case n={20} />);
+    expect(parentReads).toBe(0);
   });
 
   it("is false with maxHeight, which keeps the rows' height", () => {

@@ -226,7 +226,7 @@ function Content() {
       <Card>
         <CardHeader title="Sprints" />
         <CardBody>
-          <Grid minItemWidth="260px" gap={5}>
+          <Grid minItemWidth="16.25rem" gap={5}>
             <FormField label="Sprint length">
               <RadioGroup
                 value={draft.length}

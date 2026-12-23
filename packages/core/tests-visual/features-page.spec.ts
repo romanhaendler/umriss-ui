@@ -34,6 +34,14 @@ test.describe("The Button's configurator", () => {
   const code = async (page: Page) => (await configurator(page).locator("pre code").innerText()).trim();
   const staged = (page: Page) => configurator(page).locator(".exampleStage").getByRole("button", { name: "Acknowledge" });
 
+  test("keeps room for the stage with a root font size of 200 %", async ({ page }) => {
+    await open(page, "button");
+    await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+    const stage = await configurator(page).locator(".configuratorStage").boundingBox();
+    const whole = await configurator(page).boundingBox();
+    expect(stage!.width / whole!.width).toBeGreaterThan(0.45);
+  });
+
   test("starts at the defaults: the bare element", async ({ page }) => {
     await open(page, "button");
     expect(await code(page)).toBe(AT_REST);

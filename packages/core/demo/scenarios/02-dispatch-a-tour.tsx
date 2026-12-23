@@ -316,7 +316,7 @@ function Content() {
         />
         <CardBody>
           <Stack gap={4}>
-            <Grid minItemWidth="220px" gap={4}>
+            <Grid minItemWidth="13.75rem" gap={4}>
               <FormField label="Vehicle">
                 <Text size="sm">{vehicle === undefined ? "Choose one in the fleet" : `${vehicle.plate} · ${vehicle.type}, ${kg(vehicle.capacity)}`}</Text>
               </FormField>
