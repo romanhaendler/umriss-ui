@@ -4,7 +4,7 @@
    @umriss-ui/core, so one provider switches it with everything else. */
 
 import type { ReactNode } from "react";
-import { DAY, MINUTE } from "@umriss-ui/charts";
+import { DAY, HOUR, MINUTE } from "@umriss-ui/charts";
 import { formatDuration, useFormats, useWording } from "@umriss-ui/core";
 import { timeText } from "./timeAxis";
 import { predecessorOf, successorOf } from "./model";
@@ -16,10 +16,9 @@ import styles from "./Schedule.module.css";
     not show. */
 export function useDuration(): (ms: number) => string {
   const wording = useWording();
-  return (ms) => {
-    const days = Math.round(Math.abs(ms) / DAY);
-    return days >= 14 ? formatDuration(days * DAY, wording, { days: true }) : formatDuration(ms, wording);
-  };
+  /* Two weeks over the spring clock change are an hour short of them. */
+  return (ms) =>
+    Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true }) : formatDuration(ms, wording);
 }
 
 /** A span as one reading: the times on one day under that day's date,

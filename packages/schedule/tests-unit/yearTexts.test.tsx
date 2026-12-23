@@ -114,10 +114,10 @@ describe("a plan within one year", () => {
     const work: Subtask[] = [
       /* 92 calendar days, one hour short of them. */
       { id: "q", task: "o", lane: "a", name: "Quarter", from: at("2026-03-01T00:00+01:00"), to: at("2026-06-01T00:00+02:00") },
-      { id: "s", task: "o", lane: "a", name: "Short", from: at("2026-03-02T00:00+01:00"), to: at("2026-03-15T09:00+01:00") },
+      { id: "s", task: "o", lane: "a", name: "Short", from: at("2026-03-02T00:00+01:00"), to: at("2026-03-15T12:00+01:00") },
     ];
     const { container } = show(<Plan work={work} domain={[at("2026-03-01T00:00+01:00"), at("2026-06-01T00:00+02:00")]} />);
-    expect(table(container).cells.map((cells) => cells[4])).toEqual(["92 days", "321 hrs"]);
+    expect(table(container).cells.map((cells) => cells[4])).toEqual(["92 days", "324 hrs"]);
   });
 
   it("gives two weeks that lose an hour to the clock change in days", () => {
