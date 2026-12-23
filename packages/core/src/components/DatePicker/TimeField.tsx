@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { InputHTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
+import { useHold } from "../../lib/useHold";
 import { cx } from "../../lib/cx";
 import { pad2 } from "./time";
 import styles from "./DatePicker.module.css";
@@ -44,37 +45,15 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
   const fresh = useRef(true);
 
   const step = (direction: 1 | -1) => {
-    if (disabled || readOnly) return;
+    if (disabled || readOnly) return false;
     const current = Number.parseInt(valueRef.current, 10) || 0;
     onValue(pad2((current + direction + max + 1) % (max + 1)));
+    return true;
   };
-  // The repetition reads this render's state and callbacks, not those of the press.
-  const stepRef = useRef(step);
-  // eslint-disable-next-line react-hooks/refs
-  stepRef.current = step;
-
-  // Held down: after a short run-up, repeat briskly.
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const stopHolding = () => {
-    if (holdTimer.current !== null) {
-      clearTimeout(holdTimer.current);
-      holdTimer.current = null;
-    }
-  };
-  useEffect(() => stopHolding, []);
-
+  const hold = useHold(step, 60);
   const startHolding = (direction: 1 | -1) => {
-    // A second press replaces the first one's repetition.
-    stopHolding();
-    step(direction);
+    hold.start(direction);
     own?.current?.focus();
-    const repeat = (delay: number) => {
-      holdTimer.current = setTimeout(() => {
-        stepRef.current(direction);
-        repeat(Math.max(60, delay * 0.9));
-      }, delay);
-    };
-    repeat(400);
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
@@ -159,9 +138,9 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
           onClick={(event) => {
             if (event.detail === 0) step(1);
           }}
-          onPointerUp={stopHolding}
-          onPointerLeave={stopHolding}
-          onPointerCancel={stopHolding}
+          onPointerUp={hold.stop}
+          onPointerLeave={hold.stop}
+          onPointerCancel={hold.stop}
           onContextMenu={(event) => event.preventDefault()}
         >
           <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
@@ -182,9 +161,9 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
           onClick={(event) => {
             if (event.detail === 0) step(-1);
           }}
-          onPointerUp={stopHolding}
-          onPointerLeave={stopHolding}
-          onPointerCancel={stopHolding}
+          onPointerUp={hold.stop}
+          onPointerLeave={hold.stop}
+          onPointerCancel={hold.stop}
           onContextMenu={(event) => event.preventDefault()}
         >
           <svg viewBox="0 0 10 6" width="10" height="6" aria-hidden="true">
