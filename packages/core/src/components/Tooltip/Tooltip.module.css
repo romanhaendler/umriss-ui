@@ -14,7 +14,6 @@
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
     line-height: var(--u-leading-normal);
-    pointer-events: none;
     /* Entry from its motion origin - the edge facing its trigger, computed
        with the position (motionOrigin in position.ts). */
     transform-origin: var(--_origin);
@@ -38,6 +37,7 @@
 
   /* Exit: faster, fading where it stands. */
   .tooltip[data-closing] {
+    pointer-events: none;
     animation: tooltipOut var(--u-duration-exit-fast) var(--u-ease-exit) forwards;
   }
 

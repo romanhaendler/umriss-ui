@@ -187,6 +187,7 @@ export class ScheduleScene {
   private movePending = false;
   private domainFrame = 0;
   private unsubscribeTheme: (() => void) | null = null;
+  private density: MediaQueryList | null = null;
   private snapshot: ScheduleSnapshot = EMPTY_SNAPSHOT;
   private dataTable: { id: string; open: boolean } | null = null;
   private readonly listeners = new Set<() => void>();
@@ -418,14 +419,31 @@ export class ScheduleScene {
       this.dataStale = true;
       this.requestDraw();
     });
+    this.watchDensity();
     this.viewChanged();
   }
+
+  /** A move to a screen of another pixel density leaves the size as it is, so
+      no observer asks for the sharper drawing. */
+  private watchDensity(): void {
+    this.density?.removeEventListener?.("change", this.onDensity);
+    this.density = typeof window.matchMedia === "function" ? window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`) : null;
+    this.density?.addEventListener?.("change", this.onDensity);
+  }
+
+  private onDensity = (): void => {
+    this.watchDensity();
+    this.dataStale = true;
+    this.requestDraw();
+  };
 
   unbind(): void {
     /* A drag cut short by an unmount: its auto-pan frames and the timer of a
        fold it rests over would otherwise run on without a plot. */
-    this.gestures.cancelEdit();
+    this.gestures.reset();
     this.keys.stop();
+    this.density?.removeEventListener?.("change", this.onDensity);
+    this.density = null;
     this.unsubscribeTheme?.();
     this.unsubscribeTheme = null;
     if (this.frame !== 0) cancelAnimationFrame(this.frame);
@@ -664,7 +682,9 @@ export class ScheduleScene {
     const take = () => {
       this.domainFrame = 0;
       this.actedOn = true;
-      this.domainInView = this.visibleDomain();
+      /* A view panned off the calendar has no span to name: the last one stays. */
+      const span = this.visibleDomain();
+      if (span[1] > span[0]) this.domainInView = span;
       this.publishView();
     };
     if (typeof requestAnimationFrame !== "function") return take();
@@ -778,7 +798,11 @@ export class ScheduleScene {
   pointerCancel = (event: PointerEvent): void => this.gestures.pointerCancel(event);
   pointerLeave = (): void => this.gestures.pointerLeave();
   contextMenu = (event: MouseEvent): void => this.gestures.contextMenu(event);
-  wheel = (event: WheelEvent): void => this.gestures.wheel(event);
+  /** Over the open data table the wheel is the table's: the plot and the lanes
+      it would move lie hidden behind it. */
+  wheel = (event: WheelEvent): void => {
+    if (this.dataTable?.open !== true) this.gestures.wheel(event);
+  };
   touchMove = (event: Event): void => this.gestures.touchMove(event);
   dragOver = (event: DragEvent): void => this.gestures.dragOver(event, this.placing);
   drop = (event: DragEvent): void => this.gestures.drop(event);

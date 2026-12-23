@@ -116,6 +116,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   const [triggers] = useState(() => new Map<string, HTMLElement>());
   const addButton = useRef<HTMLButtonElement>(null);
   const editButton = useRef<HTMLButtonElement>(null);
+  const undoButton = useRef<HTMLButtonElement>(null);
+  const redoButton = useRef<HTMLButtonElement>(null);
 
   const { editing } = editor;
   const total = view.widgets.length;
@@ -140,6 +142,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       moveTo(id, titleOf(one.type, one.widget.options), view.widgets.findIndex((widget) => widget.id === onto));
     },
     cancelled: (title) => announce(wording.dashboardDragCancelled(title)),
+    active: editing,
   });
 
   const held = drag ? shown.findIndex((one) => one.widget.id === drag.id) : -1;
@@ -150,6 +153,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
 
   const [optionsFor, setOptionsFor] = useState<string | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
+  /* One per opening of a form: what is typed into the heading's field is one step of it. */
+  const [typing, setTyping] = useState({});
   const added = useRef<string | null>(null);
   useEffect(() => {
     if (!added.current) return;
@@ -166,11 +171,18 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
 
   /* A bar button that is pressed is replaced or disabled by what it does; the focus goes on to the one that stands in its place
      (the bar's "Add widget" in the mode, "Edit" outside it). */
-  const successor = useRef<"add" | "edit" | null>(null);
+  const successor = useRef<"add" | "edit" | "undo" | "redo" | null>(null);
   useEffect(() => {
     const next = successor.current;
     successor.current = null;
-    (next === "add" ? addButton.current : next === "edit" ? editButton.current : null)?.focus();
+    /* Undo and Redo keep the focus until the step taken was the last; then the other of the two has it. */
+    const to = {
+      add: addButton.current,
+      edit: editButton.current,
+      undo: redoButton.current?.disabled ? undoButton.current : null,
+      redo: undoButton.current?.disabled ? redoButton.current : null,
+    };
+    if (next) to[next]?.focus();
   });
 
   const listed = [...types.values()].filter((type) => !catalogue || catalogue.includes(type.name));
@@ -182,6 +194,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   };
   const optionsType = optionsFor ? types.get(view.widgets.find((widget) => widget.id === optionsFor)?.type ?? "") : undefined;
   const optionsWidget = view.widgets.find((widget) => widget.id === optionsFor);
+  /* A form goes with the mode and with its widget, however either went. */
+  if (optionsFor && (!editing || !optionsWidget)) setOptionsFor(null);
 
   /* The head of a widget in the editing mode: a tab stop, the grip of a drag, the arrow keys' target. */
   const headOf = (widget: DashboardWidget, title: string, i: number, at: number, locked: boolean): HTMLAttributes<HTMLDivElement> & { ref?: (el: HTMLDivElement | null) => void } =>
@@ -195,7 +209,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           "aria-label": (locked ? wording.dashboardHeadLocked : wording.dashboardHead)(title, at + 1, total),
           "aria-describedby": hint,
           onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
-            if (event.target !== event.currentTarget) return;
+            /* With a modifier the key is the browser's: Alt+ArrowLeft goes back. */
+            if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) return;
             const rows = { ArrowUp: -1, ArrowDown: 1 }[event.key] as -1 | 1 | undefined;
             const to = rows
               ? view.widgets.findIndex((one) => one.id === shown[rowStep(shown.map((s) => s.span), COLUMNS, i, rows)]?.widget.id)
@@ -257,6 +272,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
             <MenuItem
               onSelect={() => {
                 anchor.current = triggers.get(widget.id) ?? null;
+                setTyping({});
                 setOptionsFor(widget.id);
               }}
             >
@@ -298,8 +314,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           {editing ? (
             <>
               <span className={styles.mode}>{wording.dashboardEditing}</span>
-              <Button size="sm" disabled={!editor.canUndo} onClick={editor.undo}>{wording.dashboardUndo}</Button>
-              <Button size="sm" disabled={!editor.canRedo} onClick={editor.redo}>{wording.dashboardRedo}</Button>
+              <Button ref={undoButton} size="sm" disabled={!editor.canUndo} onClick={() => { successor.current = "redo"; editor.undo(); }}>{wording.dashboardUndo}</Button>
+              <Button ref={redoButton} size="sm" disabled={!editor.canRedo} onClick={() => { successor.current = "undo"; editor.redo(); }}>{wording.dashboardRedo}</Button>
               <Button size="sm" disabled={!editor.canReset} onClick={() => { successor.current = "add"; editor.reset(); }}>{wording.dashboardReset}</Button>
               <Button ref={addButton} size="sm" onClick={() => editor.setCatalogue(true)}>{wording.dashboardAddWidget}</Button>
               <Button size="sm" onClick={() => { successor.current = "edit"; editor.cancel(); }}>{wording.dashboardCancel}</Button>
@@ -370,13 +386,14 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           </ul>
         </ModalBody>
       </Drawer>
-      {optionsType?.form && optionsWidget && (
+      {editing && optionsType?.form && optionsWidget && (
         <Popover open anchorRef={anchor} align="end" onOpenChange={() => setOptionsFor(null)} role="dialog" aria-label={wording.dashboardOptions}>
           <div className={styles.options}>
             {optionsType.form({
               options: optionsWidget.options,
               change: (options) => {
-                editor.step(setOptions(optionsWidget.id, options));
+                /* An application's own form keeps what `change` promises: one step a call. */
+                editor.step(setOptions(optionsWidget.id, options), optionsType === builtin ? typing : undefined);
                 announce(wording.dashboardOptionsChanged(titleOf(optionsType, options)));
               },
             })}

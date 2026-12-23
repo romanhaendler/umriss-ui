@@ -133,3 +133,59 @@ describe("Rounding the decimal value", () => {
     expect(result.approximate).toBe(true);
   });
 });
+
+const given = (label: string, value: number) => <Given label={label} value={value} />;
+
+describe("float noise", () => {
+  const difference = (
+    <Difference label="D">
+      {given("a", 0.3)}
+      {given("b", 0.1)}
+      {given("c", 0.2)}
+    </Difference>
+  );
+
+  it("shows zero for what cancels out, and divides by it as by zero", () => {
+    expect(run(difference).result.shown).toBe(0);
+    expect(
+      run(
+        <Quotient label="Q">
+          {given("one", 1)}
+          {difference}
+        </Quotient>,
+      ).result.absence?.kind,
+    ).toBe("zero");
+  });
+
+  it("keeps a small result that is real", () => {
+    expect(run(<Sum label="S">{given("a", 1e-9)}{given("b", 2e-9)}</Sum>).result.value).toBe(3e-9);
+    expect(run(<Sum label="S">{given("a", 1e9)}{given("b", -1e9)}{given("c", 1e-3)}</Sum>).result.value).toBe(1e-3);
+    expect(run(<Sum label="S">{given("a", 9007199254740000)}{given("b", -1)}</Sum>).result.value).toBe(9007199254739999);
+    const third = <Quotient label="T">{given("one", 1)}{given("three", 3)}</Quotient>;
+    expect(run(<Product label="P">{third}{given("n", 3)}</Product>).result.value).toBe(1);
+  });
+
+  it("does not raise an alarm, or miss a target, for a value that stands on the bound", () => {
+    const upper = run(
+      <Sum label="S" limits={[{ side: "upper", value: 0.3, severity: "alarm" }]}>
+        {given("a", 0.1)}
+        {given("b", 0.2)}
+      </Sum>,
+    ).result;
+    expect(upper.verdict).toBe("ok");
+    const target = run(
+      <Difference label="D" target={0.2}>
+        {given("a", 0.3)}
+        {given("b", 0.1)}
+      </Difference>,
+    ).result;
+    expect(target.assessment?.deviation).toBe(0);
+    const product = run(
+      <Product label="P" limits={[{ side: "upper", value: 0.3, severity: "alarm" }]}>
+        {given("a", 0.1)}
+        {given("b", 3)}
+      </Product>,
+    ).result;
+    expect(product.verdict).toBe("ok");
+  });
+});

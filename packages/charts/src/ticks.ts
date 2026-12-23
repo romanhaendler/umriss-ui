@@ -8,6 +8,18 @@ function normalizeZero(v: number): number {
   return Object.is(v, -0) ? 0 : v;
 }
 
+/** A span no wider than the float noise of its ends: 0.1 + 0.2 beside 0.3. A
+    step over it would count past 2^53, where counting stops counting. */
+function flat(min: number, max: number): boolean {
+  return Math.abs(max - min) <= 1e-12 * Math.max(Math.abs(min), Math.abs(max));
+}
+
+/** A constant series' domain: ±1, and for a value so large that 1 is its noise, a margin of its size. */
+function around(min: number, max: number): [number, number] {
+  const margin = Math.max(1, 1e-12 * Math.max(Math.abs(min), Math.abs(max)));
+  return [min - margin, max + margin];
+}
+
 /** Step for a span at an intended tick count. */
 export function tickStep(span: number, count: number): number {
   if (!Number.isFinite(span) || span <= 0) return 1;
@@ -53,7 +65,7 @@ export function niceDomain(
   headroom = false,
 ): [number, number] {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
-  if (min === max) return [min - 1, max + 1];
+  if (flat(min, max)) return around(min, max);
   const step = tickStep(max - min, count);
   const digits = decimalsForStep(step);
   const top = Math.ceil(max / step) * step;
@@ -64,14 +76,14 @@ export function niceDomain(
 /** Exact domain from the data; constant series → ±1. */
 export function dataDomain(min: number, max: number): [number, number] {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
-  if (min === max) return [min - 1, max + 1];
+  if (flat(min, max)) return around(min, max);
   return [min, max];
 }
 
 /** Tick values within the domain (multiples of the step). */
 export function ticksFor(min: number, max: number, count: number, given?: number): number[] {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [];
-  if (min === max) return [normalizeZero(min)];
+  if (flat(min, max)) return [normalizeZero(min)];
   const [from, to] = min < max ? [min, max] : [max, min];
   const step = given ?? tickStep(to - from, count);
   const digits = decimalsForStep(step);
@@ -81,8 +93,9 @@ export function ticksFor(min: number, max: number, count: number, given?: number
   const last = Math.floor((to + tolerance) / step);
   if (!Number.isFinite(first) || !Number.isFinite(last)) return [];
   const values: number[] = [];
-  for (let i = first; i <= last; i++) {
-    values.push(roundTo(i * step, digits));
+  // Counted from 0: a large `first` must not be the loop's counter.
+  for (let k = 0; k <= last - first; k++) {
+    values.push(roundTo((first + k) * step, digits));
   }
   return values;
 }
@@ -105,7 +118,7 @@ export function alignedTicks(
   if (k < 2 || t0 === undefined || tLast === undefined || !Number.isFinite(min) || !Number.isFinite(max)) {
     return null;
   }
-  const [lo, hi] = min === max ? [min - 1, max + 1] : [min, max];
+  const [lo, hi] = flat(min, max) ? around(min, max) : [min, max];
   const grid = (tLast - t0) / (k - 1);
   // The first axis' margins, in steps.
   const before = (t0 - domain[0]) / grid;

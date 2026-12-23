@@ -225,3 +225,33 @@ describe("A matrix among other series", () => {
     expect(tooltip(host)).toContain("h0");
   });
 });
+
+describe("A row without an x", () => {
+  it("leaves the reading before it to be heard and walked past", async () => {
+    const rows = [
+      { t: 1, a: 11 },
+      { t: 2, a: 22 },
+      { t: null, a: 99 },
+      { t: 3, a: 33 },
+    ];
+    function Placeless() {
+      const { Chart, XAxis, YAxis, Line } = useChart(rows);
+      return (
+        <Chart aria-label="Placeless">
+          <XAxis value="t" tickFormat={(v) => `t${v}`} />
+          <YAxis />
+          <Line value="a" name="A" />
+          <Tooltip />
+        </Chart>
+      );
+    }
+    const r = await renderChart(<Placeless />);
+    unmount = r.unmount;
+    await focus(r.host);
+    await press(r.host, "Home");
+    await press(r.host, "ArrowRight");
+    expect(tooltip(r.host)).toContain("22");
+    await press(r.host, "ArrowRight");
+    expect(tooltip(r.host)).toContain("33");
+  });
+});

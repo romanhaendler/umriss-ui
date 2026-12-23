@@ -14,8 +14,9 @@
    operands since. The two forms therefore share evaluation and presentation;
    only reading them differs. */
 
-import { Children, Fragment, isValidElement } from "react";
+import { Children, Fragment, cloneElement, isValidElement } from "react";
 import type { ReactElement, ReactNode } from "react";
+import { warnOnce } from "./dev";
 import { Chain, Difference, DividedBy, Given, Interim, Minus, Plus, Product, Quotient, Ref, Sum, Times } from "./elements";
 import type { ChainOperandProps, GivenProps, Metric, MetricValues, OperatorProps, QuantityProps, RefProps } from "./elements";
 
@@ -94,13 +95,27 @@ function fail(message: string): never {
 }
 
 /** The children as a flat list: arrays (`.map`) and fragments read through,
-    `null`, `false` and `undefined` left out. */
+    `null`, `false` and `undefined` left out. React's keys start again inside a
+    fragment, so its own key goes before theirs. A key that stands twice is told
+    apart by its place: one operand would otherwise replace the other. */
 function flatten(children: ReactNode): ReactNode[] {
-  return Children.toArray(children).flatMap((child) =>
-    isValidElement(child) && child.type === Fragment
-      ? flatten((child as ReactElement<{ children?: ReactNode }>).props.children)
-      : [child],
-  );
+  const seen = new Set<string>();
+  return readThrough(children, "").map((child, index) => {
+    if (!isValidElement(child) || child.key === null) return child;
+    if (!seen.has(child.key)) return seen.add(child.key) && child;
+    warnOnce("same-key", `Two quantities side by side have the React key "${child.key}"; give the items of a list different keys.`);
+    return cloneElement(child, { key: `${child.key}#${index}` });
+  });
+}
+
+function readThrough(children: ReactNode, prefix: string): ReactNode[] {
+  return Children.toArray(children).flatMap((child) => {
+    if (!isValidElement(child)) return [child];
+    if (child.type === Fragment) {
+      return readThrough((child as ReactElement<{ children?: ReactNode }>).props.children, `${prefix}${child.key}/`);
+    }
+    return [prefix ? cloneElement(child, { key: prefix + child.key }) : child];
+  });
 }
 
 function nameOf(node: ReactNode): string {

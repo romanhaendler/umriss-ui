@@ -75,6 +75,8 @@ export function ColorPicker(props: ColorPickerProps) {
   const isInvalid = invalid ?? field?.invalid ?? false;
 
   const [open, setOpen] = useState(false);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) setOpen(false);
   /* The colour the panel opened with, and whether the panel was cancelled: a
      step that arrives after a cancel (a field committing as it unmounts) must
      not paint over the colour put back. */

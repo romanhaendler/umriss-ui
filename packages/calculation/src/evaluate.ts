@@ -74,9 +74,27 @@ export function shownOf(quantity: Quantity, value: number, places = placesOf(qua
 /** The shown number back as the ratio the operator works on. */
 const asOperand = (quantity: Quantity, shown: number) => (quantity.format === "percent" ? shown / 100 : shown);
 
+/* What binary arithmetic leaves behind is taken off: 0.3 − 0.1 − 0.2 is 0 and
+   0.1 + 0.2 is 0.3, so that neither a bound nor a divisor is judged by a
+   remainder nobody wrote. The result moves to twelve digits of `scale` only
+   where that is within the rounding error of `terms` operations; anything
+   further off is a real number and stays. Integers are exact as they are. */
+function settle(result: number, scale: number, terms: number): number {
+  if (Number.isInteger(result) || !Number.isFinite(result)) return result;
+  const short = round(result, 11 - Math.floor(Math.log10(scale)));
+  return Math.abs(result - short) <= terms * Number.EPSILON * scale ? short : result;
+}
+
 /** The operator over the operands in order; in a sum, a negated operand (a
     chain's `Minus`) is taken away. A sum starts at zero: it may have none. */
 function apply(operator: Operator, values: readonly number[], negated: readonly boolean[]): number {
+  const result = combine(operator, values, negated);
+  /* A sum's error grows with what went into it, a product's with what came out. */
+  const added = operator === "sum" || operator === "difference";
+  return settle(result, added ? values.reduce((a, b) => a + Math.abs(b), 0) : Math.abs(result), values.length);
+}
+
+function combine(operator: Operator, values: readonly number[], negated: readonly boolean[]): number {
   const [first, ...rest] = values as [number, ...number[]];
   switch (operator) {
     case "sum":

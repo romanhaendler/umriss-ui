@@ -105,6 +105,19 @@
     margin-bottom: var(--u-space-2);
   }
 
+  /* A month arrow at a bound keeps the focus, so it is not `:disabled`. */
+  .head > button[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: transparent;
+    color: var(--u-color-text-muted);
+  }
+
+  @media (forced-colors: active) {
+    .head > button[aria-disabled="true"] {
+      color: GrayText;
+    }
+  }
+
   .jump {
     display: flex;
     gap: var(--u-space-1);

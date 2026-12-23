@@ -185,3 +185,23 @@ describe("alignedTicks", () => {
     expect(alignedTicks(3, 47, first.domain, [50])).toBeNull();
   });
 });
+
+describe("A span of float noise", () => {
+  const noise: ReadonlyArray<[number, number]> = [
+    [0.3, 0.1 + 0.2],
+    [100, 100 + 1.5e-14],
+    [1e15, 1e15 + 0.25],
+  ];
+  it("returns at most a few ticks", () => {
+    for (const [a, b] of noise) expect(ticksFor(a, b, 5).length).toBeLessThan(10);
+  });
+  it("is a constant series: a domain wider than the noise", () => {
+    for (const domain of [niceDomain, dataDomain]) {
+      for (const [a, b] of [...noise, [2 ** 53, 2 ** 53] as const]) {
+        const [from, to] = domain(a, b, 5);
+        expect(from).toBeLessThan(a);
+        expect(to).toBeGreaterThan(b);
+      }
+    }
+  });
+});

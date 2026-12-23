@@ -5,7 +5,7 @@
 
 import type { ChartScene } from "./scene";
 import { legendItems, limitLabels } from "./sceneColors";
-import { say, scheduleSummary } from "./sceneSpeech";
+import { rangeTexts, say, scheduleSummary } from "./sceneSpeech";
 import { isHidden, zoomAxes } from "./sceneView";
 
 /** Does a visible series have a point to show - a y that is no gap, and for
@@ -29,7 +29,7 @@ export function pushLayoutSnapshot(s: ChartScene): void {
     const first = zoomAxes(s)[0];
     if (first !== undefined) {
       const [from, to] = first.layout.scale.domain;
-      say(s, s.wording.visibleRange(s.xLabel(first.config.id, from), s.xLabel(first.config.id, to)));
+      say(s, s.wording.visibleRange(...rangeTexts(s, first.config.id, from, to)));
     }
   }
   const empty = !showsAPoint(s);

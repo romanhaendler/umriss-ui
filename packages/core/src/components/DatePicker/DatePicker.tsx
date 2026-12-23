@@ -104,6 +104,8 @@ export function DatePicker(props: DatePickerProps) {
   const today = zoneToday(timeZone);
 
   const [open, setOpen] = useState(false);
+  // Disabled with its panel open: forgotten, or the panel would come back with the field.
+  if (open && disabled) setOpen(false);
   const [view, setView] = useState<Date>(() => startOfMonth(day ?? today));
   const [active, setActive] = useState<Date>(() => day ?? today);
   const [typed, setTyped] = useState("");

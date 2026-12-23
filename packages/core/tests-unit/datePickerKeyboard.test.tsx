@@ -92,16 +92,14 @@ describe("Tab out of an open panel", () => {
 describe("what was picked is described and said", () => {
   it("describes the value of a labelled field and says a new one", () => {
     vi.useFakeTimers();
-    const { rerender } = render(
+    vi.setSystemTime(new Date(2026, 5, 1));
+    render(
       <FormField label="Birthday">
-        <DatePicker value={null} />
+        <DatePicker />
       </FormField>,
     );
-    rerender(
-      <FormField label="Birthday">
-        <DatePicker value={new Date(2026, 5, 10)} />
-      </FormField>,
-    );
+    fireEvent.click(screen.getByRole("button", { name: /Birthday/ }));
+    fireEvent.click(day("Wednesday, 10 June 2026"));
     const trigger = screen.getByRole("button", { name: /Birthday/ });
     const described = trigger.getAttribute("aria-describedby")!.split(" ");
     expect(described.some((id) => document.getElementById(id)?.textContent === "10/06/2026")).toBe(true);
@@ -109,10 +107,21 @@ describe("what was picked is described and said", () => {
     expect(document.querySelector("[data-umriss-announcer]")?.textContent).toBe("Selected 10/06/2026");
   });
 
+  it("says nothing about a value the application brings", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<DatePicker value={null} />);
+    rerender(<DatePicker value={new Date(2026, 5, 10)} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
+  });
+
   it("says a range", () => {
     vi.useFakeTimers();
-    const { rerender } = render(<DateRangePicker value={null} />);
-    rerender(<DateRangePicker value={{ from: new Date(2026, 5, 10), to: new Date(2026, 5, 12) }} />);
+    vi.setSystemTime(new Date(2026, 5, 1));
+    render(<DateRangePicker />);
+    fireEvent.click(document.querySelector("button[aria-haspopup]")!);
+    fireEvent.click(day("Wednesday, 10 June 2026"));
+    fireEvent.click(day("Friday, 12 June 2026"));
     act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
     expect(document.querySelector("[data-umriss-announcer]")?.textContent).toBe("Selected 10/06/2026–12/06/2026");
   });

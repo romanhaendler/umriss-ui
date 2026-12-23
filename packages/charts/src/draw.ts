@@ -127,7 +127,7 @@ export interface MatrixDrawItem extends DrawBase {
   hatches?: readonly Hatch[] | null;
   /** The text each cell writes, by point, and how: the font and one line's
       height. Without it no cell carries text. */
-  labels?: { texts: readonly string[]; font: string; lineHeight: number } | null;
+  labels?: { text: (i: number) => string; font: string; lineHeight: number } | null;
 }
 
 /** Mirrors the union of the series configuration (types.ts). */
@@ -812,7 +812,7 @@ function drawMatrix(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: R
     cut. The text stands in the text colour over a halo of the ground, which
     keeps it legible on every stop without a colour parser. */
 function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: Rect, theme: ResolvedTheme): void {
-  const { texts, font, lineHeight } = item.labels as NonNullable<MatrixDrawItem["labels"]>;
+  const { text: textOf, font, lineHeight } = item.labels as NonNullable<MatrixDrawItem["labels"]>;
   const widthPx = item.width * item.xScale.m;
   const heightPx = Math.abs(item.height * item.yScale.m);
   // Cells lower than a line: nothing to measure.
@@ -830,8 +830,9 @@ function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plo
     const right = Math.min((item.x[i] as number) * item.xScale.m + item.xScale.b + widthPx / 2, plot.x + plot.width);
     const top = Math.max((item.y[i] as number) * item.yScale.m + item.yScale.b - heightPx / 2, plot.y);
     const bottom = Math.min((item.y[i] as number) * item.yScale.m + item.yScale.b + heightPx / 2, plot.y + plot.height);
-    if (bottom - top < lineHeight + 2) continue;
-    const text = texts[i] as string;
+    // Less than a margin of width: outside the plot, or too narrow for any text.
+    if (bottom - top < lineHeight + 2 || right - left <= 4) continue;
+    const text = textOf(i);
     if (ctx.measureText(text).width + 4 > right - left) continue;
     const cx = (left + right) / 2;
     const cy = (top + bottom) / 2;

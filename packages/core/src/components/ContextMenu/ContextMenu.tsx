@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { Popover } from "../Popover";
 import { MENU_ITEMS, MenuContext, handleMenuKeyDown } from "../Menu/Menu";
@@ -66,6 +66,12 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
     node?.querySelector<HTMLButtonElement>(MENU_ITEMS)?.focus();
   }, []);
 
+  /* The popover measures on opening, scroll and resize, not when its anchor
+     moves: another point while it stands is another panel. Only while open, or a
+     caller resetting the point on closing would cut the exit off. */
+  const [point, setPoint] = useState(position);
+  if (open && (point.x !== position.x || point.y !== position.y)) setPoint(position);
+
   const close = () => {
     onOpenChange(false);
     returnRef.current?.focus();
@@ -80,6 +86,7 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
         style={{ position: "fixed", left: `${position.x}px`, top: `${position.y}px`, width: 0, height: 0, pointerEvents: "none" }}
       />
       <Popover
+        key={`${point.x},${point.y}`}
         open={open}
         onOpenChange={onOpenChange}
         anchorRef={anchorRef}

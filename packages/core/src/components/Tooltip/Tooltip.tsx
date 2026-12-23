@@ -12,6 +12,9 @@ import { elementRef } from "../../lib/elementRef";
 import styles from "./Tooltip.module.css";
 import { SurfaceSizeReset } from "../../lib/controlSize";
 
+/* How long the tip outlives the pointer's leaving: the way across to the tip. */
+const GRACE = 150;
+
 /** The props of `Tooltip`. */
 export interface TooltipProps {
   /** Short help text; no interaction, no long content. */
@@ -23,7 +26,8 @@ export interface TooltipProps {
   delay?: number;
 }
 
-/** Appears on hover and keyboard focus; purely descriptive (role="tooltip"). */
+/** Appears on hover and keyboard focus and can itself be hovered; purely
+    descriptive (role="tooltip"). */
 export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
   const [wanted, setWanted] = useState(false);
   /* A trigger whose own panel is open says so with `aria-expanded`: the tip
@@ -49,6 +53,11 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
   const hide = () => {
     if (timer.current) clearTimeout(timer.current);
     setWanted(false);
+  };
+
+  const leave = () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setWanted(false), GRACE);
   };
 
   /* A finger holding the trigger names it: the tip shows at once, stays while
@@ -167,7 +176,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
         /* A finger's lift ends in a leave that the tip must outlive. */
         onPointerLeave: (event: PointerEvent) => {
           (childProps.onPointerLeave as ((e: PointerEvent) => void) | undefined)?.(event);
-          if (event.pointerType !== "touch") hide();
+          if (event.pointerType !== "touch") leave();
         },
         /* Only a focus the keyboard gave: the one a click hands over follows
            the press, and the press has just hidden the tip. */
@@ -190,6 +199,16 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
             popover={topLayerPopover(target)}
             className={styles.tooltip}
             data-closing={!open || undefined}
+            onPointerEnter={(event) => {
+              if (event.pointerType !== "touch" && timer.current) clearTimeout(timer.current);
+            }}
+            onPointerLeave={(event) => {
+              if (event.pointerType !== "touch") leave();
+            }}
+            /* A press on the tip takes no focus from the trigger, and its click
+               is not one for whatever surrounds the trigger. */
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={(event) => event.stopPropagation()}
             // Leaving, it is gone for assistive technology at once; the fade is for the eye.
             aria-hidden={!open || undefined}
             // Do not show before the first measurement, or it flashes in the top left.

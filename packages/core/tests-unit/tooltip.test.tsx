@@ -37,6 +37,34 @@ describe("Tooltip", () => {
     fireEvent.pointerEnter(screen.getByText("Target"));
     show();
     fireEvent.pointerLeave(screen.getByText("Target"));
+    act(() => vi.advanceTimersByTime(200));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
+  /* WCAG 1.4.13: what appears on hover can be pointed at. */
+  it("stays while the pointer crosses over to it and rests there", () => {
+    const onClick = vi.fn();
+    render(
+      <div onClick={onClick}>
+        <Tooltip content="Hint">
+          <button>Target</button>
+        </Tooltip>
+      </div>,
+    );
+    fireEvent.pointerEnter(screen.getByText("Target"));
+    show();
+    fireEvent.pointerLeave(screen.getByText("Target"));
+    act(() => vi.advanceTimersByTime(100));
+    const tip = screen.getByRole("tooltip");
+    fireEvent.pointerEnter(tip);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByRole("tooltip")).toBe(tip);
+    // A press on it is neither a press outside nor one for what surrounds the trigger.
+    expect(fireEvent.mouseDown(tip)).toBe(false);
+    fireEvent.click(tip);
+    expect(onClick).not.toHaveBeenCalled();
+    fireEvent.pointerLeave(tip);
+    act(() => vi.advanceTimersByTime(200));
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 

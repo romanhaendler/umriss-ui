@@ -280,6 +280,10 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
   }, [scene, wording]);
 
   useEffect(() => {
+    scene.setEmptyText(typeof empty === "string" ? empty : undefined);
+  }, [scene, empty]);
+
+  useEffect(() => {
     scene.setTimeZone(timeZone);
   }, [scene, timeZone]);
 
