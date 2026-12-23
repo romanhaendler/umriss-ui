@@ -65,7 +65,7 @@ describe("instants on a time axis", () => {
     const { tooltip, table } = await firstReading(await mount(<Trend rows={full} />));
     expect(tooltip).toContain("1 Jan 00:00");
     expect(tooltip).not.toContain("2026");
-    expect(table.querySelector("caption")!.textContent).not.toMatch(/20\d\d/);
+    expect(table.querySelector("tbody th")!.textContent).toBe("1 Jan 00:00");
   });
 
   it("carry the year where a reading lies on the next year's first instant", async () => {
@@ -78,5 +78,14 @@ describe("instants on a time axis", () => {
     expect(tooltip).toContain("17 Mar 08:00");
     expect(tooltip).not.toContain("2026");
     expect(table.querySelector("tbody th")!.textContent).toBe("17 Mar 08:00");
+  });
+
+  it("tell the two New Years of one full year apart, in the caption and the summary", async () => {
+    const full = rowsAt(new Date(2026, 0, 1), new Date(2026, 6, 1), new Date(2026, 11, 31, 23));
+    const host = await mount(<Trend rows={full} />);
+    const { table } = await firstReading(host);
+    expect(table.querySelector("caption")!.textContent).toBe("Values from 1 Jan 2026 00:00 to 1 Jan 2027 00:00.");
+    await act(async () => new Promise<void>((r) => setTimeout(r, 150)));
+    expect(host.textContent).toContain("From 1 Jan 2026 00:00 to 1 Jan 2027 00:00");
   });
 });
