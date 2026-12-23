@@ -837,6 +837,30 @@ test("under a Sunday-first week the week band's dates stand on Sundays", { tag: 
   }
 });
 
+test("at double the font size no time is cut at the band's edge, wherever the plot is panned", { tag: "@quick" }, async ({ page }) => {
+  await openExample(page, "bar-labels", "bar-labels");
+  await page.addStyleTag({ content: "html { font-size: 32px }" });
+  const example = page.locator('[data-example="bar-labels"]');
+  const plot = example.locator("[data-schedule-plot]");
+  await plot.scrollIntoViewIfNeeded();
+  const cut = () =>
+    example.locator("[data-schedule-ticks]").evaluate((band) => {
+      const edge = band.getBoundingClientRect();
+      return [...band.querySelectorAll('[data-schedule-overlay="time label"]')]
+        .filter((label) => label.getBoundingClientRect().left < edge.left - 0.5 || label.getBoundingClientRect().right > edge.right + 0.5)
+        .map((label) => label.textContent);
+    });
+  const box = (await plot.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + 5);
+  await page.mouse.down();
+  for (let dx = 0; dx <= 80; dx += 4) {
+    await page.mouse.move(box.x + box.width / 2 - dx, box.y + 5);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    expect(await cut(), `panned ${dx} px`).toEqual([]);
+  }
+  await page.mouse.up();
+});
+
 test("the fold control is a real button, and says whether its group is open", async ({ page }) => {
   await openExample(page, "lane-groups", "a-group");
   const example = page.locator('[data-example="a-group"]');

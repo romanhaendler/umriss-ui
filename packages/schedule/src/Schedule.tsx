@@ -202,7 +202,8 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
 const NO_INTENTS: readonly IntentKind[] = [];
 const DEFAULT_LIMITS = { min: HOUR, max: 28 * DAY };
 const WALL_CLOCK: CalendarInput = [];
-/** Half the width of a time label, and a little more. */
+/** Half the width of a time label, and a little more, at a root font size of
+    16 px. */
 const LABEL_MARGIN = 20;
 /** The widths from which a day's date is written in its medium and long forms. */
 const DATE_ROOM_MEDIUM = 84;
@@ -387,6 +388,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const daysPerTick = snapshot.step >= DAY ? daysPerDate : 1;
   /* Below a day every tick is named, and only there can two stand too close. */
   const timed = snapshot.step < DAY ? timedTicks(snapshot.ticks, DATE_ROOM * snapshot.fontScale) : null;
+  const labelMargin = LABEL_MARGIN * snapshot.fontScale;
   const roomPerMonth = monthRoom(monthRun) * fontScale;
   /* The first month label in view names its year, whichever month it is. */
   const monthShown = (month: { x: number; width: number }) => Math.min(month.x + month.width, snapshot.width) - Math.max(month.x, 0);
@@ -739,8 +741,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
               {/* A label that would be cut by the band's edge is left out, and
                   so is a date inside another date's run; the line stays. */}
               {timed?.has(tick.x) !== false &&
-                tick.x >= LABEL_MARGIN &&
-                tick.x <= snapshot.width - LABEL_MARGIN &&
+                tick.x >= labelMargin &&
+                tick.x <= snapshot.width - labelMargin &&
                 (daysPerTick === 1 || opensRun(tick.wallClock, daysPerTick, timeZone, formats.weekStart)) && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">
                   {snapshot.step >= DAY ? formats.dateShort(new Date(tick.wallClock)) : timeText(formats, tick.wallClock)}
