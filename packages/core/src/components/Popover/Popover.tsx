@@ -268,7 +268,8 @@ export function Popover({
       if (!isInside(event.composedPath()[0] as Node)) closeRef.current(false, "outside");
     };
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || openStack.at(-1) !== self) return;
+      // While an input method composes, Escape drops its candidate.
+      if (event.key !== "Escape" || event.isComposing || openStack.at(-1) !== self) return;
       /* Escape closes the panel and nothing more: the same key is a dialog's
          close request. */
       event.preventDefault();

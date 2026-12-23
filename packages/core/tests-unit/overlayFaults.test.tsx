@@ -139,3 +139,15 @@ describe("the pickers' voice", () => {
     container.remove();
   });
 });
+
+describe("Escape while an input method composes", () => {
+  it("drops the candidate and leaves the panel open", () => {
+    render(<Combobox options={[{ value: "a", label: "Alpha" }]} aria-label="F" />);
+    const input = screen.getByRole("combobox");
+    fireEvent.click(input);
+    fireEvent.keyDown(input, { key: "Escape", isComposing: true });
+    expect(input.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.keyDown(input, { key: "Escape" });
+    expect(input.getAttribute("aria-expanded")).toBe("false");
+  });
+});
