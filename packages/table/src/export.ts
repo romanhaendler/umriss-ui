@@ -63,8 +63,9 @@ function exportColumns(registry: Registry, rows: readonly unknown[]): ColumnEntr
     /* A value without a text form and without an export path of its own does not belong in a spreadsheet - a
        column full of "[object Object]" is not one. A column is judged by what it can write: its own
        `exportValue`, a declared format, or any row holding a value with a text form; the cells that have none
-       are written empty. */
-    const writes = !!e.spec.ownExportValue || e.spec.format !== undefined || rows.some((row) => exportCell(e.read(row)) !== undefined);
+       are written empty. A field without a value in any row keeps its head: the file's columns do not follow its
+       rows. A function that gives nothing is a column drawn for the eye. */
+    const writes = !!e.spec.ownExportValue || e.spec.format !== undefined || rows.some((row) => exportCell(e.read(row)) !== undefined) || (typeof e.spec.value === "string" && registry.kindOf(e, rows) === "empty");
     if (DEV && !writes && registry.kindOf(e, rows) === "other") {
       warnOnce(`export-other:${e.spec.id}`, `The column "${e.spec.id}" holds values the export cannot write (objects), so it is left out of the file and the copy. Give it \`exportValue\` to say what it writes.`);
     }

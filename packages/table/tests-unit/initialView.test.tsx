@@ -68,6 +68,23 @@ describe("Round trip", () => {
     expect(current!.view).toEqual({});
   });
 
+  it("a page of a grouped table is kept, where the lines make more pages than the rows", () => {
+    function Grouped() {
+      const t = useTable(ORDERS, { rowKey: (a) => a.id, pageSize: 2, defaultGrouping: ["line"], initialView: { page: 4 } });
+      capture(t);
+      return (
+        <t.Table aria-label="Orders">
+          <t.Column value="number" label="Order" rowHeader />
+          <t.Column value="line" label="Line" />
+          <Pagination />
+        </t.Table>
+      );
+    }
+    render(<Grouped />);
+    expect(current!.page).toBe(4);
+    expect(current!.view).toEqual({ page: 4 });
+  });
+
   it("a fully populated view comes back unchanged as the starting state", () => {
     const { unmount } = render(<List />);
     act(() => current!.setSearch("-"));
@@ -276,5 +293,32 @@ describe("A view that went through JSON", () => {
     expect(trips!.view).toEqual(original);
     expect(warn).not.toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+/* Before a column registers, the table knows neither its pins nor its groups,
+   and the view it is given reads differently. That is no change of a reader's. */
+describe("the view a table starts with is not reported once its columns are there", () => {
+  const ROWS = Array.from({ length: 12 }, (_, i) => ({ id: i, team: `T${i % 6}`, name: `N${i}` }));
+  function Grouped({ start, report }: { start: TableView; report: (view: TableView) => void }) {
+    const { Table: Frame, Column } = useTable(ROWS, { rowKey: (r) => r.id, pageSize: 5, defaultGrouping: ["team"], initialView: start, onViewChange: report });
+    return (
+      <Frame>
+        <Column value="team" label="Team" />
+        <Column value="name" label="Name" rowHeader pin="end" />
+        <Pagination />
+      </Frame>
+    );
+  }
+  it.each<[string, TableView]>([
+    ["every declared pin undone", { pinned: {} }],
+    ["a page only the groups reach", { page: 4 }],
+  ])("%s", (_, start) => {
+    const report = vi.fn();
+    const { unmount } = render(<Grouped start={start} report={report} />);
+    expect(report).not.toHaveBeenCalled();
+    unmount();
+    render(<StrictMode><Grouped start={start} report={report} /></StrictMode>);
+    expect(report).not.toHaveBeenCalled();
   });
 });

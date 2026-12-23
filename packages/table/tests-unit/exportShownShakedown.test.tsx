@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { csv, useTable } from "../src";
+import { csv, groupPath, useTable } from "../src";
 import type { Table } from "../src";
 import { asCsv } from "../src/model/csv";
 
@@ -51,6 +51,15 @@ describe("the export writes what the screen shows", () => {
     expect(current!.selectionAsText().split("\n").slice(1).map((l) => l[0])).toEqual(["b", "a"]);
   });
 
+  it("`visible` names the rows of a grouped table without pages as they stand, a folded group's left out", () => {
+    render(<Host />);
+    const visible = () => current!.visible.map((r) => r.id);
+    act(() => current!.setGrouping(["grp"]));
+    expect(visible()).toEqual(["b", "d", "a", "c"]);
+    act(() => current!.toggleFold(groupPath(["A"])));
+    expect(visible()).toEqual(["a", "c"]);
+  });
+
   it("a column with format date writes days even when an exported row has a time, and one without by the screen", () => {
     const { unmount } = render(<Host format="date" />);
     expect(lines(current!.exportAs(csv)).map((l) => l.split(",")[3])).toEqual(["2026-03-17", "2026-03-18", "2026-03-19", "2026-03-20"]);
@@ -79,6 +88,14 @@ describe("the export writes what the screen shows", () => {
     current!.exportAs(csv);
     expect(warn.mock.calls.some((c) => String(c[0]).includes('"thing"'))).toBe(true);
     warn.mockRestore();
+  });
+
+  it("keeps the head of a column without a value, and every head of a table without rows", () => {
+    const head = () => current!.exportAs(csv).replace("\uFEFF", "").split("\r\n")[0];
+    render(<Host extra />);
+    expect(head()).toBe("Id,Group,N,When,Thing");
+    render(<Host rows={[]} extra />);
+    expect(head()).toBe("Id,Group,N,When,Thing");
   });
 
   it("toggleColumn on the row header changes nothing", () => {
