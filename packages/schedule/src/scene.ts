@@ -581,9 +581,16 @@ export class ScheduleScene {
       }
       return marks;
     };
-    return view.boxes.flatMap((box) => {
-      if (!inView(box, view.width, view.height)) return [];
-      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), view.fontScale);
+    const visible = view.boxes.filter((box) => inView(box, view.width, view.height));
+    const byLane = new Map<string, typeof visible>();
+    for (const box of visible) {
+      const lane = byLane.get(box.subtask.lane);
+      if (lane === undefined) byLane.set(box.subtask.lane, [box]);
+      else lane.push(box);
+    }
+    return visible.flatMap((box) => {
+      const above = byLane.get(box.subtask.lane)!.filter((other) => other.depth > box.depth);
+      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), above);
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
          the surface and takes the text colour, a muted one is the mix and not

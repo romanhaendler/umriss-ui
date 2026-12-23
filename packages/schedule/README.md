@@ -99,7 +99,9 @@ subtask under the application's own id.
 ## What a bar says
 
 `barLabel` writes a line into every bar, cut off where the bar is too narrow and
-left out where nothing would be readable. `appearance` adds what a colour
+left out where nothing would be readable. The text lies on nothing: it takes the
+first part of its bar that is wide enough to read and free of milestones and of
+bars drawn over it. `appearance` adds what a colour
 cannot say - `"provisional"`, `"fixed"`, `"muted"`, `"open"` - and `progress`
 draws the share that is done as a rail along the bar. `route`, `anchor` and
 `endMarks` decide how a dependency is drawn, per schedule or per dependency, without

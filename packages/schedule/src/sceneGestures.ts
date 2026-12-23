@@ -273,8 +273,15 @@ export class SceneGestures {
     const view = this.host.view;
     const intents = view.options.intents;
     /* A milestone is above the work and is not moved: a press on it pans, as
-       one on the empty lane does, and never takes the bar beneath it. */
-    if (view.hitAt(x, y).kind === "milestone") return { mode: "pan", subtask: null };
+       one on the empty lane does, and never takes the bar beneath it - but for
+       the edges of the selected subtask, which a planner must be able to
+       stretch wherever a milestone stands. */
+    if (view.hitAt(x, y).kind === "milestone") {
+      const id = this.host.selectedSubtask();
+      const box = id === null || !intents.includes("stretch") ? undefined : view.boxById.get(id);
+      const edge = box === undefined || box.miniature ? null : edgeAt(box, x, y);
+      return edge === null ? { mode: "pan", subtask: null } : { mode: edge === "from" ? "stretch-from" : "stretch-to", subtask: box!.subtask };
+    }
     for (let i = view.boxes.length - 1; i >= 0; i--) {
       const box = view.boxes[i]!;
       if (intents.includes("stretch")) {

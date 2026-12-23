@@ -1332,7 +1332,9 @@ _Avoid_: create, add, new, insert, Anlegen
 The line of text a caller writes into a **Subtask**'s bar. It lies on the main
 time, because the lead-in is not the work; it is cut off where the bar is too
 narrow and left out where nothing readable would fit — a letter and an ellipsis
-say less than nothing. It is real text in the DOM, as every other thing a reader
+say less than nothing. It takes the first stretch of the visible main time that
+is wide enough to read and free of **Milestone**s, caps and bars drawn over it.
+It is real text in the DOM, as every other thing a reader
 has to read in this library is.
 _Avoid_: caption, title, Beschriftung as the drawn thing, tooltip
 
