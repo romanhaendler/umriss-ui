@@ -184,3 +184,12 @@ describe("the range picker's two months", () => {
     expect(document.activeElement!.getAttribute("aria-label")).toBe("Wednesday, 21 October 2026");
   });
 });
+
+describe("the range picker's foot line", () => {
+  it("asks for the end once the start is chosen", () => {
+    render(<DateRangePicker defaultValue={{ from: new Date(2026, 9, 14), to: new Date(2026, 9, 15) }} />);
+    fireEvent.click(screen.getByRole("button", { name: /14\/10\/2026/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Tuesday, 20 October 2026" }));
+    expect(screen.getByText("Select end date – backwards is allowed")).toBeTruthy();
+  });
+});

@@ -608,3 +608,17 @@ describe("The keys act on the focused row", () => {
     expect(onChecked).not.toHaveBeenCalled();
   });
 });
+
+describe("TreeView keys keep the page still", () => {
+  it("takes the arrows, Home, End, Space, a letter and Shift with an arrow", () => {
+    // jsdom has no CSS.escape, which the move of the focus uses.
+    vi.stubGlobal("CSS", { escape: (text: string) => text });
+    render(<Fixture checkable />);
+    node("Anlagen").focus();
+    for (const init of [{ key: "End" }, { key: "Home" }, { key: "ArrowDown" }, { key: " " }, { key: "v" }, { key: " ", shiftKey: true }, { key: "ArrowDown", shiftKey: true }]) {
+      // fireEvent answers false for a default that was prevented.
+      expect(fireEvent.keyDown(document.activeElement!, init), JSON.stringify(init)).toBe(false);
+    }
+    vi.unstubAllGlobals();
+  });
+});
