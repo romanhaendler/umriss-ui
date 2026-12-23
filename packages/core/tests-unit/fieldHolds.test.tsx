@@ -59,3 +59,26 @@ describe.each([
     expect(changed).not.toHaveBeenCalled();
   });
 });
+
+describe("FormField", () => {
+  it.each([false, ""])("keeps the hint where error is %j", (error) => {
+    render(
+      <FormField label="Name" hint="As on the badge" error={error}>
+        <Input />
+      </FormField>,
+    );
+    const described = textbox().getAttribute("aria-describedby")!;
+    expect(document.getElementById(described)?.textContent).toBe("As on the badge");
+  });
+});
+
+describe("Checkbox", () => {
+  it("keeps its dash through a click while it stays indeterminate", () => {
+    const onClick = vi.fn();
+    render(<Checkbox label="All" indeterminate checked={false} onChange={() => {}} onClick={onClick} />);
+    const box = screen.getByRole("checkbox") as HTMLInputElement;
+    fireEvent.click(box);
+    expect(box.indeterminate).toBe(true);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+});
