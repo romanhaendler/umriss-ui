@@ -81,7 +81,8 @@ export interface XAxisProps<T> extends CommonProps {
       `Mar 2026` - and the date on the first tick and on the first of a new
       day (`17 Mar 00:00`); a day tick there carries the year. The tooltip's x
       value carries the seconds where the readings lie less than a minute
-      apart. Another language is a `tickFormat`, which is handed the instant
+      apart, and the year where the view and the data do not lie within one
+      (`1 Jul 2024 00:00`). Another language is a `tickFormat`, which is handed the instant
       in milliseconds. `calendar` implies it. */
   time?: boolean;
   /** Working calendar: the intervals in which time counts. With it the axis

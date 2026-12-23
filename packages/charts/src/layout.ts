@@ -27,7 +27,7 @@ import {
   toWorkingTime,
   toWallClock,
 } from "./workingTime";
-import { timeDomain, timeLabels, timeStepFor, timeText, timeTicks } from "./time";
+import { spansYears, timeDomain, timeLabels, timeStepFor, timeText, timeTicks } from "./time";
 import type { WorkingInterval } from "./workingTime";
 import type { AxisOrientation, AxisPosition, Rect } from "./types";
 import type { TextSize } from "./measure";
@@ -270,15 +270,16 @@ function headroomStep(axis: AxisInput, domain: readonly [number, number], tickCo
 function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCount: number, locale: string) {
   const own = axis.tickFormat;
   const calendar = calendarOf(axis);
-  if (calendar !== undefined) {
+  if (calendar !== undefined || (axis.time === true && own === undefined)) {
     // A working time axis carries working time but labels the clock. The
     // caller's formatter therefore gets the point in time it expects - and the
     // same route labels the tooltip later.
-    return own !== undefined
-      ? ((f) => (v: number) => f(toWallClock(v, calendar)))(tickFn(own, locale, 1))
-      : (v: number, seconds?: boolean) => timeText(toWallClock(v, calendar), seconds, locale, axis.timeZone);
+    const clock = calendar === undefined ? (v: number) => v : (v: number) => toWallClock(v, calendar);
+    if (own !== undefined) return ((f) => (v: number) => f(clock(v)))(tickFn(own, locale, 1));
+    // An instant says its year where the view and the data do not lie within one.
+    const year = spansYears(clock(Math.min(domain[0], axis.extent[0])), clock(Math.max(domain[1], axis.extent[1])), axis.timeZone);
+    return (v: number, seconds?: boolean) => timeText(clock(v), seconds, locale, axis.timeZone, year);
   }
-  if (axis.time === true && own === undefined) return (v: number, seconds?: boolean) => timeText(v, seconds, locale, axis.timeZone);
   const step = headroomStep(axis, domain, tickCount) ?? tickStep(Math.abs(domain[1] - domain[0]), tickCount);
   if (own !== undefined) return tickFn(own, locale, step);
   return (v: number) => formatTick(v, step, locale);

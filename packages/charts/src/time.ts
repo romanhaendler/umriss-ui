@@ -98,11 +98,18 @@ function clockText(t: number, f: Intl.DateTimeFormat, locale: string, zone?: str
 /** An instant with its date and clock: `17 Mar 15:23` - the tooltip's x value,
     and a tick's label where the day has changed. Composed, because en-GB would
     put a comma between the two. With `seconds` the clock carries them:
-    readings less than a minute apart would otherwise share one text. */
-export function timeText(t: number, seconds = false, locale = "en-GB", zone?: string): string {
+    readings less than a minute apart would otherwise share one text. With
+    `year` the date carries it: `17 Mar 2026 15:23`. */
+export function timeText(t: number, seconds = false, locale = "en-GB", zone?: string, year = false): string {
   if (!Number.isFinite(t)) return "";
   const f = formatsFor(locale, zone);
-  return `${f.dayMonth.format(t)} ${clockText(t, seconds ? f.clockSeconds : f.clock, locale, zone)}`;
+  return `${(year ? f.dayMonthYear : f.dayMonth).format(t)} ${clockText(t, seconds ? f.clockSeconds : f.clock, locale, zone)}`;
+}
+
+/** Whether two instants lie in different calendar years of the zone - an axis
+    from one to the other has to write them with their instants. */
+export function spansYears(from: number, to: number, zone?: string): boolean {
+  return Number.isFinite(from) && Number.isFinite(to) && fieldsAt(from, zone)[0] !== fieldsAt(to, zone)[0];
 }
 
 /** The labels of ascending ticks by the step's level. The first tick, and the
