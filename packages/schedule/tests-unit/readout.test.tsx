@@ -115,7 +115,7 @@ describe("the readout", () => {
     expect(plotOf(container).getAttribute("aria-roledescription")).toBe("Belegungsplan");
     fireEvent.keyDown(plotOf(container), { key: "ArrowRight" });
     await rest();
-    expect(readout(container)).toBe("Press, Order 1, Cutting, 17.03. 08:00–10:00, Überschneidung mit Welding, Abhängigkeit verletzt, 30 Min zu knapp");
+    expect(readout(container)).toBe("Press, Order 1, Cutting, 17.03. 08:00–10:00, Überschneidung mit Welding, Abhängigkeit verletzt, 30 Min. zu knapp");
   });
 });
 
