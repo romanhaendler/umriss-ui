@@ -38,7 +38,7 @@ export function rowName(
   if (!header) return String(hook.rowKey(row));
   const value = header.read(row);
   if (isAbsent(value)) return wording.cellAbsentValue;
-  return asText(value, header.spec.format, formats, wording) ?? String(hook.rowKey(row));
+  return asText(value, hook.writtenFormat(header, [value]), formats, wording) ?? String(hook.rowKey(row));
 }
 
 /* ====================================================================== */

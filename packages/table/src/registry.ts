@@ -531,6 +531,16 @@ export class Registry {
     return days ? "date" : undefined;
   }
 
+  /** The format of what a column writes outside its cells - group lines, figures, filter, a row's name:
+      `shownFormat`, and the day only where the values written are days too (a server's are not all held). */
+  writtenFormat(entry: ColumnEntry, values: readonly unknown[]): Format | undefined {
+    const { format } = entry.spec;
+    const hook = this.hook;
+    if (format !== undefined || !hook) return format;
+    const zone = hook.formats.timeZone;
+    return allDays(values, zone) ? this.shownFormat(entry, hook.rows, zone) : undefined;
+  }
+
   /** A format whose kind the column's first value does not have: the cells print
       raw. An empty column says nothing yet. */
   private warnFormat(entry: ColumnEntry, kind: ValueKind) {

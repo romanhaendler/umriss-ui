@@ -942,6 +942,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     folded: foldedSet,
     /* Sound: the connection is read type-erased; the hook's `Z`-typed table is rebuilt from it at the one place that knows `Z`. */
     publicSnapshot: snapshot as unknown as TableSnapshot<unknown, RowKey>,
+    writtenFormat: (entry, values) => registry.writtenFormat(entry, values),
     rowKey,
     formats,
     wording,

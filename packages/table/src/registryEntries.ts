@@ -113,6 +113,8 @@ export interface HookSnapshot {
   /** The folded paths - for a grouping the body resolves itself. */
   folded: ReadonlySet<string>;
   publicSnapshot: TableSnapshot<unknown, RowKey>;
+  /** `Registry.writtenFormat`, for the parts that hold the snapshot alone. */
+  writtenFormat: (entry: ColumnEntry, values: readonly unknown[]) => Format | undefined;
   rowKey: (row: unknown) => RowKey;
   /** The provider's formats - the text comparison of the sort comes from there. */
   formats: Formats;
