@@ -64,7 +64,7 @@ export interface BlockedTime {
   readonly lane: string;
   /** Where it begins. */
   readonly from: number;
-  /** Where it ends. */
+  /** Where it ends; `Infinity` for one without an end. */
   readonly to: number;
   /** Why the lane is blocked - "Leave", "Maintenance" -, where the schedule
       names it. */

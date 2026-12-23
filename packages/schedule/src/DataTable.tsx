@@ -19,7 +19,7 @@ import { useFormats, useWording } from "@umriss-ui/core";
 import { useDataTable } from "./context";
 import { occupied, predecessorOf, successorOf, type Dependency, type Subtask } from "./model";
 import type { LaneConfig } from "./sceneData";
-import { useDuration, useStateText } from "./ScheduleTooltip";
+import { useDuration, useFindingsText, useStateText } from "./ScheduleTooltip";
 import { dateIn, presentText, timeText } from "./timeAxis";
 import styles from "./Schedule.module.css";
 
@@ -39,6 +39,7 @@ export function DataTable(): ReactNode {
   const wording = useWording();
   const duration = useDuration();
   const stateText = useStateText();
+  const findingsText = useFindingsText();
   const snapshot = useSyncExternalStore(
     scene?.subscribe ?? NO_SUBSCRIBE,
     scene?.getSnapshot ?? (() => null),
@@ -53,7 +54,7 @@ export function DataTable(): ReactNode {
     const { from: spanFrom, to: spanTo } = snapshot.summary;
     const { data } = scene;
     const date = dateIn(formats, data.extent, [spanFrom, spanTo]);
-    const instant = (at: number) => `${date(new Date(at))} ${timeText(formats, at)}`;
+    const instant = (at: number) => (Number.isFinite(at) ? `${date(new Date(at))} ${timeText(formats, at)}` : wording.scheduleOpenEnd);
     const laneOrder = new Map(data.lanes.map((lane, index) => [lane.id, index] as const));
     const taskName = (id: string) => data.tasks.get(id)?.name ?? id;
     const groups = new Map(data.groups.map((group) => [group.id, group] as const));
@@ -87,12 +88,7 @@ export function DataTable(): ReactNode {
         .join("; ");
     const findings = (subtask: Subtask) => {
       const target = data.tooltipTargetFor({ kind: "subtask", subtask, part: "main" });
-      if (target?.kind !== "subtask") return "";
-      return [
-        ...target.overlapping.map((other) => wording.scheduleOverlapWith(other.name ?? other.id)),
-        ...target.violatedDependencies.map((violated) => wording.scheduleViolatedBy(duration(violated.shortBy))),
-        ...target.blocked.map((blocked) => wording.scheduleInBlockedTime(blocked.label)),
-      ].join("; ");
+      return target?.kind === "subtask" ? findingsText(target).join("; ") : "";
     };
 
     const rows: Entry[] = data.subtasks
@@ -137,7 +133,7 @@ export function DataTable(): ReactNode {
         name: [wording.scheduleBlockedTime, blocked.label].filter(Boolean).join(", "),
         from: instant(blocked.from),
         to: instant(blocked.to),
-        duration: duration(blocked.to - blocked.from),
+        duration: Number.isFinite(blocked.to - blocked.from) ? duration(blocked.to - blocked.from) : "",
       }));
     /* The sort is stable: at one instant a milestone, then a blocked time, then a subtask. */
     const listed = [...marks, ...stops, ...rows];

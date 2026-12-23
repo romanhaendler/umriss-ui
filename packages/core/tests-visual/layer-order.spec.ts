@@ -8,7 +8,7 @@
 
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { openExample } from "./navigation";
+import { openExample, standstill } from "./navigation";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Behaviour tests only once (light)");
 
@@ -80,6 +80,6 @@ test("Without the declaration a wrapper's layer read before core's stylesheet lo
   await place(page, "before", ACME, () => openExample(page, "checkbox", "states"));
   const box = checkedBox(page);
   await expect(box).toBeVisible();
-  await page.waitForTimeout(500);
+  await standstill(page);
   expect(await background(box)()).not.toBe("rgb(200, 10, 20)");
 });

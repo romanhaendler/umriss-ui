@@ -631,7 +631,6 @@ export interface Wording {
   /** The open table's caption: the span it lists, both ends formatted, and
       whether milestones and blocked times stand among the subtasks. */
   scheduleTableCaption: (from: string, to: string, milestones?: boolean, blockedTimes?: boolean) => string;
-  /** The table's column heads. */
   /** The lane groups' path, where the plan has groups. */
   scheduleColumnGroup: string;
   scheduleColumnLane: string;
@@ -651,6 +650,7 @@ export interface Wording {
   scheduleProvisional: string;
   scheduleFixed: string;
   scheduleMuted: string;
+  /** Also a blocked time's end that never comes. */
   scheduleOpenEnd: string;
   /** A subtask's progress in per cent, the number already formatted. */
   scheduleProgress: (percent: string) => string;

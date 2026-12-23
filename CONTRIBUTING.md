@@ -18,7 +18,7 @@ in [`docs/testing.md`](docs/testing.md); the map of every other document is
 2. `npx playwright install chromium` (the full suite); add `firefox webkit`
    (`--with-deps` on Linux) to run the layout checks of the other two engines:
    `ENGINES=firefox,webkit pnpm test:visual:quick <package>`. CI runs them on
-   every push; what runs where stands in `docs/testing.md`
+   every push, for the demos the change affects (`ci.yml`, job `layout`); what runs where stands in `docs/testing.md`
 3. `pnpm test:unit && pnpm test:visual`
 
 The third step builds the seven demos and takes the screenshot baselines into
@@ -33,8 +33,9 @@ which `pnpm test:visual:update` creates and which are then checked in.
   or of all, stopping at the first failure. `typecheck` covers a package's own
   `src`, `tests-unit` and `tests-visual`, writes nothing and needs no generated file
 * `pnpm check:affected [base]` – the quick checks of what differs from `base`
-  (default `origin/main`), uncommitted files included: the site's gates, and per
-  affected package lint, types, unit tests and the quick layout checks in Chromium.
+  (default `origin/main`), uncommitted files included: the site's gates and the shell's
+  unit tests, per affected package lint, types, unit tests and the quick layout checks in
+  Chromium, and for a changed document of a package its tests that read documents.
   `pnpm affected [base]` only prints which packages those are, and why
 * `pnpm typecheck` – `typecheck` and `typecheck:demo` of every package;
   `typecheck:demo` generates the props first and checks `demo/` (core's control

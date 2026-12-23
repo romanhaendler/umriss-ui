@@ -20,6 +20,7 @@
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import type { ExampleAddress } from "./pages.ts";
+import { standstill } from "./navigation.ts";
 import { turnOnTouchScale } from "./touchScale.ts";
 
 const FLOOR = 24;
@@ -223,9 +224,8 @@ export function checkTargetFloor({ demo, open, examples }: TargetFloorSuite): vo
         await open(page, pageId);
         if (scaled) await turnOnTouchScale(page);
         await page.evaluate(() => document.fonts.ready);
-        // A control that fades in (the input's clear key) is measured at rest; a
-        // spinner never rests, so the wait is capped.
-        await page.waitForTimeout(300);
+        // A control that fades in (the input's clear key) is measured at rest.
+        await standstill(page);
         const raw = await page.locator(".exampleStage").evaluateAll(probe, FLOOR);
         expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "touch emulation").toBe(true);
         const { found, stale } = judge(demo, pageId, raw, false);

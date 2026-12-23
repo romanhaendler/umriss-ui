@@ -17,6 +17,7 @@
    changes. */
 
 import { test, expect, type Page } from "@playwright/test";
+import { standstill } from "./navigation.ts";
 import type { ExampleAddress } from "./pages.ts";
 
 export interface TouchScaleSuite {
@@ -104,7 +105,7 @@ export function checkTouchScale({ open, examples }: TouchScaleSuite): void {
       await open(page, pageId);
       await turnOnTouchScale(page);
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(300);
+      await standstill(page);
       expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "touch emulation").toBe(true);
       const found = await page.locator(".exampleStage").evaluateAll(probe, GROWN);
       expect(

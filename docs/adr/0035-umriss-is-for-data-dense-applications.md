@@ -1,6 +1,6 @@
 # umriss is for data-dense applications, not for plants alone
 
-Status: accepted, superseded in part by ADR-0066 ("no deprecated aliases"); amended by ADR-0078 (the alarms package's wording)
+Status: accepted, superseded in part by ADR-0066 ("no deprecated aliases"); amended by ADR-0078 (the alarms package's wording) and on 2026-12-23 (a dependency may join two tasks)
 Date:   2026-09
 
 umriss grew out of plant screens, and until now it said so: ADR-0032 opened
@@ -73,3 +73,9 @@ The plant check finds the plant world by that line instead of by the import.
 ## Amended
 
 The alarms package states ISA's words on its screen and in its speech, in English and German, while its API keeps the general names; that is a partial exception to this decision, for that package only (ADR-0078).
+
+## Note
+
+The schedule's "a dependency still joins two subtasks of one task only" no
+longer holds: a dependency may join two tasks. Both are named with it, and
+selecting either selects it.

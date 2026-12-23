@@ -77,6 +77,18 @@ export default [
     rules: { ...reactHooks.configs.recommended.rules },
   },
   {
+    /* A browser test waits for what it means - a state, a text, `standstill`,
+       the page's clock where the time itself is meant - never for a duration,
+       which is too short on a busy machine and wasted on every other. */
+    files: ["packages/*/tests-visual/**/*.ts", "packages/demo/checks/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "CallExpression[callee.property.name='waitForTimeout']", message: "Wait for what the test means, or pass the time on page.clock." },
+      ],
+    },
+  },
+  {
     /* R-1.2 binds the SOURCE, because the source is what is published
        (ADR-0020). The demo and the browser suites are neither packed nor
        installed; they run in the shared shell, which takes @umriss-ui/core. */

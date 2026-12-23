@@ -1,6 +1,7 @@
 /* The focus of a virtual grid, in the browser: a window that moves under a focused cell never leaves
    the focus on <body>, and Ctrl+Home goes back to the head. Against the example with 10,000 tags. */
 
+import { standstill } from "@umriss-ui/demo/checks/navigation";
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { openExample } from "./navigation";
@@ -30,10 +31,13 @@ test("Ctrl+Home from deep in a virtual grid scrolls to the top and focuses the h
 
 test("a focused row scrolled out of the window hands the focus on, not to the body", { tag: "@quick" }, async ({ page }) => {
   expect(await page.evaluate(() => !!document.activeElement?.closest("tbody"))).toBe(true);
+  const row = await page.evaluateHandle(() => document.activeElement!.closest("tr")!);
   await scrollArea(page).evaluate((el) => {
     el.scrollTop += 5000;
   });
-  await page.waitForTimeout(300);
+  /* The window has let the row go. */
+  await expect.poll(() => row.evaluate((element) => element.isConnected)).toBe(false);
+  await standstill(page);
   const where = await page.evaluate(() => {
     const a = document.activeElement;
     return { body: a === document.body, inTable: !!a?.closest("table"), row: a?.closest("tr")?.getAttribute("aria-rowindex") ?? null };

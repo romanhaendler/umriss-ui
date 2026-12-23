@@ -3,8 +3,9 @@
 // At the end it lists the ten slowest unit test files, and never fails for them.
 // Without an argument: every package. `--allow <path>` goes on to the guard.
 // `pnpm check:affected [base]`: the quick checks of what differs from base
-// (affected.ts; default origin/main) - the site's gates, then per affected
-// package the same plus typecheck:demo and the quick layout checks in Chromium.
+// (affected.ts; default origin/main) - the site's gates and the shell's unit
+// tests, then per affected package the same plus typecheck:demo and the quick
+// layout checks in Chromium, and the unit tests a changed document needs.
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -62,11 +63,16 @@ if (!bySince) {
   console.log(`\n${describe(found)}`);
   run("check:site", ...pnpm(["check:site"]));
   if (found.code) whole("demo");
-  for (const { name, scope, tests } of found.packages) {
+  else script("demo", "test:unit", ...reporters("demo"));
+  for (const { name, scope } of found.packages) {
     if (scope === "full") whole(name);
+    else script(name, "typecheck");
     script(name, "typecheck:demo");
-    if (scope === "demo") run(`${name}: demo tests`, ...pnpm([...filter(name), "exec", "vitest", "run", ...tests, ...reporters(name)]));
     run(`${name}: quick layout checks`, "node", ["scripts/visual-quick.mjs", name]);
+  }
+  /* The unit runs that `whole` did not cover: files of a package by name. */
+  for (const { package: name, tests } of found.unit) {
+    if (tests.length > 0) run(`${name}: unit tests`, ...pnpm([...filter(name), "exec", "vitest", "run", ...tests, ...reporters(name)]));
   }
 }
 const written = readdirSync(reports);

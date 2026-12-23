@@ -8,7 +8,7 @@
    box stays inside the demo's root, so React still hears the clicks. */
 
 import { test, expect } from "@playwright/test";
-import { openExample } from "./navigation";
+import { openExample, standstill } from "./navigation";
 
 test.skip(({ colorScheme, browserName }) => colorScheme === "dark" || browserName !== "chromium", "Behaviour tests only once (light, Chromium)");
 
@@ -66,7 +66,7 @@ test("On a pinch-zoomed page a toast stands inside the visible part", { tag: "@q
   await page.getByRole("button", { name: "Show a toast" }).click({ force: true });
   const region = page.getByRole("region", { name: /Messages/ });
   await expect(region.getByText("Export finished")).toBeVisible();
-  await page.waitForTimeout(600);
+  await standstill(page);
 
   const [box, view] = await Promise.all([
     region.boundingBox(),
