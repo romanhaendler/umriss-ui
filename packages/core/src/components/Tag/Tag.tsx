@@ -14,6 +14,7 @@
 import { activeIn } from "../../lib/activeIn";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
 import { mergeRefs } from "../../lib/mergeRefs";
@@ -78,7 +79,7 @@ export function TagGroup({ ref, className, children, onKeyDown, onFocus, ...rest
   // The navigation reads the tags out of the DOM, so the order holds when the caller re-sorts.
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || chorded(event)) return;
 
     const all = tags();
     if (all.length === 0) return;

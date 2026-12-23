@@ -90,7 +90,8 @@
 
   /* The ring is drawn inside the band, where the card does not clip it. */
   .editingHead:focus-visible {
-    outline: 2px solid var(--u-color-accent);
+    box-shadow: inset var(--u-focus-ring);
+    outline: 2px solid transparent;
     outline-offset: -2px;
   }
 
@@ -206,7 +207,8 @@
 
   /* The ring is drawn inside the body, where the card does not clip it. */
   .body:focus-visible {
-    outline: 2px solid var(--u-color-accent);
+    box-shadow: inset var(--u-focus-ring);
+    outline: 2px solid transparent;
     outline-offset: -2px;
   }
 

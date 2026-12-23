@@ -180,6 +180,19 @@ describe("steppers", () => {
     expect(changed).toHaveBeenCalledTimes(2);
   });
 
+  it("TimeInput: a hold that met a disabled field stays ended", () => {
+    vi.useFakeTimers();
+    const changed = vi.fn();
+    const field = (disabled: boolean) => <TimeInput aria-label="f" defaultValue="07:05" disabled={disabled} onValueChange={changed} />;
+    const { rerender } = render(field(false));
+    fireEvent.pointerDown(stepper("Increase Hour"), { button: 0 });
+    rerender(field(true));
+    tick(500);
+    rerender(field(false));
+    for (let i = 0; i < 30; i++) tick(100);
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
   it("step once on a click without a pointer, and once on a press with its click", () => {
     render(
       <>

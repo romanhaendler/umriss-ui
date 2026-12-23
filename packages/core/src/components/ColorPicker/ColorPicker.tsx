@@ -6,7 +6,7 @@ import { Popover } from "../Popover";
 import { useFormField } from "../FormField";
 import { useFieldValue, withoutFieldProps } from "../../lib/useFieldValue";
 import { FormPost, posted, type FormPostProps } from "../../lib/FormPost";
-import { RangeTrigger, naturalChars } from "../DatePicker/RangeTrigger";
+import { RangeTrigger, usePicked, naturalChars } from "../DatePicker/RangeTrigger";
 import type { RefProp } from "../../lib/refProp";
 import { useControlSize } from "../../lib/controlSize";
 import { useWording } from "../../lib/language";
@@ -66,7 +66,8 @@ export function ColorPicker(props: ColorPickerProps) {
   const { ref, placeholder, clearable = false, disabled = false, invalid, size: ownSize, chars, className, name, formValue, swatches, contrastAgainst, ...fieldRest } = props;
   // The field's own props are read from `props` by `useFieldValue`; none of them reaches the element.
   const rest = withoutFieldProps(fieldRest);
-  const [valueGiven, onChange, , formRef] = useFieldValue<string | null>("ColorPicker", props, null);
+  const [valueGiven, report, , formRef] = useFieldValue<string | null>("ColorPicker", props, null);
+  const [picked, onChange] = usePicked(valueGiven, report);
   const value = valueGiven == null ? null : normalizeHex(valueGiven);
   useShapeWarning("ColorPicker", "value", valueGiven != null && value === null, "a hex colour such as #2563eb, or null");
   const size = useControlSize(ownSize);
@@ -127,7 +128,7 @@ export function ColorPicker(props: ColorPickerProps) {
         className={className}
         wrapRef={wrapRef}
         triggerRef={triggerRef}
-        panel={{ id: panelId, open, onToggle: () => (open ? close() : openPanel()) }}
+        panel={{ id: panelId, open, picked, onToggle: () => (open ? close() : openPanel()) }}
         field={field}
         state={{ disabled, invalid: isInvalid, clearable, size }}
         hasValue={!!value}

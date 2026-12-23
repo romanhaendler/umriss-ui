@@ -115,6 +115,39 @@ describe("what was picked is described and said", () => {
     expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
   });
 
+  it("says nothing about a value that follows a panel closed without a pick", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<DatePicker value={null} />);
+    const trigger = document.querySelector("button[aria-haspopup]")!;
+    fireEvent.click(trigger);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    rerender(<DatePicker value={new Date(2026, 5, 10)} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
+  });
+
+  it("says a pick the application hands back once it is saved, and not the reset after it", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 1));
+    const saved = vi.fn();
+    const said = () => document.querySelector("[data-umriss-announcer]")?.textContent ?? "";
+    const { rerender } = render(<DatePicker value={null} onValueChange={saved} />);
+    fireEvent.click(document.querySelector("button[aria-haspopup]")!);
+    fireEvent.click(day("Wednesday, 10 June 2026"));
+    // The application is busy saving, and renders meanwhile.
+    rerender(<DatePicker value={null} disabled onValueChange={saved} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(said()).toBe("");
+    rerender(<DatePicker value={saved.mock.calls[0]![0]} onValueChange={saved} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(said()).toBe("Selected 10/06/2026");
+    resetAnnouncer();
+    rerender(<DatePicker value={new Date(2026, 2, 1)} onValueChange={saved} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(said()).toBe("");
+  });
+
   it("says a range", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 5, 1));

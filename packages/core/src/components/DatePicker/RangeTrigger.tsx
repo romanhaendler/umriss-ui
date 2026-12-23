@@ -25,7 +25,27 @@ import { VisuallyHidden } from "../VisuallyHidden";
 export interface TriggerPanel {
   id: string;
   open: boolean;
+  /** Whether the value shown is the one last picked and not yet said (`usePicked`). */
+  picked: () => boolean;
   onToggle: () => void;
+}
+
+/** A picker's `report` that remembers the pick, for the trigger to say it once the application hands
+    it back - at once, or only when it has been saved. */
+export function usePicked<V>(value: V, report: (next: V) => void): [picked: () => boolean, onChange: (next: V) => void] {
+  const last = useRef<string | null>(null);
+  const picked = () => {
+    const same = last.current === JSON.stringify(value);
+    if (same) last.current = null;
+    return same;
+  };
+  return [
+    picked,
+    (next) => {
+      last.current = JSON.stringify(next);
+      report(next);
+    },
+  ];
 }
 
 /** What the FormField context contributes, if the field sits in one. */
@@ -121,19 +141,20 @@ export function RangeTrigger({
   ]
     .filter(Boolean)
     .join(" ");
-  /* A new value is said, in the wording's language: a day picked in a panel that closes
-     at once is otherwise heard nowhere. Only after the panel has been open: a text
-     that hydration, a load or the application brings was picked by nobody. */
+  /* A picked value is said, in the wording's language: a day picked in a panel that closes
+     at once is otherwise heard nowhere. With the panel open or just closed, whatever the
+     application made of the pick; later only the pick itself: a text that hydration, a load,
+     a reset or the application brings was picked by nobody. */
   const shown = useRef<HTMLSpanElement>(null);
   const said = useRef<string | null>(null);
-  const used = useRef(false);
+  const wasOpen = useRef(false);
   useEffect(() => {
     const text = hasValue ? (shown.current?.textContent ?? "") : null;
-    if (panel.open) used.current = true;
-    if (used.current && text && text !== said.current) {
-      announce(wording.pickerPicked(text), triggerRef.current);
-      if (!panel.open) used.current = false;
+    if (text !== said.current) {
+      const picked = panel.picked();
+      if (text && (picked || panel.open || wasOpen.current)) announce(wording.pickerPicked(text), triggerRef.current);
     }
+    wasOpen.current = panel.open;
     said.current = text;
   });
   return (

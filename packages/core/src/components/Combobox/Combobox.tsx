@@ -1,6 +1,7 @@
 import { useShapeWarning, areOptions, NONE } from "../../lib/useShapeWarning";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { useFormField } from "../FormField";
 import { useFieldValue, withoutFieldProps } from "../../lib/useFieldValue";
@@ -235,7 +236,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
     if (event.nativeEvent.isComposing || event.defaultPrevented) return;
     /* The chosen label is selected, so that the first character typed
        replaces it and does not join it; a click may have moved the caret. */
-    if (query === null && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (query === null && event.key.length === 1 && !chorded(event)) {
       event.currentTarget.select();
     }
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {

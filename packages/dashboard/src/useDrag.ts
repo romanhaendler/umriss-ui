@@ -18,7 +18,7 @@ interface Gesture {
   id: string;
   title: string;
   /** The widgets the drag was started over. */
-  over: string;
+  widgetIds: string;
   from: number;
   x0: number;
   y0: number;
@@ -135,19 +135,19 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
     latest.current = { update, finish };
   });
 
-  /* A drag ends with the mode, silently, and with the widgets it was started over, which is announced. */
+  /* A drag is cancelled when editing ends (silently) or the widgets change (announced). */
   useLayoutEffect(() => {
     const g = gesture.current;
     if (!g) return;
     if (!active) g.started = false;
-    if (!active || g.over !== idsOf(shown)) finish(false);
+    if (!active || g.widgetIds !== idsOf(shown)) finish(false);
   });
 
   const take = (id: string, from: number) => (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     if (event.button > 0 || target.closest("button") || !event.currentTarget.contains(target)) return;
     const card = cards.get(id)!.getBoundingClientRect();
-    gesture.current = { id, from, title: shown[from]!.title, over: idsOf(shown), x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
+    gesture.current = { id, from, title: shown[from]!.title, widgetIds: idsOf(shown), x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 

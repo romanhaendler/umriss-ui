@@ -355,13 +355,15 @@ export function hitIn(
   // is at is the nearest in the plane, not the nearest in x.
   // A step line's value at the pointer is the sample its hold began with,
   // not the nearer one after it.
+  const stepLine = config.kind === "line" && config.step === true;
   const found =
     config.kind === "scatter" && mode === "nearest"
       ? nearestPoint(mat.x, mat.y, n, targetX, targetY, xAxis.scale, yAxis.scale)
-      : config.kind === "line" && config.step === true
+      : stepLine
         ? segmentIndex(mat.x, n, targetX + nudge)
         : nearestIndex(mat.x, n, targetX);
-  const index = valuedAt(mat.x, mat.y, n, found);
+  // Its hold ends at a gap, as it is drawn: past the gap's own instant nothing behind it is read.
+  const index = stepLine && targetX - (mat.x[found] as number) > nudge ? found : valuedAt(mat.x, mat.y, n, found);
   if (index < 0) return null;
   const top = mat.y[index] as number;
   if (Number.isNaN(top)) return null; // gaps are no hits

@@ -71,7 +71,8 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
      moves: another point while it stands is another panel. Only while open, or a
      caller resetting the point on closing would cut the exit off. */
   const [point, setPoint] = useState(position);
-  if (open && (point.x !== position.x || point.y !== position.y)) setPoint(position);
+  // `Object.is`: a NaN is never equal to itself, and the render would set the point for ever.
+  if (open && !(Object.is(point.x, position.x) && Object.is(point.y, position.y))) setPoint(position);
 
   const close = () => {
     onOpenChange(false);
