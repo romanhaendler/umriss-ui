@@ -1190,7 +1190,8 @@ _Avoid_: Gantt, timeline, Plantafel, planning board, Diagramm
 One whole undertaking: subtasks in a fixed order across several lanes, joined
 by dependencies. It is never drawn as a thing of its own — it shows as the colour
 its subtasks share, which the caller assigns, and in selection, which always
-takes the whole task: every subtask and every dependency of it.
+takes the whole task: every subtask of it and every **Dependency** that reaches
+one.
 _Avoid_: Auftrag, job, order, Vorgang
 
 **Lane group**:
@@ -1241,12 +1242,13 @@ only as a consequence of the main time moving.
 _Avoid_: setup/teardown, Rüsten/Abrüsten, buffer, run-in/run-out
 
 **Dependency**:
-The order between two subtasks of one task: the later may not begin before the
-earlier ends plus a **lag** of the dependency's own. It is drawn as the line
+The order between two subtasks, of one task or of two: the later may not begin
+before the earlier ends plus a **lag** of the dependency's own. It is drawn as the line
 between the two, and where each end anchors — at the main time, or beyond the
 lead-in or lead-out — is declared per dependency. A dependency always runs from
-an end to a start, and only within one task; there is no other kind of
-connection.
+an end to a start; there is no other kind of connection. It belongs to the task
+of its predecessor, is shown as selected when either of its two tasks is, and
+names both where they differ.
 _Avoid_: transport, link, connection, arrow, edge, Verbindung
 
 **Violated dependency**:
@@ -1265,6 +1267,8 @@ of it (lead-in and lead-out included) is a finding, drawn, named and counted
 like an **Overlap** and never resolved. A drag does not put work into it: it
 is a **Refusal** of a place in time, where `canMoveTo` refuses a whole lane —
 except for the blocked time the work already covered, which never locks it in.
+Like a **Milestone** it is read-only and reached by the keys, in time order
+among the lane's work, and named in the tooltip and the readout (ADR-0086).
 _Avoid_: absence, downtime, Sperre, unavailability as a type name
 
 **Milestone**:
@@ -1331,7 +1335,9 @@ _Avoid_: create, add, new, insert, Anlegen
 The line of text a caller writes into a **Subtask**'s bar. It lies on the main
 time, because the lead-in is not the work; it is cut off where the bar is too
 narrow and left out where nothing readable would fit — a letter and an ellipsis
-say less than nothing. It is real text in the DOM, as every other thing a reader
+say less than nothing. It takes the first stretch of the visible main time that
+is wide enough to read and free of **Milestone**s, caps and bars drawn over it.
+It is real text in the DOM, as every other thing a reader
 has to read in this library is.
 _Avoid_: caption, title, Beschriftung as the drawn thing, tooltip
 

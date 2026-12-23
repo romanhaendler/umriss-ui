@@ -19,6 +19,7 @@ import { alongDependency, stepSubtask, walkRows, type Active, type WalkMove, typ
 /** A milestone in the walk's shape. The key keeps its id apart from every
     subtask's, whatever the caller named them. */
 const MILESTONE = "\u0000milestone:";
+const BLOCKED = "\u0000blocked:";
 
 /** The subtask a dependency leaves, or null where there is none. */
 const predecessorId = (dependency: Dependency | undefined): string | null => (dependency === undefined ? null : predecessorOf(dependency));
@@ -88,6 +89,7 @@ export class SceneKeys {
     if (hover.kind === "subtask") return { kind: "subtask", id: hover.subtask.id };
     if (hover.kind === "dependency") return { kind: "dependency", id: hover.dependency.id };
     if (hover.kind === "milestone") return { kind: "milestone", id: hover.milestone.id };
+    if (hover.kind === "blocked") return { kind: "blocked", id: hover.blocked.id };
     return null;
   }
 
@@ -163,9 +165,15 @@ export class SceneKeys {
           ? at.id
           : at.kind === "milestone"
             ? MILESTONE + at.id
-            : (predecessorId(data.dependencies.find((t) => t.id === at.id)));
-    /* The milestones stand in the walk beside the work, by their time. */
-    const stops: Walked[] = [...data.subtasks, ...data.milestones.map((m) => ({ id: MILESTONE + m.id, lane: m.lane, from: m.at, to: m.at }))];
+            : at.kind === "blocked"
+              ? BLOCKED + at.id
+              : (predecessorId(data.dependencies.find((t) => t.id === at.id)));
+    /* Milestones and blocked times stand in the walk beside the work, by their time. */
+    const stops: Walked[] = [
+      ...data.subtasks,
+      ...data.milestones.map((m) => ({ id: MILESTONE + m.id, lane: m.lane, from: m.at, to: m.at, rank: 0 })),
+      ...view.shownBlocked().map((b) => ({ id: BLOCKED + b.id, lane: b.lane, from: b.from, to: b.to, rank: 1 })),
+    ];
     let rows = walkRows(view.rows, stops);
     /* Coming in, the lanes scrolled into view are where to start: entering
        on a row scrolled away would scroll the plan back under the reader. */
@@ -177,7 +185,10 @@ export class SceneKeys {
       if (shown.length > 0) rows = shown;
     }
     const to = stepSubtask(rows, from, move, this.host.visibleDomain());
-    if (to !== null) this.show(to.id.startsWith(MILESTONE) ? { kind: "milestone", id: to.id.slice(MILESTONE.length) } : { kind: "subtask", id: to.id });
+    if (to === null) return;
+    if (to.id.startsWith(MILESTONE)) this.show({ kind: "milestone", id: to.id.slice(MILESTONE.length) });
+    else if (to.id.startsWith(BLOCKED)) this.show({ kind: "blocked", id: to.id.slice(BLOCKED.length) });
+    else this.show({ kind: "subtask", id: to.id });
   }
 
   /** Space and Enter select as a click does: the whole task, and the subtask. */
@@ -318,6 +329,10 @@ export class SceneKeys {
       const milestone = data.milestones.find((m) => m.id === at.id);
       return milestone === undefined ? null : { kind: "milestone", milestone };
     }
+    if (at.kind === "blocked") {
+      const blocked = this.host.view.shownBlocked().find((b) => b.id === at.id);
+      return blocked === undefined ? null : { kind: "blocked", blocked };
+    }
     const dependency = data.dependencies.find((t) => t.id === at.id);
     return dependency === undefined ? null : { kind: "dependency", dependency };
   }
@@ -335,6 +350,10 @@ export class SceneKeys {
       const milestone = this.host.data.milestones.find((m) => m.id === at.id);
       const mark = milestone === undefined ? null : milestoneMark(view.viewport(), milestone);
       return mark === null ? null : { x0: mark.x - mark.half, x1: mark.x + mark.half, y0: mark.y - mark.half, y1: mark.y + mark.half };
+    }
+    if (at.kind === "blocked") {
+      const blocked = view.shownBlocked().find((b) => b.id === at.id);
+      return blocked === undefined ? null : view.blockedRect(blocked);
     }
     const dependency = this.host.data.dependencies.find((t) => t.id === at.id);
     const from = dependency === undefined ? undefined : box(predecessorOf(dependency));
@@ -382,7 +401,7 @@ export class SceneKeys {
       if (!this.host.gestures.byKeyboard) return;
       const target = this.host.data.tooltipTargetFor(hover);
       if (target === null) return;
-      this.spoken = { target, lane: hover.kind === "subtask" ? hover.subtask.lane : hover.kind === "milestone" ? hover.milestone.lane : null, count: (this.spoken?.count ?? 0) + 1, refused, ...(lead === undefined ? {} : { lead }) };
+      this.spoken = { target, lane: hover.kind === "subtask" ? hover.subtask.lane : hover.kind === "milestone" ? hover.milestone.lane : hover.kind === "blocked" ? hover.blocked.lane : null, count: (this.spoken?.count ?? 0) + 1, refused, ...(lead === undefined ? {} : { lead }) };
       this.host.spokenChanged();
     }, READOUT_REST);
   }

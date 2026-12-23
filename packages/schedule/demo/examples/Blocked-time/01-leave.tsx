@@ -10,7 +10,8 @@ export const lead = "A person on leave, a server in maintenance: `BlockedTimes` 
    lane, as a leave table or a maintenance plan holds it. The schedule draws it
    behind everything on the lane - hatched, in the muted ink, in forced colours
    too - and a subtask that covers some of it is marked like an overlap, named
-   in its tooltip and counted in what a screen reader hears.
+   in its tooltip and counted in what a screen reader hears. The keys stop at each
+   blocked time, and pointing at a free one names it.
 
    `findings` takes the same list as its third argument and returns every
    subtask in blocked time with the interval it covers. */

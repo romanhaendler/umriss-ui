@@ -81,37 +81,49 @@ describe("barLabelBox", () => {
 
 describe("barLabelBox beside milestones", () => {
   const mark = (x: number) => ({ x, half: 7 });
+  const beside = (...xs: number[]) => barLabelBox(box(100, 300), 800, xs.map(mark));
 
   it("begins after a mark on the bar's start", () => {
-    expect(barLabelBox(box(100, 300), 800, [mark(100)])).toEqual({ x: 108, width: 192, y: 10, height: 23 });
+    expect(beside(100)).toEqual({ x: 108, width: 192, y: 10, height: 23 });
   });
 
   it("passes two marks close together", () => {
-    expect(barLabelBox(box(100, 300), 800, [mark(100), mark(114)])?.x).toBe(122);
+    expect(beside(100, 114)?.x).toBe(122);
   });
 
-  it("begins after a mark at the view's edge, the start of a bar that began earlier", () => {
-    expect(barLabelBox(box(-200, 300), 800, [mark(2)])?.x).toBe(10);
+  it("ends before a mark further along", () => {
+    expect(beside(200)).toEqual({ x: 100, width: 92, y: 10, height: 23 });
+    expect(beside(280, 200)).toMatchObject({ x: 100, width: 92 });
   });
 
-  it("begins after a mark that stands where the label does, past the cap", () => {
-    const fixed = box(100, 300, { subtask: { id: "s", task: "t", lane: "l", from: 0, to: 0, appearance: ["fixed"] } });
-    expect(barLabelBox(fixed, 800, [mark(100)])?.x).toBe(108);
+  it("takes the free part after a mark near the start", () => {
+    expect(beside(120)).toMatchObject({ x: 128, width: 172 });
   });
 
-  it("is left where it was by a mark before the start or further along the text", () => {
-    const plain = barLabelBox(box(100, 300), 800);
-    for (const x of [92, 120, 200, 300]) expect(barLabelBox(box(100, 300), 800, [mark(x)])).toEqual(plain);
+  it("is left where it was by a mark before or after the bar", () => {
+    for (const x of [92, 308]) expect(beside(x)).toEqual(barLabelBox(box(100, 300), 800));
   });
 
-  it("counts a mark further in where the type is larger", () => {
-    const at = (scale: number) => barLabelBox(box(100, 300), 800, [mark(125)], scale)?.x;
-    expect(at(1)).toBe(100);
-    expect(at(2)).toBe(133);
-  });
-
-  it("is left out where the rest is too narrow", () => {
+  it("is left out where no free part is wide enough to read", () => {
+    expect(beside(150, 220)?.x).toBe(228);
+    expect(beside(150, 220, 290)).toBeNull();
     expect(barLabelBox(box(100, 171), 800, [mark(100)])).toBeNull();
     expect(barLabelBox(box(100, 172), 800, [mark(100)])).not.toBeNull();
+  });
+});
+
+describe("barLabelBox under bars drawn over it", () => {
+  const over = (from: number, to: number) => box(from, to, { depth: 1 });
+
+  it("ends where the other bar's lead-in begins", () => {
+    expect(barLabelBox(box(100, 300), 800, [], [over(205, 400)])).toMatchObject({ x: 100, width: 100 });
+  });
+
+  it("begins after a bar that covers its start", () => {
+    expect(barLabelBox(box(100, 300), 800, [], [over(50, 145)])).toMatchObject({ x: 150, width: 150 });
+  });
+
+  it("is left out under a bar that covers it whole", () => {
+    expect(barLabelBox(box(100, 300), 800, [], [over(90, 310)])).toBeNull();
   });
 });

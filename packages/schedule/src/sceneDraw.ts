@@ -212,6 +212,15 @@ export function drawOverlay(ctx: CanvasRenderingContext2D, input: DrawInput): vo
       if (path !== undefined) drawDependency(ctx, input, path, true);
     } else if (hover.kind === "milestone") {
       drawMilestone(ctx, input, viewport, hover.milestone, true);
+    } else if (hover.kind === "blocked") {
+      /* Outlined inside its lane, clear of the plot's focus ring; the hatch stays as it is. */
+      const rect = view.blockedRect(hover.blocked);
+      if (rect !== null) {
+        const x0 = Math.max(0, rect.x0);
+        ctx.strokeStyle = input.colours.active;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x0 + 3, rect.y0 + 3, Math.max(1, Math.min(view.width, rect.x1) - x0 - 6), rect.y1 - rect.y0 - 6);
+      }
     }
     return;
   }
@@ -632,8 +641,10 @@ function drawDependency(ctx: CanvasRenderingContext2D, input: DrawInput, path: D
   const { data, colours } = input;
   const task = data.taskOfDependency(path.dependency);
   const isViolated = violated ?? data.violatedById.has(path.dependency.id);
-  const selected = task !== null && task === input.selectedTask;
-  const colour = isViolated ? colours.alarm : workColour(colours, input, task, null);
+  const selected = data.joins(path.dependency, input.selectedTask);
+  /* Selected, it keeps its predecessor's colour in full, whichever of its two
+     tasks the planner took. */
+  const colour = isViolated ? colours.alarm : workColour(colours, selected ? { selectedTask: null, selectedSubtask: null } : input, task, null);
   ctx.strokeStyle = colour;
   ctx.fillStyle = colour;
   ctx.lineWidth = emphasised || selected ? 2 : 1.25;

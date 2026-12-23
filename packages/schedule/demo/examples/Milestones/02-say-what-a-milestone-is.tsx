@@ -20,7 +20,7 @@ const MILESTONES: readonly Milestone[] = [{ id: "code-freeze", lane: "arjun", at
 const time = (instant: number) => new Date(instant).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
 function Own({ target }: { target: ScheduleTooltipTarget }) {
-  if (target.kind === "dependency") return null;
+  if (target.kind === "dependency" || target.kind === "blocked") return null;
   if (target.kind === "subtask") return <Text size="sm">{target.subtask.name}</Text>;
   return (
     <Stack gap={1}>
