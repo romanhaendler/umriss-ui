@@ -112,3 +112,29 @@ describe("FileInput", () => {
     expect(document.activeElement).toBe(screen.getByLabelText("Choose files"));
   });
 });
+
+describe("a measurement that is no number", () => {
+  it("reads as an empty Meter and ProgressBar", () => {
+    const { container } = render(
+      <>
+        <Meter value={0 / 0} />
+        <ProgressBar value={0 / 0} showValue />
+      </>,
+    );
+    expect(screen.getByRole("meter").getAttribute("aria-valuenow")).toBe("0");
+    expect(screen.getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
+    expect(container.textContent).not.toContain("NaN");
+  });
+
+  it("leaves a gap in a Sparkline's line, each point keeping its place", () => {
+    const { container } = render(<Sparkline data={[1, NaN, 2, Infinity]} width={106} />);
+    expect(container.innerHTML).not.toContain("NaN");
+    const points = container.querySelector("polyline")!.getAttribute("points")!.split(" ");
+    expect(points.map((point) => Math.round(Number(point.split(",")[0])))).toEqual([3, 70]);
+  });
+
+  it("draws nothing for a series without two numbers", () => {
+    const { container } = render(<Sparkline data={[NaN, NaN, 1]} />);
+    expect(container.firstChild).toBeNull();
+  });
+});

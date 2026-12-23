@@ -7,7 +7,7 @@ import styles from "./DataViz.module.css";
 
 /** The props of `Sparkline`. */
 export interface SparklineProps extends HTMLAttributes<HTMLSpanElement>, RefProp<HTMLSpanElement> {
-  /** Values in chronological order; at least two. */
+  /** Values in chronological order; at least two. NaN and ±Infinity are left out of the line. */
   data: readonly number[];
   /** Width in pixels; the default is a row width, not a chart width. `"fill"`
       takes the width of its container, as a tile's history does; the line
@@ -25,8 +25,6 @@ export interface SparklineProps extends HTMLAttributes<HTMLSpanElement>, RefProp
 /** A miniature trend line for table cells; the end point carries the accent. */
 export function Sparkline({ ref, data, width = 96, height = 28, tone = "ink", className, ...rest }: SparklineProps) {
   const id = useId();
-  if (data.length < 2) return null;
-
   const fill = width === "fill";
   /* Filling, the drawing is stretched to its box in both directions: it is
      laid out on a field of 100 × 100 without padding, the stroke does not
@@ -38,10 +36,13 @@ export function Sparkline({ ref, data, width = 96, height = 28, tone = "ink", cl
   const h = fill ? 100 : height;
   const padding = fill ? 0 : 3;
   const points = project(data, w, h, padding);
+  // Two numbers make a line.
+  if (points.length < 2) return null;
 
   const line = points.map(([x, y]) => `${x},${y}`).join(" ");
-  const area = `M${padding},${h - padding} L${line.replace(/ /g, " L")} L${w - padding},${h - padding} Z`;
-  const [endX, endY] = points[points.length - 1] ?? [0, 0];
+  const [startX] = points[0]!;
+  const [endX, endY] = points[points.length - 1]!;
+  const area = `M${startX},${h - padding} L${line.replace(/ /g, " L")} L${endX},${h - padding} Z`;
 
   return (
     <span

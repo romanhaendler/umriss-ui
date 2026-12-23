@@ -7,6 +7,7 @@ export type Point = readonly [number, number];
  * Maps a series onto points inside the padded field. x spreads evenly across
  * the width, y is inverted (the largest value lies at the top). A constant
  * series has no span; it is raised to 1, so that nothing is divided by zero.
+ * A value that is not finite is a gap: it gives no point and keeps its place on x.
  */
 export function project(
   data: readonly number[],
@@ -14,19 +15,21 @@ export function project(
   height: number,
   padding: number,
 ): Point[] {
-  const minimum = Math.min(...data);
-  const maximum = Math.max(...data);
+  const finite = data.filter(Number.isFinite);
+  const minimum = Math.min(...finite);
+  const maximum = Math.max(...finite);
   const span = maximum - minimum || 1;
   const steps = Math.max(1, data.length - 1);
-  return data.map((value, index) => {
+  return data.flatMap((value, index) => {
+    if (!Number.isFinite(value)) return [];
     const x = padding + (index / steps) * (width - padding * 2);
     const y = padding + (1 - (value - minimum) / span) * (height - padding * 2);
-    return [x, y] as const;
+    return [[x, y] as const];
   });
 }
 
-/** Holds a fill level in the range zero to one. */
-export const clampFraction = (value: number): number => Math.max(0, Math.min(1, value));
+/** Holds a fill level in the range zero to one; NaN (nought of nought) is zero. */
+export const clampFraction = (value: number): number => (Number.isNaN(value) ? 0 : Math.max(0, Math.min(1, value)));
 
 /** The integer percentage of a fill level; it clamps before rounding. */
 export const percentDisplay = (value: number): number => Math.round(clampFraction(value) * 100);
