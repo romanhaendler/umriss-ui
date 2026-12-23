@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Modal, ModalHeader } from "../src/components/Modal";
 import { Combobox } from "../src/components/Combobox";
+import { MultiSelect } from "../src/components/MultiSelect";
 import { DateRangePicker, DateTimeRangePicker, DatePicker } from "../src/components/DatePicker";
 
 afterEach(() => {
@@ -59,5 +60,36 @@ describe.each([
       fireEvent.keyDown(focused(), { key: press, shiftKey: true });
       expect(focused().getAttribute("data-active")).toBe("true");
     }
+  });
+});
+
+describe("MultiSelect", () => {
+  const options = [
+    { value: "a", label: "Alpha" },
+    { value: "b", label: "Beta" },
+  ];
+
+  it("closes on a Tab past the panel's last control and puts the focus on the field", () => {
+    render(<MultiSelect options={options} defaultValue={["a"]} aria-label="Letters" />);
+    const field = screen.getByRole("button", { name: "Letters" });
+    fireEvent.click(field);
+    const dialog = screen.getByRole("dialog");
+    const stops = dialog.querySelectorAll<HTMLElement>('input, button:not([disabled]), [tabindex="0"]');
+    const last = stops[stops.length - 1]!;
+    last.focus();
+    fireEvent.keyDown(last, { key: "Tab" });
+    expect(document.activeElement).toBe(field);
+    expect(field.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it.each([
+    [["x"], 0],
+    [["x", "y", "z"], 0],
+    [["a", "b", "x"], 2],
+  ])("counts every chosen value without a chip: %j", (value, loaded) => {
+    render(<MultiSelect options={options.slice(0, loaded)} value={value} onValueChange={() => {}} aria-label="Letters" />);
+    const chips = screen.queryAllByRole("button", { name: /^Remove / }).length;
+    const counter = screen.getByRole("button", { name: `Manage all ${value.length} selected` });
+    expect(counter.textContent).toBe(`+${value.length - chips}`);
   });
 });

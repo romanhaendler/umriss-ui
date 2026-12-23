@@ -438,7 +438,8 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
     return () => observer.disconnect();
   }, [measure]);
 
-  const overflowCount = value.length - visibleChips;
+  // Every chosen value without a chip: one whose option is not loaded has none.
+  const overflowCount = value.length - Math.min(visibleChips, selectedOptions.length);
 
   /* The cross empties what "Select none" would: a chosen value whose option
      is disabled stays. */
@@ -581,6 +582,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
         minWidth={260}
         className={styles.panel}
         onBlur={(event) => fieldBlur(event, onBlur, fieldRef)}
+        closeOnTabOut
       >
           {/* The role sits here, not on the popover: a dialog the popover
               names would take the focus for itself on opening. */}
