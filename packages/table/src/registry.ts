@@ -451,7 +451,7 @@ export class Registry {
         id: entry.spec.id,
         value: (row) => {
           const value = entry.read(row);
-          if (value === null || value === undefined) return undefined;
+          if (isAbsent(value)) return undefined;
           const { ownGroupValue, group } = entry.spec;
           if (ownGroupValue) return ownGroupValue(value as never);
           if (group) return periodStart(group, timeZone)(value);
