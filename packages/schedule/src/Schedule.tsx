@@ -401,7 +401,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const spoken = snapshot.spoken;
   const summary = snapshot.summary;
   const date = dateIn(formats, scene.data.extent, [summary.from, summary.to]);
-  const instant = (at: number) => `${date(new Date(at))} ${timeText(formats, at)}`;
+  const instant = (at: number, written = date) => `${written(new Date(at))} ${timeText(formats, at)}`;
+  /* What was spoken keeps the form of the moment it was spoken: a zoom that
+     changes it would have the live region speak again, unasked. */
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const spokenDate = useMemo(() => date, [spoken, formats]);
   /* What a group's chevron controls: every row that lies inside it - its heads
      and lanes while it is open, its one miniature row while it is folded, so
      the ids point at elements that exist either way. By the row's own key and
@@ -755,13 +759,13 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         {/* Beside the plot and out of the grid's flow (absolutely placed). */}
         <VisuallyHidden aria-live="polite">
           {spoken?.refused === true && <span key={`refused-`}>{wording.scheduleInBlockedTime(undefined)}</span>}
-          {spoken?.span !== undefined && <span key={spoken.count}>{wording.scheduleVisibleRange(instant(spoken.span[0]), instant(spoken.span[1]))}</span>}
+          {spoken?.span !== undefined && <span key={spoken.count}>{wording.scheduleVisibleRange(instant(spoken.span[0], spokenDate), instant(spoken.span[1], spokenDate))}</span>}
           {spoken !== null && spoken.target !== null && (
             <ScheduleReadout
               key={spoken.count}
               target={spoken.target}
               lead={spoken.lead}
-              date={date}
+              date={spokenDate}
               lane={spoken.lane === null ? null : (scene.data.lanes.find((lane) => lane.id === spoken.lane)?.label ?? spoken.lane)}
             />
           )}

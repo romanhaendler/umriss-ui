@@ -144,3 +144,31 @@ describe("the ghost of a drag", () => {
     expect(container.querySelector("[data-ghost]")!.textContent).toBe("00:00–06:00");
   });
 });
+
+describe("what was spoken", () => {
+  const DECEMBER: [number, number] = [at("2026-12-30T06:00+01:00"), at("2026-12-30T14:00+01:00")];
+  const WORK: Subtask[] = [{ id: "d", task: "o", lane: "a", name: "Move", from: at("2026-12-30T08:00+01:00"), to: at("2026-12-30T10:00+01:00") }];
+
+  /* The wheel zooms out past New Year; no key speaks. */
+  const zoomOut = async (host: HTMLElement) => {
+    fireEvent.wheel(plotOf(host), { deltaY: 4000, ctrlKey: true, clientX: 400, clientY: 22 });
+    await rest();
+    expect(summary(host)).toContain("2027");
+  };
+  const node = (host: HTMLElement) => {
+    const walker = document.createTreeWalker(host.querySelector("[aria-live='polite']")!, NodeFilter.SHOW_TEXT);
+    const texts: Node[] = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    return texts;
+  };
+
+  it.each([["ArrowRight"], ["0"]])("stays as it is over a zoom, after %s", async (name) => {
+    const { container } = show(<Plan work={WORK} domain={DECEMBER} />);
+    await key(container, name);
+    const [texts, words] = [node(container), readout(container)];
+    expect(words).toContain("30/12 ");
+    await zoomOut(container);
+    node(container).forEach((text, i) => expect(text).toBe(texts[i]));
+    expect(readout(container)).toBe(words);
+  });
+});
