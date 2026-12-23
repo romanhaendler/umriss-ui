@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { ownStyles } from "../../scripts/styles/ownStyles.ts";
 import { fileURLToPath } from "node:url";
 
-/* The same time zone as in the other three packages: the local day boundaries
+/* The same time zone as in the other packages: the local day boundaries
    of a working-time axis hang on it. */
 process.env.TZ = "Europe/Berlin";
 

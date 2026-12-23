@@ -12,7 +12,7 @@
      site/sitemap.xml           every address above, no forwarder
      site/llms.txt              the index for coding agents
      site/<package>/search.json the package's search fragment
-     site/search.json           the five fragments in one: the palette's index of the
+     site/search.json           every package's fragment in one: the palette's index of the
                                 whole site
      site/favicon.svg           the front page's favicon (each demo bundles its own copy)
      site/fonts/                the front page's Geist (each demo bundles its own copy)

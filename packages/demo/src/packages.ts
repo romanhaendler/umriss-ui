@@ -1,6 +1,6 @@
-/* The six packages, in their fixed order: what the header lists, what the
+/* The packages, in their fixed order: what the header lists, what the
    front page shows and what the pages build walks. Written once, so that a
-   sixth package is added in one place.
+   new package is added in one place.
 
    Like the outlines, this file imports nothing: the pages build loads it in
    Node without a bundler. The version is not here - it is read from each

@@ -8,7 +8,7 @@
 
    An entry's address is the site's, with the package's directory in it:
    `/table/width-and-pinning/`, `/core/select/#clear-the-choice`. One form for
-   every package, so that fragments of five demos can stand in one index.
+   every package, so that the fragments of every demo can stand in one index.
 
    Like the outline, this file imports nothing but the outline (and types):
    the generator loads it in Node without a bundler. */

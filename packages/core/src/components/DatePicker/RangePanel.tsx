@@ -1,7 +1,7 @@
 /* The parts both range panels are made of. Pure presentation - what a click
    means is still decided by the respective picker: the DateRangePicker applies
    immediately on the second click, the DateTimeRangePicker jumps into the first
-   time field (HANDOFF A.5 §5, this logic stays untouched). */
+   time field. */
 
 import { useEffect, useRef } from "react";
 import { cx } from "../../lib/cx";

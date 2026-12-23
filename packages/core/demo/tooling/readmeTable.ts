@@ -11,7 +11,7 @@
    welcome in the table, but not required.
 
    The heading it searches for is the shipped README's own: `## Components`.
-   Ticket 14 translated that heading and this line in one commit - they move
+   That heading and this line move
    together, or this check finds no section and reports every component as
    missing.
 

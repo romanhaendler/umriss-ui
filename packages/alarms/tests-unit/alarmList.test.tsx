@@ -329,7 +329,7 @@ describe("Column names from the wording", () => {
   });
 });
 
-/* The density, pulled here from `anbieter.test.tsx` in
+/* The density, pulled here from `provider.test.tsx` in
    @umriss-ui/core when the alarm list left there. It is the
    case where it gets delicate: compact of its own accord – a provider that says
    nothing about the density must not pull it to "regular". */

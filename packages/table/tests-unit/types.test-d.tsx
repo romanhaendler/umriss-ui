@@ -3,8 +3,7 @@
    This file does not run; it is compiled, as part of `typecheck`. Every line
    under `@ts-expect-error` MUST yield an error - if one stops doing so, the
    typecheck fails. That is deliberate: the typing is the product, and a change
-   that loosens it must not slip through the check. Derived from the prototype of
-   Ticket 01. */
+   that loosens it must not slip through the check. */
 
 import { Search, column, columnFilter, rowFilter, useTable } from "../src";
 import type { ReactNode } from "react";

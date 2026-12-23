@@ -36,7 +36,7 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
   // calculates on stale closures.
   const valueRef = useRef(value);
   /* Intentional: the mirror must already stand during the render, so that the
-     hold repetition never calculates on a stale closure (HANDOFF A.5 §2). */
+     hold repetition never calculates on a stale closure. */
   // eslint-disable-next-line react-hooks/refs
   valueRef.current = value;
 

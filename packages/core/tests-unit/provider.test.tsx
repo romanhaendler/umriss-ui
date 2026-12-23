@@ -273,7 +273,7 @@ const read = () => document.querySelector("[data-probe]")?.getAttribute("data-pr
 
    The reader this was checked against - the table - has stood in
    @umriss-ui/table and carries its cases there
-   (`breiten.test.tsx`). What stays here is what
+   (`widths.test.tsx`). What stays here is what
    @umriss-ui/core promises itself: the hook through which every component reads
    the setting. The delicate case stays the first one: a component that is
    compact of its own accord must not be pulled to "regular" by a provider that
