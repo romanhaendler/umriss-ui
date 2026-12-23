@@ -69,6 +69,7 @@ export function MonthPair({ view, onView, ...input }: MonthPairProps) {
     keyMoved.current = false;
     pairRef.current?.querySelector<HTMLButtonElement>('[data-active="true"]')?.focus();
   }, [input.active, view]);
+  const noteKey = () => void (keyMoved.current = true);
   const showMonth = (month: Date) => {
     const next = windowView(view, month);
     if (next) onView(next);
@@ -76,10 +77,10 @@ export function MonthPair({ view, onView, ...input }: MonthPairProps) {
   return (
     <div ref={pairRef} className={styles.monthPair}>
       <div className={styles.monthColumn}>
-        <Calendar autoFocus view={view} onView={showMonth} withoutNext keyMovedInPair={keyMoved} {...shared} />
+        <Calendar autoFocus view={view} onView={showMonth} withoutNext onKeyMovedInPair={noteKey} {...shared} />
       </div>
       <div className={styles.monthColumn}>
-        <Calendar view={right} onView={showMonth} withoutPrevious keyMovedInPair={keyMoved} {...shared} />
+        <Calendar view={right} onView={showMonth} withoutPrevious onKeyMovedInPair={noteKey} {...shared} />
       </div>
     </div>
   );

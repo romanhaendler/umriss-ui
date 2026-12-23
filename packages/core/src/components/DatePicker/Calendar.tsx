@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { KeyboardEvent as ReactKeyboardEvent, RefObject } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cx } from "../../lib/cx";
 import {
   bandBounds,
@@ -53,9 +53,9 @@ export interface CalendarProps {
   onDigit?: (digit: string) => void;
   /** The days the picker allows; a day outside is drawn quiet and cannot be picked. */
   bounds?: DayBounds;
-  /** Where two months are chained, the pair's note that a key moved the day:
-      the day may land in the other month, so the pair carries the focus. */
-  keyMovedInPair?: RefObject<boolean>;
+  /** Where two months are chained: tells the pair that a key moved the day, which
+      may land in the other month, so the pair carries the focus. */
+  onKeyMovedInPair?: () => void;
 }
 
 /* The APG keys beyond the arrows: a month, a year (with Shift), the week's ends. */
@@ -86,7 +86,7 @@ export function Calendar({
   today,
   onDigit,
   bounds = NO_BOUNDS,
-  keyMovedInPair,
+  onKeyMovedInPair,
 }: CalendarProps) {
   const wording = useWording();
   const formats = useFormats();
@@ -107,7 +107,7 @@ export function Calendar({
      another month, the focused button is gone by the time the effect runs, and
      the focus has fallen to the body. */
   const keyMoved = useRef(false);
-  const noteKey = keyMovedInPair ?? keyMoved;
+  const noteKey = onKeyMovedInPair ?? (() => void (keyMoved.current = true));
 
   // The focus follows the active day - but only if it already lies in the grid
   // (or a key in the grid has just left it with the month). Otherwise the
@@ -124,7 +124,7 @@ export function Calendar({
   const handleGridKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const step = dayStep(event.key);
     if (step !== undefined) {
-      noteKey.current = true;
+      noteKey();
       event.preventDefault();
       const next = clampDay(addDays(active, step), bounds);
       onActive(next);
@@ -134,7 +134,7 @@ export function Calendar({
     const jumped = jumpKey(event.key, event.shiftKey, active, formats.weekStart);
     if (jumped) {
       const moved = clampDay(jumped, bounds);
-      noteKey.current = true;
+      noteKey();
       event.preventDefault();
       onActive(moved);
       if (viewFollows(moved, view)) onView(startOfMonth(moved));
