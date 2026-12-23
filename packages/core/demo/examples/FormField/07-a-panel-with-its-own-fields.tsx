@@ -7,7 +7,7 @@ export default function APanelWithItsOwnFields() {
   return (
     <FormField label="Notify teams" style={{ maxWidth: 360 }}>
       <FormFieldBoundary>
-        <Stack gap={1}>
+        <Stack gap={1} role="group" aria-label="Notify teams">
           <Checkbox label="Payments" defaultChecked />
           <Checkbox label="Identity" />
         </Stack>
