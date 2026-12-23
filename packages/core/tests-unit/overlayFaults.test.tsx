@@ -199,3 +199,24 @@ describe("ContextMenu - another position while open", () => {
     expect(document.activeElement).toBe(screen.getByRole("menuitem"));
   });
 });
+
+describe("Modal - gestures during the exit", () => {
+  it("report nothing more", () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    const modal = (open: boolean) => (
+      <Modal open={open} onClose={onClose} style={{ "--u-duration-exit": "200ms" } as React.CSSProperties}>
+        <ModalHeader title="T" />
+      </Modal>
+    );
+    const { rerender } = render(modal(true));
+    const dialog = document.querySelector("dialog")!;
+    const cross = screen.getByRole("button", { name: "Close" });
+    rerender(modal(false));
+    expect(dialog.open).toBe(true);
+    fireEvent.click(cross);
+    fireEvent.mouseDown(dialog);
+    fireEvent(dialog, new Event("cancel", { cancelable: true }));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});

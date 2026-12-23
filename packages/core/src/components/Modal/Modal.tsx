@@ -126,7 +126,9 @@ function DialogFrame({
   /* A host without types may leave `onClose` out: Escape and the cross then
      report to nobody, and the window stays as the caller's `open` says. */
   useShapeWarning("Modal", "onClose", typeof onCloseProp !== "function", "a function");
-  const onClose = typeof onCloseProp === "function" ? onCloseProp : noop;
+  const report = typeof onCloseProp === "function" ? onCloseProp : noop;
+  /* During the exit the dialog still stands: a second press there is no second wish. */
+  const onClose = open ? report : noop;
   /* Exit after `--u-duration-exit`, read from the token the stylesheet uses.
      The name belongs to the Modal; the palette uses the same routine without
      an exit. */
