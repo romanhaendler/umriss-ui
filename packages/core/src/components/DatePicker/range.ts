@@ -99,7 +99,7 @@ export const defaultPresets = (wording: Wording, timeZone?: string): RangePreset
   }));
 
 /** The same time spans with the preset labels. */
-export const DEFAULT_PRESETS: RangePreset[] = defaultPresets(DEFAULT_WORDING);
+export const DEFAULT_PRESETS: RangePreset[] = /* @__PURE__ */ defaultPresets(DEFAULT_WORDING);
 
 /**
  * The new left-hand view, so that `month` becomes visible in the window
