@@ -202,6 +202,12 @@ describe("computeLayout - a time axis", () => {
     expect(x.ticks).toEqual([]);
   });
 
+  it("labels readings a few seconds apart with their seconds", () => {
+    const x = xOf({ time: true, extent: [at(3, 16, 7), at(3, 16, 7) + 20_000], tickCount: 4 });
+    expect(x.domain).toEqual([at(3, 16, 7), at(3, 16, 7) + 20_000]);
+    expect(x.ticks.map((t) => t.label)).toEqual(["16 Mar 07:00:00", "07:00:05", "07:00:10", "07:00:15", "07:00:20"]);
+  });
+
   it("labels a calendar axis the same way, dd.MM. is gone", () => {
     const calendar = [
       { from: at(3, 16, 6), to: at(3, 16, 22) },

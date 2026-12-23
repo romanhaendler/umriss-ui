@@ -24,6 +24,7 @@ import {
   breaks as calendarBreaks,
   calendarFrom,
   MINUTE,
+  SECOND,
   toWorkingTime,
   toWallClock,
 } from "./workingTime";
@@ -179,7 +180,7 @@ function calendarOf(axis: AxisInput): readonly WorkingInterval[] | undefined {
 /** Does a time axis span its smallest step? Less - the [0, 1] of an axis
     without data, a millisecond of 1970 - has no tick worth a label. */
 function readable(domain: readonly [number, number]): boolean {
-  return domain[1] - domain[0] >= MINUTE;
+  return domain[1] - domain[0] >= SECOND;
 }
 
 /** The readable step of a time axis over its domain. */
@@ -224,7 +225,7 @@ function domainOf(
     // chart would show its data in the middle half. Minutes are the
     // exception - a whole minute is no margin, and a point on the edge would
     // be cut in half.
-    if (!readable([min, max])) return dataDomain(min, max);
+    if (max - min < MINUTE) return dataDomain(min, max);
     const step = stepOf(axis, [min, max], tickCount);
     return timeDomain(min, max, step.unit === "minute" ? step : { ...step, n: 1, ms: step.ms / step.n }, axis.timeZone);
   }
