@@ -14,7 +14,8 @@ export function fieldBlur(
   ...inside: ReadonlyArray<RefObject<Element | null> | string>
 ): void {
   const next = event.relatedTarget;
-  const parts = inside.map((part) => (typeof part === "string" ? document.getElementById(part) : part.current));
+  const root = event.currentTarget.getRootNode() as Document | ShadowRoot;
+  const parts = inside.map((part) => (typeof part === "string" ? root.getElementById(part) : part.current));
   if (next instanceof Node && [event.currentTarget, ...parts].some((part) => part?.contains(next))) return;
   (onBlur as ((event: FocusEvent<HTMLElement>) => void) | undefined)?.(event);
 }

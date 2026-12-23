@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cx } from "../../lib/cx";
 import { idPart } from "../../lib/idPart";
@@ -135,7 +136,7 @@ export function TabList({
       event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'),
     );
     if (enabledTabs.length === 0) return;
-    const index = enabledTabs.findIndex((tab) => tab === document.activeElement);
+    const index = enabledTabs.findIndex((tab) => tab === activeIn(tab));
     event.preventDefault();
 
     let next = index;

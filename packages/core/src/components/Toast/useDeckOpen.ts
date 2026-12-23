@@ -1,6 +1,7 @@
 /* Whether the deck is open: under the pointer, with the focus inside it, or
    pinned by its count. Also the focus test the deck opens for, and the pinned
    deck's dismissal by a press elsewhere. */
+import { activeIn } from "../../lib/activeIn";
 import { useEffect, useState } from "react";
 import type { RefObject } from "react";
 import type { ToastItem } from "./Toast";
@@ -36,7 +37,8 @@ export function useDeckOpen(regionRef: RefObject<HTMLDivElement | null>, items: 
       const region = regionRef.current;
       if (!region || region.contains(event.target as Node)) return;
       setPinned(false);
-      if (region.contains(doc.activeElement)) (doc.activeElement as HTMLElement).blur();
+      const active = activeIn(region);
+      if (region.contains(active)) (active as HTMLElement).blur();
     };
     doc.addEventListener("pointerdown", onDown);
     return () => doc.removeEventListener("pointerdown", onDown);
@@ -46,7 +48,7 @@ export function useDeckOpen(regionRef: RefObject<HTMLDivElement | null>, items: 
      blur: after every change the focus is read again. */
   useEffect(() => {
     const region = regionRef.current;
-    const active = region?.ownerDocument.activeElement;
+    const active = activeIn(region);
     setFocused(!!region && active instanceof HTMLElement && region.contains(active) && keyboardFocus(active, region));
   }, [items, regionRef]);
 

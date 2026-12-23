@@ -17,6 +17,7 @@
    doing so and hidden from the screen reader, so that nothing is announced
    twice. */
 
+import { activeIn } from "../../lib/activeIn";
 import { useEffect, useId, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { cx } from "../../lib/cx";
@@ -132,7 +133,7 @@ export function TreeView<K, S extends TreeKey = string>({
     const target = root.querySelector<HTMLElement>(
       `[data-key="${CSS.escape(String(tree.active))}"]`,
     );
-    if (target !== null && target !== document.activeElement) target.focus();
+    if (target !== null && target !== activeIn(target)) target.focus();
   }, [tree.active, tree.flattening, tree.revealCount, windowFrom, windowTo, showRow, rootRef]);
 
   useEffect(
