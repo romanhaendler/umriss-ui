@@ -1,6 +1,7 @@
 /* Taking a widget by its head: the other widgets make room, a placeholder
    marks the landing place, letting go is one step and Escape is none. */
 
+import { nextFrame } from "@umriss-ui/demo/checks/navigation";
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
 import { openExample } from "./navigation";
@@ -108,7 +109,7 @@ test.describe("touch", () => {
     await touch("touchStart", box.y + box.height / 2);
     for (let step = 1; step <= 8; step++) {
       await touch("touchMove", box.y + box.height / 2 - step * 12);
-      await page.waitForTimeout(20);
+      await nextFrame(page);
     }
     await touch("touchEnd");
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(start);

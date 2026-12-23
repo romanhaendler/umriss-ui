@@ -4,7 +4,7 @@
    screenshots cover dark). */
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { openExample } from "./navigation";
+import { openExample, standstill } from "./navigation";
 import { failToSave, openTheModal, sampleFrames, seen } from "./insideAModal";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Behaviour tests only once (light)");
@@ -89,7 +89,7 @@ test("Scan four parcels, then Save in the modal: one deck, nothing lies on anoth
   await dialog.getByRole("button", { name: "Save" }).click();
   const region = page.getByRole("region", { name: "Messages (Alt+T)" });
   await expect(region.getByText("Profile not saved")).toBeVisible();
-  await page.waitForTimeout(500);
+  await standstill(page);
   const decks = await page.evaluate(() => {
     const state = (window as unknown as { __decks: { decks: Set<number>; running: boolean } }).__decks;
     state.running = false;
@@ -114,7 +114,7 @@ test("Go offline, then Scan four parcels: one deck, and Working offline still st
   await page.getByRole("button", { name: "Go offline" }).click();
   await expect(page.getByText("Working offline")).toBeVisible();
   await page.getByRole("button", { name: "Scan four parcels" }).click();
-  await page.waitForTimeout(500);
+  await standstill(page);
   await expect(page.getByRole("region", { name: "Messages (Alt+T)" })).toHaveCount(1);
   await expect(page.getByText("Working offline")).toBeVisible();
   const places = await page.locator("[data-toast]").evaluateAll((cards) =>
@@ -136,7 +136,7 @@ test("Hold the toasts on and off leaves the limit of How many stand at once", as
   await hold.click();
   await page.getByRole("button", { name: "Send a toast" }).click();
   await page.getByRole("button", { name: "Send a toast" }).click();
-  await page.waitForTimeout(500);
+  await standstill(page);
   await expect(page.locator("[data-toast]")).toHaveCount(2);
 });
 
@@ -177,13 +177,14 @@ test("Alt+T inside a modal moves the focus into the toasts, and Escape gives it 
 });
 
 test("Escape in the deck above a modal leaves the modal open once its exit would have run", async ({ page }) => {
+  await page.clock.install();
   const { dialog, save, region } = await failToSave(page);
   await save.focus();
   await page.keyboard.press("Alt+KeyT");
   await expect(region).toBeFocused();
   await page.keyboard.press("Escape");
   /* Well past the modal's exit: a cancel that reached it closes it by then. */
-  await page.waitForTimeout(800);
+  await page.clock.runFor(800);
   await expect(dialog).toBeVisible();
   await expect(save).toBeFocused();
 });
@@ -233,7 +234,8 @@ test("A toast standing before the modal opens, and while it closes, does not mov
 
   const stopOpening = await sampleFrames(page);
   await page.getByRole("button", { name: "Edit the profile" }).click();
-  await page.waitForTimeout(600);
+  await expect(dialog).toBeVisible();
+  await standstill(page);
   const opening = await stopOpening();
   expect(seen(opening, 0, "x")).toEqual({ values: [expect.any(Number)], missing: 0 });
   expect(seen(opening, 0, "y")).toEqual({ values: [expect.any(Number)], missing: 0 });
@@ -243,7 +245,8 @@ test("A toast standing before the modal opens, and while it closes, does not mov
 
   const stopClosing = await sampleFrames(page);
   await dialog.getByRole("button", { name: "Cancel" }).click();
-  await page.waitForTimeout(600);
+  await expect(dialog).toBeHidden();
+  await standstill(page);
   const closing = await stopClosing();
   expect(seen(closing, 0, "x")).toEqual({ values: seen(opening, 0, "x").values, missing: 0 });
   expect(seen(closing, 0, "y")).toEqual({ values: seen(opening, 0, "y").values, missing: 0 });
@@ -260,7 +263,8 @@ test("Two toasts standing before the modal opens keep their boxes while it opens
     const stop = await sampleFrames(page);
     if (move === "opens") await page.getByRole("button", { name: "Edit the profile" }).click();
     else await dialog.getByRole("button", { name: "Cancel" }).click();
-    await page.waitForTimeout(600);
+    await (move === "opens" ? expect(dialog).toBeVisible() : expect(dialog).toBeHidden());
+    await standstill(page);
     const frames = await stop();
     for (const index of [0, 1]) {
       for (const field of ["x", "y", "width", "height", "surface"] as const) {
@@ -293,7 +297,8 @@ test("A toast stands still in a dialog that slides by transform and clips its co
         .finished.then(() => plain.close());
     }, 700);
   });
-  await page.waitForTimeout(1300);
+  await expect(page.locator("#slides-in")).not.toHaveAttribute("open");
+  await standstill(page);
   const frames = await stop();
   await page.locator("#slides-in").evaluate((element) => element.remove());
   expect(seen(frames, 0, "x")).toEqual({ values: [Math.round(at!.x)], missing: 0 });
@@ -317,7 +322,7 @@ test("A toast arriving as the modal closes goes on with its entrance in the new 
     press("Cancel");
   });
   await expect(page.getByRole("dialog")).toBeHidden();
-  await page.waitForTimeout(2300);
+  await standstill(page);
   const opacities = (await stop()).flatMap((cards) => cards.slice(0, 1).map((card) => card.opacity));
   expect(opacities.at(-1)).toBe(1);
   expect(opacities.length).toBeGreaterThan(20);
@@ -336,7 +341,7 @@ test("A toast shown in the tick of a dialog that closes at once enters once, out
     [...dialog.querySelectorAll("button")].find((button) => button.textContent === "Save")!.click();
     dialog.close();
   });
-  await page.waitForTimeout(2300);
+  await standstill(page);
   const opacities = (await stop()).flatMap((cards) => cards.slice(0, 1).map((card) => card.opacity));
   expect(opacities[0]).toBeLessThan(0.3);
   expect(opacities.at(-1)).toBe(1);
@@ -382,7 +387,7 @@ test("With reduced motion a toast above a modal appears and leaves without movem
   const dialog = await openTheModal(page);
   const stopAppearing = await sampleFrames(page);
   await dialog.getByRole("button", { name: "Save" }).click();
-  await page.waitForTimeout(400);
+  await standstill(page);
   const appearing = await stopAppearing();
   const appeared = { x: seen(appearing, 0, "x").values, y: seen(appearing, 0, "y").values };
   const stands = (await page.locator("[data-toast]").filter({ hasText: "Profile not saved" }).boundingBox())!;
@@ -392,7 +397,7 @@ test("With reduced motion a toast above a modal appears and leaves without movem
   expect(appeared.y.at(-1)).toBe(Math.round(stands.y));
   const stopLeaving = await sampleFrames(page);
   await page.getByRole("button", { name: "Close message" }).click();
-  await page.waitForTimeout(400);
+  await standstill(page);
   const leaving = await stopLeaving();
   expect(seen(leaving, 0, "x").values).toEqual(appeared.x.slice(-1));
   expect(seen(leaving, 0, "y").values).toEqual(appeared.y.slice(-1));
@@ -418,7 +423,7 @@ async function hoverPreview(page: Page, preview: Locator) {
   await preview.dispatchEvent("pointerover");
   const tip = page.getByRole("tooltip").filter({ hasText: "Shows the profile" });
   await expect(tip).toBeVisible();
-  await page.waitForTimeout(300);
+  await standstill(page);
   return tip;
 }
 
@@ -447,7 +452,7 @@ test("A list opened in a modal lies under a toast where the two overlap", async 
   const list = page.getByRole("listbox");
   await expect(list).toBeVisible();
   /* Past the entries of the list and of the toast, so that their boxes are the ones they keep. */
-  await page.waitForTimeout(400);
+  await standstill(page);
   const card = page.locator("[data-toast]").filter({ hasText: "Profile not saved" });
   const point = overlap((await list.boundingBox())!, (await card.boundingBox())!);
   expect(point).not.toBeNull();
@@ -627,6 +632,12 @@ async function sampleTheDeck(page: Page): Promise<() => Promise<DeckFrame[]>> {
     });
 }
 
+/** Where the deck stands now, as `sampleTheDeck` reads it. */
+async function deckPlace(page: Page, side: "top" | "end") {
+  const box = (await page.locator("[data-edge]:has([data-toast])").boundingBox())!;
+  return Math.round(side === "top" ? box.y : (await page.evaluate(() => document.documentElement.clientWidth)) - box.x - box.width);
+}
+
 async function standingTopEnd(page: Page) {
   await page.setViewportSize({ width: 1280, height: 800 });
   await openExample(page, "toast", "where-they-stand");
@@ -640,7 +651,8 @@ for (const [token, side] of [["--u-toast-inset-top", "top"], ["--u-toast-inset-e
     await standingTopEnd(page);
     const stop = await sampleTheDeck(page);
     await page.addStyleTag({ content: `:root { ${token}: 96px; }` });
-    await page.waitForTimeout(600);
+    await expect.poll(() => deckPlace(page, side)).toBe(96);
+    await standstill(page);
     const values = [...new Set((await stop()).map((frame) => frame[side]))];
     expect(values[0]).toBe(20);
     expect(values.at(-1)).toBe(96);
@@ -652,7 +664,8 @@ for (const [token, side] of [["--u-toast-inset-top", "top"], ["--u-toast-inset-e
     await standingTopEnd(page);
     const stop = await sampleTheDeck(page);
     await page.addStyleTag({ content: `:root { ${token}: 96px; }` });
-    await page.waitForTimeout(600);
+    await expect.poll(() => deckPlace(page, side)).toBe(96);
+    await standstill(page);
     expect([...new Set((await stop()).map((frame) => frame[side]))]).toEqual([20, 96]);
   });
 }
@@ -663,7 +676,8 @@ test("The first toast stands at its place in its first frame, though the token c
   const stop = await sampleTheDeck(page);
   await page.addStyleTag({ content: ":root { --u-toast-inset-top: 96px; --u-toast-inset-end: 96px; }" });
   await page.getByRole("button", { name: "Top end", exact: true }).click();
-  await page.waitForTimeout(600);
+  await expect.poll(() => deckPlace(page, "top")).toBe(96);
+  await standstill(page);
   const frames = await stop();
   expect(frames.length).toBeGreaterThan(0);
   expect([...new Set(frames.map((frame) => frame.top))]).toEqual([96]);
@@ -675,7 +689,7 @@ test("Setting a token again to the value it has moves nothing", async ({ page })
   const stop = await sampleTheDeck(page);
   for (let i = 0; i < 10; i++) {
     await page.evaluate(() => document.documentElement.style.setProperty("--u-toast-inset-top", "20px"));
-    await page.waitForTimeout(30);
+    await standstill(page);
   }
   expect([...new Set((await stop()).map((frame) => frame.top))]).toEqual([20]);
 });
@@ -708,7 +722,7 @@ for (const reducedMotion of ["no-preference", "reduce"] as const) {
     for (const [open, from, to] of [[true, 20, 96], [false, 96, 20]] as const) {
       const stop = await sampleTheDeck(page);
       await modalWithTheTop(page, open, to);
-      await page.waitForTimeout(600);
+      await standstill(page);
       await expect(page.locator("#moving-modal [data-edge]:has([data-toast])")).toHaveCount(open ? 1 : 0);
       const values = [...new Set((await stop()).map((frame) => frame.top))];
       const move = open ? "opening" : "closing";
@@ -839,10 +853,11 @@ async function endTheHold(page: Page, { bottom, closeTheModal = false, token = "
 test("A change of the distance during a hold is taken at once: after the hold the deck is first seen at the new place", async ({ page }) => {
   await holdingOneToast(page);
   await page.evaluate(() => document.documentElement.style.setProperty("--u-toast-inset-bottom", "96px"));
-  await page.waitForTimeout(300);
+  await standstill(page);
   const stop = await sampleTheDeck(page);
   await endTheHold(page, {});
-  await page.waitForTimeout(600);
+  await expect(page.getByRole("button", { name: "Close message" })).toBeVisible();
+  await standstill(page);
   const frames = await stop();
   expect(frames.length).toBeGreaterThan(0);
   expect([...new Set(frames.map((frame) => frame.bottom))]).toEqual([96]);
@@ -854,7 +869,8 @@ for (const token of ["after", "first", "frame"] as const) {
     await holdingOneToast(page);
     const stop = await sampleTheDeck(page);
     await endTheHold(page, { bottom: 96, token });
-    await page.waitForTimeout(600);
+    await expect(page.getByRole("button", { name: "Close message" })).toBeVisible();
+    await standstill(page);
     const frames = await stop();
     expect(frames.length).toBeGreaterThan(0);
     /* A token written in a later callback of the first frame comes after the
@@ -875,7 +891,7 @@ test("A modal closing as the hold ends and the distance changes shows the deck a
   await expect(page.locator("#moving-modal [data-edge]:has([data-toast])")).toHaveCount(1);
   const stop = await sampleTheDeck(page);
   await endTheHold(page, { bottom: 96, closeTheModal: true });
-  await page.waitForTimeout(600);
+  await standstill(page);
   await expect(page.getByRole("switch", { name: "Hold the toasts" })).not.toBeChecked();
   await expect(page.locator("#moving-modal [data-edge]:has([data-toast])")).toHaveCount(0);
   const frames = await stop();
@@ -957,7 +973,8 @@ test("While a deck at the top opens, its front card lies in front in every frame
   await page.mouse.move(0, 0);
   const stop = await sampleTheFront(page);
   await cards.last().hover();
-  await page.waitForTimeout(700);
+  await expect(page.getByRole("button", { name: "1 / 3, show all messages" })).toBeHidden();
+  await standstill(page);
   const frames = await stop();
   expect(frames.length).toBeGreaterThan(10);
   expect(frames.indexOf(false), `${frames.length} frames`).toBe(-1);
@@ -969,7 +986,8 @@ test("While a deck at the top closes, its front card lies in front in every fram
   await deckAtRest(page);
   const stop = await sampleTheFront(page);
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(700);
+  await expect(page.getByRole("button", { name: "1 / 3, show all messages" })).toBeVisible();
+  await standstill(page);
   const frames = await stop();
   expect(frames.length).toBeGreaterThan(10);
   expect(frames.indexOf(false), `${frames.length} frames`).toBe(-1);
@@ -1207,17 +1225,19 @@ test("Drawer holds the focus, closes on Escape and gives the focus back", async 
 test("Drawer enters along its path, without the dialog scrolling", async ({ page }) => {
   await openExample(page, "drawer", "a-detail-from-the-edge");
   await page.getByRole("button", { name: "Show the shipment" }).click();
-  const samples: { x: number; scroll: number }[] = [];
-  for (let i = 0; i < 12; i++) {
-    samples.push(
-      await page.evaluate(() => {
-        const dialog = document.querySelector("dialog[open]") as HTMLDialogElement;
-        const sheet = dialog.querySelector(":scope > div") as HTMLElement;
-        return { x: sheet.getBoundingClientRect().x, scroll: dialog.scrollLeft };
-      }),
-    );
-    await page.waitForTimeout(25);
-  }
+  await expect(page.locator("dialog[open]")).toBeVisible();
+  /* Read in every frame for as long as the sheet is on its way. */
+  const samples = await page.evaluate(async () => {
+    const dialog = document.querySelector("dialog[open]") as HTMLDialogElement;
+    const sheet = dialog.querySelector(":scope > div") as HTMLElement;
+    const read: { x: number; scroll: number }[] = [];
+    do {
+      read.push({ x: sheet.getBoundingClientRect().x, scroll: dialog.scrollLeft });
+      await new Promise((frame) => requestAnimationFrame(frame));
+    } while (sheet.getAnimations().length > 0);
+    read.push({ x: sheet.getBoundingClientRect().x, scroll: dialog.scrollLeft });
+    return read;
+  });
   expect(samples.every((s) => s.scroll === 0)).toBe(true);
   for (let i = 1; i < samples.length; i++) {
     expect(samples[i]!.x).toBeLessThanOrEqual(samples[i - 1]!.x + 0.5);

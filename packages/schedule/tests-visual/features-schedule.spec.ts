@@ -3,6 +3,7 @@
    says - band labels, lane headers, what an example writes down - never the
    pixel mechanics in between. Light only: behaviour, not appearance. */
 
+import { nextFrame, wheelBy } from "@umriss-ui/demo/checks/navigation";
 import { test, expect, type Locator, type Page } from "@playwright/test";
 import { overlayOffenders } from "@umriss-ui/demo/checks/overlays";
 import { openExample } from "./navigation";
@@ -31,8 +32,7 @@ async function wheel(page: Page, x: number, y: number, deltaY: number, times: nu
   await page.mouse.move(x, y);
   if (modifier) await page.keyboard.down(modifier);
   for (let i = 0; i < times; i++) {
-    await page.mouse.wheel(0, deltaY);
-    await page.waitForTimeout(30);
+    await wheelBy(page, deltaY);
   }
   if (modifier) await page.keyboard.up(modifier);
 }
@@ -365,7 +365,7 @@ test.describe("touch", () => {
     await touch("touchStart", [plot.x(10), plot.x(12)]);
     for (let step = 1; step <= 6; step++) {
       await touch("touchMove", [plot.x(10) - step * 25, plot.x(12) + step * 25]);
-      await page.waitForTimeout(30);
+      await nextFrame(page);
     }
     await touch("touchEnd", []);
 
@@ -396,7 +396,7 @@ test.describe("touch", () => {
     await touch("touchStart", y);
     for (let step = 1; step <= 8; step++) {
       await touch("touchMove", y - step * 8);
-      await page.waitForTimeout(30);
+      await nextFrame(page);
     }
     await touch("touchEnd", y);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
@@ -1130,8 +1130,7 @@ test("in a block with no height a schedule of thirty lanes is 400 px, and its pl
   const box = (await example.locator("[data-schedule-plot]").boundingBox())!;
   for (let i = 0; i < 40; i++) {
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.wheel(0, 200);
-    await page.waitForTimeout(30);
+    await wheelBy(page, 200);
   }
   /* At their end the lanes leave the wheel to the page, which scrolls on: the
      frame is read after the wheel, in the same coordinates as the lane. */

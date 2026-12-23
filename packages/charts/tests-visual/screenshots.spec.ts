@@ -9,7 +9,7 @@
 
 import { test, expect } from "@playwright/test";
 import { EXAMPLE_ADDRESSES, PAGES, SCENARIO_IDS } from "./pages";
-import { aloneStage, drawn, open, openExample, openScenario } from "./navigation";
+import { aloneStage, drawn, open, openExample, openScenario, standstill } from "./navigation";
 
 test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-03-17T10:30:00"));
@@ -73,7 +73,7 @@ test("A course being reloaded", async ({ page }, testInfo) => {
   await drawn(page);
   await target.getByRole("button", { name: "Reload" }).click();
   await expect(target.locator(".uc-plot[data-stale]")).toBeVisible();
-  await page.waitForTimeout(500);
+  await standstill(page);
   await expect(target).toHaveScreenshot(`reloading-${testInfo.project.name}.png`);
 });
 

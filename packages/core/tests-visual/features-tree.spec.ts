@@ -9,7 +9,7 @@
    with the mouse is therefore checked here. */
 
 import { test, expect } from "@playwright/test";
-import { openExample } from "./navigation";
+import { openExample, standstill } from "./navigation";
 import type { Page } from "@playwright/test";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Behaviour tests only once (light)");
@@ -120,7 +120,9 @@ test("A scrolled virtualised tree stays where it was scrolled", async ({ page })
   await expect.poll(() => large.evaluate((el) => el.scrollTop)).toBeGreaterThan(500);
   const scrolled = await large.evaluate((el) => el.scrollTop);
   // Nothing may pull the view back to the active node on a later render.
-  await page.waitForTimeout(500);
+  /* The window has followed: its first row is another one, and at rest. */
+  await expect(large.getByRole("treeitem", { name: "Folder 0", exact: true })).toHaveCount(0);
+  await standstill(page);
   expect(await large.evaluate((el) => el.scrollTop)).toBe(scrolled);
 });
 
@@ -157,13 +159,14 @@ test("Type-ahead: the second character refines instead of jumping on", async ({ 
 });
 
 test("Type-ahead: after a pause the buffer starts again from the front", async ({ page }) => {
+  await page.clock.install();
   const large = tree(page, "Large body");
   await large.getByRole("treeitem", { name: "Folder 0", exact: true }).click();
   await page.keyboard.press("f");
   await expect(large.getByRole("treeitem", { name: "Folder 1", exact: true })).toBeFocused();
   // This is the place a wrong version passes and a real browser does not:
   // without a reset "f" would become "ff".
-  await page.waitForTimeout(900);
+  await page.clock.runFor(900);
   await page.keyboard.press("f");
   await expect(large.getByRole("treeitem", { name: "Folder 2", exact: true })).toBeFocused();
 });

@@ -14,6 +14,8 @@ const T0 = new Date("2026-03-17T10:30:00");
 const later = (seconds: number) => new Date(T0.getTime() + seconds * 1000);
 
 test.beforeEach(async ({ page }) => {
+  /* The plant's interval runs on the page's clock, the time it reads stands. */
+  await page.clock.install();
   await page.clock.setFixedTime(T0);
 });
 
@@ -30,7 +32,7 @@ test("stands still while the wall clock does, and runs a minute per second", asy
   await openScenario(page, "watch-a-kiln-line");
   const clock = room(page).getByText(/^\d\d:\d\d$/).first();
   const opened = (await clock.textContent())!;
-  await page.waitForTimeout(600);
+  await page.clock.runFor(600);
   await expect(clock).toHaveText(opened);
 
   await page.clock.setFixedTime(later(5));
@@ -43,7 +45,7 @@ test("pause stops the plant", async ({ page }) => {
   const opened = (await clock.textContent())!;
   await room(page).getByRole("button", { name: "Pause the shift" }).click();
   await page.clock.setFixedTime(later(5));
-  await page.waitForTimeout(600);
+  await page.clock.runFor(600);
   await expect(clock).toHaveText(opened);
   await expect(room(page).getByRole("button", { name: "Run the shift" })).toBeVisible();
 });
@@ -54,7 +56,7 @@ test("stands still under reduced motion until asked to run", async ({ page }) =>
   const clock = room(page).getByText(/^\d\d:\d\d$/).first();
   const opened = (await clock.textContent())!;
   await page.clock.setFixedTime(later(5));
-  await page.waitForTimeout(600);
+  await page.clock.runFor(600);
   await expect(clock).toHaveText(opened);
 
   await room(page).getByRole("button", { name: "Run the shift" }).click();

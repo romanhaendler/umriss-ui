@@ -56,15 +56,40 @@ export async function settle(page: Page): Promise<void> {
   await page.waitForFunction(() => document.querySelector("[data-highlight]") === null);
 }
 
-/** Waits until no animation is running any more.
+/** The next animation frame: what the page does per frame has run once. */
+export async function nextFrame(page: Page): Promise<void> {
+  await page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => done())));
+}
+
+/** Waits until no animation is running for three frames in a row, so that one
+    started by a frame callback or by the end of another is waited for too.
+    Endless ones (a spinner) are not waited for.
 
     Needed by every test that measures an image or a position AFTER a
     choreography. A fixed wait would not do: it would be too short on a slower
     machine and wasted on every other one. */
 export async function standstill(page: Page): Promise<void> {
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map((a) => a.finished)).then(() => undefined),
-  );
+  await page.evaluate(async () => {
+    for (let quiet = 0; quiet < 3; ) {
+      await new Promise((frame) => requestAnimationFrame(frame));
+      const running = document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity);
+      quiet = running.length === 0 ? quiet + 1 : 0;
+      /* A cancelled animation rejects: it is over too. */
+      await Promise.allSettled(running.map((a) => a.finished));
+    }
+  });
+}
+
+/** Turns the wheel and waits until the page has had the event and a frame:
+    `mouse.wheel` returns before either. */
+export async function wheelBy(page: Page, deltaY: number): Promise<void> {
+  await page.evaluate(() => {
+    (window as unknown as { __wheeled: Promise<unknown> }).__wheeled = new Promise((done) =>
+      addEventListener("wheel", () => requestAnimationFrame(done), { once: true, capture: true, passive: true }),
+    );
+  });
+  await page.mouse.wheel(0, deltaY);
+  await page.evaluate(() => (window as unknown as { __wheeled: Promise<unknown> }).__wheeled);
 }
 
 /** Switches on "all examples with code" on the open page. */

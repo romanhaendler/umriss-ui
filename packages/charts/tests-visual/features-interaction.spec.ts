@@ -7,7 +7,8 @@
    as they stand. */
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { altDragHalfway, openExample } from "./navigation";
+import { nextFrame, standstill, wheelBy } from "@umriss-ui/demo/checks/navigation";
+import { altDragHalfway, drawn, openExample } from "./navigation";
 
 /* Every test opens what it means itself: the demo shows one page at a time, and
    `openExample` waits for the fonts and two frames - the canvas draws inside the
@@ -41,7 +42,9 @@ async function pointAt(
   const box = await example.locator(".uc-plot").first().boundingBox();
   if (box === null) throw new Error("plot area not found");
   await page.mouse.move(box.x + box.width * fx, box.y + box.height * fy);
-  await page.waitForTimeout(150);
+  await drawn(page);
+  /* The tooltip fades in. */
+  await standstill(page);
 }
 
 test("a hover shows the crosshair and a tooltip with every series", async ({ page }) => {
@@ -109,8 +112,7 @@ test("the mouse leaves the plot area - the overlay is empty", async ({ page }) =
   expect(await occupiedPixels(example, "uc-layer-overlay")).toBeGreaterThan(0);
 
   await page.mouse.move(2, 2);
-  await page.waitForTimeout(200);
-  expect(await occupiedPixels(example, "uc-layer-overlay")).toBe(0);
+  await expect.poll(() => occupiedPixels(example, "uc-layer-overlay")).toBe(0);
   await expect(example.locator(".uc-tooltip")).toHaveCSS("opacity", "0");
 });
 
@@ -161,10 +163,10 @@ test("container resize: collapsing and expanding without an error", async ({ pag
   const before = await example.locator(".uc-plot").first().boundingBox();
 
   await example.getByRole("button", { name: "Collapse" }).click();
-  await page.waitForTimeout(200);
   await expect(example.getByRole("button", { name: "Expand" })).toBeVisible();
+  await drawn(page);
   await example.getByRole("button", { name: "Expand" }).click();
-  await page.waitForTimeout(200);
+  await drawn(page);
 
   const after = await example.locator(".uc-plot").first().boundingBox();
   if (before === null || after === null) throw new Error("plot area missing");
@@ -197,10 +199,9 @@ test("switching the theme changes the axis and series colours without a reload",
   const signatureBefore = await layerSignature();
 
   await page.getByRole("button", { name: /Switch to (light|dark) theme/ }).click();
-  await page.waitForTimeout(250);
 
-  expect(await labelColor()).not.toBe(colorBefore);
-  expect(await layerSignature()).not.toBe(signatureBefore);
+  await expect.poll(labelColor).not.toBe(colorBefore);
+  await expect.poll(layerSignature).not.toBe(signatureBefore);
   // No reload: the demo is still the same page.
   await expect(example.locator("canvas.uc-layer-series")).toBeVisible();
 });
@@ -420,11 +421,10 @@ async function zoomIn(page: Page, x: number, y: number, steps: number): Promise<
   await page.mouse.move(x, y);
   await page.keyboard.down("Control");
   for (let i = 0; i < steps; i++) {
-    await page.mouse.wheel(0, -400);
-    await page.waitForTimeout(50);
+    await wheelBy(page, -400);
   }
   await page.keyboard.up("Control");
-  await page.waitForTimeout(150);
+  await drawn(page);
 }
 
 test("zoom: Ctrl with the wheel zooms in around the pointer, a double click shows it all", async ({ page }) => {
@@ -483,7 +483,7 @@ test("zoom: a drag pans - to the left shows what comes later", async ({ page }) 
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.2, y, { steps: 8 });
   await page.mouse.up();
-  await page.waitForTimeout(150);
+  await drawn(page);
   const after = await xLabels(example);
   expect(after).not.toEqual(before);
   // The first label now is one that stood further right before - by its
@@ -496,8 +496,10 @@ test("zoom: the plain wheel belongs to the page", async ({ page }) => {
   const { example, box } = await openZoom(page);
   const before = await xLabels(example);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-  await page.mouse.wheel(0, 200);
-  await page.waitForTimeout(150);
+  const scrolled = await page.evaluate(() => window.scrollY);
+  await wheelBy(page, 200);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(scrolled);
+  await drawn(page);
   expect(await xLabels(example)).toEqual(before);
 });
 
@@ -525,7 +527,7 @@ test("zoom: two fingers spread apart zoom in", async ({ page, context }) => {
   await touch("touchStart", [middle - 20, middle + 20]);
   for (let step = 1; step <= 8; step++) {
     await touch("touchMove", [middle - 20 - step * 40, middle + 20 + step * 40]);
-    await page.waitForTimeout(30);
+    await nextFrame(page);
   }
   await touch("touchEnd", []);
   await expect.poll(async () => (await xLabels(example)).some((l) => HOURS.test(l))).toBe(true);
@@ -568,7 +570,7 @@ test("cursor sync: every chart draws its crosshair at the pointer's instant, one
   const box = await example.locator(".uc-plot").nth(1).boundingBox();
   if (box === null) throw new Error("plot area not found");
   await page.mouse.move(box.x + box.width * 0.4, box.y + box.height / 2);
-  await page.waitForTimeout(200);
+  await drawn(page);
 
   const xs = await Promise.all([0, 1, 2].map((k) => crosshairX(overlays.nth(k))));
   const [top, middle, bottom] = xs;
@@ -582,7 +584,7 @@ test("cursor sync: every chart draws its crosshair at the pointer's instant, one
   await expect(tooltips.nth(2)).toHaveCSS("opacity", "0");
 
   await page.mouse.move(2, 2);
-  await page.waitForTimeout(200);
+  await drawn(page);
   for (let k = 0; k < 3; k++) expect(await crosshairX(overlays.nth(k))).toBeNull();
 });
 
@@ -672,11 +674,9 @@ test("Tab reaches the plot, and the keys walk its Active point", async ({ page }
   await expect(tooltip).toHaveCSS("opacity", "1");
   const newest = await tooltip.innerText();
   await page.keyboard.press("Home");
-  await page.waitForTimeout(100);
-  expect(await tooltip.innerText()).not.toBe(newest);
+  await expect.poll(() => tooltip.innerText()).not.toBe(newest);
   await page.keyboard.press("End");
-  await page.waitForTimeout(100);
-  expect(await tooltip.innerText()).toBe(newest);
+  await expect.poll(() => tooltip.innerText()).toBe(newest);
   await page.keyboard.press("Escape");
   await expect(tooltip).toHaveCSS("opacity", "0");
   await expect(plot).toBeFocused();
@@ -691,15 +691,14 @@ test("the pointer takes the Active point over, and a synced chart follows the ke
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await page.keyboard.press("Home");
-  await page.waitForTimeout(150);
+  await drawn(page);
   // The second chart draws the crosshair the keys asked for.
   expect(await occupiedPixels(example.locator(".uc-root").nth(1), "uc-layer-overlay")).toBeGreaterThan(0);
   const keyed = await example.locator(".uc-tooltip").first().innerText();
   const box = await first.boundingBox();
   if (box === null) throw new Error("plot area not found");
   await page.mouse.move(box.x + box.width * 0.9, box.y + box.height / 2);
-  await page.waitForTimeout(150);
-  expect(await example.locator(".uc-tooltip").first().innerText()).not.toBe(keyed);
+  await expect.poll(() => example.locator(".uc-tooltip").first().innerText()).not.toBe(keyed);
 });
 
 /* The range (ADR-0074): Alt with a real drag draws a band on the overlay while the button is down, with no
@@ -711,7 +710,7 @@ test("range: an Alt drag draws the band mid-drag, one baseline of it, and it is 
   const plot = example.locator(".uc-plot").first();
   // Away from the plot first: the crosshair of a hover is no part of what is measured.
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(150);
+  await drawn(page);
   expect(await occupiedPixels(example, "uc-layer-overlay")).toBe(0);
 
   const drag = await altDragHalfway(page, plot);
@@ -721,7 +720,7 @@ test("range: an Alt drag draws the band mid-drag, one baseline of it, and it is 
 
   await drag.release();
   await page.mouse.move(0, 0);
-  await page.waitForTimeout(150);
+  await drawn(page);
   expect(await occupiedPixels(example, "uc-layer-overlay")).toBe(0);
   await expect(example.getByText(/^Marked:/)).toBeVisible();
 });

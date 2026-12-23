@@ -125,6 +125,7 @@ test("A focused schedule with an active subtask", async ({ page }, testInfo) => 
 });
 
 test("Alt+I and Alt+O change the lead-in and the lead-out, the live region reads the new length, and AltGr+I does nothing", { tag: "@quick" }, async ({ page }) => {
+  await page.clock.install();
   behaviour();
   await openExample(page, "stretch", "change-lead-in-and-lead-out");
   const example = page.locator('[data-example="change-lead-in-and-lead-out"]');
@@ -153,7 +154,7 @@ test("Alt+I and Alt+O change the lead-in and the lead-out, the live region reads
   const said = await live.textContent();
   const before = await tooltip(example).textContent();
   await page.keyboard.press("Control+Alt+KeyI");
-  await page.waitForTimeout(500);
+  await page.clock.runFor(500);
   expect(await live.textContent()).toBe(said);
   expect(await tooltip(example).textContent()).toBe(before);
 });
