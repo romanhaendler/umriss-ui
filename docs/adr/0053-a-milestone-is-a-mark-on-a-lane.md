@@ -52,3 +52,11 @@ tone, no size.
   the schedule needs a core that has it.
 - A folded group's strip draws the milestone too, as small as the strip allows.
 - The glossary gains **Milestone**.
+
+## Note
+
+One exception to "hit before the bars" and "a press on it pans": the edges of
+the **selected** subtask, where the caller handles `stretch`, are tried before a
+milestone, so that a milestone on an edge does not take the only way to stretch
+the bar. The lead-in and lead-out grips lie above the plot and win in any case.
+The pointer's tooltip still names the milestone.

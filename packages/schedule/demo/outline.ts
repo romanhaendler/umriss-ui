@@ -43,7 +43,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Install the schedule with its two peers and hand it plain data: lanes, tasks, subtasks and dependencies. It draws them and reports what a planner wants to change.",
         about: [
           "The command brings its two peers along: core for the formats and the wording, charts for the time scale and the operating calendar (ADR-0022). React 19 or newer is a peer as well and stays the application's own. The stylesheets load themselves - each package's script imports its own, so there is nothing to import by hand; `@umriss-ui/schedule/styles.css` stays exported for setups that link stylesheets themselves.",
-          "The plan is plain data (ADR-0023). A lane is a person, a vehicle or a room, declared in JSX by its id. A task is an id, a colour and a name; a subtask is a main time on one lane, belonging to a task, with an optional lead-in and lead-out; a dependency joins two subtasks of one task with a lag. Times are epoch milliseconds.",
+          "The plan is plain data (ADR-0023). A lane is a person, a vehicle or a room, declared in JSX by its id. A task is an id, a colour and a name; a subtask is a main time on one lane, belonging to a task, with an optional lead-in and lead-out; a dependency joins any two subtasks, of one task or of two, with a lag. It belongs to the task of its predecessor. Times are epoch milliseconds.",
           "The schedule reports, the application decides. It draws the data it is given and changes none of it: a drag ends in an intent reported to `onIntent`, and only the application's own state update moves a bar. Without `intents` the schedule is read-only - see [Move and lane](#/move-and-lane).",
         ],
         keysOf: ["schedule"],
@@ -83,7 +83,6 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         limits: [
           "No dependency types, critical path or auto-scheduling: the application decides where work goes, the schedule shows the result and its findings (ADR-0032).",
-          "A dependency joins two subtasks of one task; dependencies across tasks are not yet possible.",
         ],
         types: ["ScheduleProps"],
         exports: ["useSchedule"],
@@ -176,13 +175,13 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "dependencies",
         name: "Dependencies",
-        sentence: "Lines from one subtask's end to the next one's start within a task, with the lag that must pass between them (also called links or predecessors). A lag that does not fit is marked, not repaired.",
+        sentence: "Lines from one subtask's end to the next one's start, within a task or across two, with the lag that must pass between them (also called links or predecessors). A lag that does not fit is marked, not repaired.",
         about: [
           "`leaves` and `arrives` say what a dependency connects - the main time, or the outer edge of the lead-out and the lead-in - and so decide whether it is violated. `attach`, `endMarks` and `route` only change how the line is drawn.",
           "Nothing moves to make a dependency fit. [Ripple](#/ripple) computes the moves that would, for the application to run or not.",
         ],
         alternatives: [{ when: "The shape of the line", use: "routes" }],
-        limits: ["Only finish-to-start within one task; no dependency types and no critical path (ADR-0032)."],
+        limits: ["Only finish-to-start; no dependency types and no critical path (ADR-0032)."],
         keys: [
           { key: "] or t", action: "Out along the active subtask's dependency; pressed again, on to the subtask it arrives at." },
           { key: "[ or Shift+T", action: "Back along the dependency to the subtask it leaves." },
@@ -224,6 +223,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Leave, maintenance and other time a lane is not available: hatched behind the work, a finding where work covers it, and closed to a drag.",
         about: [
           "Blocked time is data beside the work: one list, each interval naming its lane, as a leave table or a maintenance plan holds it. `findings` takes the same list as its third argument.",
+          "The keys walk to it in time order among the work of its lane, and the tooltip, the live region and the data table name it with both its ends. It is read-only.",
           "Work the data already put into blocked time is never locked there: it may be moved within it and out of it, and the finding stays until it is.",
         ],
         alternatives: [{ when: "Hours nobody works, on every lane", use: "time-axis" }],
@@ -491,11 +491,11 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Works out which later work has to move when one piece moves: every successor whose dependency no longer fits, pushed by exactly what is missing (also called a cascade or critical path). The schedule never runs it; your application decides.",
         about: [
           "`ripple(subtasks, dependencies, intent)` returns move intents down the whole chain, in the order they were pushed. A successor keeps its length and is never pulled earlier: room that opens up is the planner's.",
-          "`shiftTask` moves every subtask of one task by the same amount, so all its dependencies keep fitting.",
+          "`shiftTask` moves every subtask of one task by the same amount, so the dependencies within it keep fitting; one that joins it to another task may not.",
         ],
         limits: [
           "No dependency types, slack or critical path: the schedule is no project-planning engine (ADR-0032).",
-          "A dependency joins subtasks of one task, so work of other tasks is never pushed.",
+          "A dependency may join subtasks of different tasks, so the moves can include work of other tasks: ask before applying them.",
         ],
         keysOf: ["schedule"],
         types: [],

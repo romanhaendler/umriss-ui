@@ -89,7 +89,7 @@ export function showAt(s: ChartScene, x: number, y: number): boolean {
     s.hoverRows = hit.chosen.map((k) => tooltipRow(s, k, xAxisId));
     s.hoverOrders = hit.chosen.map((k) => k.entry.order);
     s.hoverTotals = totalsOf(s, hit.chosen);
-    s.hoverLimits = s.tooltip?.limits === true ? limitTexts(s, hit.primary.entry.config.yAxisId) : [];
+    s.hoverLimits = s.tooltip?.limits === true ? limitTexts(s, new Set([`y:${hit.primary.entry.config.yAxisId}`])) : [];
     s.pushHoverSnapshot();
   }
   return true;

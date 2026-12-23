@@ -58,14 +58,23 @@ export function readoutText(s: ChartScene): string {
   return s.wording.readout(s.hoverXLabel, [...rows, ...totals, ...limits]);
 }
 
+/** The two ends of a named range of an x axis. Different instants that would
+    read alike - a full year's two New Years - are written with the year. */
+export function rangeTexts(s: ChartScene, xAxisId: string, from: number, to: number): [string, string] {
+  const a = s.xLabel(xAxisId, from);
+  const b = s.xLabel(xAxisId, to);
+  return a === b && from !== to ? [s.xLabel(xAxisId, from, false, true), s.xLabel(xAxisId, to, false, true)] : [a, b];
+}
+
 /** The labelled limits with their value in their own axis' format, a band's
-    two edges as one value; only those on the y axis `yAxisId` where given. */
-export function limitTexts(s: ChartScene, yAxisId?: string): LimitText[] {
+    two edges as one value; only those on the axes in `on` where given, each
+    named as `x:id` or `y:id`. */
+export function limitTexts(s: ChartScene, on?: ReadonlySet<string>): LimitText[] {
   const out: LimitText[] = [];
   for (const { config } of s.limitsInOrder()) {
     if (config.label === undefined || config.label === "") continue;
     const id = s.limitAxisId(config);
-    if (yAxisId !== undefined && (config.orientation !== "y" || id !== yAxisId)) continue;
+    if (on !== undefined && !on.has(`${config.orientation}:${id}`)) continue;
     const axis = s.findAxis(config.orientation, id);
     if (axis === null) continue;
     // A y limit is a value of its axis: written as a series is, not by the
@@ -136,7 +145,7 @@ export function summaryText(s: ChartScene): string {
   const xAxis = first === undefined ? null : s.findAxis("x", first.config.xAxisId);
   if (first !== undefined && xAxis !== null) {
     const [from, to] = xAxis.scale.domain;
-    parts.push(w.visibleRange(s.xLabel(first.config.xAxisId, from), s.xLabel(first.config.xAxisId, to)));
+    parts.push(w.visibleRange(...rangeTexts(s, first.config.xAxisId, from, to)));
   }
   for (const entry of series) {
     if (entry.config.kind === "state") continue;

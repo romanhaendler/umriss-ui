@@ -41,6 +41,13 @@ export function lagText(wording: { scheduleDependency: string }, duration: (ms: 
   return Math.round(lag / MINUTE) === 0 ? wording.scheduleDependency : `${wording.scheduleDependency} ${duration(lag)}`;
 }
 
+/** What a dependency is headed with: its task, and both where it joins two. */
+function dependencyHead(wording: { scheduleRoute: (from: string, to: string) => string }, target: Extract<ScheduleTooltipTarget, { kind: "dependency" }>): string {
+  const { dependency, task, successorTask, from, to } = target;
+  if (from !== undefined && to !== undefined && from.task !== to.task) return wording.scheduleRoute(task?.name ?? from.task, successorTask?.name ?? to.task);
+  return task?.name ?? task?.id ?? dependency.id;
+}
+
 /** What the live region reads after the keys rest: the
     lane, the task and the subtask, the day and the times, and every finding
     by its name - the findings are spoken, never only coloured. The lane's
@@ -78,9 +85,19 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
       </>
     );
   }
-  const { dependency, task, from, to, violated } = target;
+  if (target.kind === "blocked") {
+    const { blocked } = target;
+    const parts = [wording.scheduleBlockedTime, ...(blocked.label === undefined ? [] : [blocked.label]), spanText(blocked.from, blocked.to, date)];
+    return (
+      <>
+        {lane}
+        {`, ${parts.join(", ")}`}
+      </>
+    );
+  }
+  const { dependency, from, to, violated } = target;
   return [
-    task?.name ?? task?.id ?? dependency.id,
+    dependencyHead(wording, target),
     lagText(wording, duration, dependency.lag),
     wording.scheduleRoute(from?.name ?? predecessorOf(dependency), to?.name ?? successorOf(dependency)),
     ...(violated === undefined ? [] : [wording.scheduleViolatedBy(duration(violated.shortBy))]),
@@ -132,10 +149,21 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
     );
   }
 
-  const { dependency, task, from, to, violated } = target;
+  if (target.kind === "blocked") {
+    const { blocked } = target;
+    return (
+      <>
+        <span className={styles.tooltipHead}>{wording.scheduleBlockedTime}</span>
+        {blocked.label !== undefined && <span>{blocked.label}</span>}
+        <span className={styles.tooltipTimes}>{spanText(blocked.from, blocked.to)}</span>
+      </>
+    );
+  }
+
+  const { dependency, from, to, violated } = target;
   return (
     <>
-      <span className={styles.tooltipHead}>{task?.name ?? task?.id ?? dependency.id}</span>
+      <span className={styles.tooltipHead}>{dependencyHead(wording, target)}</span>
       <span>{wording.scheduleRoute(from?.name ?? predecessorOf(dependency), to?.name ?? successorOf(dependency))}</span>
       <span>{lagText(wording, duration, dependency.lag)}</span>
       {violated !== undefined && <span className={styles.finding}>{wording.scheduleViolatedBy(duration(violated.shortBy))}</span>}

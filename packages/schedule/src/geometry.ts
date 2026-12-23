@@ -171,24 +171,21 @@ export function pathInView(path: DependencyPath, plotWidth: number, plotHeight: 
     answers instead. */
 export const MIN_LABEL_WIDTH = 64;
 
-/** How far into a label a milestone's mark still counts as standing on its
-    start: its padding and its first letter, at a root font size of 16 px. */
-const LABEL_HEAD = 12;
-
 /** Where a bar's label lies, or null where there is no room for one.
 
     The label belongs to the main time - the lead-in is not the work - and to the
     VISIBLE part of it: a bar that began before the view keeps its label at the
     view's edge, the way the day band keeps its date.
 
-    `marks` are the milestones of the bar's lane, from left to right: where one
-    stands on the label's first pixels, the label begins after it. Those pixels
-    grow with the label's type (`fontScale`). */
+    A word lies on nothing: it takes the first stretch of that part, wide enough
+    to read, that is free of `marks` - the milestones of the bar's lane - and of
+    `above`, the bars of its lane drawn over it, lead-in and lead-out
+    included. */
 export function barLabelBox(
   box: SubtaskBox,
   plotWidth: number,
   marks: readonly { readonly x: number; readonly half: number }[] = [],
-  fontScale = 1,
+  above: readonly SubtaskBox[] = [],
 ): { x: number; width: number; y: number; height: number } | null {
   /* A strip of a miniature carries no word at all: three pixels of height
      hold no text, and a label floating over a folded group would name work
@@ -200,12 +197,21 @@ export function barLabelBox(
      one. */
   const capped = resolveAppearance(box.subtask.appearance).fixed ? CAP_INSET + CAP + 1 : 0;
   let x = Math.max(box.mainFrom + capped, 0);
-  for (const mark of marks) {
-    /* The mark with its ring of one pixel; the label's padding is the gap. */
-    const reach = mark.half + 1;
-    if (mark.x - reach < x + LABEL_HEAD * fontScale && mark.x + reach > x) x = mark.x + reach;
+  let end = Math.min(box.mainTo - capped, plotWidth);
+  const taken = [
+    /* A mark with its ring of one pixel; the label's padding is the gap. */
+    ...marks.map((mark) => [mark.x - mark.half - 1, mark.x + mark.half + 1] as const),
+    ...above.map((other) => [other.outerFrom, other.outerTo] as const),
+  ].sort((a, b) => a[0] - b[0]);
+  for (const [from, to] of taken) {
+    if (to <= x) continue;
+    if (from - x >= MIN_LABEL_WIDTH) {
+      end = Math.min(end, from);
+      break;
+    }
+    x = to;
   }
-  const width = Math.min(box.mainTo - capped, plotWidth) - x;
+  const width = end - x;
   if (width < MIN_LABEL_WIDTH) return null;
   /* The whole height, always: no appearance changes what a bar MEASURES. Muted work says it in saturation, not in
      height, so every bar keeps its label at its full size. */

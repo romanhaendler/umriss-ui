@@ -111,6 +111,8 @@ export interface ScheduleSnapshot extends Bands {
     readonly blocked: number;
     /** Milestones of the plan, whichever layer declared them. */
     readonly milestones: number;
+    /** Blocked times of the plan that have a place on the axis. */
+    readonly blockedTimes: number;
   };
 }
 
@@ -136,7 +138,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   bars: [],
   dataTable: null,
   spoken: null,
-  summary: { lanes: 0, subtasks: 0, from: 0, to: 0, overlaps: 0, violated: 0, blocked: 0, milestones: 0 },
+  summary: { lanes: 0, subtasks: 0, from: 0, to: 0, overlaps: 0, violated: 0, blocked: 0, milestones: 0, blockedTimes: 0 },
 };
 
 export class ScheduleScene {
@@ -581,9 +583,18 @@ export class ScheduleScene {
       }
       return marks;
     };
-    return view.boxes.flatMap((box) => {
-      if (!inView(box, view.width, view.height)) return [];
-      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), view.fontScale);
+    const visible = view.boxes.filter((box) => inView(box, view.width, view.height));
+    /* Only a bar moved down by an overlap is drawn over another: few of thousands. */
+    const lowered = new Map<string, typeof visible>();
+    for (const box of visible) {
+      if (box.depth === 0) continue;
+      const lane = lowered.get(box.subtask.lane);
+      if (lane === undefined) lowered.set(box.subtask.lane, [box]);
+      else lane.push(box);
+    }
+    return visible.flatMap((box) => {
+      const above = lowered.get(box.subtask.lane)?.filter((other) => other.depth > box.depth);
+      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), above);
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
          the surface and takes the text colour, a muted one is the mix and not
@@ -615,6 +626,7 @@ export class ScheduleScene {
       violated: this.data.violatedById.size,
       blocked: this.data.inBlocked.length,
       milestones: this.data.milestones.length,
+      blockedTimes: view.shownBlocked().length,
     };
   }
 

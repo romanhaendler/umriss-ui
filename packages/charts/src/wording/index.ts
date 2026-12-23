@@ -20,7 +20,7 @@ export interface ChartsWording {
   visibleRange: (from: string, to: string) => string;
   /** The summary's lowest and highest value of one series in that stretch. */
   seriesExtent: (name: string, min: string, max: string) => string;
-  /** The summary's labelled limits, each with its value in its axis' format
+  /** The labelled limits of the summary and of a data table's caption, each with its value in its axis' format
       (a band's two edges as one value). */
   limitList: (limits: readonly { name: string; value: string }[]) => string;
   /** What is read after a key: the position, then each series with its value

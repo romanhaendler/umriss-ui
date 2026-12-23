@@ -14,9 +14,10 @@
 import { rowAt, type Row, type Rows } from "./rows";
 import { predecessorOf, successorOf, type Subtask, type Dependency } from "./model";
 
-/** What the walk can stand on: a subtask, or a milestone made into the shape
-    of one (`at` as both ends). */
-export type Walked = Pick<Subtask, "id" | "lane" | "from" | "to">;
+/** What the walk can stand on: a subtask, or a milestone (`at` as both ends)
+    or a blocked time made into the shape of one. `rank` orders what starts at
+    one instant; a subtask, without one, comes last. */
+export type Walked = Pick<Subtask, "id" | "lane" | "from" | "to"> & { readonly rank?: number };
 
 export type WalkMove = "next" | "previous" | "up" | "down" | "first" | "last" | "pageNext" | "pagePrevious";
 
@@ -38,7 +39,7 @@ export function walkRows<T extends Walked>(rows: Rows, subtasks: readonly T[]): 
   }
   return [...byRow.entries()]
     .sort(([a], [b]) => a - b)
-    .map(([, work]) => work.sort((a, b) => a.from - b.from || a.to - b.to));
+    .map(([, work]) => work.sort((a, b) => a.from - b.from || (a.rank ?? 2) - (b.rank ?? 2) || a.to - b.to));
 }
 
 /** How far a subtask's main time lies from an instant: zero inside it. */
@@ -97,11 +98,12 @@ export function stepSubtask<T extends Walked>(
   }
 }
 
-/** What the keyboard stands on: a subtask, a milestone, or a dependency
-    reached from a subtask. */
+/** What the keyboard stands on: a subtask, a milestone, a blocked time, or a
+    dependency reached from a subtask. */
 export type Active =
   | { readonly kind: "subtask"; readonly id: string }
   | { readonly kind: "milestone"; readonly id: string }
+  | { readonly kind: "blocked"; readonly id: string }
   | { readonly kind: "dependency"; readonly id: string };
 
 /** Along a dependency (`]` or `t` out, `[` or Shift+T back): from a subtask
@@ -119,8 +121,8 @@ export function alongDependency(
   at: Active,
   direction: "out" | "back",
 ): Active {
-  /* A dependency joins subtasks: from a milestone there is none to follow. */
-  if (at.kind === "milestone") return at;
+  /* A dependency joins subtasks: from a mark or a blocked time there is none to follow. */
+  if (at.kind === "milestone" || at.kind === "blocked") return at;
   if (at.kind === "dependency") {
     const dependency = dependencies.find((t) => t.id === at.id);
     const end = dependency === undefined ? undefined : direction === "out" ? successorOf(dependency) : predecessorOf(dependency);
