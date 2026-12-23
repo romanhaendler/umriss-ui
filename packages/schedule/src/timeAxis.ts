@@ -282,10 +282,11 @@ export function timeText(formats: Formats, instant: number): string {
 
 /** How a text writes its dates: short where the plan and the view in question
     lie within one calendar year of the zone, with the year otherwise - over
-    more than one, "01/07" alone would not say which. */
+    more than one, "01/07" alone would not say which. The view ends before its
+    last instant, so one that ends at New Year's midnight stays in the old year. */
 export function dateIn(formats: Formats, plan: readonly [number, number], view: readonly [number, number]): (date: Date) => string {
   const year = (instant: number) => zoneFields(instant, formats.timeZone).year;
-  return year(Math.min(plan[0], view[0])) === year(Math.max(plan[1], view[1])) ? formats.dateShort : formats.date;
+  return year(Math.min(plan[0], view[0])) === year(Math.max(plan[1], view[1] - 1)) ? formats.dateShort : formats.date;
 }
 
 /** The narrowest and the widest span zoom may reach. */

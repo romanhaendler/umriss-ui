@@ -135,6 +135,20 @@ describe("a plan within one year", () => {
   });
 });
 
+describe("a view that ends at New Year's midnight", () => {
+  it("lies within the year before it", () => {
+    const work: Subtask[] = [{ id: "d", task: "o", lane: "a", name: "Move", from: at("2026-12-31T08:00+01:00"), to: at("2026-12-31T10:00+01:00") }];
+    const { container } = show(<Plan work={work} domain={[at("2026-12-31T00:00+01:00"), at("2027-01-01T00:00+01:00")]} />);
+    expect(summary(container)).toContain("from 31/12 00:00 to 01/01 00:00");
+  });
+
+  it("does not take the year from work that ends on it", () => {
+    const work: Subtask[] = [{ id: "d", task: "o", lane: "a", name: "Move", from: at("2026-12-31T22:00+01:00"), to: at("2027-01-01T00:00+01:00") }];
+    const { container } = show(<Plan work={work} domain={[at("2026-12-31T00:00+01:00"), at("2027-01-01T00:00+01:00")]} />);
+    expect(summary(container)).toContain("from 31/12/2026 00:00 to 01/01/2027 00:00");
+  });
+});
+
 describe("the ghost of a drag", () => {
   it("names both dates of work that ends on another day, and the times alone within one", () => {
     const work: Subtask[] = [

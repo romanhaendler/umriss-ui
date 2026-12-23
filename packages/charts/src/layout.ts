@@ -276,8 +276,9 @@ function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCo
     // same route labels the tooltip later.
     const clock = calendar === undefined ? (v: number) => v : (v: number) => toWallClock(v, calendar);
     if (own !== undefined) return ((f) => (v: number) => f(clock(v)))(tickFn(own, locale, 1));
-    // An instant says its year where the view and the data do not lie within one.
-    const year = spansYears(clock(Math.min(domain[0], axis.extent[0])), clock(Math.max(domain[1], axis.extent[1])), axis.timeZone);
+    // An instant says its year where the view and the data do not lie within
+    // one. The domain's end is exclusive: rounded, it is often New Year's midnight.
+    const year = spansYears(clock(Math.min(domain[0], axis.extent[0])), clock(Math.max(domain[1] - 1, axis.extent[1])), axis.timeZone);
     return (v: number, seconds?: boolean) => timeText(clock(v), seconds, locale, axis.timeZone, year);
   }
   const step = headroomStep(axis, domain, tickCount) ?? tickStep(Math.abs(domain[1] - domain[0]), tickCount);

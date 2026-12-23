@@ -60,6 +60,19 @@ describe("instants on a time axis", () => {
     expect(tooltip).toContain("1 Jul 2024 09:00");
   });
 
+  it("carry no year for one full year of data, whose rounded domain ends on the next's first instant", async () => {
+    const full = rowsAt(new Date(2026, 0, 1), new Date(2026, 6, 1), new Date(2026, 11, 31, 23));
+    const { tooltip, table } = await firstReading(await mount(<Trend rows={full} />));
+    expect(tooltip).toContain("1 Jan 00:00");
+    expect(tooltip).not.toContain("2026");
+    expect(table.querySelector("caption")!.textContent).not.toMatch(/20\d\d/);
+  });
+
+  it("carry the year where a reading lies on the next year's first instant", async () => {
+    const { tooltip } = await firstReading(await mount(<Trend rows={rowsAt(new Date(2026, 0, 1), new Date(2027, 0, 1))} />));
+    expect(tooltip).toContain("1 Jan 2026 00:00");
+  });
+
   it("leave it out within one year", async () => {
     const { tooltip, table } = await firstReading(await mount(<Trend rows={rowsAt(new Date(2026, 2, 17, 8), new Date(2026, 2, 17, 10))} />));
     expect(tooltip).toContain("17 Mar 08:00");
