@@ -91,7 +91,9 @@ export function onlyKnown(view: TableView, known: ReadonlySet<string>): TableVie
     ...(view.search ? { search: view.search } : {}),
     ...(view.page ? { page: view.page } : {}),
     ...(view.pageSize ? { pageSize: view.pageSize } : {}),
-    ...(sort?.length ? { sort } : {}),
+    /* An empty sort says "no sort", which a `defaultSort` would otherwise take back; one that lost all its
+       columns says nothing. */
+    ...(sort && (sort.length || !view.sort!.length) ? { sort } : {}),
     ...(hidden?.length ? { hidden } : {}),
     ...(order?.length ? { order } : {}),
     ...(widths && Object.keys(widths).length ? { widths } : {}),

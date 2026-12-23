@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { activeIn } from "../../lib/activeIn";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { cx } from "../../lib/cx";
 import {
@@ -117,7 +118,7 @@ export function Calendar({
     if (!grid) return;
     const carried = keyMoved.current;
     keyMoved.current = false;
-    if (!carried && !grid.contains(document.activeElement)) return;
+    if (!carried && !grid.contains(activeIn(grid))) return;
     grid.querySelector<HTMLButtonElement>('[data-active="true"]')?.focus();
   }, [active, view]);
 

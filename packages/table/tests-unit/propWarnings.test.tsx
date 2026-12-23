@@ -42,3 +42,38 @@ describe("a field no row has", () => {
     expect(warn).not.toHaveBeenCalled();
   });
 });
+
+describe("a `defaultGrouping` that cannot be", () => {
+  const wait = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const lots = rows.map((r) => ({ ...r, a: "a", b: "b", c: "c", d: "d" }));
+
+  function Grouped({ grouping, view }: { grouping?: string[]; view?: string[] }) {
+    const t = useTable(lots, { rowKey: (r) => r.id, defaultGrouping: grouping, initialView: view && { grouping: view } });
+    return (
+      <t.Table aria-label="x">
+        <t.Column value="a" label="A" />
+        <t.Column value="b" label="B" />
+        <t.Column value="c" label="C" />
+        <t.Column value="d" label="D" />
+        <t.Column value="n" label="N" groupable={false} />
+      </t.Table>
+    );
+  }
+
+  it.each([
+    [["n"], 'names "n", but its column says `groupable={false}`'],
+    [["nn"], 'names "nn", which no column or group key carries'],
+    [["a", "b", "c", "d"], 'names "d" as a fourth level'],
+  ])("%o warns once", async (grouping, message) => {
+    const { rerender } = render(<Grouped grouping={grouping} />);
+    await wait();
+    rerender(<Grouped grouping={grouping} />);
+    expect(said(message)).toHaveLength(1);
+  });
+
+  it("is silent for one that stands, and for a view's ids", async () => {
+    render(<Grouped grouping={["a"]} view={["gone", "n"]} />);
+    await wait();
+    expect(said("defaultGrouping")).toHaveLength(0);
+  });
+});

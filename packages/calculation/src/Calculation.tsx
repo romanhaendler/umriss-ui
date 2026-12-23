@@ -252,7 +252,8 @@ export function CalculationView({
     const foldable = derived && !statement && quantity.operands.length > 0;
     const isOpen = foldable && open.has(key);
     folds ||= foldable;
-    const listId = `${uid}-${key}`;
+    /* From the position: a React key may hold a space, which would cut an id in two. */
+    const listId = `${uid}-${slot}`;
     const inner: Place = { depth: statement ? place.depth : place.depth + 1, flat: false, parent: key };
     const previous = derived ? quantity.operands.find((o) => o.previous) : undefined;
     const beside = previous && place.flat ? items(previous.key, false, { ...place, parent: key, position: undefined }, `${slot}-c`) : [];
@@ -278,6 +279,7 @@ export function CalculationView({
       !reference && quantity.explanation !== undefined && <span key="explanation">{quantity.explanation}</span>,
       given?.source !== undefined && <span key="source">{wording.calculationSource(given.source)}</span>,
       given?.asOf !== undefined &&
+        (given.ages !== undefined || Number.isFinite(Number(given.asOf))) &&
         (given.ages !== undefined ? (
           <FreshnessNote key="asOf" asOf={given.asOf} ages={given.ages} />
         ) : (

@@ -16,6 +16,9 @@ export interface Dragged {
 
 interface Gesture {
   id: string;
+  title: string;
+  /** The widgets the drag was started over. */
+  over: string;
   from: number;
   x0: number;
   y0: number;
@@ -37,12 +40,30 @@ export interface DragOptions {
   drop: (id: string, onto: string) => void;
   /** A drag that had started was cancelled. */
   cancelled: (title: string) => void;
+  /** Whether the heads can be dragged: the editing mode. */
+  active: boolean;
 }
+
+/* The nearest box around the dashboard that scrolls up and down; without one the window does. */
+const scrollerOf = (el: Element | null | undefined): HTMLElement | null => {
+  for (let at = el?.parentElement; at && at !== document.body && at !== document.documentElement; at = at.parentElement) {
+    if (/auto|scroll/.test(getComputedStyle(at).overflowY) && at.scrollHeight > at.clientHeight) return at;
+  }
+  return null;
+};
+
+/* The pixels of one scroll step for a pointer at `y` near an edge of what runs from `top` to `bottom`; 0 away from both. */
+const scrollStep = (y: number, top: number, bottom: number) => {
+  const by = Math.ceil((64 - Math.min(y - top, bottom - y)) / 4);
+  return by <= 0 ? 0 : y - top < bottom - y ? -by : by;
+};
+
+const idsOf = (shown: ReadonlyArray<Dragged>) => shown.map((one) => one.id).join("\n");
 
 /** A drag shows the candidate order; the elements stay in the document in the
     stored order (a move in the DOM would end the pointer's capture), so the
     order the list form draws is the CSS `order`. */
-export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
+export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOptions) {
   const [drag, setDrag] = useState<{ id: string; target: number } | null>(null);
   const gesture = useRef<Gesture | null>(null);
   const running = useRef<{ timer?: number; escape?: (event: globalThis.KeyboardEvent) => void }>({});
@@ -92,15 +113,21 @@ export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
     setDrag({ id: g.id, target });
   };
 
+  /* What a drag leaves running outside React. */
+  const stop = () => {
+    window.clearInterval(running.current.timer);
+    if (running.current.escape) document.removeEventListener("keydown", running.current.escape);
+  };
+  useLayoutEffect(() => stop, []);
+
   const finish = (keep: boolean) => {
     const g = gesture.current;
     gesture.current = null;
-    window.clearInterval(running.current.timer);
-    if (running.current.escape) document.removeEventListener("keydown", running.current.escape);
+    stop();
     if (g) cards.get(g.id)?.style.removeProperty("transform");
     setDrag(null);
     if (!g?.started) return;
-    if (!keep) return cancelled(shown[g.from]!.title);
+    if (!keep) return cancelled(g.title);
     drop(g.id, shown[g.target]!.id);
   };
 
@@ -108,11 +135,19 @@ export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
     latest.current = { update, finish };
   });
 
+  /* A drag ends with the mode, silently, and with the widgets it was started over, which is announced. */
+  useLayoutEffect(() => {
+    const g = gesture.current;
+    if (!g) return;
+    if (!active) g.started = false;
+    if (!active || g.over !== idsOf(shown)) finish(false);
+  });
+
   const take = (id: string, from: number) => (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     if (event.button > 0 || target.closest("button") || !event.currentTarget.contains(target)) return;
     const card = cards.get(id)!.getBoundingClientRect();
-    gesture.current = { id, from, x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
+    gesture.current = { id, from, title: shown[from]!.title, over: idsOf(shown), x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
@@ -127,13 +162,22 @@ export function useDrag({ grid, cards, shown, drop, cancelled }: DragOptions) {
       setDrag({ id: g.id, target: g.from });
       running.current.escape = (e) => e.key === "Escape" && latest.current.finish(false);
       document.addEventListener("keydown", running.current.escape);
-      /* Near the window's top or bottom edge the page scrolls, faster the closer. */
+      /* Near the top or bottom edge of the box that scrolls, or of the window, it scrolls, faster the closer.
+         The window takes over where the box is at its end. */
+      const box = scrollerOf(grid.current);
       running.current.timer = window.setInterval(() => {
-        const edge = 64;
         const y = gesture.current?.y ?? window.innerHeight / 2;
-        const speed = Math.ceil((edge - Math.min(y, window.innerHeight - y)) / 4);
-        if (speed <= 0) return;
-        window.scrollBy(0, y < window.innerHeight / 2 ? -speed : speed);
+        if (box) {
+          const rect = box.getBoundingClientRect();
+          /* The box's visible part; past its edge the speed is the edge's. */
+          const step = scrollStep(y, Math.max(rect.top, 0), Math.min(rect.bottom, window.innerHeight));
+          const before = box.scrollTop;
+          if (step) box.scrollBy(0, Math.max(-16, Math.min(16, step)));
+          if (box.scrollTop !== before) return latest.current.update();
+        }
+        const step = scrollStep(y, 0, window.innerHeight);
+        if (!step) return;
+        window.scrollBy(0, step);
         latest.current.update();
       }, 16);
     }

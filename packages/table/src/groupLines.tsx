@@ -30,22 +30,22 @@ import styles from "./Table.module.css";
 
 /** A group's value as text - for the fold's name and wherever no presentation
     stands. */
-export function groupText(entry: ColumnEntry | undefined, value: unknown, formats: Formats, wording: Wording): string {
+export function groupText(entry: ColumnEntry | undefined, value: unknown, formats: Formats, wording: Wording, hook: HookSnapshot): string {
   if (value === undefined) return wording.groupNoValue;
   const spec = entry?.spec;
   if (spec?.group && value instanceof Date) return periodText(spec.group, value, formats, wording, formats.timeZone);
-  const format = spec?.ownGroupValue ? undefined : spec?.format;
+  const format = !entry || spec?.ownGroupValue ? undefined : hook.writtenFormat(entry, [value]);
   return asText(value, format, formats, wording) ?? String(value);
 }
 
 /** A group's value as it appears: through the column's presentation where the
     group is the column's own value, otherwise as text. */
-function GroupValue({ entry, group, formats, wording }: { entry: ColumnEntry | undefined; group: RowGroup<unknown>; formats: Formats; wording: Wording }) {
+function GroupValue({ entry, group, formats, wording, hook }: { entry: ColumnEntry | undefined; group: RowGroup<unknown>; formats: Formats; wording: Wording; hook: HookSnapshot }) {
   const spec = entry?.spec;
   if (group.value !== undefined && spec?.presentation && !spec.ownGroupValue && !spec.group) {
     return <>{(spec.presentation as (v: unknown, z: unknown) => ReactNode)(group.value, group.rows[0])}</>;
   }
-  return <>{groupText(entry, group.value, formats, wording)}</>;
+  return <>{groupText(entry, group.value, formats, wording, hook)}</>;
 }
 
 /** The fold of a group - of every group, one of a single row as well. The
@@ -69,7 +69,7 @@ function Fold({
   formats: Formats;
   wording: Wording;
 }) {
-  const name = groupText(entry, group.value, formats, wording);
+  const name = groupText(entry, group.value, formats, wording, hook);
   const count = formats.count(sizeOf(group));
   const toggle = (at: Element) => {
     announce(open ? wording.groupFolded(name) : wording.groupOpened(name), at);
@@ -136,7 +136,7 @@ function GroupCheckbox({ group, entry, hook, formats, wording }: { group: RowGro
     const chosen = hook.chosenGroup?.path === group.path;
     return (
       <Checkbox
-        aria-label={wording.selectGroup(groupText(entry, group.value, formats, wording))}
+        aria-label={wording.selectGroup(groupText(entry, group.value, formats, wording, hook))}
         checked={chosen && hook.chosenGroup!.except.length === 0}
         indeterminate={chosen && hook.chosenGroup!.except.length > 0}
         onCheckedChange={() => hook.chooseGroup(chosen ? null : { path: group.path, count: sizeOf(group) })}
@@ -148,7 +148,7 @@ function GroupCheckbox({ group, entry, hook, formats, wording }: { group: RowGro
   const all = chosen === keys.length;
   return (
     <Checkbox
-      aria-label={wording.selectGroup(groupText(entry, group.value, formats, wording))}
+      aria-label={wording.selectGroup(groupText(entry, group.value, formats, wording, hook))}
       checked={all}
       indeterminate={chosen > 0 && !all}
       onCheckedChange={() => {
@@ -204,8 +204,8 @@ export function SpanCell({
             </span>
           )}
           <Fold group={group} parent={line.parents.at(-1)} entry={entry} open hook={hook} formats={formats} wording={wording} />
-          <span className={styles.spanText} title={groupText(entry, group.value, formats, wording)}>
-            <GroupValue entry={entry} group={group} formats={formats} wording={wording} />
+          <span className={styles.spanText} title={groupText(entry, group.value, formats, wording, hook)}>
+            <GroupValue entry={entry} group={group} formats={formats} wording={wording} hook={hook} />
             {line.continued && <span className={styles.continued}>{wording.groupContinued}</span>}
           </span>
           <span className={styles.groupCount}>{formats.count(sizeOf(group))}</span>
@@ -291,13 +291,14 @@ export function GroupLine({
     <span className={styles.groupLabel}>
       <Fold group={group} parent={line.parents.at(-1)} entry={levelEntry} open={open} hook={hook} formats={formats} wording={wording} />
       <span className={styles.groupValue}>
-        <GroupValue entry={levelEntry} group={group} formats={formats} wording={wording} />
+        <GroupValue entry={levelEntry} group={group} formats={formats} wording={wording} hook={hook} />
       </span>
       <Count value={sizeOf(group)} formats={formats} />
       {header && line.continued && <span className={styles.continued}>{wording.groupContinued}</span>}
     </span>
   );
 
+  const partly = hook.publicSnapshot.server && hook.publicSnapshot.pageCount > 1;
   return (
     <tr
       className={cx(header ? styles.groupHeader : styles.groupFolded, virtual && styles.virtualRow)}
@@ -314,8 +315,9 @@ export function GroupLine({
       style={header ? ({ "--_table-header-level": group.level } as CSSProperties) : undefined}
       aria-level={header ? group.level + 1 : depth}
       aria-expanded={open}
-      aria-posinset={siblings.indexOf(group) + 1 || undefined}
-      aria-setsize={siblings.length || undefined}
+      /* With pages of a server's groups, the siblings here are the page's only. */
+      aria-posinset={partly ? undefined : siblings.indexOf(group) + 1 || undefined}
+      aria-setsize={partly ? undefined : siblings.length || undefined}
     >
       {Array.from({ length: controlColumns }, (_, i) => (
         <td key={`c${i}`} className={cx(styles.td, styles.control, pinAt(i).className)} style={pinAt(i).style}>
@@ -349,7 +351,7 @@ export function GroupLine({
               )}
               <Fold group={group} parent={line.parents.at(-1)} entry={spanEntry} open={false} hook={hook} formats={formats} wording={wording} />
               <span className={styles.spanText}>
-                <GroupValue entry={spanEntry} group={group} formats={formats} wording={wording} />
+                <GroupValue entry={spanEntry} group={group} formats={formats} wording={wording} hook={hook} />
               </span>
               <span className={styles.groupCount}>{formats.count(sizeOf(group))}</span>
             </span>
@@ -374,6 +376,7 @@ export function GroupLine({
           group={group}
           share={header && entry === shareColumn && !hook.publicSnapshot.server}
           total={total}
+          hook={hook}
           formats={formats}
           wording={wording}
         />
@@ -405,6 +408,7 @@ function AggregateCell({
   group,
   share,
   total,
+  hook,
   formats,
   wording,
 }: {
@@ -413,6 +417,7 @@ function AggregateCell({
   group: RowGroup<unknown>;
   share: boolean;
   total: readonly unknown[];
+  hook: HookSnapshot;
   formats: Formats;
   wording: Wording;
 }) {
@@ -434,7 +439,7 @@ function AggregateCell({
   const served = group.size !== undefined;
   const value = { value: group.aggregates[spec.id] };
   const rows = served ? total : group.rows;
-  const written = <AggregateValue entry={entry} rows={rows} {...(served ? { given: value } : { known: value })} formats={formats} wording={wording} />;
+  const written = <AggregateValue entry={entry} rows={rows} {...(served ? { given: value } : { known: value })} hook={hook} formats={formats} wording={wording} />;
   return (
     <td className={cx(styles.td, aggregateIsNumeric(entry, rows, served ? undefined : value) && styles.numeric, sideClass(aggregateSide(entry, rows, served ? undefined : value)), styles.aggregateCell, pin.className)} style={pin.style} data-aggregate={typeof spec.aggregate === "function" ? "own" : spec.aggregate}>
       {bar ? (

@@ -76,8 +76,8 @@ export interface Editor {
   /** Whether the catalogue stands, and the means to open and close it. */
   catalogue: boolean;
   setCatalogue: (open: boolean) => void;
-  /** Applies one change to the draft. */
-  step: (edit: Edit) => void;
+  /** Applies one change to the draft. Changes that follow one another with the same `run` are one step. */
+  step: (edit: Edit, run?: object) => void;
   /** Tells the hook which widget types the dashboard declares, to read a view by. */
   register: (types: Map<string, WidgetTypeProps<unknown>>) => void;
   undo: () => void;
@@ -92,6 +92,8 @@ export interface Editor {
 interface Draft {
   steps: DashboardView[];
   at: number;
+  /** The run the step in view was made by: the next change of the same run replaces it. */
+  run?: object;
 }
 
 interface State {
@@ -155,18 +157,22 @@ export function useDashboard({ defaultView, initialView, allowEdit = true, onVie
     const setCatalogue = (open: boolean) => {
       if (own.state.draft) put({ ...own.state, catalogue: open });
     };
-    const step = (change: Edit) => {
+    const step = (change: Edit, run?: object) => {
       const { draft } = own.state;
       if (!draft) return;
       const current = draft.steps[draft.at]!;
       const next = change(current);
       /* A change that changes nothing is no step: it would leave an undo that does nothing. */
-      if (next !== current) put({ ...own.state, draft: { steps: [...draft.steps.slice(0, draft.at + 1), next], at: draft.at + 1 } });
+      if (next === current) return;
+      let at = run && draft.run === run ? draft.at - 1 : draft.at;
+      /* A run that ends where it began leaves no step. */
+      if (at < draft.at && same(next, draft.steps[at]!)) return put({ ...own.state, draft: { steps: draft.steps.slice(0, at + 1), at } });
+      put({ ...own.state, draft: { steps: [...draft.steps.slice(0, ++at), next], at, run } });
     };
     const go = (by: number, said: string) => {
       const { draft } = own.state;
       if (!draft?.steps[draft.at + by]) return;
-      put({ ...own.state, draft: { ...draft, at: draft.at + by } });
+      put({ ...own.state, draft: { steps: draft.steps, at: draft.at + by } });
       announce(said);
     };
     const undo = () => go(-1, latest.current.wording.dashboardUndone);

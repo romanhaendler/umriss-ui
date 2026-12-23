@@ -45,7 +45,7 @@ export function FilterPanel({
 }) {
   const wording = useWording();
   const formats = useFormats();
-  const { id, label, format } = entry.spec;
+  const { id, label } = entry.spec;
   /* The values of the admitted rows - not of the filtered ones, otherwise a
      choice would vanish the moment one makes it, and not of all of them,
      otherwise the filter would betray what the pre-filter hides. */
@@ -78,7 +78,7 @@ export function FilterPanel({
   const snapshot = hook.publicSnapshot;
   const Input = filter.Input;
   const env = isBuiltIn(filter)
-    ? { absentOccurs: absent, format, kind: registry.kindOf(entry, hook.rows) }
+    ? { absentOccurs: absent, format: hook.writtenFormat(entry, values), kind: registry.kindOf(entry, hook.rows) }
     : {};
 
   const close = () => {
@@ -193,7 +193,8 @@ export function Conditions({ registry, hook }: { registry: Registry; hook: HookS
     const entry = registry.columnById(id);
     const filter = entry ? filterOf(entry.spec.filter) : undefined;
     if (!entry || !filter) return [];
-    const env = { formats, wording, format: entry.spec.format, kind: registry.kindOf(entry, hook.rows) };
+    const format = hook.writtenFormat(entry, Array.isArray(condition) ? condition : []);
+    const env = { formats, wording, format, kind: registry.kindOf(entry, hook.rows) };
     return [{ id, entry, text: description(filter, condition, env) }];
   });
   if (list.length === 0) return null;

@@ -197,6 +197,8 @@ export function CommandPalette({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [live, query, searching, count]);
 
+  const { bodyRef, bodyHeight } = usePaletteGrowth(mounted);
+
   /* The mark stays in view. `nearest` as in the combobox: that is the only
      value which does not shift half the list on every step. */
   useEffect(() => {
@@ -204,10 +206,9 @@ export function CommandPalette({
     /* Searched by id and not through a selector: the ids come from the caller
        and may contain anything a string may contain - an assembled attribute
        selector would have broken on that. */
-    document.getElementById(rowId(baseId, activeId))?.scrollIntoView({ block: "nearest" });
-  }, [activeId, baseId]);
-
-  const { bodyRef, bodyHeight } = usePaletteGrowth(mounted);
+    const root = bodyRef.current?.getRootNode() as Document | ShadowRoot | undefined;
+    root?.getElementById?.(rowId(baseId, activeId))?.scrollIntoView({ block: "nearest" });
+  }, [activeId, baseId, bodyRef]);
 
   const onKeyDown = usePaletteKeys({ order, activeId, setHeld, keyboardTakesOver, fieldRef, onSelect: choose, onClose });
 

@@ -173,3 +173,17 @@ describe("useTableState – switching sort levels", () => {
     expect(ids(result.current.filtered)).toEqual(["c", "a", "e", "b", "d"]);
   });
 });
+
+it("asks the second level among two infinite values", () => {
+  const rows = [
+    { id: "b", limit: Infinity, name: "b" },
+    { id: "a", limit: Infinity, name: "a" },
+    { id: "c", limit: 1, name: "c" },
+  ];
+  const columns = [
+    { id: "limit", label: "Limit", value: (r: (typeof rows)[number]) => r.limit },
+    { id: "name", label: "Name", value: (r: (typeof rows)[number]) => r.name },
+  ];
+  const sorted = tableModel(rows, columns, { sort: [{ column: "limit", direction: "asc" }, { column: "name", direction: "asc" }] });
+  expect(sorted.filtered.map((r) => r.id)).toEqual(["c", "a", "b"]);
+});

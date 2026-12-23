@@ -190,7 +190,8 @@ const absent = (value: string | number | null | undefined): value is null | unde
 
 const defaultCompare = (a: string | number, b: string | number): number =>
   typeof a === "number" && typeof b === "number"
-    ? a - b
+    ? /* Two infinities are equal, not NaN: the next level decides. */
+      a === b ? 0 : a - b
     : DEFAULT_FORMATS.compareText(String(a), String(b));
 
 /* The input's pre-filter; the old name `filter` still works and warns once. */

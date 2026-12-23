@@ -9,6 +9,7 @@ import { cx, sideClass } from "./cx";
 import type { HookSnapshot, Registry, ColumnEntry } from "./registry";
 import type { RowKey, TableProps } from "./types";
 import { asText, isAbsent, isRightAligned, sideOf } from "./values";
+import { sizeOf } from "./model/grouping";
 import type { Line } from "./model/grouping";
 import { SpanCell } from "./groupLines";
 import { Absent } from "./aggregateValue";
@@ -38,7 +39,7 @@ export function rowName(
   if (!header) return String(hook.rowKey(row));
   const value = header.read(row);
   if (isAbsent(value)) return wording.cellAbsentValue;
-  return asText(value, header.spec.format, formats, wording) ?? String(hook.rowKey(row));
+  return asText(value, hook.writtenFormat(header, [value]), formats, wording) ?? String(hook.rowKey(row));
 }
 
 /* ====================================================================== */
@@ -157,8 +158,9 @@ export function Row({
         data-group-first={line?.first ? "" : undefined}
         data-group={group?.path}
         aria-level={line ? line.parents.length + 1 : entry ? entry.level + 1 : undefined}
-        aria-posinset={group ? group.rows.indexOf(row) + 1 : entry?.position}
-        aria-setsize={group ? group.rows.length : entry?.siblings}
+        /* A server's group whose rows are not all here: a count over the page's part would be a wrong one. */
+        aria-posinset={group ? (sizeOf(group) === group.rows.length ? group.rows.indexOf(row) + 1 : undefined) : entry?.position}
+        aria-setsize={group ? (sizeOf(group) === group.rows.length ? group.rows.length : undefined) : entry?.siblings}
         aria-expanded={opens ? entry.expanded : undefined}
         aria-busy={branchState === null ? true : undefined}
         data-branch={opens ? (entry.expanded ? "open" : "closed") : undefined}

@@ -8,6 +8,7 @@
 import { describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 import { column } from "../src/model/tableModel";
+import { onlyKnown } from "../src/model/view";
 import { useTableState } from "../src/model/tableState";
 
 interface Row {
@@ -129,4 +130,9 @@ describe("useTableState – a view handed in", () => {
     );
     expect(result.current.sort).toEqual([{ column: "projekt", direction: "desc" }]);
   });
+});
+
+it("keeps a view's \"no sort\" when another column it names has gone", () => {
+  expect(onlyKnown({ sort: [], hidden: ["gone"] }, new Set(["a"]))).toEqual({ sort: [] });
+  expect(onlyKnown({ sort: [{ column: "gone", direction: "asc" }] }, new Set(["a"]))).toEqual({});
 });
