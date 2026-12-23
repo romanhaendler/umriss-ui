@@ -12,7 +12,7 @@ mechanics.
 |---|---|
 | Source | <https://github.com/romanhaendler/umriss-ui> |
 | Packages | the npm org <https://www.npmjs.com/org/umriss-ui> |
-| Checks | `.github/workflows/ci.yml` — lint, types, `check:site`, unit tests, build, `check:dist`, Semgrep. The screenshot suite stays local (its baselines are darwin's) |
+| Checks | `.github/workflows/ci.yml` — lint, types, `check:site`, unit tests, build, `check:dist`, Semgrep, layout checks, for what the change affects (`scripts/affected.ts`). A pull request runs it; on a push `publish.yml` does. Started by hand it checks everything. The screenshot suite stays local (its baselines are darwin's) |
 | Publishing | `.github/workflows/publish.yml` — on every push to `main`, every version not on npm yet |
 
 ## Tags on npm
@@ -36,11 +36,14 @@ otherwise published as private, and the org would refuse it.
 A version is released by raising it. On every push to `main`,
 `.github/workflows/publish.yml` asks npm for each package whether the version
 in its `package.json` stands there already; whatever is missing is published,
-in dependency order (`core` and `charts` before what depends on them). The
-`build` job, without the token, installs, runs lint, `check:site`, types (`typecheck` and
-`typecheck:demo`, which rewrite `API.md`, so after the comparison), unit tests, build and `check:dist`, and packs
-each package; the `publish` job, the only one with the token, installs nothing,
-runs no package script and hands the tarballs to npm. A version with a hyphen
+in dependency order (`core` and `charts` before what depends on them). Every
+push is checked (`ci.yml`), whether it releases or not. Behind green checks the
+`pack` job, without the token, builds, runs `check:dist` and packs each package;
+the `publish` job, the only one with the token, installs nothing, runs no package
+script, waits for the approval and hands the tarballs to npm. A version waiting
+for approval does not hold up the checks of later pushes; a later push that
+finds it still unpublished asks for an approval of its own, and approving that
+one publishes the version as the later commit has it. A version with a hyphen
 (`0.3.0-rc.1`) goes to `next`, every other to `latest`. A push that raises no
 version publishes nothing, and the same version is never published twice.
 The seven packages move together under one number, and what a version promises
@@ -58,13 +61,35 @@ trusts it - after the repository or a package's settings changed - is checked
 without publishing: *Actions → Publish → Run workflow* with `check` offers npm
 the versions it already has. npm refuses each, and it reaches the refusal only
 with a token, so a missing trust fails the run; a package whose version is not
-on npm fails it too, and a check sets no tag. Under *Publishing
+on npm fails it too, and a check sets no tag. It runs none of the checks. Under *Publishing
 access* every package requires two-factor authentication and refuses tokens
-that bypass it. The `build` job packs with pnpm — only pnpm rewrites the
+that bypass it. The `pack` job packs with pnpm — only pnpm rewrites the
 `workspace:` ranges (`@umriss-ui/table` takes `@umriss-ui/core` as
 `workspace:^0.<minor>.0`) — and the `publish` job uploads the tarball with npm: npm
 publishes the tarball, and the job that holds the token has no pnpm at all
 (`.github/workflows/publish.yml`).
+
+### A small fix: the short path
+
+A fix is **small** when it changes the source of one package that is neither
+`core` nor the demo shell, adds no export, prop or wording key, and needs no ADR.
+
+1. A test that fails without the fix.
+2. `pnpm check:affected`: lint, types and unit tests of what the fix affects,
+   and its quick layout checks in Chromium.
+3. One review of the diff. What it finds is fixed without a second round, unless
+   a fix changes the approach.
+4. The release commit - a patch version and the changelogs, step 1 below - and
+   the push to `main`.
+5. The approval, once the checks are green.
+
+What is found beside the fix becomes a ticket for the next version and holds
+nothing up.
+
+### Everything else: the long path
+
+The change is reviewed until nothing is found, and every changed picture is
+looked at before its baseline is renewed.
 
 1. **One number for all packages.** From `0.34.0` on, `core`, `charts`,
    `table`, `schedule` and `calculation` - from `0.40.0` `dashboard` and from `0.47.0` `alarms` - are
@@ -93,8 +118,11 @@ publishes the tarball, and the job that holds the token has no pnpm at all
    holds it (the charts' benchmark stands once, in `docs/capabilities.md`); a
    "cannot" against ADR-0032. No test holds this: a README is prose, and a lint
    over prose would check the wording, not the truth.
-3. The full check, with the machine kept awake (`caffeinate`): lint, types
-   (`pnpm typecheck`), unit, build and `check:dist`, then `pnpm test:visual`.
+3. `pnpm test:visual`, the one check GitHub does not run, with the machine kept
+   awake (`caffeinate`). The others - lint, types, unit tests, build,
+   `check:dist`, Semgrep, and the `@quick` layout checks in Chromium, Firefox and
+   WebKit - run on the push, and nothing reaches npm before they are green;
+   `pnpm check:affected` runs the quick ones first.
    Wait for parallel suites to end, and free ports 4173-4179 first. A test that
    times out on a busy machine is rerun alone.
    When the table's XLSX writer changed since the last release, the maintainer
@@ -102,9 +130,7 @@ publishes the tarball, and the job that holds the token has no pnpm at all
    (desktop), Numbers, LibreOffice and Google Sheets, after looking at the demo
    by hand and before publishing: no repair prompt, and a date, a boolean, a
    leading-zero text and an umlaut intact. No test can do this.
-   `test:visual` is the one check the workflow cannot run. The `@quick` checks
-   in Chromium, Firefox and WebKit run in CI on every push (`ci.yml`, job
-   `browsers`); before pushing, run them locally with
+   A layout check that fails there in one engine is run here with
    `ENGINES=firefox,webkit pnpm test:visual:quick <package>` (Firefox in the
    Playwright Linux container where it does not start on the machine).
 4. Push to `main`. The run is under *Actions → Publish*; if one package fails,
@@ -115,6 +141,8 @@ publishes the tarball, and the job that holds the token has no pnpm at all
    ```bash
    npm dist-tag add @umriss-ui/charts@0.3.0-rc.1 latest
    ```
+
+### A package's first version
 
 A package that does not stand on npm yet cannot be given a Trusted Publisher,
 so its first version is published by hand before it reaches `main`, the

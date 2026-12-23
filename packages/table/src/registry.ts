@@ -386,7 +386,7 @@ export class Registry {
     return noted;
   }
 
-  /** Whether the table lets itself be grouped at all (`<Table groupable>`). */
+  /** Whether the user can group the table (`<Table groupable>`). */
   tableGroupable = true;
 
   /** Server mode: the rows are a server's page; its groups come with the answer. */
@@ -415,13 +415,15 @@ export class Registry {
 
   /** Everything a table can be grouped by: its columns, then its group keys. */
   groupingEntries(rows: readonly unknown[]): ColumnEntry[] {
-    if (!this.tableGroupable || this.tree) return [];
+    if (this.tree) return [];
     const seen = new Set<string>();
     return [...this.orderedColumns(), ...this.groupKeys.ordered()].filter((e) => {
       if (seen.has(e.spec.id)) return false;
       seen.add(e.spec.id);
       const { groupable, ownGroupValue } = e.spec;
-      return groupable ?? (this.kindOf(e, rows) !== "other" || !!ownGroupValue);
+      /* A column's `false` keeps it out of the choice; a fixed grouping offers none. */
+      const own = this.tableGroupable ? groupable : groupable || undefined;
+      return own ?? (this.kindOf(e, rows) !== "other" || !!ownGroupValue);
     });
   }
 
@@ -845,15 +847,15 @@ export class Registry {
     return this.count("toolbar") > 0 || this.needsOwnToolbar();
   }
 
-  /** Whether the table puts up a table toolbar of its own - also while it is
-      grouped: the tag that names and removes the grouping needs a place. */
+  /** Whether the table puts up a table toolbar of its own - also while the
+      user's grouping stands: the tag that names and removes it needs a place. */
   needsOwnToolbar(): boolean {
     if (this.count("toolbar") > 0) return false;
     return (
       this.count("search") > 0 ||
       this.orderedColumns().some((e) => filterOf(e.spec.filter) !== undefined) ||
       (this.hook?.rowFilters.size ?? 0) > 0 ||
-      (this.hook?.publicSnapshot.grouping.length ?? 0) > 0
+      (this.tableGroupable && (this.hook?.publicSnapshot.grouping.length ?? 0) > 0)
     );
   }
 

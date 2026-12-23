@@ -1,8 +1,8 @@
 import { Stack } from "@umriss-ui/core";
 import { ColumnMenu, Toolbar, useTable } from "../../../src";
 
-export const title = "Switch grouping off";
-export const lead = "`groupable={false}` on a column keeps it out of the grouping choice; on the `Table` it keeps a fixed report from being grouped at all.";
+export const title = "Switch grouping off, or fix it";
+export const lead = "`groupable={false}` on a column keeps it out of the grouping choice. On the `Table` it takes the choice away: with `defaultGrouping` the grouping is fixed, for a report whose point it is. Leave it out where the user may change or remove the grouping.";
 
 interface Incident {
   id: string;
@@ -20,7 +20,7 @@ const INCIDENTS: Incident[] = [
 
 export default function SwitchedOff() {
   const list = useTable(INCIDENTS, { rowKey: (i) => i.id });
-  const report = useTable(INCIDENTS, { rowKey: (i) => i.id });
+  const report = useTable(INCIDENTS, { rowKey: (i) => i.id, defaultGrouping: "severity" });
   return (
     <Stack gap={4}>
       <list.Table aria-label="Incidents, groupable but not by id">
@@ -32,10 +32,7 @@ export default function SwitchedOff() {
         <list.Column value="severity" label="Severity" />
         <list.Column value="minutes" label="Minutes to resolve" groupable={false} aggregate="sum" />
       </list.Table>
-      <report.Table aria-label="Incident report, never grouped" groupable={false}>
-        <Toolbar>
-          <ColumnMenu />
-        </Toolbar>
+      <report.Table aria-label="Incident report, always by severity" groupable={false}>
         <report.Column value="id" label="Incident" rowHeader />
         <report.Column value="service" label="Service" />
         <report.Column value="severity" label="Severity" />

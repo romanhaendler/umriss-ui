@@ -969,7 +969,8 @@ _Avoid_: subtotal, Zwischensumme (a maximum is no sum), total, rollup, summary
 
 **Grouping**:
 The ordered list of — at most three — columns the filtered set is divided by, the
-first one outermost. It is part of the **View**, like the sort levels.
+first one outermost. It is part of the **View**, like the sort levels - unless the
+application fixes it, and the user can only fold its groups.
 _Avoid_: group by, Gruppe on its own (a lane group and a chart legend group too),
 pivot
 
