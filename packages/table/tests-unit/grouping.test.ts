@@ -3,7 +3,7 @@
    has 13 orders on three lines for eight customers. */
 
 import { describe, expect, it } from "vitest";
-import { aggregate, periodStart, groupRows, linesOf, livePaths, pageLines } from "../src/model/grouping";
+import { aggregate, periodStart, groupRows, linesOf, livePaths, pageLines, answeredLines } from "../src/model/grouping";
 import type { AggregateColumn, GroupLevel } from "../src/model/grouping";
 import { column, tableModel } from "../src/model/tableModel";
 
@@ -302,5 +302,36 @@ describe("groups by a value of one's own", () => {
     expect(groupRows(ORDERS, { levels: [size] }).map((g) => g.value)).toEqual(["Small", "Medium", "Large"]);
     const down = groupRows(ORDERS, { levels: [size], sort: [{ column: "size", direction: "desc" }] });
     expect(down.map((g) => g.value)).toEqual(["Large", "Medium", "Small"]);
+  });
+});
+
+describe("grouping at its edges", () => {
+  it("counts two equal dates as one distinct value", () => {
+    expect(aggregate({ id: "due", read: (o: Order) => o.due, aggregate: "distinct" }, [ORDERS[0]!, { ...ORDERS[6]!, due: day(2) }])).toBe(1);
+  });
+
+  const byQuantity: GroupLevel<Order> = { id: "quantity", value: (o) => o.quantity };
+  const lines = linesOf(groupRows(ORDERS.slice(0, 2), { levels: [byLine, byCustomer, byQuantity] }), new Set());
+
+  it("repeats every header above with the path it stands under", () => {
+    const at = lines.findIndex((l) => l.kind === "row");
+    const page = pageLines(lines.slice(at), 1, 0).lines;
+    expect(page.slice(0, 2).map((l) => l.kind === "header" && [l.parents.length, l.continued])).toEqual([[0, true], [1, true]]);
+  });
+
+  it("does not call a span continued on the page it begins", () => {
+    const at = lines.findIndex((l) => l.kind === "row");
+    const first = pageLines(lines.slice(at), 1, 0).lines.find((l) => l.kind === "row");
+    expect(first).not.toHaveProperty("continued", true);
+  });
+
+  it("refuses a server's answer with a negative count or a row outside the innermost group", () => {
+    expect(answeredLines([1], [{ path: ["a"], count: -1, at: 0 }], 1)).toContain("count");
+    expect(answeredLines([1], [{ path: ["a"], count: 1, at: 0 }], 2)).toContain("innermost");
+  });
+
+  it("calls a span continued only where the server says so", () => {
+    const read = answeredLines([1], [{ path: ["a"], count: 1, at: 0 }, { path: ["a", "b"], count: 1, at: 0 }], 2);
+    expect(typeof read !== "string" && read.lines.find((l) => l.kind === "row")).toMatchObject({ first: true, continued: false });
   });
 });

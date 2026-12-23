@@ -185,3 +185,33 @@ describe("what a spreadsheet would read as something else", () => {
     expect(xml("A_x0041_B_x_")).toContain(">A_x005F_x0041_B_x_</t>");
   });
 });
+
+describe("a sheet at its edges", () => {
+  const cells = (s: ExportSheet) => cellMap(sheetXml(s));
+
+  it("names the 26th and 27th column Z and AA", () => {
+    const columns = Array.from({ length: 27 }, (_, i) => ({ label: `c${i}` }));
+    expect([...cells({ columns, rows: [] }).keys()].slice(-2)).toEqual(["Z1", "AA1"]);
+  });
+
+  it("writes a date before March 1900 as text, Excel having no right serial for it", () => {
+    const cell = cells({ columns: [{ label: "d" }], rows: [[new Date(1900, 0, 15)]] }).get("A2")!;
+    expect(cell.getAttribute("t")).toBe("inlineStr");
+  });
+
+  it("keeps the milliseconds of a moment", () => {
+    const cell = cells({ columns: [{ label: "d" }], rows: [[new Date(2024, 0, 1, 0, 0, 0, 500)]] }).get("A2")!;
+    expect(Number(cell.textContent)).toBeCloseTo(45292 + 0.5 / 86400, 9);
+  });
+
+  it("cuts an over-long text before the pair of surrogates it would split", () => {
+    const text = cells({ columns: [{ label: "d" }], rows: [["x".repeat(32766) + "\u{1F600}"]] }).get("A2")!.textContent!;
+    expect(text).toBe("x".repeat(32766));
+  });
+
+  it("leaves a column with a format of its own in the style that shows a time", () => {
+    const day = new Date(2024, 0, 1);
+    const style = (own?: true) => cells({ columns: [{ label: "d", own }], rows: [[day]] }).get("A2")!.getAttribute("s");
+    expect(style(true)).not.toBe(style());
+  });
+});

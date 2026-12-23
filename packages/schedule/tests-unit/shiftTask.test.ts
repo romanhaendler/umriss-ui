@@ -30,3 +30,10 @@ describe("shiftTask", () => {
     expect(shiftTask(DATA, "nobody", 30 * MIN)).toEqual([]);
   });
 });
+
+describe("shiftTask by no time at all", () => {
+  it("gives nothing for an amount that is no finite number", () => {
+    expect(shiftTask(DATA, "a", Number.NaN)).toEqual([]);
+    expect(shiftTask(DATA, "a", Number.POSITIVE_INFINITY)).toEqual([]);
+  });
+});
