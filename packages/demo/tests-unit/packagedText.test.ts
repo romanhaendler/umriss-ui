@@ -58,4 +58,13 @@ describe("packagedText", () => {
     expect(text).toContain("[out](https://example.org/x)");
     expect(text).not.toContain("Demo page:");
   });
+
+  it("names a type section once and links each repetition to it, the headings left in place", () => {
+    const type = ["###### `Box<T>`", "", "A box that holds one thing of a kind.", "", "###### Events", "", "| `onOpen` |", ""];
+    const out = packagedText(run, ["### Chart", "", ...type, "## Scenarios", "", ...type, "### Watch", "", "###### `Box<T>`", "", "Another one.", ""].join("\n"));
+    expect(out.match(/A box that holds/g)).toHaveLength(1);
+    expect(out.match(/^###### `Box<T>`$/gm)).toHaveLength(3);
+    expect(out).toContain("## Scenarios\n\n###### `Box<T>`\n\nSame as [`Box<T>`](#boxt) above.\n\n### Watch");
+    expect(out).toContain("Another one.");
+  });
 });
