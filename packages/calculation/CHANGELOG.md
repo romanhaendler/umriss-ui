@@ -14,6 +14,10 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.60.0 – A verdict's words fit both sides of a limit (Dec. 2026)
+
+No change of its own; a target that is missed reads "Alarm limit breached", core's new words.
+
 ## 0.59.0 – Released in step with charts, the table and the schedule (Dec. 2026)
 
 No change of its own; the number moves with charts, whose bars grow along x and take a colour per row, the table, whose rows lead to a page, and the schedule, whose axis goes on to months and years.

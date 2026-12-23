@@ -26,6 +26,16 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.60.0 – A row header's button fills its cell, and a shortfall has a minus (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Fixed
+
+- **The current row's button shows its value in a column with `flex`.** In 0.59.0 it collapsed to nothing. It now fills the cell, as the link of `rowHref` does, and `align` places its value; so it does beside a tree's fold.
+- **A `VerdictColumn` writes a value below a lower limit with a minus,** `−15` instead of `+15`, and one above an upper limit with a plus. The sign comes from the limit's side alone: a `format` with `signDisplay` adds no second one.
+- **A column with `width` is that wide in every case.** A first or last column whose row header is a button or a link grew by 4 px, a tree column by its fold and indent.
+
 ## 0.59.0 – A row leads to a page, a limit per row, and a flex column that keeps its width (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

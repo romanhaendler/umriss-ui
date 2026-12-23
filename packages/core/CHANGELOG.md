@@ -27,6 +27,23 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.60.0 – A verdict's words fit both sides of a limit (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **The wording's `scheduleTableCaption` is told whether the table lists milestones,** as an optional third argument. A wording of your own that takes two arguments goes on as it was.
+
+### Changed
+
+- **A broken limit reads "Warning limit breached" and "Alarm limit breached", in German "Warngrenze verletzt" and "Alarmgrenze verletzt".** "Exceeded" said the opposite of a value below a lower limit. `Stat`, the table's `VerdictColumn` and the calculation show the words.
+  - Migration: Nothing in code; a test that looks for "limit exceeded" or "überschritten" looks for the new words.
+
+### Fixed
+
+- **`DateRangePicker` and `DateTimeRangePicker` write the years where a span crosses one:** the preview read "31/12 – 02/01".
+
 ## 0.59.0 – A disabled plain button reads as disabled (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

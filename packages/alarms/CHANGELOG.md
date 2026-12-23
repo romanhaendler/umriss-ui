@@ -12,6 +12,15 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.60.0 – A time of day stands alone only on its own day (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Fixed
+
+- **`AlarmBanner` dates an alarm raised on another day than the view's `asOf`,** on the banner and in the spoken alert; a days-old alarm read as if it were from today.
+- **"Shelved until" judges the day in the formats' time zone,** not in the reader's.
+
 ## 0.59.0 – Released in step with charts, the table and the schedule (Dec. 2026)
 
 No change of its own; the number moves with charts, whose bars grow along x and take a colour per row, the table, whose rows lead to a page, and the schedule, whose axis goes on to months and years. The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

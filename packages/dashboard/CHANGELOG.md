@@ -13,6 +13,10 @@ one section before an upgrade reads that one.
 
 The dashboard joins the other five packages' one number at its first version: they are released together, and a package without a change of its own still gets a heading for it.
 
+## 0.60.0 – Released in step with core, the table and the schedule (Dec. 2026)
+
+No change of its own; the number moves with the table, whose row header's button fills its cell, and the schedule, whose data table lists milestones. The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
 ## 0.59.0 – Released in step with charts, the table and the schedule (Dec. 2026)
 
 No change of its own; the number moves with charts, whose bars grow along x and take a colour per row, the table, whose rows lead to a page, and the schedule, whose axis goes on to months and years. The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

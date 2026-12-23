@@ -30,6 +30,14 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.60.0 – A time axis over years says which (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Fixed
+
+- **The tooltip and the data table write the year where a time axis spans more than one:** "1 Jul 2024 00:00", where "1 Jul 00:00" did not say which. An axis within one calendar year reads as before.
+
 ## 0.59.0 – Horizontal bars, and a colour per bar (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

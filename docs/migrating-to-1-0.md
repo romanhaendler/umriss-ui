@@ -1,12 +1,12 @@
 # From 0.56 to 1.0
 
 What a caller changes on the way from `0.56.0` to `1.0.0`, assembled from the packages' changelogs: every entry
-under "Changed" of `0.57.0`, `0.58.0` and `0.59.0` with its migration line. Whoever comes from an older version reads the
+under "Changed" of `0.57.0` to `0.60.0` with its migration line. Whoever comes from an older version reads the
 changelogs up to `0.56.0` first.
 
-**The way.** Move to `0.59.0`. There every renamed prop, value, type, field,
+**The way.** Move to `0.60.0`. There every renamed prop, value, type, field,
 export and token still works under its old name and warns once in development, naming the new one. Work
-through the warnings until none is left; an application that runs on `0.59.0` without a warning runs on
+through the warnings until none is left; an application that runs on `0.60.0` without a warning runs on
 `1.0.0`, which removes the old names and changes nothing else. The seven packages move together under one
 number, so they are raised together.
 
@@ -15,7 +15,7 @@ old name is used, not when the page loads: a menu item's tone when the menu open
 pressed, `t.asCsv()`, `t.foldAll()` and `catalogue()` when they are called. So click through the application
 once on the development server, with the console open, before calling it clean. A renamed type (`Key`, `Side`,
 `Align`, `Direction`, `GroupByBase`, `GroupByComponent`, `OwnAggregate`) warns nowhere and still compiles on
-`0.59.0`: search for it.
+`0.60.0`: search for it.
 
 **What needs a look although nothing warns** stands under its package below: a type that became narrower, an
 export that is gone, a default that reads differently. Each line says what to do.
@@ -54,6 +54,11 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
   - Migration: Use `MultiSelect` for several values.
 - **`hasWarned`, `mergeLanguage`, `scrollForRow`, `RowPlacement`, `WindowInput` and `PressPoint` are no longer exported.**
   - Migration: They were internals; to merge a wording spread `DEFAULT_WORDING`, to build a language use `UmrissProvider` or `LanguageProvider`.
+
+### In 0.60.0
+
+- **A broken limit reads "Warning limit breached" and "Alarm limit breached", in German "Warngrenze verletzt" and "Alarmgrenze verletzt".** "Exceeded" said the opposite of a value below a lower limit. `Stat`, the table's `VerdictColumn` and the calculation show the words.
+  - Migration: Nothing in code; a test that looks for "limit exceeded" or "überschritten" looks for the new words.
 
 ## `@umriss-ui/table`
 

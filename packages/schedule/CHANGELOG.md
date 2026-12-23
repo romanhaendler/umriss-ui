@@ -18,6 +18,24 @@ moves from here under the rule above.
 
 ---
 
+## 0.60.0 – Milestones in the data table, and texts that say the year (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **`DataTable` lists the milestones in view among the subtasks,** in lane order and by time: the lane, the milestone's name and its instant under "From". The caption says so. While the table is open it lies over the plot, so they were nowhere before.
+
+### Fixed
+
+- **Texts say which year where the plan or the view spans more than one:** the live region, the data table and its caption, the summary and the visible range. The live region and the ghost name both dates of work that ends on another day. A milestone's tooltip always has the year, as a subtask's has.
+- **A length of two weeks or more reads in whole days,** "730 days" instead of "17520 hrs".
+- **A bar's label begins after a milestone that stands on the bar's start.** The diamond covered its first letter.
+- **A day has a grid line only where it can be told from the next.** Below 12 px a day only the dates the bands name have one, and a working calendar's dotted seams follow the same rule; between a fortnight per date and a readable day the plot looked like a barcode.
+- **Under a working calendar both bands name the same dates at every zoom,** and two times no longer run into each other across a night taken out. At a large root font size no time is cut at the band's edge.
+- **The open data table is `aria-busy` while the plan loads.**
+- **An entry whose time is not a number throws no longer** when a key or the pointer reaches it: neither stands on it.
+
 ## 0.59.0 – The axis goes on to months and years (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
