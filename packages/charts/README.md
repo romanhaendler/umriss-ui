@@ -224,6 +224,21 @@ them: bars and areas stack (`stack`, `normalize`). Neither are horizontal
 bars: give the `YAxis` the `value` in place of the `XAxis`, and the names stand
 on the left, the first at the top, with the bars growing along x (ADR-0085).
 
+## Live data
+
+A live chart takes `domain="data"` on its time axis: the axis ends at the newest reading. The default,
+`"nice"`, widens both ends to whole steps of the clock, which on a short window can leave about a third of
+the plot empty.
+
+```tsx
+<XAxis value="t" time domain="data" />
+```
+
+For a fixed window that stays put while it fills, pass the two instants:
+`domain={[now - 3_600_000, now]}`. With a `zoomable` axis, move the view with `setView` instead, as the
+demo's [Zoom and pan](https://github.com/romanhaendler/umriss-ui/blob/main/packages/charts/demo/examples/Zoom-and-pan/06-follow-the-live-edge.tsx)
+shows.
+
 ## Time zone
 
 `<Chart timeZone="Europe/Berlin">` draws every time axis of the chart, a
