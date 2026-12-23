@@ -31,7 +31,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, opensRun, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
+import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, speaksForRun, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -250,12 +250,27 @@ export class SceneView {
       });
     if ("months" in unit) return { ...none, months: place(unit.months), monthRun: unit.monthRun };
     const { timeZone, weekStart } = this.options;
-    const opens = (at: number) => opensRun(at, unit.daysPerDate, timeZone, weekStart);
-    const days = place(unit.days).map((day) => ({ ...day, named: opens(day.start) }));
-    const found = fineTicks(this.domain, step, calendar, timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
-    /* Below a day a tick is named where it has room for its time. */
-    const timed = step < DAY ? timedTicks(found, DATE_ROOM * this.fontScale) : null;
-    const ticks = found.map((tick) => ({ ...tick, named: timed?.has(tick.x) ?? opens(tick.wallClock) }));
+    const room = DATE_ROOM * this.fontScale;
+    /* Which days carry a date, for both bands: the one that speaks for its run,
+       where it has room for it. */
+    const placed = place(unit.days);
+    const speaking = placed.filter((_, i) => speaksForRun(unit.days[i]!, unit.daysPerDate, calendar, timeZone, weekStart));
+    const roomy = timedTicks(speaking, room);
+    const dated = new Set(speaking.filter((day) => roomy.has(day.x)).map((day) => day.start));
+    const days = placed.map((day) => ({ ...day, named: dated.has(day.start) }));
+    let ticks;
+    if (step < DAY) {
+      /* Below a day a tick is named where it has room for its time. */
+      const found = fineTicks(this.domain, step, calendar, timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
+      const timed = timedTicks(found, room);
+      ticks = found.map((tick) => ({ ...tick, named: timed.has(tick.x) }));
+    } else {
+      /* From a day on the ticks are the days: a calendar leaves no midnight in
+         removed time to tick, or puts it on the day that follows. */
+      ticks = days
+        .filter((_, i) => unit.days[i]!.to > unit.days[i]!.from && unit.days[i]!.from >= this.domain[0] && unit.days[i]!.from <= this.domain[1])
+        .map((day) => ({ wallClock: day.start, x: day.x, named: day.named }));
+    }
     const seams = removedIntervals(calendar)
       .map((seam) => Math.round(scale.toPx(seam.workingTime)))
       .filter((x) => x >= 0 && x <= this.width);

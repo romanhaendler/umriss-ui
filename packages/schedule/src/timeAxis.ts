@@ -226,17 +226,27 @@ export function coarseUnit(
   return { months: months(domain, run, calendar, timeZone), monthRun: run };
 }
 
-/** Whether the day that begins at `start` opens a run of `run` days.
-    Counted from the formats' week start (1 = Monday ... 7 = Sunday), so that a
-    week's date stands on its first day - and
-    counted on the calendar, not in the view, so that the dates hold still while
-    the plot pans instead of hopping from day to day. */
-export function opensRun(start: number, run: number, timeZone?: string, weekStart = 1): boolean {
+/** Where the day that begins at `start` stands in its run of `run` days, 0 on
+    the first. Counted from the formats' week start (1 = Monday ... 7 = Sunday),
+    so that a week's run begins on its first day - and counted on the calendar,
+    not in the view, so that the dates hold still while the plot pans instead of
+    hopping from day to day. */
+export function runPosition(start: number, run: number, timeZone?: string, weekStart = 1): number {
   /* The day's number in the zone since 1 January 1970; the 5th, day 4, was a Monday.
      Rounded, because a grid laid on one offset is an hour off after a clock
      change (`localOffset`). */
   const day = Math.round((start - localOffset(start, timeZone)) / DAY);
-  return (((day - 3 - weekStart) % run) + run) % run === 0;
+  return (((day - 3 - weekStart) % run) + run) % run;
+}
+
+/** Whether a day speaks for its run of `run` days: the first of the run that
+    has time on the axis, which a calendar may leave to a later one. */
+export function speaksForRun(day: Day, run: number, calendar: CalendarInput = WALL_CLOCK, timeZone?: string, weekStart = 1): boolean {
+  if (day.to <= day.from) return false;
+  const { year, month, day: date } = zoneFields(day.start, timeZone);
+  const opening = zoneInstant({ year, month, day: date - runPosition(day.start, run, timeZone, weekStart) }, timeZone).getTime();
+  /* No time between the run's first midnight and this one. */
+  return toWorkingTimeClamped(opening, calendar) === day.from;
 }
 
 /** The x of every day boundary, tick and calendar seam that has a grid line, in

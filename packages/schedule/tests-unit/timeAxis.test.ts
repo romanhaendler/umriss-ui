@@ -11,7 +11,7 @@ import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, runPosition, speaksForRun, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -156,6 +156,20 @@ describe("timedTicks", () => {
   it("drops the earlier time of two that would run into each other across a seam", () => {
     const xs = [0, 62, 124, 142, 204];
     expect([...timedTicks(xs.map((x) => ({ x })), 44)].sort((a, b) => a - b)).toEqual([0, 62, 142, 204]);
+  });
+});
+
+const opensRun = (start: number, run: number, timeZone?: string, weekStart?: number) => runPosition(start, run, timeZone, weekStart) === 0;
+
+describe("speaksForRun", () => {
+  const calendar = [{ from: t("2026-03-17T00:00:00+01:00"), to: t("2026-03-21T00:00:00+01:00") }];
+  const week = () => days([0, 4 * DAY], calendar);
+
+  it("leaves a week's date to its first day that is there", () => {
+    // Monday the 16th is removed: Tuesday speaks, under a Sunday start too.
+    for (const weekStart of [1, 7]) {
+      expect(week().filter((day) => speaksForRun(day, 7, calendar, undefined, weekStart)).map((day) => day.start)).toEqual([t("2026-03-17T00:00:00+01:00")]);
+    }
   });
 });
 
@@ -398,6 +412,36 @@ describe("gridLines", () => {
     const marked = (named: boolean[]) => [0, 40, 80, 84].map((x, i) => ({ x, named: named[i]! }));
     expect([...gridLines(marked([true, true, true, true]), [], { dayWidth: 40 })]).toEqual([0, 40, 80, 84]);
     expect([...gridLines(marked([true, false, true, false]), [], { dayWidth: 40 })].sort((a, b) => a - b)).toEqual([0, 40, 80]);
+  });
+
+  it.each([
+    ["no weekends", 24, 1],
+    ["no weekends, Sunday first", 24, 7],
+    ["office hours", 17, 1],
+    ["office hours, Sunday first", 17, 7],
+  ])("names the same days in both bands at every zoom, and only days that are there: %s", (_, end, weekStart) => {
+    const calendar = Array.from({ length: 1500 }, (_, i) => new Date(2024, 0, 1 + i))
+      .filter((day) => day.getDay() !== 0 && day.getDay() !== 6)
+      .map((day) => ({ from: new Date(day).setHours(end === 24 ? 0 : 8), to: new Date(day).setHours(end) }));
+    for (const width of [300, 840]) {
+      const view = new SceneView(new SceneData(() => {}));
+      view.setOptions({ ...view.options, calendar, weekStart });
+      view.width = width;
+      view.showWall([t("2025-01-06T08:00:00+01:00"), t("2026-01-05T08:00:00+01:00")]);
+      const middle = (view.domain[0] + view.domain[1]) / 2;
+      while (view.domain[1] - view.domain[0] > 4 * DAY) {
+        const { days: marked, ticks, step, months: runs } = view.bands();
+        if (runs.length === 0 && step >= DAY) {
+          /* Away from the edges, where the tick band writes its labels. */
+          const written = (marks: readonly { x: number; named: boolean }[]) => marks.filter((m) => m.named && m.x >= 20 && m.x <= width - 20).map((m) => m.x);
+          const at = `${(view.domain[1] - view.domain[0]) / DAY} working days on ${width} px`;
+          expect(written(ticks).length, at).toBeGreaterThan(0);
+          expect(written(ticks), at).toEqual(written(marked));
+          for (const day of marked) if (day.named) expect([0, 6], at).not.toContain(new Date(day.start).getDay());
+        }
+        view.domain = zoomDomain(view.domain, middle, 0.97, { min: HOUR, max: 10_000 * DAY });
+      }
+    }
   });
 
   it.each(["16:00", "16:10", "16:15", "17:00"])("keeps lines apart, written ones aside, from years to an hour of 08:00 to %s", (end) => {

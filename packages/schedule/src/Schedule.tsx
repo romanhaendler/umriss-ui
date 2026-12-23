@@ -49,7 +49,7 @@ import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTa
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, opensRun, timeText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, timeText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -386,6 +386,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      different days above and below the plot. */
   const { daysPerDate, months, monthRun } = snapshot;
   const labelMargin = LABEL_MARGIN * snapshot.fontScale;
+  /* The first day in view that has time on the axis. */
+  const firstDay = snapshot.days.findIndex((day) => day.width > 0 && day.x + day.width > 0);
   const roomPerMonth = monthRoom(monthRun) * fontScale;
   /* The first month label in view names its year, whichever month it is. */
   const monthShown = (month: { x: number; width: number }) => Math.min(month.x + month.width, snapshot.width) - Math.max(month.x, 0);
@@ -538,14 +540,12 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             </span>
           ))}
           {snapshot.days.map((day, index) => {
-            /* A day that opens its run carries the date, and so does the first
-               day in view, whose run began before it. The run's width is the
-               label's room, up to the next date or the end of the view. */
-            const labelled = daysPerDate === 1 || index === 0 || opensRun(day.start, daysPerDate, timeZone, formats.weekStart);
+            /* A named day carries the date, and so does the first day in view,
+               whose run began before it. The run's width is the label's room, up
+               to the next date or the end of the view. */
+            const labelled = daysPerDate === 1 || day.named || index === firstDay;
             const end =
-              daysPerDate === 1
-                ? day.x + day.width
-                : (snapshot.days.slice(index + 1).find((next) => opensRun(next.start, daysPerDate, timeZone, formats.weekStart))?.x ?? snapshot.width);
+              daysPerDate === 1 ? day.x + day.width : (snapshot.days.slice(index + 1).find((next) => next.named)?.x ?? snapshot.width);
             /* The label stands at the visible start of its day: a day that began
                before the view still says which day it is. */
             const hidden = Math.max(0, -day.x);
