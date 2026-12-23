@@ -405,12 +405,18 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     warnOnce("tree-grouping", "A grouping is passed over with `childRows`: tree rows and grouping both build levels.");
   }
 
+  /* A table that says `groupable={false}` leaves the user no say: its grouping
+     is the application's, as the call stands. The <Table> says so while it
+     renders, so the hook's first render does not know yet. */
+  const fixed = !registry.tableGroupable;
+  const groupingWanted = fixed ? listOf(options.defaultGrouping) : groupingState;
+
   const registered = registry.orderedColumns().length + registry.groupKeys.entries.size > 0;
   const groupingNow = isTree
     ? []
     : registered
-      ? registry.effectiveGrouping(groupingState, rowsUnknown)
-      : groupingState.slice(0, MOST_LEVELS);
+      ? registry.effectiveGrouping(groupingWanted, rowsUnknown)
+      : groupingWanted.slice(0, MOST_LEVELS);
   const groupingPrefix = groupingNow.join("|");
   const foldedSet = useMemo(() => new Set(foldedState), [foldedState]);
   const model = groupingNow.length && !server ? registry.groupingModel(groupingNow, rowsUnknown, formats.timeZone) : null;
@@ -584,6 +590,10 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     setApplied((n) => n + 1);
   };
   const setGrouping = (ids: readonly string[]) => {
+    if (!registry.tableGroupable) {
+      warnOnce("grouping-fixed", "`setGrouping` is passed over: the Table says `groupable={false}`, so its grouping is `defaultGrouping`.");
+      return;
+    }
     setGroupingState([...ids]);
     /* A fold names a group of the grouping it was made under. */
     if (server) {
@@ -700,6 +710,8 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
   useEffect(() => {
     /* A fitted page is asked for with its measured size, never before. */
     if (!server || awaitsFit(registry)) return;
+    /* Nor before the hook has heard that the grouping is fixed. */
+    if (fixed === registry.tableGroupable) return;
     const typed = registry.takeTyped();
     if (reported.current !== reportKey) {
       reported.current = reportKey;
@@ -716,7 +728,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
       warnOnce("server-answers", "`answers` matches none of the requests `onRequest` received; the table stays busy. Hand back the request object you were given, or one with the same search, conditions, sort, page and page size.");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change of what decides the rows, with that render's view and handler
-  }, [reportKey, answersKey, waiting]);
+  }, [reportKey, answersKey, waiting, fixed]);
   /* A keystroke is typed for the commit it caused only: one that left the key
      as it was must not make a later sort or page change wait. Declared after
      the report effect, so that it runs after it takes the flag. */

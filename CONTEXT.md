@@ -969,7 +969,8 @@ _Avoid_: subtotal, Zwischensumme (a maximum is no sum), total, rollup, summary
 
 **Grouping**:
 The ordered list of — at most three — columns the filtered set is divided by, the
-first one outermost. It is part of the **View**, like the sort levels.
+first one outermost. It is part of the **View**, like the sort levels - unless the
+application fixes it, and the user can only fold its groups.
 _Avoid_: group by, Gruppe on its own (a lane group and a chart legend group too),
 pivot
 
@@ -1266,6 +1267,8 @@ of it (lead-in and lead-out included) is a finding, drawn, named and counted
 like an **Overlap** and never resolved. A drag does not put work into it: it
 is a **Refusal** of a place in time, where `canMoveTo` refuses a whole lane —
 except for the blocked time the work already covered, which never locks it in.
+Like a **Milestone** it is read-only and reached by the keys, in time order
+among the lane's work, and named in the tooltip and the readout (ADR-0086).
 _Avoid_: absence, downtime, Sperre, unavailability as a type name
 
 **Milestone**:

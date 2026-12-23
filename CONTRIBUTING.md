@@ -32,6 +32,10 @@ which `pnpm test:visual:update` creates and which are then checked in.
   of one package (`core`, `charts`, `table`, `schedule`, `calculation`, `dashboard`, `alarms`, `demo`)
   or of all, stopping at the first failure. `typecheck` covers a package's own
   `src`, `tests-unit` and `tests-visual`, writes nothing and needs no generated file
+* `pnpm check:affected [base]` – the quick checks of what differs from `base`
+  (default `origin/main`), uncommitted files included: the site's gates, and per
+  affected package lint, types, unit tests and the quick layout checks in Chromium.
+  `pnpm affected [base]` only prints which packages those are, and why
 * `pnpm typecheck` – `typecheck` and `typecheck:demo` of every package;
   `typecheck:demo` generates the props first and checks `demo/` (core's control
   room page reaches the other packages' sources there)

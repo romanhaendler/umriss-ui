@@ -113,7 +113,8 @@ const { Table, Column } = useTable(orders, {
 
 Each line gets a group header with its count and its sum under the Quantity
 column; the customers stand beside their orders as a span (ADR-0029). Without
-`defaultGrouping` the user groups from the column menu. `aggregate` takes `sum`,
+`defaultGrouping` the user groups from the column menu; `groupable={false}` on the
+`Table` beside it fixes the grouping, with no tag and no choice. `aggregate` takes `sum`,
 `avg`, `min`, `max`, `range`, `count`, `distinct` or a function of one's own, and
 is the footer over the filtered set as well. The table does not coerce: a string in a
 numeric column or aggregate is left out of the figures and warns once in development -

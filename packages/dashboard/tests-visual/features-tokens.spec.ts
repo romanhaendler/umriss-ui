@@ -8,8 +8,10 @@ test.skip(({ colorScheme }) => colorScheme === "dark", "behaviour tests once onl
 
 test("The mode label follows the capitals token", { tag: "@quick" }, async ({ page }) => {
   await openExample(page, "dashboard", "dispatcher");
-  await page.locator('[data-example="dispatcher"]').getByRole("button", { name: "Edit" }).click();
-  const label = page.getByText("Editing the dashboard", { exact: true });
+  const example = page.locator('[data-example="dispatcher"]');
+  await example.getByRole("button", { name: "Edit" }).click();
+  /* Within the example: the announcer, outside it, says the same words. */
+  const label = example.getByText("Editing the dashboard", { exact: true });
   const caseOf = () => label.evaluate((element) => getComputedStyle(element).textTransform);
   expect(await caseOf()).toBe("uppercase");
   await page.addStyleTag({ content: ":root { --u-transform-caps: none }" });

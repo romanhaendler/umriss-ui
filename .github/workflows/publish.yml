@@ -4,10 +4,13 @@
 # nothing. No token: npm trusts this workflow through OIDC (Trusted
 # Publishing) and attaches the provenance itself.
 #
-# The rule: the job with the token runs no third-party code. `build` installs
-# the dependencies and runs every check and script, but cannot mint a token;
-# `publish` holds the token and only downloads the tarballs `build` packed and
-# hands them to npm - no install, no package script.
+# This is the run of a push to main: `checks` (ci.yml) check every push, and
+# nothing is offered to npm before they are green.
+#
+# The rule: the job with the token runs no third-party code. `checks` and `pack`
+# install the dependencies and run every check and script, but cannot mint a
+# token; `publish` holds the token and only downloads the tarballs `pack` packed
+# and hands them to npm - no install, no package script.
 name: Publish
 
 on:
@@ -22,10 +25,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: publish
-  cancel-in-progress: false
 
 jobs:
   # Outside the environment, so a push that releases nothing waits for no one.
@@ -62,10 +61,21 @@ jobs:
           done
           echo "dirs=${dirs# }" >> "$GITHUB_OUTPUT"
 
+  # Every push is checked, whether it releases or not. Only the check of npm's
+  # trust runs none of them.
+  checks:
+    if: inputs.check != true
+    permissions:
+      contents: read
+      actions: read
+    uses: ./.github/workflows/ci.yml
+
   # No token and outside the environment: everything foreign runs here.
-  build:
-    needs: find
-    if: needs.find.outputs.dirs != ''
+  pack:
+    needs: [find, checks]
+    if: >-
+      !cancelled() && needs.find.outputs.dirs != '' &&
+      (needs.checks.result == 'success' || (inputs.check && needs.checks.result == 'skipped'))
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -77,16 +87,13 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      # check:site compares the checked-in API.md; typecheck rewrites it.
-      - run: pnpm check:site
-      - run: pnpm typecheck
-      - run: pnpm test:unit
+      # check:dist and the tarballs take the generated docs/llms-full.md.
+      - run: pnpm -r --if-present run props
       - run: pnpm build
 
       # pnpm packs because only pnpm rewrites the workspace: ranges. npm runs
-      # no lifecycle scripts on a tarball, so prepublishOnly's work is the
-      # steps above and check:dist. All tarballs land in one directory, named
+      # no lifecycle scripts on a tarball, so prepublishOnly's work is `checks`,
+      # the build above and check:dist. All tarballs land in one directory, named
       # <scope>-<name>-<version>.tgz by pnpm.
       - name: Check and pack
         env:
@@ -106,9 +113,16 @@ jobs:
 
   # Holds the token: installs nothing and runs no package script.
   publish:
-    needs: [find, build]
+    needs: [find, checks, pack]
+    # `pack` runs only behind green checks; the check of npm's trust skips them,
+    # and without this condition a skipped job would skip this one too.
+    if: ${{ !cancelled() && needs.pack.result == 'success' }}
     runs-on: ubuntu-24.04
     environment: npm
+    # On this job alone: a version waiting for approval holds up no checks.
+    concurrency:
+      group: publish
+      cancel-in-progress: false
     permissions:
       contents: write
       id-token: write

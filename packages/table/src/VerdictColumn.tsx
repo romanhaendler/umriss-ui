@@ -6,7 +6,7 @@
    wording; it imports only @umriss-ui/core and React.
 
    - The excess beside the value is signed by the side of the limit: plus above
-     an upper one, minus below a lower one.
+     an upper one, minus below a lower one. It is never written as zero.
    - `limits` and `format` may be functions of the row. A row with no limits has
      no verdict: the value stands alone, sorting by verdict and `"worst"` leave
      it out, and without a value either it is absent like any other.
@@ -20,7 +20,7 @@
      and assessment, and `children` is called for `null` and `NaN` as well. */
 
 import { VisuallyHidden, assess, verdictWeight, useFormats, useWording, writeNumber } from "@umriss-ui/core";
-import type { Assessment, LimitSet, NumberFormat, Verdict, Wording } from "@umriss-ui/core";
+import type { Assessment, Formats, LimitSet, NumberFormat, NumberOptions, Verdict, Wording } from "@umriss-ui/core";
 import { useMemo } from "react";
 import type { ReactNode } from "react";
 import styles from "./VerdictColumn.module.css";
@@ -62,6 +62,21 @@ const verdictWord = (verdict: Verdict, wording: Wording): string =>
         ? wording.verdictUnknown
         : wording.verdictOk;
 
+/** The excess as its format writes it - or, where that reads as zero, with one
+    significant digit in the same notation and unit: a violated limit never
+    reads "+0". */
+function writeExcess(formats: Formats, excess: number, format: NumberFormat | undefined): string {
+  const written = writeNumber(formats, excess, format);
+  if (written !== writeNumber(formats, 0, format)) return written;
+  const options = typeof format === "object" ? format : format === "percent" ? { style: "percent" as const } : {};
+  const intl: Intl.NumberFormatOptions & Pick<NumberOptions, "decimals"> & { roundingIncrement?: number; roundingPriority?: string } = { ...options };
+  /* A rounding increment or priority is not allowed beside significant digits alone. */
+  delete intl.decimals;
+  delete intl.roundingIncrement;
+  delete intl.roundingPriority;
+  return writeNumber(formats, excess, { ...intl, minimumSignificantDigits: 1, maximumSignificantDigits: 1 });
+}
+
 /* The shape carries the verdict even without colour: a tick, a question mark, a
    triangle, a square - four outlines that differ in greyscale. */
 const GLYPHS: Record<Verdict, string> = {
@@ -92,7 +107,7 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
           {/* The excess is a distance; the side says which way. The true minus sign, because a
               screen reader often passes over a hyphen. */}
           {assessment.limit!.side === "lower" ? "\u2212" : "+"}
-          {writeNumber(formats, assessment.excess, distance)}
+          {writeExcess(formats, assessment.excess, distance)}
         </span>
       )}
       <VisuallyHidden>{word}</VisuallyHidden>

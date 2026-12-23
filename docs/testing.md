@@ -252,11 +252,12 @@ re-sorts them should expect baselines to wander.
   only, the `@quick` tests alone, and no screenshot is compared (the baselines are
   Chromium's), so they run on Linux too. `ENGINES=webkit` alone runs only WebKit.
   Install the engines once with `npx playwright install --with-deps firefox webkit`
-  (`--with-deps` needs root on Linux). CI runs all three on every push (`ci.yml`, job
-  `browsers`); the table's two geometry specs run in WebKit in the full suite as well.
+  (`--with-deps` needs root on Linux). CI runs all three on every push, for the demos the change affects (`ci.yml`, job
+  `layout`); the table's two geometry specs run in WebKit in the full suite as well.
   A check that differs by engine for a reason that is not the library's carries
   `test.skip(browserName === "...", "<reason>")` with that reason.
-* **Full:** `pnpm test:visual` (20-50 minutes). `DEMOS=table,charts`
+* **Full:** `pnpm test:visual` (20-50 minutes), before every release but a small fix
+  ([`releasing.md`](releasing.md)). `DEMOS=table,charts`
   (comma-separated, unset = all) limits `webServer` and `projects` to those
   packages, in any playwright call.
 * **On main:** `pnpm test:visual:on-main '<pattern>'` exports `main` with

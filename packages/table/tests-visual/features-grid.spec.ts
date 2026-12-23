@@ -292,3 +292,30 @@ test("a compact row draft fits its row, and its Save and Discard stand apart", a
   expect(seats!.left - room!.right).toBeGreaterThanOrEqual(12);
   expect(floor!.left - seats!.right).toBeGreaterThanOrEqual(12);
 });
+
+test("an open editor keeps its column's side", async ({ page }) => {
+  await openExample(page, pageOf("edit-aligned-columns"), "edit-aligned-columns");
+  const table = example(page, "edit-aligned-columns").locator("table");
+  const row = table.locator("tr[data-grid-line='row:o1']");
+  const cellAt = (i: number) => row.locator("td, th").nth(i);
+  const open = async (i: number) => {
+    await cellAt(i).focus();
+    await page.keyboard.press("F2");
+    return cellAt(i).locator("input, select, button[aria-haspopup]").first();
+  };
+  const sides = ["right", "left", "center", "center"];
+  for (const [i, side] of sides.entries()) {
+    const field = await open(i);
+    await expect(field).toHaveCSS("text-align", side);
+    await page.keyboard.press("Escape");
+    if (await cellAt(i).locator("input, select, button[aria-haspopup]").count()) await page.keyboard.press("Escape");
+  }
+
+  /* The value stays beneath the editor, unseen: the checkbox stands where it stood. */
+  const box = await open(4);
+  const centre = async (at: Locator) => {
+    const { x, width } = (await at.boundingBox())!;
+    return x + width / 2;
+  };
+  expect(Math.abs((await centre(box.locator(".."))) - (await centre(cellAt(4).locator(":scope > div").last())))).toBeLessThanOrEqual(1);
+});
