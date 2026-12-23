@@ -7,6 +7,7 @@
    where every function is the identity. */
 
 import { zoneFields, zoneInstant } from "../../lib/zone";
+import type { Formats } from "../../lib/language";
 
 /** The calendar day an instant falls on in the zone. */
 export function gridDay(instant: Date, timeZone: string | undefined): Date {
@@ -38,4 +39,10 @@ export const dayShown = (day: Date, timeZone: string | undefined): Date =>
 export function onMidnight(instant: Date, timeZone: string | undefined): boolean {
   const f = zoneFields(instant, timeZone);
   return f.hours === 0 && f.minutes === 0 && f.seconds === 0 && instant.getTime() % 1000 === 0;
+}
+
+/** How a span of two calendar days writes its dates: short within one year,
+    with the year across one - "31/12 – 02/01" alone would not say which. */
+export function spanDate(formats: Formats, a: Date | null, b: Date | null): (date: Date) => string {
+  return a && b && a.getFullYear() !== b.getFullYear() ? formats.date : formats.dateShort;
 }

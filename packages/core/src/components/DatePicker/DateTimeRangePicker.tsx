@@ -17,7 +17,7 @@ import type { DateRange, RangePreset } from "./range";
 import { dstChoiceFor, resolveFields, pad2 } from "./time";
 import type { DstStatus, DstChoice } from "./time";
 import { TimeField } from "./TimeField";
-import { dayShown, gridDay, zoneToday } from "./zoned";
+import { dayShown, gridDay, spanDate, zoneToday } from "./zoned";
 import { clampDay, presetDays, useDayBounds } from "./bounds";
 import { ZoneNote } from "./ZoneNote";
 import { zoneFields } from "../../lib/zone";
@@ -309,7 +309,8 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
       if (hoverDay) {
         const [a, b] =
           dayOnly(hoverDay).getTime() < dayOnly(dateFrom).getTime() ? [hoverDay, dateFrom] : [dateFrom, hoverDay];
-        return wording.rangePreview(formats.dateShort(dayShown(a, timeZone)), formats.dateShort(dayShown(b, timeZone)), rangeDays(a, b));
+        const written = spanDate(formats, a, b);
+        return wording.rangePreview(written(dayShown(a, timeZone)), written(dayShown(b, timeZone)), rangeDays(a, b));
       }
       return wording.chooseEndDate;
     }
@@ -337,7 +338,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         <span className={styles.timeHalfHead}>
           <span className={styles.timeLabel}>{side === "from" ? wording.sideFrom : wording.sideTo}</span>
           <span className={cx(styles.timeDate, !date && styles.placeholder)}>
-            {date ? formats.dateShort(dayShown(date, timeZone)) : "–"}
+            {date ? spanDate(formats, dateFrom, dateTo)(dayShown(date, timeZone)) : "–"}
           </span>
         </span>
         <div className={styles.timeGroup}>

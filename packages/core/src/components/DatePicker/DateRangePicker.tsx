@@ -14,7 +14,7 @@ import { MonthPair, PresetColumn } from "./RangePanel";
 import { RangeTrigger, naturalChars } from "./RangeTrigger";
 import type { DateRange, RangePreset } from "./range";
 import { rangeFromDays } from "./contract";
-import { dayShown, gridDay, zoneToday } from "./zoned";
+import { dayShown, gridDay, spanDate, zoneToday } from "./zoned";
 import { clampDay, presetDays, useDayBounds } from "./bounds";
 import { ZoneNote, useMidnightWarning } from "./ZoneNote";
 import type { RefProp } from "../../lib/refProp";
@@ -193,7 +193,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
     if (draftFrom && hoverDay) {
       const [a, b] =
         dayOnly(hoverDay).getTime() < dayOnly(draftFrom).getTime() ? [hoverDay, draftFrom] : [draftFrom, hoverDay];
-      return wording.rangePreview(formats.dateShort(dayShown(a, timeZone)), formats.dateShort(dayShown(b, timeZone)), rangeDays(a, b));
+      const date = spanDate(formats, a, b);
+      return wording.rangePreview(date(dayShown(a, timeZone)), date(dayShown(b, timeZone)), rangeDays(a, b));
     }
     if (draftFrom) return wording.chooseEndDate;
     if (days) return wording.daysSelected(rangeDays(days.from, days.to));
