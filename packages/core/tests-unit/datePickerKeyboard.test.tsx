@@ -146,3 +146,14 @@ describe("a 30-minute daylight-saving change", () => {
     expect(resolveLocalTime(2026, 3, 5, 1, 45, 0, "Australia/Lord_Howe").kind).toBe("ambiguous");
   });
 });
+
+describe("the grid's keys", () => {
+  it("move the day and not the panel or page behind it", () => {
+    render(<DatePicker defaultValue={new Date(2026, 9, 14)} />);
+    open("14/10/2026");
+    for (const key of ["ArrowDown", "PageDown", "Home", "End"]) {
+      // fireEvent answers false for a default that was prevented.
+      expect(fireEvent.keyDown(document.activeElement!, { key }), key).toBe(false);
+    }
+  });
+});
