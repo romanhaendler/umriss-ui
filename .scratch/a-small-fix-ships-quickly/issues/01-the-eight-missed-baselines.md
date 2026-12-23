@@ -1,6 +1,6 @@
 # The eight missed baselines
 
-Status: ready-for-agent
+Status: done
 Spec: ../spec.md
 Blocked by: none
 
