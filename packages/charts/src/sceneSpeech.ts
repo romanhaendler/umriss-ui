@@ -3,7 +3,7 @@
    tooltip and the data table. Functions over the scene they speak for. */
 
 import { formatFn, formatValue } from "./format";
-import { lowerBound } from "./hit";
+import { lowerBound, valuedAt } from "./hit";
 import type { ChartScene } from "./scene";
 import { stackOf, normalizes } from "./sceneConfig";
 import { type SeriesEntry, type Candidate, type LimitText, type StackTotal } from "./sceneModel";
@@ -115,8 +115,9 @@ export function totalText(s: ChartScene, entry: SeriesEntry, total: number): str
 export function totalCell(s: ChartScene, members: readonly SeriesEntry[], last: SeriesEntry, x: number): string {
   for (const m of members) {
     const mat = m.materialized as MaterializedSeries;
-    const at = lowerBound(mat.x, mat.length, x);
-    const total = at < mat.length && mat.x[at] === x ? (m.stacked as NonNullable<SeriesEntry["stacked"]>).total[at] : undefined;
+    const sums = (m.stacked as NonNullable<SeriesEntry["stacked"]>).total;
+    const at = valuedAt(mat.x, sums, mat.length, lowerBound(mat.x, mat.length, x));
+    const total = at < mat.length && mat.x[at] === x ? sums[at] : undefined;
     if (total !== undefined && !Number.isNaN(total)) return totalText(s, last, total);
   }
   return "";

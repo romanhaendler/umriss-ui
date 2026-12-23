@@ -4,7 +4,7 @@
    the markers and the sync are the pointer's own. Functions over the scene. */
 
 import { type BarPlacement } from "./bars";
-import { nearestIndex } from "./hit";
+import { nearestIndex, valuedAt } from "./hit";
 import { type AxisLayout } from "./layout";
 import type { ChartScene } from "./scene";
 import { type SeriesEntry } from "./sceneModel";
@@ -279,7 +279,7 @@ export function showPosition(s: ChartScene, emph: SeriesEntry, x: number, speak 
     const lane = s.lanePx(emph.config, yAxis);
     py = (lane.top + lane.bottom) / 2;
   } else {
-    const v = mat.y[nearestIndex(mat.x, mat.length, x)] as number;
+    const v = mat.y[valuedAt(mat.x, mat.y, mat.length, nearestIndex(mat.x, mat.length, x))] as number;
     const plot = s.layout.plot;
     py = !Number.isNaN(v) ? yAxis.scale.toPx(v) : s.turned ? plot.x + plot.width / 2 : plot.y + plot.height / 2;
   }
