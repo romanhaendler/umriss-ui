@@ -4,7 +4,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
-import { DatePicker, Input, MultiSelect, Select } from "../src";
+import { DatePicker, Input, MultiSelect, Select, Tag, TagGroup } from "../src";
 
 afterEach(cleanup);
 
@@ -57,5 +57,29 @@ describe("a MultiSelect's chip, pressed with the focus on it", () => {
     press("Remove Ada");
     await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
     expect(document.activeElement).not.toBe(document.body);
+  });
+});
+
+describe("the last Tag of a group, removed by its key", () => {
+  it("hands the focus to the tab stop before it", async () => {
+    function Bar() {
+      const [on, setOn] = useState(true);
+      return (
+        <>
+          <button type="button">Add filter</button>
+          {on && (
+            <TagGroup aria-label="Filters">
+              <Tag onRemove={() => setOn(false)}>North</Tag>
+            </TagGroup>
+          )}
+        </>
+      );
+    }
+    render(<Bar />);
+    const tag = screen.getByRole("listitem");
+    tag.focus();
+    act(() => void fireEvent.keyDown(tag, { key: "Delete" }));
+    await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add filter" }));
   });
 });
