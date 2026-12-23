@@ -30,7 +30,7 @@ import postcss, { type AtRule, type Container, type Rule } from "postcss";
 
    Only a build folds: a dev server hands out each module's CSS on its own and
    there is no stylesheet to fold. */
-const own = postcss.parse(readFileSync(new URL("./own.module.css", import.meta.url), "utf8"));
+const own = postcss.parse(readFileSync(new URL("./own.module.css", import.meta.url), "utf8"), { from: undefined });
 const ownNames = new Set<string>();
 own.walkRules((rule) => {
   for (const [, name] of rule.selector.matchAll(/\.([a-z]\w*)/gi)) ownNames.add(name!);
