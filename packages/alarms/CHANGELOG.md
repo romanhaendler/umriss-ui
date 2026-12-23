@@ -12,6 +12,10 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.61.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.60.0 – A time of day stands alone only on its own day (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

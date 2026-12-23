@@ -30,6 +30,18 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.61.0 – A data table's caption names the limits (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **A data table's caption names the labelled limits,** as the summary does: those of its x axis and of the y axes its series stand on.
+
+### Fixed
+
+- **A full year reads with its two years.** The visible range and a table's caption said "from 1 Jan to 1 Jan" for a span from one New Year to the next.
+
 ## 0.60.0 – A time axis over years says which (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

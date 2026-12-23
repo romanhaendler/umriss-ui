@@ -18,6 +18,30 @@ moves from here under the rule above.
 
 ---
 
+## 0.61.0 – Blocked time is reached, dependencies join two tasks, and the table says the whole plan (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **A dependency may join subtasks of two tasks.** It worked, but the documents forbade it and the texts named only one. The tooltip and the live region name both tasks, the line is highlighted when either is selected, and a tooltip's target has `successorTask`. A dependency belongs to its predecessor's task: a click on it selects that one. `ripple` returns moves of other tasks through it.
+- **The keys reach blocked time,** in time order among the work of its lane, and the tooltip, the live region and the data table name it with its ends. The summary counts it. It stays read-only. One without an end, `to: Infinity`, reads "open end".
+- **`DataTable` says what the plot only draws:** the lane groups, what a subtask follows and with which lag, its appearance and progress, the present moment, and the free lanes. The rows of the selected task are marked, with `aria-current`.
+- **The year stands in the corner above the lanes** where the dates of the band leave it out.
+- **The summary says the present moment** where the now line is asked for, and the live region a subtask's appearance and progress.
+
+### Changed
+
+- **Free blocked time is a target of its own.** A `ScheduleHit` and a `ScheduleTooltipTarget` can be `{ kind: "blocked", blocked }`; `onInteraction` reported the bare `"lane"` there, and the tooltip had nothing to say.
+  - Migration: A `tooltip` function or a handler that tells the kinds apart handles `"blocked"` as well; return `null` for no tooltip.
+- **The data table says more, and its shape follows the plan:** a "Group", "Follows" or "State" column where a row in view needs one, a row "Nothing in view" for a lane that is free, and rows for blocked time.
+  - Migration: Nothing in code; a test that counts the table's columns or rows counts the new ones.
+
+### Fixed
+
+- **A bar's label lies on nothing.** It takes the first part of its bar that is wide enough to read and free of milestones and of bars drawn over it; two overlapping bars wrote their labels into each other.
+- **The selected subtask can be stretched where a milestone stands on its edge.** The milestone took the press.
+
 ## 0.60.0 – Milestones in the data table, and texts that say the year (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

@@ -26,6 +26,20 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.61.0 – A grouping the application fixes (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Changed
+
+- **`groupable={false}` together with `defaultGrouping` fixes the grouping.** The table stands grouped as the application said, and the user can fold the groups but neither remove nor change the grouping: no "Grouped by" tag, no entry in the column menu, and no toolbar that is there only for the tag. The column menu offers "Unfold all" and "Fold all" instead. A grouping from a view or `setGrouping` is passed over, `setGrouping` with a development warning. Until now `groupable={false}` passed over `defaultGrouping` too.
+  - Migration: Leave `defaultGrouping` out where a table that sets both should stay ungrouped.
+
+### Fixed
+
+- **An editor stands on its column's side.** In a column with `align` the field, the select and the checkbox stood at the start, wherever the value had stood. An editor of your own is left alone.
+- **The excess over a limit never reads "+0".** Where the column's format would round it to zero it has one significant digit, "+0.04".
+
 ## 0.60.0 – A row header's button fills its cell, and a shortfall has a minus (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

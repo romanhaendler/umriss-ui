@@ -27,6 +27,19 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.61.0 – Words for the schedule's table (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **The wording's `scheduleTableCaption` is told whether the table lists blocked times,** as an optional fourth argument, and `scheduleSummary` how many the plan has, as `blockedTimes`. A wording of your own that reads neither goes on as it was.
+
+### Changed
+
+- **`Wording` has ten new required keys for the schedule,** in English and German: `scheduleNow`, `scheduleColumnGroup`, `scheduleColumnFollows`, `scheduleColumnState`, `scheduleNothingInView`, `scheduleProvisional`, `scheduleFixed`, `scheduleMuted`, `scheduleOpenEnd` and `scheduleProgress`.
+  - Migration: A wording written out in full needs them; one built on the shipped English or German needs nothing.
+
 ## 0.60.0 – A verdict's words fit both sides of a limit (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

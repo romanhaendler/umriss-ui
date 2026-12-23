@@ -14,6 +14,10 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.61.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.60.0 – A verdict's words fit both sides of a limit (Dec. 2026)
 
 No change of its own; a target that is missed reads "Alarm limit breached", core's new words.
