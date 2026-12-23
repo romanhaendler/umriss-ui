@@ -173,6 +173,9 @@ transitions (29.03.2026 forward, 25.10.2026 back).
   concrete values at known positions.
 * Unit tests build their own fixtures, never the demo data – otherwise the suite
   breaks on a changed demo line.
+* A layout that no demo example shows is a page of its own under
+  `tests-visual/fixtures/`, built in memory and served to the browser by the spec
+  (`packages/table/tests-visual/row-header.spec.ts`).
 * Expected values come from an independent source: weekdays from the system
   calendar, clock changes from the real transitions, notation from the rule –
   never from the implementation's own arithmetic.

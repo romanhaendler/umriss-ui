@@ -835,6 +835,10 @@ test("under a Sunday-first week the week band's dates stand on Sundays", { tag: 
     const [month, day] = label.split("/").map(Number);
     expect(new Date(2026, month! - 1, day).getDay(), label).toBe(0);
   }
+  /* The lines follow the same weeks: every named date after the first has one. */
+  const named = example.locator("[data-schedule-days] > *").filter({ hasText: /\d/ });
+  expect(await named.evaluateAll((spans) => spans.slice(1).every((span) => span.hasAttribute("data-line")))).toBe(true);
+  expect(await example.locator("[data-schedule-days] > [data-line]").count()).toBeLessThanOrEqual(labels.length + 1);
 });
 
 test("at double the font size no time is cut at the band's edge, wherever the plot is panned", { tag: "@quick" }, async ({ page }) => {

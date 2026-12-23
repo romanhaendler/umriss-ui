@@ -64,3 +64,14 @@ test("a tree column is as wide as its `width`, fold and indent included", { tag:
   const header = page.locator('[aria-label="tree width"]').getByRole("columnheader", { name: "Name" });
   expect((await header.boundingBox())!.width).toBeCloseTo(220, 0);
 });
+
+test("a tree column follows align past its fold", { tag: "@quick" }, async ({ page }) => {
+  const value = page.locator('[aria-label="tree end"]').getByText("Northfold depot");
+  const gap = await value.evaluate((el) => {
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    return el.closest("th")!.getBoundingClientRect().right - text.getBoundingClientRect().right;
+  });
+  expect(gap).toBeGreaterThanOrEqual(0);
+  expect(gap).toBeLessThan(16);
+});

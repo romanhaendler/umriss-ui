@@ -738,8 +738,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           ))}
           {snapshot.ticks.map((tick) => (
             <span key={tick.wallClock} className={styles.tick} data-line={tick.line ? "" : undefined} style={{ left: `${tick.x}px` }}>
-              {/* A label that would be cut by the band's edge is left out, and
-                  so is a date inside another date's run; the line stays. */}
+              {/* A label is left out where the band's edge would cut it, inside
+                  another date's run and too close to the next time. Its line is
+                  a question of its own (`gridLines`). */}
               {timed?.has(tick.x) !== false &&
                 tick.x >= labelMargin &&
                 tick.x <= snapshot.width - labelMargin &&

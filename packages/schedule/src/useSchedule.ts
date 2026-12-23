@@ -42,9 +42,9 @@ export interface ScheduleParts {
   Milestones: typeof Milestones;
   /** The plan as a table, on demand: placed inside the `Schedule`, it gives the
       schedule a "Show data" key beside the bottom time band, and the key opens
-      a table of the subtasks in view - lane, task, subtask, from and to with
-      their dates, duration and findings in words. For a reader who wants every
-      value at once. It takes no props and renders nothing outside a
+      a table of the subtasks and milestones in view - lane, task, subtask, from
+      and to with their dates, duration and findings in words. For a reader who
+      wants every value at once. It takes no props and renders nothing outside a
       `Schedule`. */
   DataTable: typeof DataTable;
   /** How the planner is looking at the plan: the span and the folded groups. */

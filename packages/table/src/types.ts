@@ -441,7 +441,8 @@ export interface VerdictBase<Z = never> extends Pick<ColumnBase, "label" | "widt
       that changes with it. */
   limits: LimitSet | ((row: Z) => LimitSet | undefined);
   /** How the value and its excess are written, or a function of the row that
-      gives the row's own.
+      gives the row's own. The excess takes its sign from the side of the
+      limit, whatever `signDisplay` says.
       @default a plain number, also where the function gives `undefined` */
   format?: NumberFormat | ((row: Z) => NumberFormat | undefined);
   /** What the column sorts by: by the weight of the verdict (with equal

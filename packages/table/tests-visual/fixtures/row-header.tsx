@@ -1,5 +1,5 @@
 /* The fixture of row-header.spec.ts: a row header that is a button or a link, in a column with `flex`,
-   with `width` and with neither, and one in a tree with `width` - combinations no example of the demo
+   with `width` and with neither, and one in a tree with `width` or at the end - combinations no example of the demo
    has side by side. */
 
 import "@umriss-ui/core/styles.css";
@@ -29,15 +29,15 @@ interface Place {
 
 const PLACES: Place[] = [{ id: "n", name: "North", places: [{ id: "n1", name: "Northfold depot" }] }];
 
-function Tree() {
+function Tree({ align }: { align?: "end" }) {
   const { Table, Column } = useTable(PLACES, {
     rowKey: (p) => p.id,
     childRows: (p) => p.places,
     defaultBranches: 1,
   });
   return (
-    <Table aria-label="tree width">
-      <Column value="name" label="Name" rowHeader width={220} />
+    <Table aria-label={align ? "tree end" : "tree width"}>
+      <Column value="name" label="Name" rowHeader {...(align ? { align, flex: 1 } : { width: 220 })} />
       <Column value="id" label="Key" />
     </Table>
   );
@@ -49,5 +49,6 @@ createRoot(document.getElementById("root")!).render(
       (["flex", "width", "neither"] as const).map((size) => <Header key={kind + size} kind={kind} size={size} />),
     )}
     <Tree />
+    <Tree align="end" />
   </div>,
 );
