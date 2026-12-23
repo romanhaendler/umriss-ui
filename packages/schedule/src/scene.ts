@@ -25,7 +25,7 @@ import { resolveAppearance } from "./appearance";
 import { barLabelBox, inView, milestoneMark, slotAt, xOf, axisTime } from "./geometry";
 import { SceneData, type GroupConfig, type LaneConfig, type LayerConfig, type ScheduleTooltipTarget } from "./sceneData";
 import type { Subtask } from "./model";
-import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, workColour, type Colours } from "./sceneDraw";
+import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, sameColours, workColour, type Colours } from "./sceneDraw";
 import { SceneGestures, type GhostSummary, type PlacingItem, type SceneHandlers } from "./sceneGestures";
 import { SceneKeys, type Spoken } from "./sceneKeys";
 import { SceneView, type SceneOptions, type Bands } from "./sceneView";
@@ -180,6 +180,13 @@ export class ScheduleScene {
   private dataCanvas: HTMLCanvasElement | null = null;
   private overlayCanvas: HTMLCanvasElement | null = null;
   private colours: Colours | null = null;
+  /** The data changed since the colours were resolved. */
+  private coloursStale = false;
+  /** Literal colours as the probe resolved them, by their text, until the theme changes. */
+  private readonly painted = new Map<string, string>();
+  /** Set once a component holds the scene: a change of its parts then waits for `settle`. */
+  private attached = false;
+  private settling = false;
   private frame = 0;
   /** Whether the data canvas is out of date; a hover alone leaves it be. */
   private dataStale = true;
@@ -414,7 +421,9 @@ export class ScheduleScene {
     this.plot = plot;
     this.dataCanvas = data;
     this.overlayCanvas = overlay;
+    this.painted.clear();
     this.unsubscribeTheme = subscribeTheme(() => {
+      this.painted.clear();
       this.colours = null;
       this.dataStale = true;
       this.requestDraw();
@@ -494,7 +503,7 @@ export class ScheduleScene {
   private viewChanged(): void {
     this.view.collapsed = new Set(this.folded);
     if (this.data.rebuild()) {
-      this.colours = null;
+      this.coloursStale = true;
       if (this.selected !== null && !this.data.subtaskById.has(this.selected)) this.selected = null;
     }
     if (this.domainInView === null && !this.fitted) this.fit();
@@ -762,13 +771,18 @@ export class ScheduleScene {
 
   private draw(): void {
     if (this.root === null) return;
-    if (this.colours === null) {
-      this.colours = resolveSceneColours(this.root, this.data);
-      /* Publish again, now that the colours are known. A bar label's contrast
-         follows what its bar is actually painted in (`bars`), and the theme
-         can only be read once the scene is bound - which is after the first
-         snapshot went out. */
-      this.publish();
+    if (this.colours === null || this.coloursStale) {
+      const before = this.colours;
+      this.coloursStale = false;
+      this.colours = resolveSceneColours(this.root, this.data, this.painted);
+      /* Publish again where a colour is new. A bar label's contrast follows
+         what its bar is actually painted in (`bars`), and the theme can only be
+         read once the scene is bound - which is after the first snapshot went
+         out. */
+      if (before === null || !sameColours(before, this.colours)) {
+        this.dataStale = true;
+        this.publish();
+      }
     }
     const { width, height } = this.view;
     const data = this.dataStale ? prepareCanvas(this.dataCanvas, width, height) : null;
