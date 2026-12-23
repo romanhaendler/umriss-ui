@@ -214,7 +214,7 @@ function availabilityWords(row: AlarmRow, wording: Wording, formats: Formats): {
       if (!snooze) return null;
       const until = new Date(snooze.until);
       const asOf = new Date(row.alarm.raised + row.age);
-      const sameDay = until.toDateString() === asOf.toDateString();
+      const sameDay = formats.date(until) === formats.date(asOf);
       const end = sameDay ? formats.time(until, false) : formats.dateTime(until, false);
       /* While the alarm is still in alarm, the return time stands in the row,
          not only in the tip: it is the moment the alarm calls again. */

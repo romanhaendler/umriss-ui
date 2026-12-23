@@ -68,6 +68,11 @@ function Body({
   /* The ids and the best rank of the previous projection; null until the first one has been seen, so that the first render says and fires nothing. */
   const before = useRef<{ ids: Set<string>; rank: number } | null>(null);
   const [alert, setAlert] = useState("");
+  /* The time of day alone on the as-of day; a day before it, the date as well. */
+  const raisedText = (row: AlarmRow) => {
+    const raised = new Date(row.alarm.raised);
+    return formats.date(raised) === formats.date(new Date(row.alarm.raised + row.age)) ? formats.time(raised, true) : formats.dateTime(raised, true);
+  };
 
   useEffect(() => {
     const ids = new Set(rows.map((row) => row.id));
@@ -79,7 +84,7 @@ function Body({
     const best = added.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
     if (best !== undefined) {
       onAnnunciate?.({ kind: "new", priority: best.priority });
-      if (best.rank < previous.rank) setAlert(`${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${formats.time(new Date(best.alarm.raised), true)}`);
+      if (best.rank < previous.rank) setAlert(`${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${raisedText(best)}`);
     } else if (previous.ids.size > 0 && ids.size === 0) {
       onAnnunciate?.({ kind: "cleared" });
     }
@@ -97,7 +102,7 @@ function Body({
           <span className={styles.worst}>
             <PriorityMark priority={worst.priority} lifecycle={worst.lifecycle} availability={worst.availability} />
             <span>{worst.type.label}</span>
-            <span className={styles.time}>{formats.time(new Date(worst.alarm.raised), true)}</span>
+            <span className={styles.time}>{raisedText(worst)}</span>
           </span>
           {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1)}</span>}
           <span className={styles.counts}>
