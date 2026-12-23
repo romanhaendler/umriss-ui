@@ -72,7 +72,13 @@ export async function standstill(page: Page): Promise<void> {
   await page.evaluate(async () => {
     for (let quiet = 0; quiet < 3; ) {
       await new Promise((frame) => requestAnimationFrame(frame));
-      const running = document.getAnimations().filter((a) => a.playState === "running" && a.effect?.getComputedTiming().endTime !== Infinity);
+      const running = document.getAnimations().filter((a) => {
+        const { effect } = a;
+        if (a.playState !== "running" || !(effect instanceof KeyframeEffect)) return false;
+        /* What is not rendered - the folded page list - is not waited for:
+           Firefox never starts its transitions, so they never finish. */
+        return effect.getComputedTiming().endTime !== Infinity && effect.target?.checkVisibility() === true;
+      });
       quiet = running.length === 0 ? quiet + 1 : 0;
       /* A cancelled animation rejects: it is over too. */
       await Promise.allSettled(running.map((a) => a.finished));
