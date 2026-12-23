@@ -30,7 +30,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { coarseUnit, fineStep, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
+import { coarseUnit, fineStep, gridLines, LINE_SPACING, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -52,7 +52,8 @@ export interface BandSpan {
 }
 
 export interface Bands {
-  readonly days: readonly BandSpan[];
+  /** `line`: whether a grid line stands at its start. */
+  readonly days: readonly (BandSpan & { readonly line: boolean })[];
   /** Every how many days a date is written. */
   readonly daysPerDate: number;
   /** The runs of months in view; empty while the bands show days. */
@@ -60,7 +61,7 @@ export interface Bands {
   /** How many months a run holds, 0 while the bands show days. */
   readonly monthRun: number;
   /** The ticks of the fine band, and the step they stand on. */
-  readonly ticks: readonly { readonly wallClock: number; readonly x: number }[];
+  readonly ticks: readonly { readonly wallClock: number; readonly x: number; readonly line: boolean }[];
   readonly step: number;
 }
 
@@ -74,6 +75,8 @@ export interface SceneOptions {
   readonly now: number | null;
   /** The IANA zone the bands, the raster and today follow; the reader's where absent. */
   readonly timeZone?: string;
+  /** The day a week's date stands on, 1 = Monday ... 7 = Sunday. */
+  readonly weekStart?: number;
   /** How the dependencies are drawn, where one does not say otherwise. */
   readonly route: DependencyRoute;
   readonly attach: DependencyAttachment;
@@ -242,11 +245,21 @@ export class SceneView {
         return { start: span.start, x, width: Math.round(scale.toPx(span.to)) - x };
       });
     if ("months" in unit) return { ...none, months: place(unit.months), monthRun: unit.monthRun };
+    const days = place(unit.days);
+    const ticks = fineTicks(this.domain, step, calendar, this.options.timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
+    const lines = gridLines(days, ticks, {
+      dayWidth: unit.dayWidth,
+      daysPerDate: unit.daysPerDate,
+      daysPerTick: step >= DAY ? unit.daysPerDate : 1,
+      spacing: LINE_SPACING * this.fontScale,
+      timeZone: this.options.timeZone,
+      weekStart: this.options.weekStart,
+    });
     return {
       ...none,
-      days: place(unit.days),
+      days: days.map((day) => ({ ...day, line: lines.has(day.x) })),
       daysPerDate: unit.daysPerDate,
-      ticks: fineTicks(this.domain, step, calendar, this.options.timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) })),
+      ticks: ticks.map((tick) => ({ ...tick, line: lines.has(tick.x) })),
     };
   }
 

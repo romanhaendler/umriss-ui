@@ -8,8 +8,10 @@
 
 import { describe, expect, it } from "vitest";
 import { formatsFor } from "@umriss-ui/core";
-import { DAY, HOUR, MINUTE } from "@umriss-ui/charts";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, MONTH_ROOM, monthRun, months, monthText, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
+import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
+import { SceneData } from "../src/sceneData";
+import { SceneView } from "../src/sceneView";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, TICK_SPACING, MONTH_ROOM, monthRun, months, monthText, opensRun, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -247,5 +249,96 @@ describe("months", () => {
     const calendar = [{ from: span[0], to: span[1] }];
     const unit = coarseUnit([0, span[1] - span[0]], 900, 1, calendar);
     expect("months" in unit && unit.months[0]!.from).toBe(0);
+  });
+});
+
+/** The lines the bands of a domain draw on a plot `width` wide, left to right,
+    as `SceneView.bands` asks for them - without the ones outside the plot. */
+function linesOf(domain: [number, number], width: number, calendar: CalendarInput = [], weekStart = 1) {
+  const unit = coarseUnit(domain, width, 1, calendar);
+  const x = (working: number) => Math.round(((working - domain[0]) / (domain[1] - domain[0])) * width);
+  if ("months" in unit) return { unit, days: [], ticks: [], xs: unit.months.map((m) => x(m.from)).filter((at) => at >= 0 && at <= width) };
+  const step = fineStep((domain[1] - domain[0]) / width, TICK_SPACING);
+  const marked = unit.days.map((d) => ({ start: d.start, x: x(d.from) }));
+  const ticks = fineTicks(domain, step, calendar).map((t) => ({ wallClock: t.wallClock, x: x(t.workingTime) }));
+  const lines = gridLines(marked, ticks, { dayWidth: unit.dayWidth, daysPerDate: unit.daysPerDate, daysPerTick: step >= DAY ? unit.daysPerDate : 1, weekStart });
+  return { unit, days: marked, ticks, xs: [...lines].filter((at) => at >= 0 && at <= width).sort((a, b) => a - b) };
+}
+
+const gaps = (xs: readonly number[]) => xs.slice(1).map((x, i) => x - xs[i]!);
+
+describe("gridLines", () => {
+  it("is what the view's bands mark their lines by, days and ticks alike", () => {
+    const view = new SceneView(new SceneData(() => {}));
+    view.width = 840;
+    view.domain = [t("2026-01-01T00:00:00+01:00"), t("2026-07-20T00:00:00+02:00")];
+    const { days: marked, ticks } = view.bands();
+    expect(marked.filter((d) => d.line).length).toBeLessThan(16);
+    expect(ticks.filter((tick) => tick.line && tick.x < 840).map((tick) => tick.x)).toEqual(marked.filter((d) => d.line && d.x >= 0).map((d) => d.x));
+  });
+
+  /** `count` days from 1 January 2026 on `width` pixels. */
+  const view = (count: number): [number, number] => [t("2026-01-01T00:00:00+01:00"), t("2026-01-01T00:00:00+01:00") + count * DAY];
+
+  it("draws only the named days of 200 days on 840 px", () => {
+    const { unit, days: marked, xs } = linesOf(view(200), 840);
+    expect("daysPerDate" in unit && unit.daysPerDate).toBe(14);
+    const named = marked.filter((d) => opensRun(d.start, 14)).map((d) => d.x);
+    expect(xs.filter((x) => x > 0)).toEqual(named.filter((x) => x > 0 && x <= 840));
+    expect(Math.min(...gaps(xs.slice(1)))).toBeGreaterThanOrEqual(58);
+  });
+
+  it.each([
+    [10, 1],
+    [30, 2],
+    [60, 7],
+  ])("has a line for every day of %d days on 840 px, a date every %d", (count, run) => {
+    const { unit, days: marked, xs } = linesOf(view(count), 840);
+    expect("daysPerDate" in unit && unit.daysPerDate).toBe(run);
+    expect(xs.filter((x) => x < 840)).toEqual(marked.map((d) => d.x).filter((x) => x >= 0 && x < 840));
+  });
+
+  it("has a line for the named days alone once a day is narrower than the spacing", () => {
+    const { days: marked, xs } = linesOf(view(90), 840);
+    expect(840 / 90).toBeLessThan(LINE_SPACING);
+    expect(xs.filter((x) => x > 0)).toEqual(marked.filter((d, i) => i > 0 && opensRun(d.start, 7)).map((d) => d.x).filter((x) => x <= 840));
+  });
+
+  it("names weeks and draws them from the formats' Sunday", () => {
+    const { days: marked, xs } = linesOf(view(90), 840, [], 7);
+    for (const x of xs.filter((x) => x > 0)) expect(new Date(marked.find((d) => d.x === x)!.start).getDay()).toBe(0);
+  });
+
+  it("keeps a line a day across a daylight saving change", () => {
+    const domain: [number, number] = [t("2026-03-20T00:00:00+01:00"), t("2026-04-09T00:00:00+02:00")];
+    const { days: marked, xs } = linesOf(domain, 300);
+    expect(xs.filter((x) => x < 300)).toEqual(marked.map((d) => d.x).filter((x) => x >= 0 && x < 300));
+  });
+
+  it("draws one line where a calendar removes the weekend", () => {
+    const calendar = Array.from({ length: 10 }, (_, week) => {
+      const from = t("2026-01-05T00:00:00+01:00") + week * 7 * DAY;
+      return { from, to: from + 5 * DAY };
+    });
+    for (const width of [900, 500, 300]) {
+      const { xs } = linesOf([0, 40 * DAY], width, calendar);
+      expect(xs.length).toBeGreaterThan(3);
+      expect(Math.min(...gaps(xs))).toBeGreaterThanOrEqual(LINE_SPACING);
+    }
+  });
+
+  it("leaves no unnamed line beside a short working day", () => {
+    const marked = [0, 40, 80, 84].map((x, i) => ({ start: t("2026-03-16T00:00:00+01:00") + i * DAY, x }));
+    expect([...gridLines(marked, [], { dayWidth: 40, daysPerDate: 1, daysPerTick: 1 })]).toEqual([0, 40, 80, 84]);
+    expect([...gridLines(marked, [], { dayWidth: 40, daysPerDate: 7, daysPerTick: 7 })].sort((a, b) => a - b)).toEqual([0, 40, 80]);
+  });
+
+  it.each([840, 270, 3000])("keeps any two lines apart at every zoom from two years to one hour, on %d px", (width) => {
+    let domain: [number, number] = [t("2025-01-01T00:00:00+01:00"), t("2027-01-01T00:00:00+01:00")];
+    while (domain[1] - domain[0] > HOUR) {
+      const { xs } = linesOf(domain, width);
+      expect(Math.min(Infinity, ...gaps(xs)), `${(domain[1] - domain[0]) / DAY} days`).toBeGreaterThanOrEqual(LINE_SPACING);
+      domain = zoomDomain(domain, t("2026-03-29T12:00:00+02:00"), 0.97, { min: HOUR, max: 800 * DAY });
+    }
   });
 });

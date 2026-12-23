@@ -169,8 +169,13 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    border-left: 1px solid var(--u-hairline-strong);
     overflow: hidden;
+  }
+
+  /* A boundary has a line only where it can be told from the next
+     (`gridLines`); a date is named only at one that has it. */
+  .day[data-line] {
+    border-left: 1px solid var(--u-hairline-strong);
   }
 
   /* Where one date speaks for a run of days, the lines between those days
@@ -194,6 +199,9 @@
     top: 0;
     bottom: 0;
     width: 1px;
+  }
+
+  .tick[data-line] {
     background: var(--u-hairline);
   }
 

@@ -289,8 +289,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
 
   useLayoutEffect(() => {
     const raster = snapKind ?? { step: snapStep ?? 0, offset: snapOffset ?? 0 };
-    scene.setOptions({ laneHeight, calendar, zoomLimits: { min: limitMin, max: limitMax }, snap: raster, intents, now: nowAt, timeZone, route, attach, ends });
-  }, [scene, laneHeight, calendar, limitMin, limitMax, snapKind, snapStep, snapOffset, intents, nowAt, timeZone, route, attach, ends]);
+    scene.setOptions({ laneHeight, calendar, zoomLimits: { min: limitMin, max: limitMax }, snap: raster, intents, now: nowAt, timeZone, weekStart: formats.weekStart, route, attach, ends });
+  }, [scene, laneHeight, calendar, limitMin, limitMax, snapKind, snapStep, snapOffset, intents, nowAt, timeZone, formats.weekStart, route, attach, ends]);
 
   useEffect(() => {
     scene.setHandlers({ onIntent, canMoveTo, onInteraction, onSelectedTaskChange });
@@ -526,7 +526,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         </div>
         <div className={styles.dayBand} aria-hidden="true" data-schedule-days="" data-schedule-clip="day band">
           {months.map((month, index) => (
-            <span key={month.start} className={styles.day} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
+            <span key={month.start} className={styles.day} data-line="" style={{ left: `${month.x}px`, width: `${month.width}px` }}>
               <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
                 {monthShown(month) >= roomPerMonth ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
               </span>
@@ -546,7 +546,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             const hidden = Math.max(0, -day.x);
             const visible = Math.min(end, snapshot.width) - Math.max(day.x, 0);
             return (
-              <span key={day.start} className={styles.day} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
+              <span key={day.start} className={styles.day} data-line={day.line ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
                 <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
                   {/* A run's dates all in the short form: a long one where a run
                       happens to be wider read as a different kind of mark. */}
@@ -723,7 +723,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band">
           {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
           {months.map((month) => (
-            <span key={month.start} className={styles.tick} style={{ left: `${month.x}px` }}>
+            <span key={month.start} className={styles.tick} data-line="" style={{ left: `${month.x}px` }}>
               {/* A month a calendar removes keeps its line and gives up its label. */}
               {month.width >= roomPerMonth && month.x >= roomPerMonth / 2 && month.x <= snapshot.width - roomPerMonth / 2 && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">
@@ -733,7 +733,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             </span>
           ))}
           {snapshot.ticks.map((tick) => (
-            <span key={tick.wallClock} className={styles.tick} style={{ left: `${tick.x}px` }}>
+            <span key={tick.wallClock} className={styles.tick} data-line={tick.line ? "" : undefined} style={{ left: `${tick.x}px` }}>
               {/* A label that would be cut by the band's edge is left out, and
                   so is a date inside another date's run; the line stays. */}
               {tick.x >= LABEL_MARGIN &&

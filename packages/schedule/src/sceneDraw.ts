@@ -168,7 +168,11 @@ export interface DrawInput extends SelectionColouring {
   readonly data: SceneData;
   readonly view: SceneView;
   readonly colours: Colours;
-  readonly bands: { readonly days: readonly { x: number }[]; readonly months: readonly { x: number }[]; readonly ticks: readonly { x: number }[] };
+  readonly bands: {
+    readonly days: readonly { x: number; line: boolean }[];
+    readonly months: readonly { x: number }[];
+    readonly ticks: readonly { x: number; line: boolean }[];
+  };
   readonly hover: ScheduleHit;
   readonly ghost: GhostDrawing | null;
 }
@@ -277,6 +281,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
   ctx.strokeStyle = colours.line;
   ctx.beginPath();
   for (const tick of bands.ticks) {
+    if (!tick.line) continue;
     ctx.moveTo(tick.x + 0.5, 0);
     ctx.lineTo(tick.x + 0.5, height);
   }
@@ -302,7 +307,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
   ctx.stroke();
   ctx.strokeStyle = colours.lineStrong;
   ctx.beginPath();
-  for (const day of [...bands.days, ...bands.months]) {
+  for (const day of [...bands.days.filter((day) => day.line), ...bands.months]) {
     ctx.moveTo(day.x + 0.5, 0);
     ctx.lineTo(day.x + 0.5, height);
   }

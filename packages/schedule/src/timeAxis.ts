@@ -42,6 +42,10 @@ export const MONTH_ROOM = 68;
     alone. */
 export const monthRoom = (run: number): number => (run >= 12 ? DATE_ROOM : MONTH_ROOM);
 
+/** The least distance between two grid lines no date is named at, in pixels:
+    closer, a reader cannot tell the days apart and the plot turns into stripes. */
+export const LINE_SPACING = 12;
+
 /** The most days `days` walks. */
 const MAX_DAYS = 400;
 
@@ -176,14 +180,16 @@ export function coarseUnit(
   fontScale: number,
   calendar: CalendarInput = WALL_CLOCK,
   timeZone?: string,
-): { days: Day[]; daysPerDate: number } | { months: Day[]; monthRun: number } {
+): { days: Day[]; daysPerDate: number; dayWidth: number } | { months: Day[]; monthRun: number } {
   const [from, to] = wallExtentWithin(domain, calendar);
   /* Beyond what `days` holds, with a day cut at either end, they are not walked at all. */
   if (to - from <= (MAX_DAYS - 2) * DAY) {
     const found = days(domain, calendar, timeZone);
     const widest = found.reduce((most, day) => Math.max(most, day.to - day.from), 0);
-    const daysPerDate = dayRun((widest * width) / (domain[1] - domain[0]), DATE_ROOM * fontScale);
-    if (daysPerDate !== null) return { days: found, daysPerDate };
+    const dayWidth = (widest * width) / (domain[1] - domain[0]);
+    const daysPerDate = dayRun(dayWidth, DATE_ROOM * fontScale);
+    /* A clock change makes one day an hour longer than the others. */
+    if (daysPerDate !== null) return { days: found, daysPerDate, dayWidth: Math.min(dayWidth, (DAY * width) / (domain[1] - domain[0])) };
   }
   /* Measured on the shortest month and on the span, not on the months in view,
      so that the run does not change while the plot pans; a calendar that ends
@@ -204,6 +210,45 @@ export function opensRun(start: number, run: number, timeZone?: string, weekStar
      change (`localOffset`). */
   const day = Math.round((start - localOffset(start, timeZone)) / DAY);
   return (((day - 3 - weekStart) % run) + run) % run === 0;
+}
+
+/** The x of every day boundary and tick that has a grid line, in the plot and
+    in both bands alike. Where a date is named there is always one. The others
+    have one while a day is `spacing` wide, and only that far from the line
+    before them and from the next named one. */
+export function gridLines(
+  days: readonly { readonly start: number; readonly x: number }[],
+  ticks: readonly { readonly wallClock: number; readonly x: number }[],
+  { dayWidth, daysPerDate, daysPerTick, spacing = LINE_SPACING, timeZone, weekStart }: {
+    readonly dayWidth: number;
+    readonly daysPerDate: number;
+    readonly daysPerTick: number;
+    readonly spacing?: number;
+    readonly timeZone?: string | undefined;
+    readonly weekStart?: number | undefined;
+  },
+): ReadonlySet<number> {
+  const named = new Map<number, boolean>();
+  const add = (x: number, is: boolean) => named.set(x, is || (named.get(x) ?? false));
+  /* The first day in view may carry the date of a run that began before it; it
+     begins off the plot, where its line says nothing, and is not counted. */
+  for (const day of days) add(day.x, opensRun(day.start, daysPerDate, timeZone, weekStart));
+  for (const tick of ticks) add(tick.x, opensRun(tick.wallClock, daysPerTick, timeZone, weekStart));
+  const xs = [...named.keys()].sort((a, b) => a - b);
+  const lines = new Set(xs.filter((x) => named.get(x)));
+  if (dayWidth < spacing) return lines;
+  const nextNamed: number[] = [];
+  for (let i = xs.length - 1, next = Infinity; i >= 0; i--) {
+    nextNamed[i] = next;
+    if (named.get(xs[i]!)) next = xs[i]!;
+  }
+  let last = -Infinity;
+  xs.forEach((x, i) => {
+    if (!named.get(x) && (x - last < spacing || nextNamed[i]! - x < spacing)) return;
+    lines.add(x);
+    last = x;
+  });
+  return lines;
 }
 
 /** The clock time of an instant; inside the hour a clock change doubles it
