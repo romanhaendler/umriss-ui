@@ -31,7 +31,7 @@ export const MenuContext = /* @__PURE__ */ createContext<MenuContextValue | null
 /** The entries a menu's keys move over: every role an entry can have, not the disabled. */
 export const MENU_ITEMS = '[role="menuitem"]:not([disabled]), [role="menuitemradio"]:not([disabled]), [role="menuitemcheckbox"]:not([disabled])';
 
-/** Arrow keys, Home and End over the enabled entries; Tab closes. `close`
+/** Arrow keys, Home and End over the enabled entries, PageUp and PageDown to the same ends; Tab closes. `close`
     gives the focus back to where the menu came from, and the Tab then moves on
     from there; left in the panel, it would leave from the portal at the end
     of the page. */
@@ -54,10 +54,12 @@ export function handleMenuKeyDown(
       items[(index - 1 + items.length) % items.length]?.focus();
       break;
     case "Home":
+    case "PageUp":
       event.preventDefault();
       items[0]?.focus();
       break;
     case "End":
+    case "PageDown":
       event.preventDefault();
       items[items.length - 1]?.focus();
       break;

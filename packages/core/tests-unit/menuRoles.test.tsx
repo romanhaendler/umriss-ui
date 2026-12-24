@@ -20,5 +20,10 @@ describe("MenuItem roles", () => {
     expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Four" }));
     fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
     expect(document.activeElement).toBe(screen.getByRole("menuitemcheckbox", { name: "Three" }));
+    // The page keys go to the ends, and neither scrolls the page.
+    expect(fireEvent.keyDown(document.activeElement!, { key: "PageUp" })).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: "One" }));
+    expect(fireEvent.keyDown(document.activeElement!, { key: "PageDown" })).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole("menuitem", { name: "Four" }));
   });
 });
