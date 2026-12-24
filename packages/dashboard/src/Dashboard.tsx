@@ -314,7 +314,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       onKeyDown={(event) => {
         rest.onKeyDown?.(event);
         /* Escape leaves the mode as Cancel does - unless it was meant for a drag, the catalogue, a form or a menu, which are closed by it first. */
-        if (event.key !== "Escape" || event.defaultPrevented || !editing || drag || editor.catalogue || optionsFor || (event.target as Element).closest('[role="menu"], [role="dialog"]')) return;
+        if (event.key !== "Escape" || event.defaultPrevented || !editing || drag || editor.catalogue || optionsFor || (event.target as Element).closest('dialog, [role="menu"], [role="dialog"]')) return;
         successor.current = "edit";
         editor.cancel();
       }}

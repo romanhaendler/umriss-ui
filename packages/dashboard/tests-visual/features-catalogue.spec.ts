@@ -15,3 +15,15 @@ test("an added widget is brought into view", async ({ page }) => {
   await expect(last).toHaveAttribute("data-widget", "alerts-1");
   await expect(last).toBeInViewport();
 });
+
+test("a second Escape while the catalogue closes is not the draft's", async ({ page }) => {
+  await openExample(page, "dashboard", "dispatcher");
+  const example = page.locator('[data-example="dispatcher"]');
+  await example.getByRole("button", { name: "Edit" }).click();
+  const add = example.getByRole("button", { name: "Add widget" });
+  await add.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await expect(add).toBeFocused();
+});
