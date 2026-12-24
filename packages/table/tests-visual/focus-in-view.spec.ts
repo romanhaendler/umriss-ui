@@ -47,16 +47,27 @@ test("a control behind the sticky footer is scrolled to on focus by key, and sta
   const scrolled = () => example.locator("table").evaluate((table) => table.parentElement!.scrollTop);
   const target = example.locator("[data-target]");
 
+  /* The focus of a press follows its `mousedown` in the same task. */
   const before = await halfBehind();
-  const at = (await target.boundingBox())!;
-  await page.mouse.click(at.x + at.width / 2, at.y + 2);
-  await expect(target).toBeChecked();
+  await target.evaluate((e: HTMLElement) => {
+    e.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    e.focus({ preventScroll: true });
+  });
+  await expect(target).toBeFocused();
   expect(await scrolled()).toBe(before);
 
-  await page.keyboard.press("Shift");
   await target.evaluate((e: HTMLElement) => {
     e.blur();
     e.focus({ preventScroll: true });
   });
   await expect.poll(scrolled).toBeGreaterThan(before);
+
+  await target.evaluate((e: HTMLElement) => e.blur());
+  const again = await halfBehind();
+  const at = (await target.boundingBox())!;
+  const point = { x: at.x + at.width / 2, y: at.y + 2 };
+  expect(await target.evaluate((e, p) => document.elementFromPoint(p.x, p.y)?.outerHTML === e.outerHTML, point)).toBe(true);
+  await page.mouse.click(point.x, point.y);
+  await expect(target).toBeChecked();
+  expect(await scrolled()).toBe(again);
 });
