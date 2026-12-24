@@ -51,8 +51,8 @@ test("the placeholder has the size of the widget and stands where the others lef
   const holder = (await example(page).locator("[data-placeholder]").boundingBox())!;
   expect(holder.width).toBeCloseTo(size.width, 0);
   expect(holder.height).toBeCloseTo(size.height, 0);
-  const f4 = (await example(page).locator('[data-widget="f4"]').boundingBox())!;
-  expect(f4.x).toBeLessThan(holder.x);
+  /* The others slide to their places. */
+  await expect.poll(async () => (await example(page).locator('[data-widget="f4"]').boundingBox())!.x).toBeLessThan(holder.x);
   await page.mouse.up();
 });
 

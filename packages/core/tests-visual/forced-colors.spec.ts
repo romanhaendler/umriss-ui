@@ -117,7 +117,7 @@ test("The marked stretch of a scenario under forced colours", async ({ page }, t
   await target.getByRole("application").focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("Space");
-  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowLeft");
   await page.keyboard.press("Space");
   await expect(target.getByRole("button", { name: "Clear the stretch" })).toBeEnabled();
   await page.mouse.move(0, 0);

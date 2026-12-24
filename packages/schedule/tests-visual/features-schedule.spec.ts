@@ -19,13 +19,14 @@ test.beforeEach(async ({ page }) => {
 const tickLabels = (example: Locator) => example.locator("[data-schedule-ticks] span span").allTextContents();
 
 async function tickPositions(example: Locator): Promise<Record<string, number>> {
-  const labels = example.locator("[data-schedule-ticks] span span");
-  const out: Record<string, number> = {};
-  for (const label of await labels.all()) {
-    const box = await label.boundingBox();
-    if (box !== null) out[(await label.textContent()) ?? ""] = box.x + box.width / 2;
-  }
-  return out;
+  /* A pan is drawn in the next frame, and read in one go: label by label, half the band was the old one. */
+  await nextFrame(example.page());
+  return example.locator("[data-schedule-ticks] span span").evaluateAll((labels) =>
+    Object.fromEntries(labels.map((label) => {
+      const box = label.getBoundingClientRect();
+      return [label.textContent ?? "", box.x + box.width / 2];
+    })),
+  );
 }
 
 async function wheel(page: Page, x: number, y: number, deltaY: number, times: number, modifier?: "Control") {
