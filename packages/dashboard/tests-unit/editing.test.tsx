@@ -199,3 +199,31 @@ describe("a head and the browser's keys", () => {
     expect(order()).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("the hook's gestures outside the editing mode", () => {
+  it("do nothing", () => {
+    const onViewChange = vi.fn();
+    const onDraftChange = vi.fn();
+    render(<Harness onViewChange={onViewChange} onDraftChange={onDraftChange} />);
+    act(() => hand.done());
+    act(() => hand.cancel());
+    expect(onViewChange).not.toHaveBeenCalled();
+    expect(onDraftChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("a drag by the head", () => {
+  it("is cancelled by Escape", async () => {
+    // jsdom has no pointer capture and no matchMedia.
+    HTMLElement.prototype.setPointerCapture ??= () => {};
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<Harness />);
+    press("Edit");
+    const head = screen.getByRole("group", { name: /^Orders, place/ });
+    fireEvent.pointerDown(head, { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(head, { pointerId: 1, clientX: 40, clientY: 0 });
+    fireEvent.keyDown(document, { key: "Escape" });
+    await said("Orders: move cancelled");
+    vi.unstubAllGlobals();
+  });
+});
