@@ -9,7 +9,7 @@
 #
 # The rule: the job with the token runs no third-party code. `checks` and `pack`
 # install the dependencies and run every check and script, but cannot mint a
-# token; `publish` holds the token and only downloads the tarballs `pack` packed
+# token; `publish` holds the token and only downloads the tarballs `pack` checked
 # and hands them to npm - no install, no package script.
 name: Publish
 
@@ -91,19 +91,18 @@ jobs:
       - run: pnpm -r --if-present run props
       - run: pnpm build
 
-      # pnpm packs because only pnpm rewrites the workspace: ranges. npm runs
-      # no lifecycle scripts on a tarball, so prepublishOnly's work is `checks`,
-      # the build above and check:dist. All tarballs land in one directory, named
-      # <scope>-<name>-<version>.tgz by pnpm.
+      # check:dist packs with pnpm (only pnpm rewrites the workspace: ranges),
+      # checks that tarball and leaves it in PACK_DESTINATION, named
+      # <scope>-<name>-<version>.tgz: what is uploaded is the file that was
+      # checked. npm runs no lifecycle scripts on a tarball, so prepublishOnly's
+      # work is `checks`, the build above and check:dist.
       - name: Check and pack
         env:
           DIRS: ${{ needs.find.outputs.dirs }}
         run: |
-          mkdir "$GITHUB_WORKSPACE/tarballs"
           for dir in $DIRS; do
             cd "$GITHUB_WORKSPACE/packages/$dir"
-            pnpm run check:dist
-            pnpm pack --pack-destination "$GITHUB_WORKSPACE/tarballs"
+            PACK_DESTINATION="$GITHUB_WORKSPACE/tarballs" pnpm run check:dist
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -138,7 +137,10 @@ jobs:
           name: tarballs
           path: tarballs
 
-      # One package failing stops the rest; the next push picks them up.
+      # A publish failing stops the rest, which may depend on it; the next push
+      # picks them up. A refused tag push stops nothing: GitHub refuses one once
+      # main has moved on with other workflow files. The step publishes all and
+      # then fails, naming the tags to set by hand.
       # `npm view` in `find` reports a version published minutes ago as
       # missing, so a push right after a release asks again; npm's refusal to
       # publish over an existing version is then the answer that it stands
@@ -152,6 +154,9 @@ jobs:
         run: |
           # A check leaves no provenance statement for a version it does not publish.
           [ "$CHECK" = true ] && export NPM_CONFIG_PROVENANCE=false
+          missing=""
+          # On every exit: a later publish that fails must not swallow the names.
+          trap '[ -z "$missing" ] || echo "::error::Published, but these tags were not pushed; set them by hand:$missing"' EXIT
           for dir in $DIRS; do
             name="$(node -p "require('./packages/$dir/package.json').name")"
             version="$(node -p "require('./packages/$dir/package.json').version")"
@@ -168,5 +173,6 @@ jobs:
             fi
             tag="$dir-v$version"
             git tag "$tag"
-            git ls-remote --exit-code --tags origin "$tag" > /dev/null || git push origin "$tag"
+            git ls-remote --exit-code --tags origin "$tag" > /dev/null || git push origin "$tag" || missing="$missing $tag"
           done
+          [ -z "$missing" ]

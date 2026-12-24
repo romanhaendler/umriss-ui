@@ -1,8 +1,10 @@
 /* A head cell: its label, the sort button, the filter button and the grip
    that drags or fits the column's width. */
 
+import { useEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useTimeZoneLabel } from "@umriss-ui/core";
+import { isCut } from "./cutValueTip";
 import { cx, sideClass } from "./cx";
 import { ColumnFilterButton } from "./filter";
 import { filterOf } from "./columnFilter";
@@ -16,11 +18,13 @@ export function HeaderCell({
   entry,
   registry,
   hook,
+  gridMode,
   pin,
 }: {
   entry: ColumnEntry;
   registry: Registry;
   hook: HookSnapshot;
+  gridMode: boolean;
   pin: PinnedCell;
 }) {
   const { spec } = entry;
@@ -115,6 +119,20 @@ export function HeaderCell({
     </>
   );
 
+  /* A head nothing else makes a tab stop is one while its label is cut, or
+     the keyboard could not call up the tip that shows it whole. The grid
+     walks its heads itself. */
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const [cut, setCut] = useState(false);
+  const still = !sortable && !spec.resizable && !gridMode;
+  useEffect(() => {
+    const box = labelRef.current;
+    if (!still || !box || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setCut(isCut(box)));
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [still, spec.label, zone]);
+
   const label = sortable ? (
     <button
       type="button"
@@ -146,7 +164,7 @@ export function HeaderCell({
     </button>
   ) : (
     <span className={styles.headLine}>
-      <span className={styles.headLabel}>{text}</span>
+      <span ref={labelRef} className={styles.headLabel}>{text}</span>
     </span>
   );
 
@@ -160,7 +178,7 @@ export function HeaderCell({
       scope="col"
       data-column={id}
       aria-sort={sortable ? ariaSort : undefined}
-      tabIndex={spec.resizable && !sortable ? 0 : undefined}
+      tabIndex={(spec.resizable && !sortable) || (still && cut) ? 0 : undefined}
       onKeyDown={handleKeyDown}
       data-flex={flexing ? spec.flex : undefined}
       className={cx(styles.th, rightAligned && styles.numeric, sideClass(sideOf(kind, spec.rightAligned, spec.align)), (width !== undefined || (flexing && spec.minWidth !== undefined)) && styles.sized, pin.className)}

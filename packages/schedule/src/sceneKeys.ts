@@ -353,7 +353,7 @@ export class SceneKeys {
 
   /** Where a target lies on the plot: a subtask's bar, or the span between
       the two bars a dependency joins. */
-  private bounds(at: Active): { x0: number; x1: number; y0: number; y1: number } | null {
+  bounds(at: Active): { x0: number; x1: number; y0: number; y1: number } | null {
     const view = this.host.view;
     const box = (id: string) => view.boxById.get(id);
     if (at.kind === "subtask") {

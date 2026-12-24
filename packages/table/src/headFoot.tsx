@@ -86,14 +86,14 @@ export function HeadRow({
         )}
         {spanEntry &&
           (registry.columnById(spanEntry.spec.id) === spanEntry ? (
-            <HeaderCell entry={spanEntry} registry={registry} hook={hook} pin={pinAt(controlColumns)} />
+            <HeaderCell entry={spanEntry} registry={registry} hook={hook} gridMode={gridMode} pin={pinAt(controlColumns)} />
           ) : (
             <th scope="col" className={cx(styles.th, pinAt(controlColumns).className)} style={pinAt(controlColumns).style}>
               {spanEntry.spec.label}
             </th>
           ))}
         {dataColumns.map((e, i) => (
-          <HeaderCell key={e.key} entry={e} registry={registry} hook={hook} pin={withEdge(pinAt(leading + i), edges.has(e))} />
+          <HeaderCell key={e.key} entry={e} registry={registry} hook={hook} gridMode={gridMode} pin={withEdge(pinAt(leading + i), edges.has(e))} />
         ))}
         {trailing && (
           <th

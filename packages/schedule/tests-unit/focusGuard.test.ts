@@ -27,12 +27,14 @@ describe("Focus styles of @umriss-ui/schedule (ADR-0021)", () => {
     /* The chevron of a lane group's header is here because a fold a screen
        reader cannot reach is a view a screen reader cannot leave; the plot,
        since schedule-a11y, as the one tab stop whose keys walk the subtasks
-       (ADR-0030). The grips stay the pointer's. */
+       (ADR-0030). A lane's or group's name is one only where it is cut. The
+       grips stay the pointer's. */
     expect(elements.map((element) => element.key)).toEqual([
       "DataTable.tsx button .dataKey",
       "DataTable.tsx div .dataPanel",
       "Schedule.tsx button .chevron",
       "Schedule.tsx div .plot",
+      "Schedule.tsx span .headerLabel",
     ]);
   });
 
