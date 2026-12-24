@@ -192,3 +192,12 @@ describe("onRange", () => {
     without.unmount();
   });
 });
+
+describe("the button that marks a range", () => {
+  it("is the primary one: a right or middle drag marks none", async () => {
+    const onRange = vi.fn();
+    const host = await mount({ onRange });
+    await fire(host, ...drag(150, 250, { button: 2 }), ...drag(150, 250, { button: 1 }));
+    expect(onRange).not.toHaveBeenCalled();
+  });
+});
