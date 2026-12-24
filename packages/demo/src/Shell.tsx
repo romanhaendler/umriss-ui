@@ -259,9 +259,9 @@ export function Shell({ demo, sentence, german }: ShellProps) {
             aria-haspopup="dialog"
           >
             {/* One of the three shows, by the field's width (shell.css). */}
-            <svg className="shellSearchGlyph" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
-              <circle cx="7" cy="7" r="4.25" />
-              <path d="m10.25 10.25 3.25 3.25" />
+            <svg className="shellSearchGlyph" viewBox="0 0 10 10" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true">
+              <circle cx="4.4" cy="4.4" r="2.7" />
+              <path d="M6.4 6.4 8.5 8.5" />
             </svg>
             <span className="shellSearchLong">Search pages, props, tokens …</span>
             <span className="shellSearchShort">Search …</span>

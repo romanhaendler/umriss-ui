@@ -163,6 +163,8 @@ for (const size of ["100%", "200%"]) {
 
 test("where the header's search field holds no word it shows a glyph and keeps its name", { tag: "@quick" }, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  /* Text at twice its size: without the language switch beside it the field holds its word at 320 px. */
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   const field = page.getByRole("button", { name: "Search …" });
   const glyph = field.locator("svg");
   await expect(glyph).toBeVisible();
