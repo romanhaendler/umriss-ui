@@ -70,12 +70,12 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         keys: [
           { key: "Enter / Space", action: "On a sortable header: sorts by the column, in its `firstSort` direction (ascending unless the column says `\"desc\"`); pressed again, the other way." },
-          { key: "Escape", action: "Closes the tip that shows a cut value whole." },
+          { key: "Escape", action: "Closes the tip that shows a cut value whole, and nothing else: a dialog or a panel the table stands in takes the next one." },
         ],
         accessibility: [
           "A native `table`, named by `aria-label`: without it a screen reader announces a table with no name, so pass one, the more so where a page holds two. The `rowHeader` column's cells are row headers, so a reader names the row as it moves along it, and the row's checkbox, expander and actions are named after it too.",
           "A sortable header holds a button, and its cell carries `aria-sort`, so the reader says which column orders the rows and in which direction. While `loading` is set the table is `aria-busy`.",
-          "A value cut short at the edge of its cell shows whole in a tip, under the pointer and on keyboard focus alike; the cell's text is the whole value all along, so a reader never meets the cut.",
+          "A value cut short at the edge of its cell shows whole in a tip, under the pointer and on keyboard focus alike; the pointer can move onto the tip and rest there. A cut column name is a tab stop where nothing else makes it one. The cell's text is the whole value all along, so a reader never meets the cut.",
         ],
         types: ["TableProps", "TableOptions", "TableSnapshot"],
         exports: ["useTable"],
