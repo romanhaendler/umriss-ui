@@ -161,6 +161,41 @@ for (const size of ["100%", "200%"]) {
   });
 }
 
+test("the header's search field shows its words whole, in both languages", { tag: "@quick" }, async ({ page }) => {
+  const words = page.locator(".shellSearch > span:visible");
+  for (const width of [1600, 1280, 1024, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const language of p.language ? ["English", "Deutsch"] : [undefined]) {
+      if (language) await page.locator(".shellHead").getByRole("button", { name: language, exact: true }).click();
+      await expect(words).toHaveCount(1);
+      expect(await words.evaluate((el) => el.scrollWidth - el.clientWidth), `${await words.textContent()} at ${width} px`).toBeLessThanOrEqual(0);
+    }
+  }
+});
+
+/* Four columns in a box the text has outgrown leave the description a few
+   letters a line: there the rows stack. */
+for (const [width, size] of [[1280, "200%"], [640, "100%"], [1280, "100%"]] as const) {
+  test(`at ${width} px, text at ${size}, an API table's description has a line of 20 characters`, { tag: "@quick" }, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/${p.contents.pageId}/`);
+    await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });
+    const cells = page.locator(".apiTable tbody td:last-child:visible");
+    await expect(cells.first()).toBeAttached();
+    const narrow = await cells.evaluateAll((all) =>
+      all.flatMap((cell) => {
+        const style = getComputedStyle(cell);
+        const room = cell.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        // Half the font size: a character of the running text, on average.
+        return room >= 20 * 0.5 * parseFloat(style.fontSize) ? [] : [`${Math.round(room)} px`];
+      }),
+    );
+    expect(narrow).toEqual([]);
+    /* A wide page at the usual size keeps its columns. */
+    await expect(cells.first()).toHaveCSS("display", width === 1280 && size === "100%" ? "table-cell" : "block");
+  });
+}
+
 test("no word of the front page breaks apart with a root font size of 200 %", { tag: "@quick" }, async ({ page }) => {
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await expect
@@ -880,7 +915,7 @@ test("the pane rests on the translucent material", async ({ page }) => {
 test("Escape closes the palette and gives focus back", async ({ page }) => {
   /* The shell's own search button, named exactly: core and table both have a page
      called "Search", so a loose /Search/ matches the rail entry as well. */
-  const trigger = page.getByRole("button", { name: "Search pages, examples, props, tokens … ⌘K" });
+  const trigger = page.getByRole("button", { name: "Search pages, props, tokens … ⌘K" });
   await trigger.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");

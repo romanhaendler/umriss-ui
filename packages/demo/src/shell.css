@@ -177,10 +177,25 @@ body {
   text-align: left;
   cursor: pointer;
   transition: box-shadow var(--u-transition);
+  container-type: inline-size;
 }
 
-/* The label is the palette's placeholder; where the button narrows, it ends
-   in an ellipsis and the key stays. */
+/* The field's words: the long ones where the field holds them, else the short
+   one - measured in `em`, so by the text's size too. Where even that is cut,
+   it ends in an ellipsis and the key stays. */
+.shellSearch > .shellSearchLong {
+  display: none;
+}
+
+@container (min-width: 17em) {
+  .shellSearch > .shellSearchLong {
+    display: inline;
+  }
+  .shellSearch > .shellSearchShort {
+    display: none;
+  }
+}
+
 .shellSearch > span {
   min-width: 0;
   overflow: hidden;

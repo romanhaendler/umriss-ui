@@ -63,8 +63,7 @@ import { EDIT_LINK, editHref } from "./tooling/edit";
    best fifty and a line saying how many more - typing on narrows them. */
 const MAX_FINDS = 50;
 
-/** What the palette's empty field says, and the header's search button with
-    it: the button promises what the field searches. */
+/** What the palette's empty field says. */
 const PALETTE_PLACEHOLDER = "Search pages, examples, props, tokens …";
 
 /* The site's root, above every demo's directory: `/umriss-ui/` on the site,
@@ -259,7 +258,9 @@ export function Shell({ demo, sentence, german }: ShellProps) {
             onClick={() => setPaletteOpen(true)}
             aria-haspopup="dialog"
           >
-            <span>{PALETTE_PLACEHOLDER}</span>
+            {/* One of the two shows, by the field's width (shell.css). */}
+            <span className="shellSearchLong">Search pages, props, tokens …</span>
+            <span className="shellSearchShort">Search …</span>
             <kbd className="shellKbd">⌘K</kbd>
           </button>
           <div className="shellActions">

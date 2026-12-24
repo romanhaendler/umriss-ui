@@ -715,13 +715,12 @@
   overflow-x: auto;
   border-radius: var(--u-radius-md);
   box-shadow: var(--u-edge);
+  /* Measured by the rows' stacking, below. */
+  container-type: inline-size;
 }
 
 .apiTable {
   width: 100%;
-  /* Narrower, the type column broke after every letter: the table scrolls in
-     its box instead. */
-  min-width: 36rem;
   border-collapse: collapse;
   background: var(--u-color-surface);
   font-size: var(--u-text-xs);
@@ -864,13 +863,11 @@ ul.apiProse {
   font-family: var(--u-font-mono);
 }
 
-/* A phone: one block a prop - name and type, the default, the
-   description beneath. As a table the description column lay outside the box
-   and every row stood a hand high and empty. */
-@media (max-width: 560px) {
-  .apiTable {
-    min-width: 0;
-  }
+/* Where four columns would leave the description a few letters a line - a
+   phone, a large font on any window - one block a prop: name and type, the
+   default, the description beneath. The room is the table's box in `rem`, so
+   it follows the text size, which a window width in a media query does not. */
+@container (max-width: 40rem) {
   .apiTable thead {
     display: none;
   }
