@@ -164,3 +164,30 @@ describe("tree rows under live data", () => {
     expect(screen.getByRole("button", { name: "Fold rows under Docs" })).toBeTruthy();
   });
 });
+
+describe("tree rows - a late answer", () => {
+  it("changes nothing when a branch was folded and opened again before the first asking failed", async () => {
+    const failures: ((error: Error) => void)[] = [];
+    const open = () => new Promise<void>((_, reject) => failures.push(reject));
+    function Lazy() {
+      const t = useTable(fresh(0, null), { rowKey: (u) => u.id, childRows: (u) => u.kids, onBranchOpen: open });
+      const { Table: Frame, Column } = t;
+      return (
+        <Frame aria-label="Units">
+          <Column value="name" label="Unit" rowHeader />
+        </Frame>
+      );
+    }
+    const { container } = render(<Lazy />);
+    fireEvent.click(screen.getByRole("button", { name: "Unfold rows under Docs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Fold rows under Docs" }));
+    fireEvent.click(screen.getByRole("button", { name: "Unfold rows under Docs" }));
+    expect(failures).toHaveLength(2);
+    const before = container.querySelector("tbody")!.innerHTML;
+    await act(async () => failures[0]!(new Error("gone")));
+    expect(container.querySelector("tbody")!.innerHTML).toBe(before);
+    expect(screen.queryByText("gone")).toBeNull();
+    await act(async () => failures[1]!(new Error("still gone")));
+    expect(screen.getByText(/still gone/)).not.toBeNull();
+  });
+});

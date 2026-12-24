@@ -137,6 +137,24 @@ describe("Server mode - the request goes out", () => {
     expect(reports).toHaveLength(2);
   });
 
+  it("asks once for a later page that setView names before the count of rows is known", () => {
+    render(<Server />);
+    act(() => current!.setView({ page: 8 }));
+    expect(reports.map((r) => r.page)).toEqual([1, 8]);
+    settle();
+    expect(reports.map((r) => r.page)).toEqual([1, 8]);
+    expect(bodyNumbers()[0]).toBe("A-071");
+  });
+
+  it("falls back to the last page once the answer says setView's page is past the end", () => {
+    render(<Server />);
+    act(() => current!.setView({ page: 30 }));
+    settle();
+    settle();
+    expect(reports.map((r) => r.page)).toEqual([1, 30, 10]);
+    expect(current!.page).toBe(10);
+  });
+
   it("reports every change of what decides the rows once, and nothing else", () => {
     render(<Server />);
     settle();
