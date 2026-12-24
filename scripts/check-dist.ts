@@ -1,4 +1,7 @@
-/* The built package against ADR-0021, before anything is published:
+/* The packed package against ADR-0021, before anything is published. The
+   package is packed once; what ships is read from that tarball, so a file that
+   packing leaves out or changes fails here, and with PACK_DESTINATION set the
+   very tarball that passed is left there for npm.
 
    - every entry the manifest's `exports` names under `import` begins with
      `"use client";`,
@@ -39,9 +42,9 @@
    - and no `@deprecated` marker in `src/` is older than the rules of the
      package's version allow (ADR-0066 for 0.x, ADR-0083 from 1.0.0).
 
-   Run from a package directory: `node --experimental-strip-types
+   Run from a package directory after the build: `node --experimental-strip-types
    ../../scripts/check-dist.ts <entry.js> <stylesheet.css> [client.js]` - the packages call
-   it in `prepublishOnly`, after the build. */
+   it in `prepublishOnly`. */
 
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -49,7 +52,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { gzipSync } from "node:zlib";
 import { changelogProblems, manifestProblems, markerProblem, peerProblems } from "./distRules.ts";
-import { dirname, join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { transform } from "lightningcss";
 import { HOSTED_HOST, SITE } from "../packages/demo/src/address.ts";
 import { RESIDUE_BUDGET_BYTES, residueOf } from "./residue.ts";
@@ -64,7 +67,51 @@ if (!entry || !stylesheet) {
 const problems: string[] = [];
 const exported = (value: unknown): string[] =>
   typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(exported) : [];
-const manifest = JSON.parse(readFileSync("package.json", "utf8")) as { exports: Record<string, unknown> };
+const fail = (message: string): never => {
+  console.error(message);
+  process.exit(1);
+};
+const scratch = mkdtempSync(join(tmpdir(), "check-dist-"));
+process.on("exit", () => rmSync(scratch, { recursive: true, force: true }));
+/* `pnpm pack`, because only pnpm rewrites the `workspace:` ranges. */
+const pack = spawnSync("pnpm", ["pack", "--pack-destination", join(scratch, "pack")], { encoding: "utf8" });
+if (pack.status !== 0) fail(`pnpm pack failed:\n${pack.stdout}${pack.stderr}`);
+const tarball = join(scratch, "pack", readdirSync(join(scratch, "pack"))[0]!);
+const unpack = (file: string, target: string) => {
+  mkdirSync(target, { recursive: true });
+  const untar = spawnSync("tar", ["-xzf", file, "-C", target, "--strip-components=1"], { encoding: "utf8" });
+  if (untar.status !== 0) fail(`tar failed for ${file}:\n${untar.stderr}`);
+};
+
+/* The package as a caller has it, in the `node_modules` of a scratch project:
+   unpacked, with its umriss dependencies packed beside it. A symlink to the
+   source folder would hide what packing drops, and Vitest would inline the
+   package by itself, so the check would pass without the line the README gives. */
+const SCOPE = "@umriss-ui/";
+const name = (JSON.parse(readFileSync("package.json", "utf8")) as { name: string }).name;
+const dependencyTarballs = new Map<string, string>();
+const packDependencies = (directory: string) => {
+  const own = JSON.parse(readFileSync(join(directory, "package.json"), "utf8")) as { dependencies?: object; peerDependencies?: object };
+  for (const dependency of Object.keys({ ...own.dependencies, ...own.peerDependencies })) {
+    if (!dependency.startsWith(SCOPE) || dependencyTarballs.has(dependency)) continue;
+    const source = join("..", dependency.slice(SCOPE.length));
+    const packed = spawnSync("npm", ["pack", "--ignore-scripts", "--silent", "--pack-destination", scratch], { cwd: source, encoding: "utf8" });
+    if (packed.status !== 0) fail(`npm pack failed in ${source}:\n${packed.stderr}`);
+    dependencyTarballs.set(dependency, join(scratch, packed.stdout.trim().split("\n").pop()!));
+    packDependencies(source);
+  }
+};
+packDependencies(".");
+const install = (root: string) => {
+  for (const [packageName, file] of [[name, tarball] as const, ...dependencyTarballs]) unpack(file, join(root, "node_modules", packageName));
+  return join(root, "node_modules", name);
+};
+const consumerRoot = join(scratch, "consumer");
+/* Every file that ships is read here, not in the source folder. */
+const built = install(consumerRoot);
+const dist = join(built, "dist");
+
+const manifest = JSON.parse(readFileSync(join(built, "package.json"), "utf8")) as { exports: Record<string, unknown>; scripts?: object };
 const entries = new Set(
   Object.values(manifest.exports).flatMap((target) => (target && typeof target === "object" && "import" in target ? exported(target.import) : [])),
 );
@@ -74,40 +121,25 @@ for (const [key, target] of Object.entries(manifest.exports)) {
   }
 }
 for (const file of entries) {
-  const begins = readFileSync(file, "utf8").startsWith(`"use client";\n`);
-  if (clientFile && resolve(file) === resolve("dist", entry)) {
+  const begins = readFileSync(join(built, file), "utf8").startsWith(`"use client";\n`);
+  if (clientFile && join(file) === join("dist", entry)) {
     if (begins) problems.push(`${file} begins with "use client"; its entry must run on a server`);
   } else if (!begins) problems.push(`${file} does not begin with "use client"`);
 }
 
 /* The documentation travels inside the package and is read without the site:
    an address of the site in it would lead nowhere. */
-const documentation = readFileSync(join("docs", "llms-full.md"), "utf8");
+const documentation = readFileSync(join(built, "docs", "llms-full.md"), "utf8");
 if (documentation.includes(new URL(SITE).host) || documentation.includes(HOSTED_HOST)) problems.push("docs/llms-full.md names a site address");
 
-/* What `pnpm pack` makes of the manifest: the props reference travels, and no script of the
-   repository does (`scripts/packManifest.mjs`). */
-{
-  const scratch = mkdtempSync(join(tmpdir(), "check-dist-pack-"));
-  try {
-    const made = spawnSync("pnpm", ["pack", "--pack-destination", scratch], { encoding: "utf8" });
-    if (made.status !== 0) problems.push(`pnpm pack failed:\n${made.stderr}`);
-    else {
-      const tarball = join(scratch, readdirSync(scratch).find((file) => file.endsWith(".tgz"))!);
-      const read = (file: string) => spawnSync("tar", ["-xzOf", tarball, `package/${file}`], { encoding: "utf8" });
-      if (read("API.md").status !== 0) problems.push("the packed package has no API.md");
-      const packed = JSON.parse(read("package.json").stdout) as { scripts?: object };
-      if (packed.scripts !== undefined) problems.push(`the packed package.json carries scripts: ${Object.keys(packed.scripts).join(", ")}`);
-    }
-  } finally {
-    rmSync(scratch, { recursive: true, force: true });
-  }
-}
+/* The props reference travels, and no script of the repository does (`scripts/packManifest.mjs`). */
+if (!existsSync(join(built, "API.md"))) problems.push("the packed package has no API.md");
+if (manifest.scripts !== undefined) problems.push(`the packed package.json carries scripts: ${Object.keys(manifest.scripts).join(", ")}`);
 
-const js = readFileSync(join("dist", entry), "utf8");
+const js = readFileSync(join(dist, entry), "utf8");
 if (clientFile) {
   if (!js.includes(`from "./${clientFile}"`)) problems.push(`dist/${entry} does not import ./${clientFile}`);
-  if (!readFileSync(join("dist", clientFile), "utf8").startsWith(`"use client";\nimport "./${stylesheet}";`)) {
+  if (!readFileSync(join(dist, clientFile), "utf8").startsWith(`"use client";\nimport "./${stylesheet}";`)) {
     problems.push(`dist/${clientFile} does not import ./${stylesheet} right after the directive`);
   }
 } else if (!js.startsWith(`"use client";\nimport "./${stylesheet}";`)) problems.push(`dist/${entry} does not import ./${stylesheet} right after the directive`);
@@ -122,9 +154,9 @@ const DEV_EXPRESSION = `process.env.NODE_ENV !== "production"`;
 const sources = readdirSync("src", { recursive: true, encoding: "utf8" })
   .filter((file) => /\.tsx?$/.test(file))
   .map((file) => [file, readFileSync(join("src", file), "utf8")] as const);
-const shipped = readdirSync("dist", { recursive: true, encoding: "utf8" })
+const shipped = readdirSync(dist, { recursive: true, encoding: "utf8" })
   .filter((file) => file.endsWith(".js"))
-  .map((file) => [file, readFileSync(join("dist", file), "utf8")] as const);
+  .map((file) => [file, readFileSync(join(dist, file), "utf8")] as const);
 /* The library build replaces `import.meta.env.*` and would compile a warning
    out without a trace in the build, so the source must not ask it either. */
 for (const [file, text] of sources) if (text.includes("import.meta")) problems.push(`src/${file} reads import.meta; ask ${DEV_EXPRESSION} instead`);
@@ -145,8 +177,8 @@ for (const file of readdirSync("src", { recursive: true, encoding: "utf8" }).fil
 }
 
 /* The XLSX writer is an entry of its own (ADR-0019): no import at run time, small, and absent from the main entry. */
-if (existsSync(join("dist", "xlsx.js"))) {
-  const writer = readFileSync(join("dist", "xlsx.js"), "utf8");
+if (existsSync(join(dist, "xlsx.js"))) {
+  const writer = readFileSync(join(dist, "xlsx.js"), "utf8");
   if (/^\s*import\b|\bfrom\s*["']|\bimport\s*\(/m.test(writer)) problems.push("dist/xlsx.js imports something; it must import nothing at run time");
   const minified = await (createRequire(createRequire(join(process.cwd(), "package.json")).resolve("vite"))("esbuild") as {
     transform: (code: string, options: object) => Promise<{ code: string }>;
@@ -157,7 +189,7 @@ if (existsSync(join("dist", "xlsx.js"))) {
   if (js.includes("[Content_Types].xml")) problems.push(`dist/${entry} contains the XLSX writer`);
 }
 
-const css = readFileSync(join("dist", stylesheet), "utf8");
+const css = readFileSync(join(dist, stylesheet), "utf8");
 if (!beginsWithLayerOrder(css)) {
   problems.push(`dist/${stylesheet} does not begin with the layer order`);
 }
@@ -184,16 +216,12 @@ if (css.includes("light-dark(")) {
    declarations leave unexported (TS4058), an optional property that rejects
    `undefined`, or a subpath without a declaration shows here. `node10` finds
    the subpaths only through `typesVersions`, and ignores `exports`. */
-const name = (JSON.parse(readFileSync("package.json", "utf8")) as { name: string }).name;
 const subpaths = Object.keys(manifest.exports).map((key) => name + key.slice(1));
 const CONSUMER_HOOKS: Record<string, string[]> = {
   "@umriss-ui/core": ["export const toast = () => e0.useToast();", "export const field = () => e0.useFormField();"],
 };
 const versionOf = (dir: string) => (JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { version: string }).version;
-const consumerRoot = mkdtempSync(join(tmpdir(), "check-dist-"));
-try {
-  mkdirSync(join(consumerRoot, "node_modules", "@umriss-ui"), { recursive: true });
-  symlinkSync(resolve("."), join(consumerRoot, "node_modules", name));
+{
   symlinkSync(resolve("node_modules", "@types"), join(consumerRoot, "node_modules", "@types"));
   symlinkSync(resolve("node_modules", "react"), join(consumerRoot, "node_modules", "react"));
   const code = [
@@ -226,44 +254,18 @@ try {
     else console.log(`a strict consumer compiles under ${compiler} with ${resolution} resolution`);
   }
   if (clientFile) flightCheck(consumerRoot);
-} finally {
-  rmSync(consumerRoot, { recursive: true, force: true });
 }
 
-/* The installed package under the test runners. The package and its umriss
-   dependencies are unpacked from their tarballs into the scratch project's
-   `node_modules`: a symlink would resolve to a path outside it, Vitest would
-   inline the package by itself, and the check would pass without the line the
-   README gives. The configuration and setup files are the README's fenced
-   blocks, taken by the file name in their info string; only the consumer test
-   is written besides. */
-const SCOPE = "@umriss-ui/";
+/* The installed package under the test runners. The configuration and setup
+   files are the README's fenced blocks, taken by the file name in their info
+   string; only the consumer test is written besides. */
 /* Core's lines serve core and the packages that draw with it; charts must work without core and
    gives its own in full; schedule draws with both, so it takes both, and a file both name (the
    setup file) is the two blocks one after the other, as its README says. */
 const readmes = (name === "@umriss-ui/charts" ? ["."] : name === "@umriss-ui/schedule" ? ["../core", "../charts"] : ["../core"]).map((dir) => join(dir, "README.md"));
-const runnerRoot = mkdtempSync(join(tmpdir(), "check-dist-runners-"));
-try {
-  const tarballs = join(runnerRoot, "tarballs");
-  mkdirSync(tarballs);
-  const unpacked = new Set<string>();
-  const install = (directory: string, packageName: string) => {
-    if (unpacked.has(packageName)) return;
-    unpacked.add(packageName);
-    const packed = spawnSync("npm", ["pack", "--ignore-scripts", "--silent", "--pack-destination", tarballs], { cwd: directory, encoding: "utf8" });
-    if (packed.status !== 0) throw new Error(`npm pack failed in ${directory}:\n${packed.stderr}`);
-    const target = join(runnerRoot, "node_modules", packageName);
-    mkdirSync(target, { recursive: true });
-    const tarball = join(tarballs, packed.stdout.trim().split("\n").pop()!);
-    const untar = spawnSync("tar", ["-xzf", tarball, "-C", target, "--strip-components=1"], { encoding: "utf8" });
-    if (untar.status !== 0) throw new Error(`tar failed for ${packageName}:\n${untar.stderr}`);
-    const own = JSON.parse(readFileSync(join(directory, "package.json"), "utf8")) as { dependencies?: object; peerDependencies?: object };
-    for (const dependency of Object.keys({ ...own.dependencies, ...own.peerDependencies })) {
-      if (dependency.startsWith(SCOPE)) install(join("..", dependency.slice(SCOPE.length)), dependency);
-    }
-  };
-  install(".", name);
-
+const runnerRoot = join(scratch, "runners");
+install(runnerRoot);
+{
   /* The tools and the libraries a test imports come from the workspace; React
      and React DOM are the package's own, so that there is one copy of each. */
   for (const tool of ["vitest", "jest", "jest-environment-jsdom", "@babel", "@testing-library"]) {
@@ -292,8 +294,6 @@ try {
     const run = spawnSync(process.execPath, args, { cwd: runnerRoot, encoding: "utf8", env: { ...process.env, CI: "1" } });
     if (run.status !== 0) problems.push(`the consumer test fails under ${runner} with the README's files:\n${run.stdout}${run.stderr}`);
   }
-} finally {
-  rmSync(runnerRoot, { recursive: true, force: true });
 }
 
 /* The public packages release in step under one number, and each umriss peer
@@ -320,7 +320,7 @@ try {
 }
 
 /* The changelog's section of this version follows the rules of `distRules.ts`. */
-problems.push(...changelogProblems(version, readFileSync("CHANGELOG.md", "utf8")));
+problems.push(...changelogProblems(version, readFileSync(join(built, "CHANGELOG.md"), "utf8")));
 
 /* A calculation written in a Server Component, rendered the way React's Flight
    renderer does (`scripts/flight/`): the server half runs under the
@@ -337,7 +337,7 @@ function flightCheck(root: string) {
   const render = (page: string) => {
     const payload = run(["--conditions", "react-server", "--import", "./register.mjs", "server.mjs", page]);
     if (payload.status !== 0) return { html: "", error: `the Flight server failed:\n${payload.stderr}` };
-    const html = run(["--import", "./register.mjs", "client.mjs", resolve("dist", clientFile), join(root, "passthrough.client.js")], payload.stdout);
+    const html = run(["--import", "./register.mjs", "client.mjs", join(dist, clientFile!), join(root, "passthrough.client.js")], payload.stdout);
     return { html: String(html.stdout), error: String(html.stderr) };
   };
   const costing = render("costing");
@@ -353,7 +353,7 @@ function flightCheck(root: string) {
 
 /* An import that uses nothing must cost next to nothing. */
 for (const file of entries) {
-  const { gzipped, kept } = await residueOf(file);
+  const { gzipped, kept } = await residueOf(join(built, file));
   console.log(`${file}: residue ${gzipped} B gzipped (budget ${RESIDUE_BUDGET_BYTES} B)`);
   if (gzipped > RESIDUE_BUDGET_BYTES) {
     problems.push(
@@ -363,9 +363,10 @@ for (const file of entries) {
   }
 }
 
-if (problems.length > 0) {
-  console.error(problems.join("\n"));
-  process.exit(1);
+if (problems.length > 0) fail(problems.join("\n"));
+if (process.env.PACK_DESTINATION) {
+  mkdirSync(process.env.PACK_DESTINATION, { recursive: true });
+  copyFileSync(tarball, join(process.env.PACK_DESTINATION, basename(tarball)));
 }
 console.log(
   clientFile
