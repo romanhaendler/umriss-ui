@@ -829,8 +829,16 @@ export class Registry {
     this.pageHold = hold;
   }
 
+  /** Server mode: whether `loading` has ended with an answer - a total of 0 is then one the server gave. */
+  loaded = false;
+
   setBusy(busy: boolean) {
+    const ended = this.busy && !busy && this.hook?.error === undefined;
     this.busy = busy;
+    if (!ended || !this.server || this.loaded) return;
+    this.loaded = true;
+    this.structure++;
+    this.commit();
   }
 
   /** Whether the body stands as placeholders: loading with no row to keep.

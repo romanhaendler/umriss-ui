@@ -245,12 +245,12 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      whole, so it is passed over, and said so once in development. */
   const server = options.server === true;
   const rowCount = options.server ? options.rowCount : 0;
-  /* How many requests were reported: a total of 0 stands for "not answered
-     yet" until a total was seen or a request was reported while the one before
-     it was no longer out - that one is of a view whose total is known. */
-  const reportCount = useRef(0);
+  /* A total of 0 stands for "not answered yet" until a total was seen,
+     `loading` ended or `answers` is the current request (both without an
+     `error`). With neither option nothing tells a request that is still out:
+     there a second one counts as asked of a view whose total is known. */
   const [answered, setAnswered] = useState(false);
-  if (rowCount > 0 && !answered) setAnswered(true);
+  if ((rowCount > 0 || registry.loaded) && !answered) setAnswered(true);
   registry.setServer(server);
   if (server) {
     if (options.preFilter) {
@@ -741,6 +741,13 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      is told off for matching no request. */
   const firstAnswers = useRef(answersKey);
   const late = answersKey !== null && answersKey !== reportKey;
+  /* The `answers` of a failure still stands while "Try again" is out: it is no answer then either. */
+  const failedAnswers = useRef<TableRequest | undefined>(undefined);
+  useEffect(() => {
+    if (!options.server) return;
+    if (options.error !== undefined) failedAnswers.current = options.answers;
+    else if (answersKey !== null && !late && options.answers !== failedAnswers.current) setAnswered(true);
+  }, [options.server, options.error, options.answers, answersKey, late]);
   /* A typed search is reported after a pause of PAUSE_MS without a keystroke;
      anything else that changes the request reports it - with the text typed so
      far - at once and takes the held report with it. */
@@ -757,8 +764,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     if (fixed === registry.tableGroupable) return;
     const typed = registry.takeTyped();
     if (reported.current !== reportKey) {
-      /* A later report tells of an answered total only if the one before it is no longer out. */
-      if (++reportCount.current > 1 && (answersKey === null ? !registry.busy : answersKey === reported.current)) setAnswered(true);
+      if (reported.current !== null && !registry.busy && !("answers" in options)) setAnswered(true);
       reported.current = reportKey;
       if (DEV) reportedKeys.current.add(reportKey);
       if (typed) {
