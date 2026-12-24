@@ -29,7 +29,7 @@ import {
   useHeldWidthsWhenEmpty,
   useStickyHeaderHeights,
   useVirtualPitch,
-  notePress,
+  keepFocusInPlace,
   showClearOfEdges,
 } from "./frameEffects";
 import { errorBody, newRowBody, pageFiller, renderBody } from "./frameBody";
@@ -316,7 +316,7 @@ export function Frame({
             if (rowHref) followRow(event);
           }}
           onAuxClick={rowHref && followRow}
-          onMouseDownCapture={notePress}
+          onMouseDownCapture={keepFocusInPlace}
           onMouseDown={rowHref && holdRowPress}
           onBlur={(event) => {
             gridEvents?.onBlur(event);

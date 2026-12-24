@@ -163,6 +163,82 @@ describe("the pointer and the tip of a cut value", () => {
   });
 });
 
+describe("a cut row name", () => {
+  const NAMED = [{ id: "1", name: NOTE }];
+  function Named(props: { onCurrentRowChange?: () => void; rowHref?: () => string }) {
+    const { Table, Column } = useTable(NAMED, { rowKey: (r) => r.id });
+    return (
+      <Table aria-label="Drivers" {...props}>
+        <Column value="name" label="Name" rowHeader width={120} />
+      </Table>
+    );
+  }
+
+  it.each([
+    ["button", { onCurrentRowChange: () => {} }],
+    ["link", { rowHref: () => "#1" }],
+  ] as const)("shows whole by pointer and by key where it is a %s", (role, props) => {
+    render(<Named {...props} />);
+    point(NOTE);
+    pass(400);
+    expect(tip()!.textContent).toBe(NOTE);
+    fireEvent.pointerLeave(table());
+    pass(200);
+    expect(tip()).toBeNull();
+    act(() => screen.getByRole(role, { name: NOTE }).focus());
+    pass(100);
+    expect(tip()!.textContent).toBe(NOTE);
+  });
+});
+
+describe("a cut value that is being edited", () => {
+  function Edited() {
+    const { Table, Column } = useTable(ROWS, { rowKey: (s) => s.id });
+    return (
+      <Table aria-label="Shipments" grid onCellEdit={() => {}}>
+        <Column value="id" label="Shipment" rowHeader />
+        <Column value="note" label="Note" width={120} edit="select" />
+      </Table>
+    );
+  }
+
+  it("has no tip, and the first Escape ends the edit", () => {
+    render(<Edited />);
+    const at = screen.getByText(NOTE).closest("td")!;
+    act(() => at.focus());
+    pass(100);
+    expect(tip()!.textContent).toBe(NOTE);
+    fireEvent.keyDown(at, { key: "F2" });
+    expect(screen.getByRole("combobox")).toBe(document.activeElement);
+    expect(tip()).toBeNull();
+    fireEvent.pointerOver(screen.getByRole("combobox"));
+    pass(400);
+    expect(tip()).toBeNull();
+    fireEvent.keyDown(screen.getByRole("combobox"), { key: "Escape" });
+    expect(screen.queryByRole("combobox")).toBeNull();
+  });
+});
+
+describe("a scroll and the tip of a cut value", () => {
+  it("hides the tip that shows", () => {
+    shown();
+    fireEvent.scroll(window);
+    expect(tip()).toBeNull();
+  });
+
+  it("puts off the tip of a focus until the scroll the focus causes has ended", () => {
+    render(<Shipments sortable={false} resizable />);
+    act(() => head(LABEL).focus());
+    for (let i = 0; i < 10; i++) {
+      pass(16);
+      fireEvent.scroll(window);
+    }
+    expect(tip()).toBeNull();
+    pass(100);
+    expect(tip()!.textContent).toBe(LABEL);
+  });
+});
+
 describe("a table in a row's detail", () => {
   it("shows its cut value in one tip, not in the outer table's as well", () => {
     function Tours() {
@@ -208,14 +284,14 @@ describe("a cut column name by key", () => {
   it("shows whole when the focus stands on the head cell itself, as a resizable column's does", () => {
     render(<Shipments sortable={false} resizable />);
     act(() => head(LABEL).focus());
-    pass(0);
+    pass(100);
     expect(tip()!.textContent).toBe(LABEL);
   });
 
   it("shows whole on the Active cell of grid mode", () => {
     render(<Shipments grid />);
     act(() => head(LABEL).focus());
-    pass(0);
+    pass(100);
     expect(tip()!.textContent).toBe(LABEL);
   });
 
@@ -226,7 +302,7 @@ describe("a cut column name by key", () => {
       </LanguageProvider>,
     );
     act(() => screen.getByRole("button", { name: /^Due at the depot/ }).focus());
-    pass(0);
+    pass(100);
     expect(tip()!.textContent).toMatch(/^Due at the depot .+/);
   });
 
@@ -235,7 +311,7 @@ describe("a cut column name by key", () => {
     act(() => resized.forEach((report) => report()));
     expect(head(LABEL).tabIndex).toBe(0);
     act(() => head(LABEL).focus());
-    pass(0);
+    pass(100);
     expect(tip()!.textContent).toBe(LABEL);
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(0);
     act(() => resized.forEach((report) => report()));

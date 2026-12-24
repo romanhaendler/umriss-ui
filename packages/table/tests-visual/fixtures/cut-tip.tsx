@@ -1,5 +1,6 @@
 /* The fixture of cut-tip.spec.ts: a table with cut values and cut column names in a modal, in a popover
-   and in the window's bottom right corner - places no example of the demo has. */
+   and in the window's bottom right corner; under `?wide` with its cut columns scrolled out of view, plain and
+   in grid mode - places no example of the demo has. */
 
 import "@umriss-ui/core/styles.css";
 import { useRef, useState } from "react";
@@ -22,6 +23,19 @@ function Shipments({ name }: { name: string }) {
       <Column value="weight" label="Gross weight in kilograms" width={90} sortable={false} />
       <Column value="note" label="Note" width={160} />
     </Table>
+  );
+}
+
+function Wide({ name, grid }: { name: string; grid?: boolean }) {
+  const { Table, Column } = useTable(ROWS, { rowKey: (r) => r.id });
+  return (
+    <div style={{ width: 360, marginBottom: 120 }}>
+      <Table aria-label={name} grid={grid} stickyHeader maxHeight="110px">
+        <Column value="id" label="Shipment" rowHeader width={380} sortable={false} />
+        <Column value="note" label="Note" width={160} sortable={false} />
+        <Column value="weight" label="Gross weight in kilograms" width={90} sortable={false} />
+      </Table>
+    </div>
   );
 }
 
@@ -48,4 +62,14 @@ function Page() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<Page />);
+createRoot(document.getElementById("root")!).render(
+  location.search === "?wide" ? (
+    <>
+      <Button>Before</Button>
+      <Wide name="Plain" />
+      <Wide name="Grid" grid />
+    </>
+  ) : (
+    <Page />
+  ),
+);

@@ -45,3 +45,21 @@ test("a focused row scrolled out of the window hands the focus on, not to the bo
   expect(where.body).toBe(false);
   expect(where.inTable).toBe(true);
 });
+
+test("the wheel scrolls a grid down and back up after a walk by key, never against the reader", { tag: "@quick" }, async ({ page }) => {
+  await page.keyboard.press("Control+Home");
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
+  const top = () => scrollArea(page).evaluate((el) => el.scrollTop);
+  await expect.poll(top).toBe(0);
+  await scrollArea(page).hover();
+  for (const step of [100, -100]) {
+    for (let i = 0; i < 16; i++) {
+      const wanted = (await top()) + step;
+      await page.mouse.wheel(0, step);
+      await expect.poll(top).toBe(wanted);
+      await standstill(page);
+      expect(await top()).toBe(wanted);
+    }
+  }
+  expect(await top()).toBe(0);
+});

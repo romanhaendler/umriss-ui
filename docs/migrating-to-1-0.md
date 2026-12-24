@@ -145,8 +145,8 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 
 ### In 0.63.0
 
-- **The tip of a cut value stays while the pointer rests on it** (WCAG 1.4.13), as core's `Tooltip` does. It goes 150 ms after the pointer has left the cell and the tip, or with a click on it.
-  - Migration: Nothing, unless a test expects the tip gone at once when the pointer leaves the cell.
+- **The tip of a cut value stays while the pointer rests on it** (WCAG 1.4.13), as core's `Tooltip` does. It goes 150 ms after the pointer has left the cell and the tip, or with a click on it. By key it comes 100 ms after the focus, no longer at once.
+  - Migration: Nothing, unless a test expects the tip there at once on focus, or gone at once when the pointer leaves the cell.
 - **Escape hides the tip of a cut value and does nothing else:** the dialog or the panel the table stands in stays open, and the next Escape closes it.
   - Migration: A listener of your own for Escape does not hear the press that hides a tip.
 - **A cut column name is a tab stop where the column can neither be sorted nor resized,** so that its tip can be reached by key.

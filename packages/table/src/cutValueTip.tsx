@@ -13,8 +13,14 @@ export const isCut = (box: HTMLElement) => box.scrollWidth > box.clientWidth + 1
    long as core's tooltip does. */
 const GRACE = 150;
 
+/* How long a pointer rests on a cell before its tip shows, as in core's
+   tooltip, and how long a focus does: past the scroll that brings the cell
+   into view, whose event comes a frame or two later. */
+const REST = 300;
+const FOCUSED = 100;
+
 /* The whole of a cut value (ADR-0042): one tip per table, under the pointer
-   after the core tooltip's 300 ms, at once on the Active cell of grid mode,
+   and on the cell the focus reaches, the Active cell of grid mode among them,
    and only where a value is actually cut. It stays while the pointer rests on
    it (WCAG 1.4.13) and goes with Escape, a scroll and the pointer leaving; it
    stands below its cell, above it where the window ends. Drawn as core's
@@ -23,14 +29,15 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
   const [tip, setTip] = useState<{ text: string; cell: DOMRect; target: Element } | null>(null);
   const portalTarget = usePortalTarget();
   const tipRef = useRef<HTMLDivElement>(null);
-  /* The box the tip stands for, the tip to come and the tip's own end. */
-  const run = useRef<{ box: Element | null; coming?: ReturnType<typeof setTimeout>; leaving?: ReturnType<typeof setTimeout> }>({ box: null });
+  /* The box the tip stands for, the tip to come, the tip's own end and the last scroll. */
+  const run = useRef<{ box: Element | null; coming?: ReturnType<typeof setTimeout>; leaving?: ReturnType<typeof setTimeout>; scrolled: number }>({ box: null, scrolled: 0 });
   const stay = useCallback(() => {
     clearTimeout(run.current.coming);
     clearTimeout(run.current.leaving);
     run.current.leaving = undefined;
   }, []);
   const drop = useCallback(() => {
+    clearTimeout(run.current.leaving);
     run.current.leaving = undefined;
     run.current.box = null;
     setTip(null);
@@ -59,36 +66,48 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
       const head = at === cell ? cell.querySelector(`thead > tr > :scope .${styles.headLine}`) : at!.closest(`.${styles.headLine}`);
       const box = head
         ? head.querySelector<HTMLElement>(`.${styles.headLabel}`)
-        : cell.querySelector<HTMLElement>(`:scope > .${styles.value}, :scope .${styles.treeText} > .${styles.value}`);
+        : cell.querySelector<HTMLElement>(`.${styles.value}`);
       if (box && box === now.box) return stay();
       leave();
-      /* Text only: a cut badge or meter has no words that say it whole. */
-      if (!box || (!head && box.childElementCount > 0) || !isCut(box)) return;
+      /* Its own value and not one of a table in its detail; none under an
+         editor; text only: a cut badge or meter has no words that say it whole. */
+      if (!box || box.closest("td, th") !== cell || box.classList.contains(styles.editingValue!) || (!head && box.childElementCount > 0)) return;
       /* Inside a dialog the tip portals there, or it lies behind the dialog -
          the order of core's floating surfaces. */
       const portal = table.closest("dialog") ?? portalTarget() ?? document.body;
-      now.coming = setTimeout(() => {
+      const come = () => {
+        const rest = now.scrolled + wait - Date.now();
+        if (rest > 0) return void (now.coming = setTimeout(come, rest));
+        /* Asked last: a cell that left the document meanwhile is not cut. */
+        if (!isCut(box)) return;
         stay();
         now.box = box;
         setTip({ text: box.textContent ?? "", cell: cell.getBoundingClientRect(), target: portal });
-      }, wait);
+      };
+      now.coming = setTimeout(come, wait);
     };
-    const over = (event: PointerEvent) => show(event.target, 300);
-    const focus = (event: FocusEvent) => show(event.target, 0);
+    /* Hides the tip that shows and puts off the one to come: the scroll may be
+       the one the focus itself caused. */
+    const scroll = () => {
+      now.scrolled = Date.now();
+      drop();
+    };
+    const over = (event: PointerEvent) => show(event.target, REST);
+    const focus = (event: FocusEvent) => show(event.target, FOCUSED);
     table.addEventListener("pointerover", over);
     table.addEventListener("pointerleave", leave);
     table.addEventListener("focusin", focus);
     table.addEventListener("focusout", hide);
-    window.addEventListener("scroll", hide, true);
+    window.addEventListener("scroll", scroll, true);
     return () => {
       clearTimeout(now.coming);
       table.removeEventListener("pointerover", over);
       table.removeEventListener("pointerleave", leave);
       table.removeEventListener("focusin", focus);
       table.removeEventListener("focusout", hide);
-      window.removeEventListener("scroll", hide, true);
+      window.removeEventListener("scroll", scroll, true);
     };
-  }, [tableRef, portalTarget, stay, hide, leave]);
+  }, [tableRef, portalTarget, stay, drop, hide, leave]);
   /* While the tip shows, Escape is its alone: taken in the window's capture
      phase, before a panel, a foreign dialog or the grid hears it, and
      prevented, since the same key is a dialog's close request. */

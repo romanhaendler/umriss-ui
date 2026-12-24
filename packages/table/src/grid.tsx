@@ -32,6 +32,7 @@ import { occurringValues } from "./columnFilter";
 import { isAbsent } from "./values";
 import { warnOnce } from "./dev";
 import { scrollToRow } from "./reach";
+import { keepFocusInPlace } from "./frameEffects";
 import { lineIndex, placeOf } from "./model/gridWalk";
 import type { GridLine, GridPosition } from "./model/gridWalk";
 import { NEW_LINE, useGridState } from "./gridState";
@@ -268,6 +269,7 @@ export function GridFocus({
       const now = active ? indexOf.get(active.line) : undefined;
       const moved = now !== undefined && now !== active!.lineIndex ? lines[now]!.row : undefined;
       if (moved !== undefined && registry.hook && scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
+      keepFocusInPlace();
       target?.focus({ preventScroll: true });
     }
   });

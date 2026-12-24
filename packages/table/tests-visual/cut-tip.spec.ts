@@ -59,7 +59,6 @@ test("the tip stays while the pointer goes onto it and rests there", { tag: "@qu
 test("a click on the tip clears the way to the row under it", { tag: "@quick" }, async ({ page }) => {
   await note(page, "In the corner", 1).hover();
   await expect(tipOf(page)).toBeVisible();
-  if (process.env.TIP_SHOT) await page.screenshot({ path: process.env.TIP_SHOT });
   const tip = await box(tipOf(page));
   await page.mouse.click(tip.x + 20, tip.y + tip.height / 2);
   await expect(tipOf(page)).toHaveCount(0);
@@ -111,4 +110,45 @@ test("Tab reaches a cut column name that nothing else makes a stop, and the tip 
   for (let i = 0; i < 4 && !(await head.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press(tab);
   await expect(head).toBeFocused();
   await expect(tipOf(page)).toHaveText("Gross weight in kilograms");
+});
+
+/* Without motion: the tip grows as it comes, and its place is measured. */
+async function openWide(page: Page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`${ORIGIN}/cut-tip.html?wide`);
+}
+
+/* The tip at its cell. The clock runs by itself: set forward, it would overtake the frame that tells of the scroll. */
+async function standsAt(page: Page, cell: Locator, text: string | RegExp) {
+  await expect(cell).toBeFocused();
+  await expect(tipOf(page)).toHaveText(text);
+  const own = await box(cell);
+  const tip = await box(tipOf(page));
+  expect(Math.abs(tip.x - own.x)).toBeLessThan(2);
+  expect(tip.y >= own.y + own.height || tip.y + tip.height <= own.y).toBe(true);
+}
+const areaOf = (page: Page, role: "table" | "grid", name: string) => page.getByRole(role, { name, exact: true }).locator("..");
+
+test("Tab to a cut column name out of view: the tip stands once it is scrolled there, and a scroll by the reader hides it", { tag: "@quick" }, async ({ page, browserName }) => {
+  await openWide(page);
+  await page.getByRole("button", { name: "Before" }).focus();
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab");
+  const area = areaOf(page, "table", "Plain");
+  await expect.poll(() => area.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await standsAt(page, table(page, "Plain").getByRole("columnheader", { name: "Gross weight in kilograms" }), "Gross weight in kilograms");
+  await area.hover({ position: { x: 20, y: 60 } });
+  await page.mouse.wheel(-60, 0);
+  await expect(tipOf(page)).toHaveCount(0);
+});
+
+test("a cut cell walked to out of view has its tip at its new place", { tag: "@quick" }, async ({ page }) => {
+  await openWide(page);
+  const grid = page.getByRole("grid", { name: "Grid" });
+  await grid.getByRole("rowheader", { name: "FP-1" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect.poll(() => areaOf(page, "grid", "Grid").evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  await standsAt(page, grid.getByRole("gridcell", { name: /^Row 1:/ }), /^Row 1:/);
+  for (let row = 2; row <= 4; row++) await page.keyboard.press("ArrowDown");
+  await expect.poll(() => areaOf(page, "grid", "Grid").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await standsAt(page, grid.getByRole("gridcell", { name: /^Row 4:/ }), /^Row 4:/);
 });
