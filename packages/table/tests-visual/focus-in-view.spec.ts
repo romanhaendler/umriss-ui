@@ -79,8 +79,17 @@ test("a control behind the sticky footer is scrolled to on focus by key, and sta
   await expect(target).toBeFocused();
   expect(await scrolled()).toBe(before);
 
+  /* Nor for a focus the application places without a scroll, though it shows as one by key. */
   await target.evaluate((e: HTMLElement) => {
     e.blur();
+    e.focus({ preventScroll: true });
+  });
+  expect(await scrolled()).toBe(before);
+
+  /* That of Tab follows its `keydown` in the same task. */
+  await target.evaluate((e: HTMLElement) => {
+    e.blur();
+    document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
     e.focus({ preventScroll: true });
   });
   await expect.poll(scrolled).toBeGreaterThan(before);

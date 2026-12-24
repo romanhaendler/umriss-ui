@@ -45,26 +45,38 @@ export function useStickyHeaderHeights(tableRef: TableRef, stickyHeader: boolean
 }
 
 /* WebKit, unlike the others, now and then takes a control half behind the sticky head or footer for one in view and
-   leaves it there: the focus by key is brought clear of both. `scrollIntoView` honours the area's scroll padding, which
-   stands where they stick. Not for a focus that is to move nothing: that of a press, since a text field matches
-   `:focus-visible` under the pointer too, and one the table places while the reader scrolls. */
-let inPlace = false;
-/** The focus that follows at once - of the press now heard, or placed by the caller - scrolls nothing. */
-export function keepFocusInPlace() {
-  inPlace = true;
-  setTimeout(() => (inPlace = false));
-}
-
-export function showClearOfEdges({ target, currentTarget: table }: { target: EventTarget; currentTarget: HTMLTableElement }) {
-  const control = target as Element;
-  const area = table.parentElement;
-  if (inPlace || !area || !control.closest("tbody") || !control.matches(":focus-visible")) return;
-  const box = control.getBoundingClientRect();
-  const head = area.style.scrollPaddingTop ? table.tHead?.rows[table.tHead.rows.length - 1]?.cells[0] : undefined;
-  const foot = area.style.scrollPaddingBottom ? table.tFoot?.rows[0]?.cells[0] : undefined;
-  if ((head && box.top < head.getBoundingClientRect().bottom) || (foot && box.bottom > foot.getBoundingClientRect().top)) {
-    control.scrollIntoView({ block: "nearest", inline: "nearest" });
-  }
+   leaves it there: what Tab reaches is brought clear of both. `scrollIntoView` honours the area's scroll padding, which
+   stands where they stick. Only the focus that follows the key at once: a press, the table itself and the application
+   place theirs without a scroll where they want none. */
+export function useTabClearOfEdges(tableRef: TableRef) {
+  useEffect(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    const { ownerDocument } = table;
+    let tabbed = false;
+    const key = (event: KeyboardEvent) => {
+      if (event.key !== "Tab") return;
+      tabbed = true;
+      setTimeout(() => (tabbed = false));
+    };
+    const focus = ({ target }: FocusEvent) => {
+      const control = target as Element;
+      const area = table.parentElement;
+      if (!tabbed || !area || !control.closest("tbody")) return;
+      const box = control.getBoundingClientRect();
+      const head = area.style.scrollPaddingTop ? table.tHead?.rows[table.tHead.rows.length - 1]?.cells[0] : undefined;
+      const foot = area.style.scrollPaddingBottom ? table.tFoot?.rows[0]?.cells[0] : undefined;
+      if ((head && box.top < head.getBoundingClientRect().bottom) || (foot && box.bottom > foot.getBoundingClientRect().top)) {
+        control.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    };
+    ownerDocument.addEventListener("keydown", key, true);
+    table.addEventListener("focusin", focus);
+    return () => {
+      ownerDocument.removeEventListener("keydown", key, true);
+      table.removeEventListener("focusin", focus);
+    };
+  }, [tableRef]);
 }
 
 /* A fold that took away the focused element hands the focus to the fold of

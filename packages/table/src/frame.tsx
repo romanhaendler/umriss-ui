@@ -29,8 +29,7 @@ import {
   useHeldWidthsWhenEmpty,
   useStickyHeaderHeights,
   useVirtualPitch,
-  keepFocusInPlace,
-  showClearOfEdges,
+  useTabClearOfEdges,
 } from "./frameEffects";
 import { errorBody, newRowBody, pageFiller, renderBody } from "./frameBody";
 import type { BodyContext } from "./frameBody";
@@ -126,6 +125,7 @@ export function Frame({
   }, [registry]);
 
   useStickyHeaderHeights(tableRef, stickyHeader);
+  useTabClearOfEdges(tableRef);
   useFocusAfterFold(registry, tableRef);
   useKeptFocus(registry, tableRef);
   useHeldColumnWidths(registry, tableRef, loading);
@@ -306,7 +306,6 @@ export function Frame({
           onKeyDown={gridEvents?.onKeyDown}
           onFocus={(event) => {
             gridEvents?.onFocus(event);
-            showClearOfEdges(event);
             /* A cell of the grid finds its successor itself (`GridFocus`). */
             if (!gridEvents || !(event.target as Element).closest("[data-grid-line]")) holdFocus(registry, event);
           }}
@@ -316,7 +315,6 @@ export function Frame({
             if (rowHref) followRow(event);
           }}
           onAuxClick={rowHref && followRow}
-          onMouseDownCapture={keepFocusInPlace}
           onMouseDown={rowHref && holdRowPress}
           onBlur={(event) => {
             gridEvents?.onBlur(event);
