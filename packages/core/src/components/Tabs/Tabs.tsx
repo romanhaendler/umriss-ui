@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent as ReactKeyboardEvent } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { idPart } from "../../lib/idPart";
 import { mergeRefs } from "../../lib/mergeRefs";
@@ -131,7 +132,7 @@ export function TabList({
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (chorded(event)) return;
     const enabledTabs = Array.from(
       event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]:not([disabled])'),
     );
@@ -202,7 +203,8 @@ export function Tab({ ref, value, className, children, onClick, ...rest }: TabPr
       role="tab"
       id={`${tabs.idBase}-tab-${idPart(value)}`}
       aria-selected={selected}
-      aria-controls={`${tabs.idBase}-panel-${idPart(value)}`}
+      /* Only the chosen tab: the other panels are not in the document. */
+      aria-controls={selected ? `${tabs.idBase}-panel-${idPart(value)}` : undefined}
       tabIndex={selected || noneChosen ? 0 : -1}
       /* Composed, not overridden by `rest`: a caller's `onClick` would take
          the switching away from the tab. It runs first and can prevent it. */

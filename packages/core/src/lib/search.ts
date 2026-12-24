@@ -193,6 +193,8 @@ export function findInName(term: string, name: string): NameFind | null {
   };
 }
 
+const PLAIN = /^[\x00-\x7f]*$/;
+
 /**
  * Case and diacritics folded away: "Café" is "cafe", "Straße" is "strasse",
  * "Müller" is "muller". `origin` and `width` say, per folded character, where
@@ -200,6 +202,13 @@ export function findInName(term: string, name: string): NameFind | null {
  * length ("İstanbul" folds to the same length of letters, "ß" to two).
  */
 export function fold(text: string): { text: string; origin: number[]; width: number[] } {
+  /* Plain ASCII keeps its length and places; decomposing it character by
+     character is most of a keystroke over thousands of names. */
+  if (PLAIN.test(text)) {
+    const origin = new Array<number>(text.length);
+    for (let i = 0; i < text.length; i++) origin[i] = i;
+    return { text: text.toLowerCase(), origin, width: new Array<number>(text.length).fill(1) };
+  }
   let folded = "";
   const origin: number[] = [];
   const width: number[] = [];
@@ -227,7 +236,7 @@ export function fold(text: string): { text: string; origin: number[]; width: num
  * keystroke cheap.
  */
 export function foldedText(text: string): string {
-  return /^[\x00-\x7f]*$/.test(text) ? text.toLowerCase() : fold(text).text;
+  return PLAIN.test(text) ? text.toLowerCase() : fold(text).text;
 }
 
 /** Consecutive places become one span - otherwise the rendering marks every

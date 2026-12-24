@@ -102,7 +102,10 @@ function flatten(children: ReactNode): ReactNode[] {
   const seen = new Set<string>();
   return readThrough(children, "").map((child, index) => {
     if (!isValidElement(child) || child.key === null) return child;
-    if (!seen.has(child.key)) return seen.add(child.key) && child;
+    if (!seen.has(child.key)) {
+      seen.add(child.key);
+      return child;
+    }
     warnOnce("same-key", `Two quantities side by side have the React key "${child.key}"; give the items of a list different keys.`);
     return cloneElement(child, { key: `${child.key}#${index}` });
   });

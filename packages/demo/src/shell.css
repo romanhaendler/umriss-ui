@@ -101,11 +101,20 @@ body {
 }
 
 /* The packages: plain words, the current one in the text colour with its
-   version beside it. No pills, no underline bar - the header is to stay quiet. */
+   version beside it. No pills, no underline bar - the header is to stay quiet.
+   Where the bar is too narrow even for the shortest search field - a large
+   default font - the names scroll sideways inside themselves and the page does
+   not. The full height and the inset keep a focus ring unclipped. */
 .shellPackages {
   display: flex;
   align-items: center;
+  align-self: stretch;
   gap: var(--u-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: calc(-1 * var(--u-space-1));
+  padding-inline: var(--u-space-1);
 }
 
 .shellPackage {
@@ -146,7 +155,8 @@ body {
   gap: var(--u-space-4);
   width: 260px;
   min-width: 140px;
-  flex: 0 1 auto;
+  /* Gives way long before the package names do. */
+  flex: 0 1000 auto;
   margin-left: auto;
   height: 32px;
   padding: 0 var(--u-space-2) 0 var(--u-space-3);
@@ -360,6 +370,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--u-space-2);
   margin: 0;
   padding: var(--u-space-1) var(--u-space-3);
   font-size: var(--u-text-xs);
@@ -474,7 +485,8 @@ body {
     order: 1;
     flex: 1 0 100%;
     /* The first name's padding left of it is the header's own margin. */
-    margin-left: calc(-1 * var(--u-space-2));
+    margin-inline: calc(-1 * var(--u-space-2)) 0;
+    padding-inline-start: 0;
     height: 40px;
     overflow-x: auto;
     scrollbar-width: none;

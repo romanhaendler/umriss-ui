@@ -205,7 +205,7 @@ export default function CheckAnInvoice() {
         </Text>
       </Stack>
 
-      <Grid minItemWidth="320px" gap={4}>
+      <Grid minItemWidth="20rem" gap={4}>
         <Card>
           <CardHeader title="Amount due" />
           <CardBody>

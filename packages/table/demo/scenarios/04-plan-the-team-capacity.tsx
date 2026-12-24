@@ -137,7 +137,7 @@ export default function PlanTheTeamCapacity() {
   return (
     <Stack ref={place} gap={4}>
       <div data-callout="1">
-        <Grid minItemWidth="180px" gap={3}>
+        <Grid minItemWidth="11.25rem" gap={3}>
           <Stat label="Free this week" value={rows.reduce((s, r) => s + Math.max(0, free(r)), 0)} unit="h" decimals={0} />
           <Stat label="Overbooked this week" value={rows.filter((r) => free(r) < 0).length} />
         </Grid>

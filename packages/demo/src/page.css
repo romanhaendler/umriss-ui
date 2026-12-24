@@ -565,7 +565,9 @@
 @media (min-width: 900px) {
   .configurator {
     grid-template-areas: "stage panel" "code panel";
-    grid-template-columns: minmax(0, 1fr) auto;
+    /* Half at most for the panel: with large text its widest line would leave
+       the stage a sliver. */
+    grid-template-columns: minmax(0, 1fr) fit-content(50%);
     grid-template-rows: 1fr auto;
   }
 

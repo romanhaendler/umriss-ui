@@ -20,6 +20,7 @@
 import { activeIn } from "../../lib/activeIn";
 import { useEffect, useId, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { mergeRefs } from "../../lib/mergeRefs";
 import type { RefProp } from "../../lib/refProp";
@@ -165,7 +166,7 @@ export function TreeView<K, S extends TreeKey = string>({
       return;
     }
     // Alt, Ctrl and Cmd with a key belong to the browser (Alt+ArrowLeft is Back).
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (chorded(e)) return;
     if (checkable && e.shiftKey && e.key === " " && here !== undefined) {
       tree.checkTo(here);
       e.preventDefault();

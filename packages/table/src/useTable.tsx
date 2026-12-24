@@ -666,15 +666,15 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
       for (const id of new Set(declaredGrouping.split("|"))) {
         const entry = registry.columnById(id) ?? registry.groupKeys.ordered().find((e) => e.spec.id === id);
         const why = !entry
-          ? `which no column or group key carries`
+          ? `, which no column or group key carries`
           : !known.includes(id)
             ? entry.spec.groupable === false
-              ? "but its column says `groupable={false}`"
-              : "but its values cannot be grouped by; give the column `groupValue`"
+              ? ", but its column says `groupable={false}`"
+              : ", but its values cannot be grouped by; give the column `groupValue`"
             : ++level > MOST_LEVELS
-              ? `as a fourth level; a table groups by at most ${MOST_LEVELS}`
+              ? ` as a fourth level; a table groups by at most ${MOST_LEVELS}`
               : null;
-        if (why) warnOnce(`default-grouping:${id}`, `\`defaultGrouping\` names "${id}"${why.startsWith("as ") ? " " : ", "}${why}. It is passed over.`);
+        if (why) warnOnce(`default-grouping:${id}`, `\`defaultGrouping\` names "${id}"${why}. It is passed over.`);
       }
     });
     return () => cancelAnimationFrame(frame);

@@ -390,12 +390,20 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
     } else if ((event.key === "Delete" || event.key === "Backspace") && target.dataset.value) {
       event.preventDefault();
       const chosen = options.find((option) => String(option.value) === target.dataset.value);
-      if (chosen) remove(chosen.value);
-      requestAnimationFrame(() => {
-        const next = navElements();
-        (next[Math.min(index, next.length - 1)] ?? mainRef.current)?.focus();
-      });
+      if (chosen) removeChip(chosen.value, target);
     }
+  };
+
+  /* A focused chip goes with its value: the chip that takes its place, or the field, gets the focus. */
+  const removeChip = (optionValue: T, chip: HTMLElement) => {
+    const index = navElements().indexOf(chip);
+    const focused = activeIn(chip) === chip;
+    remove(optionValue);
+    if (!focused) return;
+    requestAnimationFrame(() => {
+      const next = navElements();
+      (next[Math.min(index, next.length - 1)] ?? mainRef.current)?.focus();
+    });
   };
 
   /* ---- Intelligent chip display: as many chips as really fit ---- */
@@ -494,7 +502,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   aria-label={wording.removeSelectedValue(option.label)}
                   onClick={(event) => {
                     event.stopPropagation();
-                    remove(option.value);
+                    removeChip(option.value, event.currentTarget);
                   }}
                 >
                   <span className={styles.chipLabel}>{option.label}</span>

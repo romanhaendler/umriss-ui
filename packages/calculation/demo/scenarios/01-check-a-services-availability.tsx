@@ -124,7 +124,7 @@ export default function ServiceAvailability() {
         </Text>
       </Stack>
 
-      <Grid minItemWidth="200px" gap={4} data-callout="2">
+      <Grid minItemWidth="12.5rem" gap={4} data-callout="2">
         <Stat
           label="Availability this month"
           value={availability * 100}
@@ -142,7 +142,7 @@ export default function ServiceAvailability() {
         />
       </Grid>
 
-      <Grid minItemWidth="320px" gap={4}>
+      <Grid minItemWidth="20rem" gap={4}>
         <Card>
           <CardHeader title="How the availability comes about" />
           <CardBody data-callout="3">

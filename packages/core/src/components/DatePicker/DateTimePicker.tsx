@@ -10,7 +10,7 @@ import { FormPost, isoWithOffset, posted, type FormPostProps } from "../../lib/F
 import { Calendar, startOfMonth } from "./Calendar";
 import { dstChoiceFor, resolveFields, pad2, truncateInstant } from "./time";
 import type { DstStatus, DstChoice } from "./time";
-import { RangeTrigger, naturalChars } from "./RangeTrigger";
+import { RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
 import { TimeField } from "./TimeField";
 import { gridDay, zoneToday } from "./zoned";
 import { clampDay, outside, useDayBounds } from "./bounds";
@@ -97,7 +97,8 @@ export function DateTimePicker(props: DateTimePickerProps) {
   } = props;
   // The field's own props are read from `props` by `useFieldValue`; none of them reaches the element.
   const rest = withoutFieldProps(fieldRest);
-  const [valueGiven, onChange, , formRef] = useFieldValue<Date | null>("DateTimePicker", props, null);
+  const [valueGiven, report, , formRef] = useFieldValue<Date | null>("DateTimePicker", props, null);
+  const [picked, onChange] = usePicked(valueGiven, report);
   const value = isDate(valueGiven) ? valueGiven : null;
   useShapeWarning("DateTimePicker", "value", valueGiven != null && !isDate(valueGiven), "a Date or null");
   const size = useControlSize(ownSize);
@@ -187,7 +188,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
         className={className}
         wrapRef={wrapRef}
         triggerRef={triggerRef}
-        panel={{ id: panelId, open, onToggle: () => (open ? setOpen(false) : openPanel()) }}
+        panel={{ id: panelId, open, picked, onToggle: () => (open ? setOpen(false) : openPanel()) }}
         field={field}
         state={{ disabled, invalid: isInvalid, clearable, size }}
         hasValue={!!value}

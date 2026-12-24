@@ -4,7 +4,7 @@ import type { AlarmType } from "../../../src";
 
 export const title = "Tell quiet from disconnected";
 
-export const lead = "Pass `asOf` and `freshness`: an empty list on a live feed says there are no alerts, on a dead one that nothing is known.";
+export const lead = "Pass `asOf` and `ages`: an empty list on a live feed says there are no alerts, on a dead one that nothing is known.";
 
 /* Taken once at load time; the screenshot suite freezes the clock, so the picture stays the same. */
 const NOW = Date.now();

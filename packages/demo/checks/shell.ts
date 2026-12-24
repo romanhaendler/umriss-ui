@@ -136,6 +136,39 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
+test("no word of the front page breaks apart with a root font size of 200 %", { tag: "@quick" }, async ({ page }) => {
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const broken: string[] = [];
+        const texts = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+          // Code and data tables scroll sideways or break an identifier by design.
+          if (text.parentElement!.closest("code, pre, table")) continue;
+          for (const word of text.textContent!.matchAll(/\p{L}{3,}/gu)) {
+            const range = document.createRange();
+            range.setStart(text, word.index);
+            range.setEnd(text, word.index + word[0].length);
+            const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 1).map((rect) => Math.round(rect.top)));
+            if (lines.size > 1) broken.push(word[0]);
+          }
+        }
+        return broken;
+      }),
+    )
+    .toEqual([]);
+});
+
+test("the header stays inside the window with a root font size of 200 %", { tag: "@quick" }, async ({ page }) => {
+  await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
+  for (const width of [1280, 1000]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByRole("button", { name: /theme/ })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+  }
+});
+
 test("the front door is the scenarios page, and no component page", async ({ page }) => {
   await expect(page.locator('[data-block="scenarios"]')).toBeVisible();
   await expect(page.locator(`[data-block="${p.notOnTheFrontDoor[0]}"]`)).toHaveCount(0);

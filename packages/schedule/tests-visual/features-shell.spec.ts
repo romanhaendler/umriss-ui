@@ -34,6 +34,6 @@ checkShell({
       ["Tuesday, 17 March 2026", "Dienstag, 17. März 2026"],
       ["2 lanes", "2 Bahnen"],
     ],
-    buttons: [["Fold group: Developers", "Gruppe einklappen: Developers"]],
+    buttons: [["Fold group: Developers", "Gruppe zuklappen: Developers"]],
   },
 });
