@@ -56,6 +56,16 @@ test("the tip stays while the pointer goes onto it and rests there", { tag: "@qu
   await expect(tipOf(page)).toHaveCount(0);
 });
 
+test("a click on the tip clears the way to the row under it", { tag: "@quick" }, async ({ page }) => {
+  await note(page, "In the corner", 1).hover();
+  await expect(tipOf(page)).toBeVisible();
+  if (process.env.TIP_SHOT) await page.screenshot({ path: process.env.TIP_SHOT });
+  const tip = await box(tipOf(page));
+  await page.mouse.click(tip.x + 20, tip.y + tip.height / 2);
+  await expect(tipOf(page)).toHaveCount(0);
+  await expect(table(page, "In the corner").locator('[aria-current="true"]')).toHaveCount(0);
+});
+
 for (const [place, button] of [
   ["In a modal", "Open the modal"],
   ["In a panel", "Open the panel"],

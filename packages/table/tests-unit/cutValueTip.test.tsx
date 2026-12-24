@@ -135,10 +135,12 @@ describe("the pointer and the tip of a cut value", () => {
     fireEvent.pointerDown(element);
     /* Nor does it take the focus from the cell. */
     expect(fireEvent.mouseDown(element)).toBe(false);
-    fireEvent.click(element);
     fireEvent.doubleClick(element);
     fireEvent.contextMenu(element);
+    /* The click hides it, so it comes last. */
+    fireEvent.click(element);
     expect(heard).not.toHaveBeenCalled();
+    expect(tip()).toBeNull();
   });
 
   it("outlives the pointer as long as core's tooltip does", () => {

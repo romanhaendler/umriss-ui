@@ -151,7 +151,11 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
         event.stopPropagation();
       }}
       onPointerDown={(event) => event.stopPropagation()}
-      onClick={(event) => event.stopPropagation()}
+      /* It lies over the next row: a click clears the way to it. */
+      onClick={(event) => {
+        event.stopPropagation();
+        hide();
+      }}
       onDoubleClick={(event) => event.stopPropagation()}
       onContextMenu={(event) => event.stopPropagation()}
       /* The rows under it scroll on: it is no part of their scroll area. */
