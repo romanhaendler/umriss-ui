@@ -25,8 +25,8 @@ const capture = (t: Table<Row>, a: typeof answer, f: typeof fail) => {
   fail = f;
 };
 
-function Server({ says, start }: { says: Says; start?: TableView }) {
-  const [data, setData] = useState<{ rows: Row[]; total: number; answers?: TableRequest; error?: string }>({ rows: [], total: 0 });
+function Server({ says, start, placeholder }: { says: Says; start?: TableView; placeholder?: TableRequest }) {
+  const [data, setData] = useState<{ rows: Row[]; total: number; answers?: TableRequest; error?: string }>({ rows: [], total: 0, answers: placeholder });
   const [loading, setLoading] = useState(true);
   const t = useTable(data.rows, {
     rowKey: (r) => r.id,
@@ -147,4 +147,15 @@ describe("setView to a page before the first answer, with neither", () => {
     act(() => answer(0));
     expect(screen.getByText("Page 1 of 1")).toBeTruthy();
   });
+});
+
+it("takes the `answers` of the first render for the placeholder it is, though it names the page asked for", () => {
+  const { unmount } = render(<Server says="answers" start={{ page: 8 }} />);
+  const placeholder = asked[0]!;
+  unmount();
+  asked = [];
+  render(<Server says="answers" start={{ page: 8 }} placeholder={{ ...placeholder }} />);
+  act(() => answer(95));
+  expect(pages()).toEqual([8]);
+  expect(screen.getByText("Page 8 of 10")).toBeTruthy();
 });

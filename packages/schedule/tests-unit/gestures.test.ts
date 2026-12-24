@@ -180,6 +180,28 @@ describe("the tooltip after a press", () => {
     expect(shown(scene)).toBe(true);
   });
 
+  it("comes back over another bar the plan moved under the resting pointer, once that moves", () => {
+    const scene = hovered();
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    scene.pointerUp(pointer("pointerup", 1, 300, 20));
+    scene.registerLayer({ kind: "subtasks", data: [{ ...SUBTASK, id: "a-3", from: 0, to: 12 * HOUR }], tasks: [] });
+    scene.setOptions({ ...OPTIONS });
+    const under = scene.view.hitAt(330, 20);
+    expect(under).toMatchObject({ kind: "subtask", subtask: { id: "a-3" } });
+    expect(shown(scene)).toBe(false);
+    scene.pointerMove(pointer("pointermove", 1, 330, 20));
+    expect(shown(scene)).toBe(true);
+  });
+
+  it("comes back with a key that edits the bar", () => {
+    const scene = hovered();
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    scene.pointerUp(pointer("pointerup", 1, 300, 20));
+    scene.key(new KeyboardEvent("keydown", { key: "ArrowRight", altKey: true }));
+    scene.setOptions({ ...OPTIONS });
+    expect(shown(scene)).toBe(true);
+  });
+
   it("comes back over the bar it was pressed on once the pointer has left it", () => {
     const scene = hovered();
     scene.pointerDown(pointer("pointerdown", 1, 300, 20));

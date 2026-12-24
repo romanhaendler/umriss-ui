@@ -221,6 +221,7 @@ export class SceneKeys {
     if (hover.kind !== "subtask") return true;
     const s = hover.subtask;
     const gestures = this.host.gestures;
+    gestures.tooltipDropped = false;
     const intents = this.host.view.options.intents;
     if (vertical !== 0) {
       const beyond = intents.includes("lane") ? this.lanesBeyond(s.lane, vertical) : [];

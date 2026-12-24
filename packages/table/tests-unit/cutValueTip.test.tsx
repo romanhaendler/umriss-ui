@@ -237,6 +237,20 @@ describe("a scroll and the tip of a cut value", () => {
     pass(100);
     expect(tip()!.textContent).toBe(LABEL);
   });
+
+  it("keeps the tip of a focus by key though the scroll puts another cell under a resting pointer", () => {
+    render(<Shipments sortable={false} resizable />);
+    act(() => head(LABEL).focus());
+    pass(16);
+    fireEvent.scroll(window);
+    point("North");
+    pass(300);
+    expect(tip()!.textContent).toBe(LABEL);
+    /* From then on the pointer has its say again. */
+    point(NOTE);
+    pass(400);
+    expect(tip()!.textContent).toBe(NOTE);
+  });
 });
 
 describe("a table in a row's detail", () => {

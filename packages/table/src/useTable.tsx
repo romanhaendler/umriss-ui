@@ -741,12 +741,13 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      is told off for matching no request. */
   const firstAnswers = useRef(answersKey);
   const late = answersKey !== null && answersKey !== reportKey;
-  /* The `answers` of a failure still stands while "Try again" is out: it is no answer then either. */
-  const failedAnswers = useRef<TableRequest | undefined>(undefined);
+  /* An `answers` that is no answer: the placeholder of the first render, and
+     that of a failure, which still stands while "Try again" is out. */
+  const noAnswer = useRef<TableRequest | undefined>(options.server ? options.answers : undefined);
   useEffect(() => {
     if (!options.server) return;
-    if (options.error !== undefined) failedAnswers.current = options.answers;
-    else if (answersKey !== null && !late && options.answers !== failedAnswers.current) setAnswered(true);
+    if (options.error !== undefined) noAnswer.current = options.answers;
+    else if (answersKey !== null && !late && options.answers !== noAnswer.current) setAnswered(true);
   }, [options.server, options.error, options.answers, answersKey, late]);
   /* A typed search is reported after a pause of PAUSE_MS without a keystroke;
      anything else that changes the request reports it - with the text typed so

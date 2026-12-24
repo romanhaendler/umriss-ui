@@ -40,8 +40,12 @@ export function outOfSight(bar: { left: number; right: number; top: number; bott
   const beyond = (box: { left: number; right: number; top: number; bottom: number }) =>
     bar.bottom < box.top || bar.top > box.bottom || bar.right < box.left || bar.left > box.right;
   if (beyond({ left: view.left, top: view.top, right: view.left + view.width, bottom: view.top + view.height })) return true;
+  /* Whether an absolute element was passed: the static ones around it do not clip it. */
+  let free = false;
   for (let el: HTMLElement | null = plot; el !== null && el !== el.ownerDocument.body; el = el.parentElement) {
     const { overflow, position } = getComputedStyle(el);
+    if (free && position === "static") continue;
+    free = position === "absolute";
     if (overflow !== "visible" && beyond(el.getBoundingClientRect())) return true;
     /* What clips the place a fixed element is written in does not clip it. */
     if (position === "fixed") return false;

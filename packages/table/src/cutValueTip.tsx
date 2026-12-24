@@ -29,8 +29,8 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
   const [tip, setTip] = useState<{ text: string; cell: DOMRect; target: Element } | null>(null);
   const portalTarget = usePortalTarget();
   const tipRef = useRef<HTMLDivElement>(null);
-  /* The box the tip stands for, the tip to come, the tip's own end and the last scroll. */
-  const run = useRef<{ box: Element | null; coming?: ReturnType<typeof setTimeout>; leaving?: ReturnType<typeof setTimeout>; scrolled: number }>({ box: null, scrolled: 0 });
+  /* The box the tip stands for, the tip to come, the tip's own end, the last scroll and the last focus by key. */
+  const run = useRef<{ box: Element | null; coming?: ReturnType<typeof setTimeout>; leaving?: ReturnType<typeof setTimeout>; scrolled: number; keyed: number }>({ box: null, scrolled: 0, keyed: 0 });
   const stay = useCallback(() => {
     clearTimeout(run.current.coming);
     clearTimeout(run.current.leaving);
@@ -92,8 +92,12 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
       now.scrolled = Date.now();
       drop();
     };
-    const over = (event: PointerEvent) => show(event.target, REST);
-    const focus = (event: FocusEvent) => show(event.target, FOCUSED);
+    /* A pointer that lies still hears of the cell the keys scrolled under it: that is not the reader's pointing. */
+    const over = (event: PointerEvent) => Date.now() - now.keyed >= REST && show(event.target, REST);
+    const focus = (event: FocusEvent) => {
+      if ((event.target as Element).matches(":focus-visible")) now.keyed = Date.now();
+      show(event.target, FOCUSED);
+    };
     table.addEventListener("pointerover", over);
     table.addEventListener("pointerleave", leave);
     table.addEventListener("focusin", focus);

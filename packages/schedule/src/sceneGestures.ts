@@ -104,6 +104,8 @@ export class SceneGestures {
       the application opens for it - until the pointer or the keys next move to
       a target. */
   tooltipDropped = false;
+  /** What the pointer was on then: the plan may have moved another bar under it since. */
+  private droppedOn = "nothing";
   cursor = "default";
 
   constructor(private readonly host: GestureHost) {}
@@ -631,6 +633,7 @@ export class SceneGestures {
     this.setCursor(mode === "move" ? "grab" : mode === "stretch-from" || mode === "stretch-to" ? "ew-resize" : "default");
     this.hoverPoint = { x, y };
     if (key === this.hoverKey) {
+      if (key !== this.droppedOn) this.tooltipDropped = false;
       /* The tooltip follows the pointer along its target. */
       if (hit.kind === "subtask" || hit.kind === "dependency" || hit.kind === "milestone" || hit.kind === "blocked") this.host.hoverChanged();
       return;
@@ -652,6 +655,7 @@ export class SceneGestures {
 
   private dropTooltip(): void {
     this.tooltipDropped = true;
+    this.droppedOn = this.hoverKey;
     this.host.hoverChanged();
   }
 
