@@ -64,7 +64,7 @@ describe("a label wider than its column", () => {
     labelIs(40);
     render(<Shipments />);
     fireEvent.focusIn(screen.getByRole("button", { name: LABEL }));
-    act(() => vi.advanceTimersByTime(0));
+    act(() => vi.advanceTimersByTime(100));
     expect(screen.getByRole("tooltip").textContent).toBe(LABEL);
   });
 
@@ -75,7 +75,7 @@ describe("a label wider than its column", () => {
     const sort = screen.getByRole("button", { name: LABEL });
     const funnel = Array.from(sort.closest("th")!.querySelectorAll("button")).find((b) => b !== sort)!;
     fireEvent.focusIn(funnel);
-    act(() => vi.advanceTimersByTime(0));
+    act(() => vi.advanceTimersByTime(100));
     expect(screen.queryAllByRole("tooltip").some((tip) => tip.textContent === LABEL)).toBe(false);
   });
 
