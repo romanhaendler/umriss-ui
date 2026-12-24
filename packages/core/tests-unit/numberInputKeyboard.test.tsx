@@ -57,7 +57,7 @@ describe("NumberInput - steppers at a bound", () => {
   it("offer no step beyond it", () => {
     const enabled = (value: number) => {
       cleanup();
-      render(<NumberInput aria-label="Value" defaultValue={value} min={0} max={5} steppers />);
+      render(<NumberInput aria-label="Value" defaultValue={value} min={0} max={5} />);
       return screen.getAllByRole("button").map((button) => !(button as HTMLButtonElement).disabled);
     };
     expect(enabled(0).filter(Boolean)).toHaveLength(1);
