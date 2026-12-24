@@ -1,6 +1,7 @@
 import { Children, Fragment, isValidElement, useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, SelectHTMLAttributes } from "react";
 import { chorded } from "../../lib/chorded";
+import { activeIn } from "../../lib/activeIn";
 import { cx } from "../../lib/cx";
 import { typeaheadIndex } from "../../lib/typeahead";
 import { isControlled, useFormReset } from "../../lib/useFieldValue";
@@ -284,7 +285,11 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
           aria-label={wording.clearSelection}
           className={styles.clear}
           onMouseDown={(event) => event.preventDefault() /* focus stays on the select */}
-          onClick={clear}
+          onClick={(event) => {
+            /* Pressed with the focus on it, the cross goes and would leave the focus on the body. */
+            if (activeIn(event.currentTarget) === event.currentTarget) selectRef.current?.focus();
+            clear();
+          }}
         >
           <CrossGlyph />
         </button>

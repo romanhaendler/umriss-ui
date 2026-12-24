@@ -203,7 +203,8 @@ export function Tab({ ref, value, className, children, onClick, ...rest }: TabPr
       role="tab"
       id={`${tabs.idBase}-tab-${idPart(value)}`}
       aria-selected={selected}
-      aria-controls={`${tabs.idBase}-panel-${idPart(value)}`}
+      /* Only the chosen tab: the other panels are not in the document. */
+      aria-controls={selected ? `${tabs.idBase}-panel-${idPart(value)}` : undefined}
       tabIndex={selected || noneChosen ? 0 : -1}
       /* Composed, not overridden by `rest`: a caller's `onClick` would take
          the switching away from the tab. It runs first and can prevent it. */

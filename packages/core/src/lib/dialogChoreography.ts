@@ -12,7 +12,7 @@
 import { activeIn } from "./activeIn";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject, SyntheticEvent } from "react";
-import { FOCUSABLE, firstTabStop } from "./firstTabStop";
+import { FOCUSABLE, firstTabStop, focusNearest, stopsBefore } from "./firstTabStop";
 import { lockScroll, unlockScroll } from "./scrollLock";
 import { durationFrom, prefersReducedMotion } from "./motion";
 
@@ -124,7 +124,10 @@ export function useDialogChoreography(
     const target = opener.current;
     const active = activeIn(dialog);
     const outer = active instanceof HTMLDialogElement && active !== dialog && active.contains(target);
-    if (target?.isConnected && (!active || active === document.body || dialog.contains(active) || outer)) target.focus();
+    if (!target?.isConnected || !(!active || active === document.body || dialog.contains(active) || outer)) return;
+    target.focus();
+    /* An opener the confirmed action disabled refuses the focus. */
+    if (target.matches(":disabled")) focusNearest(stopsBefore(target));
   };
   /* Closes an open dialog and gives the page back: scroll and focus. */
   const closeNow = (dialog: HTMLDialogElement) => {

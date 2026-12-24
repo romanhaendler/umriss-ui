@@ -18,6 +18,7 @@ import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
 import { mergeRefs } from "../../lib/mergeRefs";
+import { focusNearest, stopsBefore } from "../../lib/firstTabStop";
 import styles from "./Tag.module.css";
 import { useWording } from "../../lib/language";
 import { CrossGlyph } from "../../lib/glyphs";
@@ -165,8 +166,15 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
     const tags = Array.from(group?.querySelectorAll<HTMLElement>("[data-tag]") ?? []);
     const index = tags.indexOf(element);
     const neighbour = tags[index + 1] ?? tags[index - 1];
+    /* The last tag takes its group with it: the tab stop before it is the way back. */
+    const before = !neighbour && element.contains(activeIn(element)) ? stopsBefore(element) : [];
     onRemove?.();
-    if (neighbour) requestAnimationFrame(() => neighbour.focus());
+    requestAnimationFrame(() => {
+      if (neighbour) return neighbour.focus();
+      /* A caller that kept the tag keeps the focus where it is. */
+      if (element.isConnected) return;
+      focusNearest(before);
+    });
   };
 
   /* Composed with the caller's, as the group does it: `rest` would replace
