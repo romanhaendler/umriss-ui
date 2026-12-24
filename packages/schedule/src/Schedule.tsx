@@ -42,7 +42,7 @@ import {
   type Ref,
 } from "react";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
-import { AngleGlyph, Skeleton, VisuallyHidden, useFormats, useTimeZoneLabel, useWording } from "@umriss-ui/core";
+import { AngleGlyph, Skeleton, Tooltip, VisuallyHidden, useFormats, useTimeZoneLabel, useWording } from "@umriss-ui/core";
 import { ScheduleContext } from "./context";
 import { warnDeprecated } from "./dev";
 import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTarget } from "./scene";
@@ -630,9 +630,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                     <AngleGlyph size={9} data-open={header.collapsed === false ? "" : undefined} />
                   </button>
                 )}
-                <span className={styles.headerLabel} data-schedule-overlay="header label" title={typeof header.label === "string" ? header.label : undefined}>
-                  {header.label}
-                </span>
+                <HeaderName>{header.label}</HeaderName>
                 {header.kind !== "lane" && (
                   <span className={styles.headerCount} data-schedule-overlay="lane count" data-lane-count={header.lanes}>
                     {wording.scheduleLaneCount(header.lanes)}
@@ -816,6 +814,28 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
 
 /** Did the focus come by keyboard? A click focuses the plot too, and must not
     start the walk. Where the selector is unknown, it is taken as yes. */
+/* A lane's or group's name. Where the column cuts it, it is a tab stop and a
+   tooltip carries the whole text, for the pointer, the keys and a held finger;
+   a whole name is plain text. */
+function HeaderName({ children }: { children: ReactNode }): ReactNode {
+  const [element, setElement] = useState<HTMLSpanElement | null>(null);
+  const [whole, setWhole] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (element === null) return;
+    const measure = () => setWhole(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight ? element.textContent : null);
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(element);
+    return () => resized.disconnect();
+  }, [element, children]);
+  const name = (
+    <span ref={setElement} className={styles.headerLabel} data-schedule-overlay="header label" tabIndex={whole === null ? undefined : 0}>
+      {children}
+    </span>
+  );
+  return whole === null ? name : <Tooltip content={whole}>{name}</Tooltip>;
+}
+
 function focusVisible(el: HTMLElement): boolean {
   try {
     return el.matches(":focus-visible");

@@ -259,6 +259,13 @@
     text-overflow: ellipsis;
   }
 
+  /* A cut name is a tab stop. */
+  .headerLabel:focus-visible {
+    border-radius: var(--u-radius-sm);
+    outline: 2px solid transparent;
+    box-shadow: var(--u-focus-ring);
+  }
+
   /* A lane's name takes a second line where its row holds two, so that long
      names stay telling apart in a narrow column. A folded group's row is a
      lane's height and does the same. A row too low for two lines - and an open
