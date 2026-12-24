@@ -356,10 +356,11 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      is forgotten - the next opening asks again. A late answer to an earlier
      asking is ignored. */
   const [branchStatus, setBranchStatus] = useState<ReadonlyMap<RowKey, string | null>>(() => new Map());
-  const asked = useRef(new Map<RowKey, number>());
+  const asked = useRef(new Map<RowKey, object>());
   const askBranch = (key: RowKey) => {
     const row = unloadedRows.get(key);
-    const token = (asked.current.get(key) ?? 0) + 1;
+    /* An object of its own, not a count: a branch folded is forgotten, and a count would start over. */
+    const token = {};
     asked.current.set(key, token);
     const settle = (message: string | null | undefined) =>
       setBranchStatus((old) => {
