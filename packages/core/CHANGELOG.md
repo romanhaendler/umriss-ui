@@ -27,6 +27,10 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.63.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.62.0 – Keys, focus and what a screen reader hears (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

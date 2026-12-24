@@ -30,6 +30,10 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.63.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.62.0 – Limits, gaps and seconds read right (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

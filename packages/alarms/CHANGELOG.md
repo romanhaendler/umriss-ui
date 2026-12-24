@@ -12,6 +12,10 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.63.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.62.0 – A list under your own title (Dec. 2026)
 
 ### Added

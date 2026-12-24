@@ -18,6 +18,21 @@ moves from here under the rule above.
 
 ---
 
+## 0.63.0 – The tooltip leaves its bar in sight (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Changed
+
+- **The tooltip no longer covers what it names:** it stands below the bar, above it where there is no room below, or beside it. It lies in the browser's top layer, placed in the window's coordinates.
+  - Migration: Nothing, unless a style of your own positions `[data-schedule-tooltip]` inside the plot; it no longer applies.
+- **A lane's or group's name that the header column cuts shows its whole text** by pointer, by key and by a held finger. The cut names of a schedule are one tab stop, walked by ArrowUp, ArrowDown, Home and End. The browser's own `title` is gone from the names.
+  - Migration: Nothing, unless a test counts the tab stops or reads a name's `title`.
+
+### Fixed
+
+- **A low plot no longer cuts the tooltip;** one higher than the window keeps its first lines.
+
 ## 0.62.0 – Work ends at closing time, and parts stand in their order (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

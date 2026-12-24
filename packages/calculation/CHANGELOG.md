@@ -14,6 +14,10 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.63.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.62.0 – Float remainders are taken off (Dec. 2026)
 
 ### Changed

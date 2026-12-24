@@ -26,6 +26,27 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.63.0 – The tip of a cut value can be pointed at (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Changed
+
+- **The tip of a cut value stays while the pointer rests on it** (WCAG 1.4.13), as core's `Tooltip` does. It goes 150 ms after the pointer has left the cell and the tip, or with a click on it.
+  - Migration: Nothing, unless a test expects the tip gone at once when the pointer leaves the cell.
+- **Escape hides the tip of a cut value and does nothing else:** the dialog or the panel the table stands in stays open, and the next Escape closes it.
+  - Migration: A listener of your own for Escape does not hear the press that hides a tip.
+- **A cut column name is a tab stop where the column can neither be sorted nor resized,** so that its tip can be reached by key.
+  - Migration: Nothing, unless a test counts the tab stops.
+
+### Fixed
+
+- **In Safari a control that Tab reaches behind the sticky head or footer** is scrolled into view, as in the other browsers.
+- **In server mode `setView` to a later page before the count of rows is known** asks the server for that page once, without asking for another page first.
+- **A tree branch folded and opened again while its rows load** is no longer settled by the late answer to the first asking.
+- **A cut column name shows its whole text by key** in `grid` mode and on a resizable column that is not sortable, and by pointer and key where the name of the time zone stands after it.
+- **A cut value in a table inside a `RowDetail`** shows one tip, not two on top of each other.
+
 ## 0.62.0 – The focus stays, and large tables are faster (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

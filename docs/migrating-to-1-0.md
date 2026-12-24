@@ -1,12 +1,12 @@
 # From 0.56 to 1.0
 
 What a caller changes on the way from `0.56.0` to `1.0.0`, assembled from the packages' changelogs: every entry
-under "Changed" of `0.57.0` to `0.62.0` with its migration line. Whoever comes from an older version reads the
+under "Changed" of `0.57.0` to `0.63.0` with its migration line. Whoever comes from an older version reads the
 changelogs up to `0.56.0` first.
 
-**The way.** Move to `0.62.0`. There every renamed prop, value, type, field,
+**The way.** Move to `0.63.0`. There every renamed prop, value, type, field,
 export and token still works under its old name and warns once in development, naming the new one. Work
-through the warnings until none is left; an application that runs on `0.62.0` without a warning runs on
+through the warnings until none is left; an application that runs on `0.63.0` without a warning runs on
 `1.0.0`, which removes the old names and changes nothing else. The seven packages move together under one
 number, so they are raised together.
 
@@ -15,7 +15,7 @@ old name is used, not when the page loads: a menu item's tone when the menu open
 pressed, `t.asCsv()`, `t.foldAll()` and `catalogue()` when they are called. So click through the application
 once on the development server, with the console open, before calling it clean. A renamed type (`Key`, `Side`,
 `Align`, `Direction`, `GroupByBase`, `GroupByComponent`, `OwnAggregate`) warns nowhere and still compiles on
-`0.62.0`: search for it.
+`0.63.0`: search for it.
 
 **What needs a look although nothing warns** stands under its package below: a type that became narrower, an
 export that is gone, a default that reads differently. Each line says what to do.
@@ -143,6 +143,15 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **An exported or copied file keeps the head of a column whose field has no value in any row,** and a table without rows keeps the heads of its fields. Such a column was left out, so that a file's columns followed its data.
   - Migration: Hide the column where the file should not have it.
 
+### In 0.63.0
+
+- **The tip of a cut value stays while the pointer rests on it** (WCAG 1.4.13), as core's `Tooltip` does. It goes 150 ms after the pointer has left the cell and the tip, or with a click on it.
+  - Migration: Nothing, unless a test expects the tip gone at once when the pointer leaves the cell.
+- **Escape hides the tip of a cut value and does nothing else:** the dialog or the panel the table stands in stays open, and the next Escape closes it.
+  - Migration: A listener of your own for Escape does not hear the press that hides a tip.
+- **A cut column name is a tab stop where the column can neither be sorted nor resized,** so that its tip can be reached by key.
+  - Migration: Nothing, unless a test counts the tab stops.
+
 ## `@umriss-ui/charts`
 
 ### In 0.57.0
@@ -216,6 +225,13 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
   - Migration: A `canMoveTo` or `onIntent` that relied on only the adjacent lane being asked is asked about the lanes behind it too.
 - **The parts' changes are taken once per commit.** Lanes, groups and layers that render together are laid out once, after their effects; lane labels written as elements no longer rebuild the plan once per lane at every render.
   - Migration: A parent's `useLayoutEffect` that read the schedule right after changing its data sees the previous plan; read it in a `useEffect`.
+
+### In 0.63.0
+
+- **The tooltip no longer covers what it names:** it stands below the bar, above it where there is no room below, or beside it. It lies in the browser's top layer, placed in the window's coordinates.
+  - Migration: Nothing, unless a style of your own positions `[data-schedule-tooltip]` inside the plot; it no longer applies.
+- **A lane's or group's name that the header column cuts shows its whole text** by pointer, by key and by a held finger. The cut names of a schedule are one tab stop, walked by ArrowUp, ArrowDown, Home and End. The browser's own `title` is gone from the names.
+  - Migration: Nothing, unless a test counts the tab stops or reads a name's `title`.
 
 ## `@umriss-ui/calculation`
 
