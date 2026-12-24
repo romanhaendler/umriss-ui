@@ -29,6 +29,8 @@ import {
   useHeldWidthsWhenEmpty,
   useStickyHeaderHeights,
   useVirtualPitch,
+  notePress,
+  showAboveFoot,
 } from "./frameEffects";
 import { errorBody, newRowBody, pageFiller, renderBody } from "./frameBody";
 import type { BodyContext } from "./frameBody";
@@ -304,6 +306,7 @@ export function Frame({
           onKeyDown={gridEvents?.onKeyDown}
           onFocus={(event) => {
             gridEvents?.onFocus(event);
+            showAboveFoot(event);
             /* A cell of the grid finds its successor itself (`GridFocus`). */
             if (!gridEvents || !(event.target as Element).closest("[data-grid-line]")) holdFocus(registry, event);
           }}
@@ -313,6 +316,7 @@ export function Frame({
             if (rowHref) followRow(event);
           }}
           onAuxClick={rowHref && followRow}
+          onMouseDownCapture={notePress}
           onMouseDown={rowHref && holdRowPress}
           onBlur={(event) => {
             gridEvents?.onBlur(event);

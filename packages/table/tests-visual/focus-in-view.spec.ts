@@ -3,7 +3,7 @@ import { openExample } from "./navigation";
 
 /* Focus not obscured: what Tab reaches in a scrolling table is brought clear of the sticky footer. */
 test("Tab through a table with a sticky footer never stops behind it @quick", async ({ page, browserName }) => {
-  test.skip(browserName === "webkit", "WebKit takes a cell behind the footer for one in view, now and then");
+  test.skip(browserName === "webkit" && process.platform === "darwin", "on a Mac, WebKit's Tab passes checkboxes and buttons by");
   await openExample(page, "grouping", "the-dispatch-report");
   const example = page.locator('[data-example="the-dispatch-report"]');
   await example.getByRole("checkbox", { name: "Select all" }).focus();
@@ -23,4 +23,40 @@ test("Tab through a table with a sticky footer never stops behind it @quick", as
   }
   expect(reached).toBeGreaterThan(0);
   expect(hidden).toEqual([]);
+});
+
+/* The same without WebKit's chance: a focus no browser scrolls for, and a press on a control half behind the footer. */
+test("a control behind the sticky footer is scrolled to on focus by key, and stays put under a press @quick", async ({ page }) => {
+  await openExample(page, "grouping", "the-dispatch-report");
+  const example = page.locator('[data-example="the-dispatch-report"]');
+  await example.getByRole("checkbox", { name: "Select all" }).focus();
+  await page.keyboard.press("Tab");
+  /* Puts a row's checkbox across the footer's top edge and says how far the area then is scrolled. */
+  const halfBehind = () =>
+    example.locator("table").evaluate((table: HTMLTableElement) => {
+      const area = table.parentElement!;
+      const box = table.tBodies[0]!.querySelectorAll<HTMLInputElement>("input[type=checkbox]");
+      const target = box[box.length - 1]!;
+      area.scrollTop = 0;
+      const foot = table.tFoot!.rows[0]!.cells[0]!.getBoundingClientRect().top;
+      const at = target.getBoundingClientRect();
+      area.scrollTop = at.top + at.height / 2 - foot;
+      target.setAttribute("data-target", "");
+      return area.scrollTop;
+    });
+  const scrolled = () => example.locator("table").evaluate((table) => table.parentElement!.scrollTop);
+  const target = example.locator("[data-target]");
+
+  const before = await halfBehind();
+  const at = (await target.boundingBox())!;
+  await page.mouse.click(at.x + at.width / 2, at.y + 2);
+  await expect(target).toBeChecked();
+  expect(await scrolled()).toBe(before);
+
+  await page.keyboard.press("Shift");
+  await target.evaluate((e: HTMLElement) => {
+    e.blur();
+    e.focus({ preventScroll: true });
+  });
+  await expect.poll(scrolled).toBeGreaterThan(before);
 });

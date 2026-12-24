@@ -44,6 +44,24 @@ export function useStickyHeaderHeights(tableRef: TableRef, stickyHeader: boolean
   });
 }
 
+/* WebKit, unlike the others, now and then takes a control half behind the sticky footer for one in view and leaves it
+   there: the focus by key is brought clear of it. `scrollIntoView` honours the area's scroll padding. A text field
+   matches `:focus-visible` under a press too, so a press is noted: nothing may move under the pointer. */
+let pressed = false;
+export function notePress() {
+  pressed = true;
+  /* The focus of a press follows its `mousedown` at once. */
+  setTimeout(() => (pressed = false));
+}
+
+export function showAboveFoot({ target, currentTarget }: { target: EventTarget; currentTarget: HTMLTableElement }) {
+  const control = target as Element;
+  const foot = currentTarget.tFoot?.rows[0]?.cells[0];
+  if (pressed || !foot || !currentTarget.parentElement?.style.scrollPaddingBottom) return;
+  if (!control.closest("tbody") || !control.matches(":focus-visible")) return;
+  if (control.getBoundingClientRect().bottom > foot.getBoundingClientRect().top) control.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
 /* A fold that took away the focused element hands the focus to the fold of
    the innermost group around it that still stands: its folded line or its
    header. A focus the fold left standing stays where it is. */
