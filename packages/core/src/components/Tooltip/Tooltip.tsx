@@ -17,7 +17,8 @@ const GRACE = 150;
 
 /** The props of `Tooltip`. */
 export interface TooltipProps {
-  /** Short help text; no interaction, no long content. */
+  /** Short help text; no interaction, no long content. With `null` there is
+      no tip, and the trigger stays the element it is. */
   content: ReactNode;
   /** Exactly one element that triggers the tooltip (must accept refs). Its
       own ref keeps its element: the tooltip holds the same one beside it. */
@@ -33,7 +34,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
   /* A trigger whose own panel is open says so with `aria-expanded`: the tip
      would stand over that panel, so it gives way for as long as it is open. */
   const expanded = children.props["aria-expanded"] === true;
-  const open = wanted && !expanded;
+  const open = wanted && !expanded && content != null;
   const [position, setPosition] = useState<CSSProperties | null>(null);
   // Portal target, set in an effect as in the popover: it reads the trigger's DOM.
   const [target, setTarget] = useState<PortalTarget | null>(null);
@@ -148,7 +149,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
            arms the long press, which shows it. */
         onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
           (childProps.onPointerDown as ((e: ReactPointerEvent<HTMLElement>) => void) | undefined)?.(event);
-          press.handlers.onPointerDown(event);
+          if (content != null) press.handlers.onPointerDown(event);
           if (event.pointerType !== "touch") hide();
           else if (timer.current) clearTimeout(timer.current);
         },
@@ -190,6 +191,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
         },
       })}
       {present &&
+        content != null &&
         target &&
         createPortal(
           <div

@@ -28,6 +28,39 @@ describe("Tooltip", () => {
     expect(screen.getByRole("tooltip").textContent).toBe("Hint");
   });
 
+  it("without content shows nothing, and leaves a held finger to its trigger", () => {
+    const click = vi.fn();
+    const tip = (content: string | null) => (
+      <Tooltip content={content}>
+        <button onClick={click}>Target</button>
+      </Tooltip>
+    );
+    const { rerender } = render(tip(null));
+    const target = screen.getByText("Target");
+    fireEvent.pointerEnter(target);
+    show();
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    fireEvent.pointerLeave(target);
+    act(() => vi.advanceTimersByTime(200));
+
+    fireEvent.pointerDown(target, { pointerType: "touch" });
+    act(() => vi.advanceTimersByTime(600));
+    expect(fireEvent.contextMenu(target)).toBe(true);
+    fireEvent.pointerUp(target, { pointerType: "touch" });
+    fireEvent.click(target);
+    expect(click).toHaveBeenCalledOnce();
+
+    /* The trigger is the same element with content and without. */
+    rerender(tip("Hint"));
+    expect(screen.getByText("Target")).toBe(target);
+    fireEvent.pointerEnter(target);
+    show();
+    expect(screen.getByRole("tooltip").textContent).toBe("Hint");
+    rerender(tip(null));
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(target.hasAttribute("aria-describedby")).toBe(false);
+  });
+
   it("disappears again when the pointer leaves", () => {
     render(
       <Tooltip content="Hint">
