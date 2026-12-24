@@ -183,12 +183,13 @@ describe("A Row draft (editMode=\"row\")", () => {
     render(<Loops editMode="row" onRowSave={onRowSave} />);
     click(cellOf("80"));
     fireEvent.change(active(), { target: { value: "90" } });
-    press("Escape");
+    // Both keys are the draft's: fireEvent answers false for a default that was prevented.
+    expect(press("Escape")).toBe(false);
     expect(onRowSave).not.toHaveBeenCalled();
     expect(screen.queryByLabelText("Edit Setpoint: TIC-101")).toBeNull();
     click(cellOf("80"));
     fireEvent.change(active(), { target: { value: "90" } });
-    press("Enter");
+    expect(press("Enter")).toBe(false);
     expect(onRowSave).toHaveBeenCalledWith(expect.objectContaining({ changes: { setpoint: 90 } }));
   });
 

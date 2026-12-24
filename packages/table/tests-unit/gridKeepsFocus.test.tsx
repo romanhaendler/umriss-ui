@@ -165,6 +165,40 @@ describe("Keys on a head cell", () => {
   });
 });
 
+describe("Keys in the column groups' row", () => {
+  it("walk the groups both ways, and Space is not left to the browser", () => {
+    function Grouped() {
+      const { Table: Frame, Column } = useTable(PUMPS, { rowKey: (p) => p.id });
+      return (
+        <Frame grid aria-label="Pumps">
+          <ColumnGroup label="Who">
+            <Column value="name" label="Pump" rowHeader />
+          </ColumnGroup>
+          <ColumnGroup label="Duty">
+            <Column value="flow" label="Flow" />
+          </ColumnGroup>
+        </Frame>
+      );
+    }
+    render(<Grouped />);
+    act(() => screen.getByRole("columnheader", { name: "Who" }).focus());
+    press("ArrowRight");
+    expect(active().textContent).toBe("Duty");
+    press("ArrowLeft");
+    expect(active().textContent).toBe("Who");
+    expect(press(" ")).toBe(false);
+  });
+});
+
+describe("Escape in a cell's editor", () => {
+  it("is the editor's, and a dialog around the table does not see it", () => {
+    render(<Editable rows={PUMPS} onCellEdit={() => undefined} />);
+    act(() => cellOf("Pump 2").focus());
+    press("Enter");
+    expect(press("Escape")).toBe(false);
+  });
+});
+
 describe("A click that opens an editor", () => {
   it("selects the value, so that typing replaces it", () => {
     render(<Editable rows={PUMPS} />);
