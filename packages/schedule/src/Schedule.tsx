@@ -42,11 +42,12 @@ import {
   type Ref,
 } from "react";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
-import { AngleGlyph, Skeleton, VisuallyHidden, useFormats, useTimeZoneLabel, useWording } from "@umriss-ui/core";
+import { AngleGlyph, Skeleton, Tooltip, VisuallyHidden, useFormats, useTimeZoneLabel, useWording } from "@umriss-ui/core";
 import { ScheduleContext } from "./context";
 import { warnDeprecated } from "./dev";
 import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTarget } from "./scene";
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
+import { fitHeight, placeTooltip } from "./placeTooltip";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
 import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, timeText, yearsText, type ZoomLimits } from "./timeAxis";
@@ -447,6 +448,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      forgets. `hidden` is an attribute, which the observer leaves out, and not
      React's, so a render leaves it alone. */
   const headersRef = useRef<HTMLDivElement | null>(null);
+  const lastName = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const column = headersRef.current;
     if (column === null) return;
@@ -462,6 +464,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         return name.scrollWidth > name.clientWidth || name.clientHeight > line * 1.5;
       });
       for (const count of counts) count.hidden = cut;
+      rove(column, lastName.current);
     };
     fit();
     void document.fonts?.ready.then(fit);
@@ -498,33 +501,44 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     setGhostAt((current) => (current.x === next.x && current.y === next.y && current.at === next.at ? current : next));
   }, [ghost, ghostKey, snapshot.width, snapshot.height]);
 
-  /* The tooltip is placed from its measured size, not from a guess: beside the
-     pointer where there is room, on the other side where there is not, and
-     clamped into the plot either way - the plot clips what leaves it. */
+  /* The tooltip stands in the top layer, so that neither the plot nor anything
+     around it cuts it, and is placed in the window from its measured size. It
+     is written to the element before the frame is painted, after every render
+     - its content may be the caller's own - and again when the page moves
+     under it. */
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
-  const [tooltipAt, setTooltipAt] = useState({ x: 0, y: 0, at: "" });
   const point = snapshot.tooltip;
-  /* The pointer and the target together: while the placing belongs to another
-     point, the tooltip is not shown - a tooltip placed a frame later would
-     flash in the corner of the plot first. */
-  const pointKey = point === null ? "" : `${point.x}:${point.y}:${point.target.kind}`;
   useLayoutEffect(() => {
     const element = tooltipRef.current;
-    if (point === null || element === null) return;
-    const gap = 12;
-    const place = (at: number, size: number, extent: number) => {
-      const after = at + gap;
-      const before = at - gap - size;
-      const chosen = after + size <= extent - 4 || before < 4 ? after : before;
-      return Math.max(4, Math.min(chosen, extent - size - 4));
+    const plot = element?.parentElement;
+    if (point === null || !element || !plot) return;
+    const win = element.ownerDocument.defaultView!;
+    const place = () => {
+      if (element.showPopover && !element.matches(":popover-open")) element.showPopover();
+      const visual = win.visualViewport;
+      const view = visual
+        ? { left: visual.offsetLeft, top: visual.offsetTop, width: visual.width, height: visual.height }
+        : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
+      fitHeight(element, view.height);
+      const box = plot.getBoundingClientRect();
+      const { around } = point;
+      const at = placeTooltip(
+        { x: box.left + point.x, y: box.top + point.y },
+        { left: box.left + around.x0, right: box.left + around.x1, top: box.top + around.y0, bottom: box.top + around.y1 },
+        { width: element.offsetWidth, height: element.offsetHeight },
+        view,
+      );
+      element.style.left = `${at.left}px`;
+      element.style.top = `${at.top}px`;
     };
-    const next = {
-      x: place(point.x, element.offsetWidth, snapshot.width),
-      y: place(point.y, element.offsetHeight, snapshot.height),
-      at: pointKey,
+    place();
+    win.addEventListener("scroll", place, true);
+    win.addEventListener("resize", place);
+    return () => {
+      win.removeEventListener("scroll", place, true);
+      win.removeEventListener("resize", place);
     };
-    setTooltipAt((current) => (current.x === next.x && current.y === next.y && current.at === next.at ? current : next));
-  }, [point, pointKey, snapshot.width, snapshot.height]);
+  });
 
   return (
     <ScheduleContext value={scene}>
@@ -579,7 +593,37 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             );
           })}
         </div>
-        <div ref={headersRef} className={styles.headers} data-schedule-headers="" inert={covered || undefined}>
+        <div
+          ref={headersRef}
+          className={styles.headers}
+          data-schedule-headers=""
+          inert={covered || undefined}
+          /* The rows are moved, not scrolled: where a focus scrolls the column to
+             show its row, the lanes are panned by as much, so that the column and
+             the plot stay in step. */
+          onScroll={(event) => {
+            const by = event.currentTarget.scrollTop;
+            if (by === 0) return;
+            event.currentTarget.scrollTop = 0;
+            scene.scrollLanes(by);
+          }}
+          onFocus={(event) => {
+            const name = event.target as HTMLElement;
+            if (!name.hasAttribute("data-cut")) return;
+            lastName.current = name;
+            rove(event.currentTarget, name);
+          }}
+          onKeyDown={(event) => {
+            const name = event.target as HTMLElement;
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !name.hasAttribute("data-cut")) return;
+            const cut = rove(event.currentTarget, name);
+            const at = cut.indexOf(name);
+            const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: cut.length - 1 }[event.key];
+            if (to === undefined) return;
+            event.preventDefault();
+            cut[Math.max(0, Math.min(cut.length - 1, to))]!.focus();
+          }}
+        >
           <div className={styles.headerRun} style={{ transform: `translateY(${-snapshot.scrollY}px)` }}>
             {/* Over no lanes, as many lines as the plot holds. */}
             {loading &&
@@ -618,9 +662,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                     <AngleGlyph size={9} data-open={header.collapsed === false ? "" : undefined} />
                   </button>
                 )}
-                <span className={styles.headerLabel} data-schedule-overlay="header label" title={typeof header.label === "string" ? header.label : undefined}>
-                  {header.label}
-                </span>
+                <HeaderName>{header.label}</HeaderName>
                 {header.kind !== "lane" && (
                   <span className={styles.headerCount} data-schedule-overlay="lane count" data-lane-count={header.lanes}>
                     {wording.scheduleLaneCount(header.lanes)}
@@ -701,14 +743,10 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             <span
               ref={tooltipRef}
               role="tooltip"
+              popover="manual"
               className={styles.tooltip}
               data-schedule-tooltip=""
               data-schedule-overlay="tooltip"
-              style={{
-                left: `${tooltipAt.x}px`,
-                top: `${tooltipAt.y}px`,
-                visibility: tooltipAt.at === pointKey ? undefined : "hidden",
-              }}
             >
               {typeof tooltip === "function" ? tooltip(snapshot.tooltip.target) : <ScheduleTooltipContent target={snapshot.tooltip.target} />}
             </span>
@@ -804,6 +842,38 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       </div>
     </ScheduleContext>
   );
+}
+
+/* A lane's or group's name. Where the column cuts it, it is a tab stop and a
+   tooltip carries the whole text, for the pointer, the keys and a held finger;
+   a whole name is plain text. The cut ones are one tab stop (`rove`). */
+function HeaderName({ children }: { children: ReactNode }): ReactNode {
+  const [element, setElement] = useState<HTMLSpanElement | null>(null);
+  const [whole, setWhole] = useState<string | null>(null);
+  useLayoutEffect(() => {
+    if (element === null) return;
+    const measure = () => setWhole(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight ? element.textContent : null);
+    measure();
+    const resized = new ResizeObserver(measure);
+    resized.observe(element);
+    return () => resized.disconnect();
+  }, [element, children]);
+  const name = (
+    <span ref={setElement} className={styles.headerLabel} data-schedule-overlay="header label" data-cut={whole === null ? undefined : ""} tabIndex={whole === null ? undefined : -1}>
+      {children}
+    </span>
+  );
+  return whole === null ? name : <Tooltip content={whole}>{name}</Tooltip>;
+}
+
+/* The cut names of one schedule are one tab stop, the one last focused or else
+   the first: a plan with many would otherwise put as many stops before the
+   plot. Says which names there are. */
+function rove(column: HTMLElement, last: Element | null): HTMLElement[] {
+  const cut = [...column.querySelectorAll<HTMLElement>("[data-cut]")];
+  const stop = cut.find((name) => name === last) ?? cut[0];
+  for (const name of cut) name.tabIndex = name === stop ? 0 : -1;
+  return cut;
 }
 
 /** Did the focus come by keyboard? A click focuses the plot too, and must not

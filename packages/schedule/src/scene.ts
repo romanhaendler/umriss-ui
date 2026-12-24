@@ -75,9 +75,15 @@ export interface ScheduleSnapshot extends Bands {
   /** The lead-in and lead-out grips of the selected subtask. */
   readonly grips: readonly { readonly kind: "leadIn" | "leadOut"; readonly x: number; readonly y: number; readonly height: number }[];
   readonly cursor: string;
-  /** The tooltip's target and the point it stands at, while the pointer rests
-      on a subtask or dependency and nothing is dragged. */
-  readonly tooltip: { readonly target: ScheduleTooltipTarget; readonly x: number; readonly y: number } | null;
+  /** The tooltip's target, the point it stands at and, in the plot, what it is
+      not to cover: the bar or mark, or the point alone. There while the pointer
+      rests on it and nothing is dragged. */
+  readonly tooltip: {
+    readonly target: ScheduleTooltipTarget;
+    readonly x: number;
+    readonly y: number;
+    readonly around: { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number };
+  } | null;
   /** The plan is on its way: no new drag, hover or key intent. */
   readonly loading: boolean;
   /** The now line's x on the plot, or null. */
@@ -687,7 +693,16 @@ export class ScheduleScene {
     const target = this.data.tooltipTargetFor(hover);
     if (target === null) return null;
     const { x, y } = this.gestures.hoverPoint;
-    return { target, x, y };
+    /* A dependency joins two bars that may lie far apart: its tooltip stays at the point. */
+    const bar =
+      hover.kind === "subtask"
+        ? this.keys.bounds({ kind: "subtask", id: hover.subtask.id })
+        : hover.kind === "milestone"
+          ? this.keys.bounds({ kind: "milestone", id: hover.milestone.id })
+          : hover.kind === "blocked"
+            ? this.keys.bounds({ kind: "blocked", id: hover.blocked.id })
+            : null;
+    return { target, x, y, around: bar ?? { x0: x, x1: x, y0: y, y1: y } };
   }
 
   /** Whether what spans these two wall-clock instants is drawn inside the span
@@ -750,6 +765,11 @@ export class ScheduleScene {
   private hasRow(lane: string): boolean {
     const slot = this.plot === null ? undefined : this.view.rows.slots.get(lane);
     return slot !== undefined && !slot.miniature;
+  }
+
+  /** Scrolls the lanes by pixels. */
+  scrollLanes(by: number): void {
+    if (this.view.pan(0, by).moved) this.viewMoved(false);
   }
 
   /** Scrolls the lanes until the lane's row is in view; false, and nothing
