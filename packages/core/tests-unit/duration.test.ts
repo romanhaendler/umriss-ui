@@ -11,7 +11,7 @@ describe("formatDuration", () => {
   it("rounds 1 h 29 min 40 s to the whole minute, in both languages", () => {
     const ms = HOUR + 29 * MIN + 40 * S;
     expect(formatDuration(ms, DEFAULT_WORDING)).toBe(`${DEFAULT_WORDING.hoursShort(1)} ${DEFAULT_WORDING.minutesShort(30)}`);
-    expect(formatDuration(ms, GERMAN_WORDING)).toBe("1 Std 30 Min");
+    expect(formatDuration(ms, GERMAN_WORDING)).toBe("1 Std. 30 Min.");
   });
   it("drops zero units but keeps a lone zero minute", () => {
     expect(formatDuration(2 * HOUR, DEFAULT_WORDING)).toBe(DEFAULT_WORDING.hoursShort(2));

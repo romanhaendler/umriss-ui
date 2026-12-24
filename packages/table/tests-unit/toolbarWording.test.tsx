@@ -122,6 +122,6 @@ describe("Table toolbar and list filter from the wording", () => {
         <TableWithSearch />
       </LanguageProvider>,
     );
-    expect(screen.getByRole("status").textContent).toBe("43 von 1.204 Einträge");
+    expect(screen.getByRole("status").textContent).toBe("43 von 1.204 Einträgen");
   });
 });

@@ -253,6 +253,10 @@ export class ChartScene {
   materialsDirty = false;
   /** @internal */
   frameHandle: number | null = null;
+  /** The first picture since `bind`: not drawn yet, drawn in the frame under
+      way and not on screen, or behind it.
+      @internal */
+  picture: "none" | "unseen" | "seen" = "none";
 
   /* ---------- Theme ----------
       @internal */

@@ -73,7 +73,7 @@ drag shows a **ghost** with the findings the drop would create, and ends in an
   intents={["move", "lane"]}
   onIntent={(intent) => setSubtasks((all) => all.map((s) => applyIntent(s, intent)))}
   …
->
+/>
 ```
 
 `intents` lists what the application handles; without it the schedule is
