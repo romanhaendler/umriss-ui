@@ -17,6 +17,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { Button, ControlSizeProvider, useFormats, useWording } from "@umriss-ui/core";
 import type { RefProp } from "@umriss-ui/core";
 import { resetSearchAndFilters } from "./export";
+import { holdFocus, releaseFocus } from "./keptFocus";
 import { holds } from "./rowActions";
 import type { AllMatching, RowKey } from "./types";
 import { cx } from "./cx";
@@ -154,7 +155,18 @@ export function TableToolbar({
           select or a multiselect of one's own stands level with the search
           without a word (ADR-0041). */}
       <ControlSizeProvider size={size}>
-        <div {...frame} className={cx(styles.toolbar, size === "md" && styles.toolbarMd, className)}>
+        <div
+          {...frame}
+          onFocus={(event) => {
+            frame?.onFocus?.(event);
+            holdFocus(registry, event);
+          }}
+          onBlur={(event) => {
+            frame?.onBlur?.(event);
+            releaseFocus(registry, event);
+          }}
+          className={cx(styles.toolbar, size === "md" && styles.toolbarMd, className)}
+        >
           <div className={styles.toolbarGroup}>
             {children}
             {conditions}

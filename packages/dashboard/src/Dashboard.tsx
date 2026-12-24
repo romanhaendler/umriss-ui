@@ -13,7 +13,7 @@ import type { Place } from "./pack";
 import { shareOf } from "./share";
 import { useDrag } from "./useDrag";
 import { headingTypeOf, HeadingType, titleOf, WidgetType } from "./WidgetType";
-import type { HeadingOptions, WidgetContent, WidgetTypeProps } from "./WidgetType";
+import type { HeadingOptions, WidgetContent, WidgetFormProps, WidgetTypeProps } from "./WidgetType";
 
 const cx = (...parts: Array<string | false | undefined>) => parts.filter(Boolean).join(" ");
 
@@ -37,6 +37,11 @@ export interface DashboardProps extends HTMLAttributes<HTMLDivElement>, RefProp<
 /* The content is called inside its own component, so that a throw lands in its boundary. */
 function Content({ render, ...content }: { render: AnyType["children"] } & WidgetContent<unknown>) {
   return render(content);
+}
+
+/* Likewise the form: its hooks are its own, not the dashboard's. */
+function Form({ render, ...props }: { render: NonNullable<AnyType["form"]> } & WidgetFormProps<unknown>) {
+  return render(props);
 }
 
 type AnyType = WidgetTypeProps<unknown>;
@@ -183,6 +188,11 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       redo: undoButton.current?.disabled ? redoButton.current : null,
     };
     if (next) to[next]?.focus();
+    /* No "Edit" where the permission went during the draft: the widgets have it. */
+    if (next === "edit" && !editButton.current && grid.current) {
+      grid.current.tabIndex = -1;
+      grid.current.focus({ preventScroll: true });
+    }
   });
 
   const listed = [...types.values()].filter((type) => !catalogue || catalogue.includes(type.name));
@@ -304,12 +314,13 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       onKeyDown={(event) => {
         rest.onKeyDown?.(event);
         /* Escape leaves the mode as Cancel does - unless it was meant for a drag, the catalogue, a form or a menu, which are closed by it first. */
-        if (event.key !== "Escape" || event.defaultPrevented || !editing || drag || editor.catalogue || optionsFor || (event.target as Element).closest('[role="menu"], [role="dialog"]')) return;
+        if (event.key !== "Escape" || event.defaultPrevented || !editing || drag || editor.catalogue || optionsFor || (event.target as Element).closest('dialog, [role="menu"], [role="dialog"]')) return;
         successor.current = "edit";
         editor.cancel();
       }}
     >
-      {editor.allowed && (
+      {/* A draft whose permission went keeps the bar: it is the way out. */}
+      {(editor.allowed || editing) && (
         <div className={styles.bar}>
           {editing ? (
             <>
@@ -389,14 +400,16 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       {editing && optionsType?.form && optionsWidget && (
         <Popover open anchorRef={anchor} align="end" onOpenChange={() => setOptionsFor(null)} role="dialog" aria-label={wording.dashboardOptions}>
           <div className={styles.options}>
-            {optionsType.form({
-              options: optionsWidget.options,
-              change: (options) => {
+            <Form
+              key={optionsWidget.id}
+              render={optionsType.form}
+              options={optionsWidget.options}
+              change={(options) => {
                 /* An application's own form keeps what `change` promises: one step a call. */
                 editor.step(setOptions(optionsWidget.id, options), optionsType === builtin ? headingMergeKey : undefined);
                 announce(wording.dashboardOptionsChanged(titleOf(optionsType, options)));
-              },
-            })}
+              }}
+            />
           </div>
         </Popover>
       )}

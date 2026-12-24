@@ -137,7 +137,8 @@ export function editingActions(input: GridInput) {
       if (changed.length > 0) onRowSave?.({ rowKey: rowKey(row), changes: Object.fromEntries(changed.map((id) => [id, reported[id] as CellEdit<never>["value"]])), row });
     } else if (changed.length > 0) onCellEdit?.({ rowKey: rowKey(row), columnId: editing.column, value: reported[editing.column] as CellEdit<never>["value"], row });
     if (focus) grid.focus.want("cell");
-    setState((s) => ({ ...s, editing: null }));
+    /* The editor takes the focus with it and no blur is heard: the cell's controls leave the tab order here. */
+    setState((s) => ({ ...s, widget: false, editing: null }));
     return true;
   };
 

@@ -690,6 +690,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
   const viewNowKey = viewKey(groupedView);
   const viewReported = useRef(viewNowKey);
   const appliedSeen = useRef(0);
+  const registeredSeen = useRef(false);
   const withoutPageNow = viewKey({ ...groupedView, page: undefined });
   const withoutPage = useRef(withoutPageNow);
   /* Asked every commit, before the report: the flag covers one commit. */
@@ -702,13 +703,16 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
        commit as a change of the reader's own is. */
     const fitOnly = fitMoved.current && withoutPage.current === withoutPageNow;
     withoutPage.current = withoutPageNow;
-    const silent = appliedSeen.current !== applied || fitOnly;
+    /* Nor is what the view reads as once the columns are there: until then the
+       table knows neither their pins nor its groups. */
+    const silent = appliedSeen.current !== applied || fitOnly || registeredSeen.current !== registered;
     appliedSeen.current = applied;
+    registeredSeen.current = registered;
     if (viewReported.current === viewNowKey) return;
     viewReported.current = viewNowKey;
     if (!silent) options.onViewChange?.(groupedView);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change of the view, with that render's view and handler
-  }, [viewNowKey, applied]);
+  }, [viewNowKey, applied, registered]);
 
   /* The server's request: reported after the commit, once when
      the table first stands and once per change of what decides the rows - a
@@ -907,10 +911,12 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
       ...(formats.timeZone && { wallClock: (d: Date) => zoneFields(d, formats.timeZone) }),
     });
 
+  /* Without pages everything shows - grouped, the rows of the open groups in their order. */
+  const unpaged = useMemo(() => (b.lines ? rowsOf(b.lines) : b.filtered), [b.lines, b.filtered]);
   const snapshot: Omit<TableSnapshot<Z, RowKey>, "filter" | "foldAll" | "unfoldAll" | "asCsv"> = {
     rows,
     filtered: b.filtered as Z[],
-    visible: (paginates || isTree ? b.visible : b.filtered) as Z[],
+    visible: (paginates || isTree ? b.visible : unpaged) as Z[],
     page: paginates ? b.page : 1,
     pageCount: paginates ? b.pageCount : 1,
     pageSize: b.pageSize,

@@ -4,6 +4,7 @@
    described and said, and an Invalid Date is shown as empty. The workspace runs at Europe/Berlin. */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { DatePicker, DateRangePicker, DateTimePicker, DateTimeRangePicker } from "../src/components/DatePicker";
 import { FormField } from "../src/components/FormField";
@@ -125,6 +126,29 @@ describe("what was picked is described and said", () => {
     rerender(<DatePicker value={new Date(2026, 5, 10)} />);
     act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
     expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
+  });
+
+  it("says nothing about a value the application brings while the panel is open", () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<DatePicker value={null} />);
+    fireEvent.click(document.querySelector("button[aria-haspopup]")!);
+    rerender(<DatePicker value={new Date(2026, 5, 10)} />);
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(document.querySelector("[data-umriss-announcer]")?.textContent ?? "").toBe("");
+  });
+
+  it("says what the application made of a pick", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 5, 1));
+    function Snapped() {
+      const [value, setValue] = useState<Date | null>(null);
+      return <DatePicker value={value} onValueChange={() => setValue(new Date(2026, 5, 8))} />;
+    }
+    render(<Snapped />);
+    fireEvent.click(document.querySelector("button[aria-haspopup]")!);
+    fireEvent.click(day("Wednesday, 10 June 2026"));
+    act(() => void vi.advanceTimersByTime(ANNOUNCE_REST + 10));
+    expect(document.querySelector("[data-umriss-announcer]")?.textContent).toBe("Selected 08/06/2026");
   });
 
   it("says a pick the application hands back once it is saved, and not the reset after it", () => {

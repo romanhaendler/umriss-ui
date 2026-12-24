@@ -108,10 +108,11 @@ export class SceneData {
   /** `changed` is called after every registration change. */
   constructor(private readonly changed: () => void) {}
 
-  registerLane(config: LaneConfig): number {
-    const id = this.nextId++;
+  /** A part that mounts again hands in the `id` it had, and with it takes its
+      place again: nothing that rendered says where a new one would stand. */
+  registerLane(config: LaneConfig, id = this.nextId++): number {
     this.laneEntries.set(id, config);
-    this.order.push(id);
+    this.stand(id);
     this.touch("rows");
     return id;
   }
@@ -124,14 +125,12 @@ export class SceneData {
 
   unregisterLane(id: number): void {
     this.laneEntries.delete(id);
-    this.forget(id);
     this.touch("rows");
   }
 
-  registerGroup(config: GroupConfig): number {
-    const id = this.nextId++;
+  registerGroup(config: GroupConfig, id = this.nextId++): number {
     this.groupEntries.set(id, config);
-    this.order.push(id);
+    this.stand(id);
     this.touch("rows");
     return id;
   }
@@ -144,14 +143,12 @@ export class SceneData {
 
   unregisterGroup(id: number): void {
     this.groupEntries.delete(id);
-    this.forget(id);
     this.touch("rows");
   }
 
-  registerLayer(config: LayerConfig): number {
-    const id = this.nextId++;
+  registerLayer(config: LayerConfig, id = this.nextId++): number {
     this.layerEntries.set(id, config);
-    this.order.push(id);
+    this.stand(id);
     this.touch("layers");
     return id;
   }
@@ -164,7 +161,6 @@ export class SceneData {
 
   unregisterLayer(id: number): void {
     this.layerEntries.delete(id);
-    this.forget(id);
     this.touch("layers");
   }
 
@@ -173,9 +169,8 @@ export class SceneData {
     this.changed();
   }
 
-  private forget(id: number): void {
-    this.order = this.order.filter((other) => other !== id);
-    this.placed.delete(id);
+  private stand(id: number): void {
+    if (!this.order.includes(id)) this.order.push(id);
   }
 
   /** A part rendered. React runs the effects of one commit in tree order and
@@ -188,8 +183,11 @@ export class SceneData {
   }
 
   takeOrder = (): void => {
-    const registered = new Set(this.order);
-    const seen = [...this.seen].filter((id) => registered.has(id));
+    /* A part that left keeps its place until here, for a mount that follows at once. */
+    const registered = (id: number) => this.laneEntries.has(id) || this.groupEntries.has(id) || this.layerEntries.has(id);
+    this.order = this.order.filter(registered);
+    for (const id of this.placed) if (!registered(id)) this.placed.delete(id);
+    const seen = [...this.seen].filter(registered);
     this.seen.clear();
     const next = inTreeOrder(this.order, seen, this.placed);
     for (const id of seen) this.placed.add(id);

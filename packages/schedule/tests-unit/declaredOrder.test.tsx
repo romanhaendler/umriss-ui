@@ -2,7 +2,7 @@
 /* Lanes, groups and layers stand in the order they are declared in, also after
    one is added in the middle or the list is sorted anew. */
 
-import { useState, type ReactNode } from "react";
+import { StrictMode, useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { act, render } from "@testing-library/react";
 import { useSchedule } from "../src";
@@ -65,6 +65,12 @@ describe("the declared order", () => {
     expect(names(container)).toEqual(["g", "a", "new", "b", "last"]);
     const ids = rows(container).map((row) => row.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("takes in a lane added in the middle under Strict Mode, which mounts it twice", async () => {
+    const { container } = render(<StrictMode><Plan initial={["a", "c"]} group /></StrictMode>);
+    await change(["a", "b", "c"]);
+    expect(names(container)).toEqual(["g", "a", "b", "c", "last"]);
   });
 
   it("follows a wrapper that sorts its lanes by itself", async () => {

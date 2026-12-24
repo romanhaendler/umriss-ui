@@ -57,6 +57,15 @@ describe("Popover – dismissing", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("hands the panel's focus to the trigger on a press that takes none itself", () => {
+    render(<Setup />);
+    const elsewhere = screen.getByText("Elsewhere");
+    elsewhere.addEventListener("mousedown", (event) => event.preventDefault());
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true);
+    fireEvent.mouseDown(elsewhere);
+    expect(document.activeElement).toBe(screen.getByText("Trigger"));
+  });
+
   it("does not close on a pointer press on the trigger", () => {
     render(<Setup />);
     fireEvent.mouseDown(screen.getByText("Trigger"));

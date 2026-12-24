@@ -51,7 +51,7 @@ export function useFocusAfterFold(registry: Registry, tableRef: TableRef) {
   useLayoutEffect(() => {
     const noted = registry.takeFocusBeforeFold();
     const table = tableRef.current;
-    if (!noted || !table || noted.table !== table || noted.element.isConnected) return;
+    if (!noted || !table || noted.table !== table || noted.element.isConnected || document.activeElement !== document.body) return;
     const folds = Array.from(table.querySelectorAll<HTMLButtonElement>("[data-fold-path]"));
     const keys = JSON.parse(noted.group) as unknown[];
     for (let n = keys.length; n > 0; n--) {

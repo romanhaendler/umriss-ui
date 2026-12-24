@@ -171,6 +171,37 @@ test("the keys keep the Active cell clear of the sticky head and the pinned bloc
   await clear();
 });
 
+test("the keys bring a head cell into view sideways, and leave the rows where they are", async ({ page }) => {
+  await page.setViewportSize({ width: 500, height: 900 });
+  await openExample(page, "grid-mode", "the-whole-grid");
+  const table = example(page, "the-whole-grid").locator("table");
+  const scroller = table.locator("xpath=..");
+  await example(page, "the-whole-grid").locator("td[tabindex='0']").focus();
+  await page.keyboard.press("Control+Home");
+  await page.keyboard.press("End");
+  expect(await lineOf(page)).toBe("head");
+  /* The note's column is wider than the room beside the pinned block: its start stands at the block's end. */
+  const [cell, block] = [(await focused(page).boundingBox())!, (await table.locator("thead th").nth(1).boundingBox())!];
+  expect(Math.abs(cell.x - block.x - block.width)).toBeLessThanOrEqual(1);
+  expect(await scroller.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+test("Tab through a row draft never stops behind its Save, in a table too narrow for the pinned block", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await openExample(page, pageOf("save-a-row-on-purpose"), "save-a-row-on-purpose");
+  const table = example(page, "save-a-row-on-purpose").locator("table");
+  await table.locator("tbody tr").first().locator("td").first().click();
+  const tools = table.locator("tbody tr").first().locator("td").last();
+  await expect(tools.getByRole("button").first()).toBeVisible();
+  const behind: string[] = [];
+  for (let n = 0; n < 2; n++) {
+    await page.keyboard.press("Tab");
+    const [field, block] = [(await focused(page).boundingBox())!, (await tools.boundingBox())!];
+    if (field.x >= block.x) behind.push(`stop ${n}: ${field.x} behind ${block.x}`);
+  }
+  expect(behind).toEqual([]);
+});
+
 /* ADR-0036: the first click edits, a row is saved on purpose, rows are added
    and deleted by the table's own buttons. */
 

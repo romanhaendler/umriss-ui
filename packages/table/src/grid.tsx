@@ -232,7 +232,7 @@ export function GridFocus({
     /* The Active cell's line not rendered - a virtual window scrolled away
        from it: the tab stop stands in the window, in the same column, and
        whoever tabs in starts there. */
-    const target = stop ?? fallback ?? table.querySelector<HTMLTableCellElement>("tr[data-grid-line] > *");
+    const target = stop ?? fallback ?? table.querySelector<HTMLTableCellElement>("tr[data-grid-line]:not([data-head-group]) > *");
     /* A Row draft's fields are its stops; its cell as one more would stand
        between them on the way back. */
     if (target && !(editing?.row && target.parentElement?.dataset.gridLine === editing.line)) target.tabIndex = 0;
@@ -268,7 +268,7 @@ export function GridFocus({
       const now = active ? indexOf.get(active.line) : undefined;
       const moved = now !== undefined && now !== active!.lineIndex ? lines[now]!.row : undefined;
       if (moved !== undefined && registry.hook && scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
-      (stop ?? fallback)?.focus({ preventScroll: true });
+      target?.focus({ preventScroll: true });
     }
   });
   return null;

@@ -205,10 +205,10 @@
     overflow: auto;
   }
 
-  /* The ring is drawn inside the body, where the card does not clip it. */
+  /* Inside the body, where the card does not clip it, and an outline: an inset
+     shadow lies under the content, and a table would cover it. */
   .body:focus-visible {
-    box-shadow: inset var(--u-focus-ring);
-    outline: 2px solid transparent;
+    outline: 2px solid var(--u-color-accent);
     outline-offset: -2px;
   }
 

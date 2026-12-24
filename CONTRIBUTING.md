@@ -15,7 +15,7 @@ in [`docs/testing.md`](docs/testing.md); the map of every other document is
 ## First run
 
 1. `pnpm install`
-2. `npx playwright install chromium webkit` (the full suite); add `firefox webkit`
+2. `npx playwright install chromium webkit` (the full suite); add `firefox`
    (`--with-deps` on Linux) to run the layout checks of the other two engines:
    `ENGINES=firefox,webkit pnpm test:visual:quick <package>`. CI runs them on
    every push, for the demos the change affects (`ci.yml`, job `layout`); what runs where stands in `docs/testing.md`

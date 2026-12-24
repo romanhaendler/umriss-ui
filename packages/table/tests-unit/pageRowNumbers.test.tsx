@@ -53,6 +53,17 @@ describe("a paged table", () => {
     expect(Number(index(first))).toBeGreaterThan(9);
   });
 
+  it("numbers a page that begins inside a group from its first line, the repeated header without a number", () => {
+    const { container } = render(<Paged grouped />);
+    const lastOfPage1 = bodyIndexes(container).at(-1);
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+    expect(container.querySelector("tbody tr")!.hasAttribute("data-continued")).toBe(true);
+    expect(bodyIndexes(container).slice(0, 2)).toEqual([null, String(Number(lastOfPage1) + 1)]);
+    fireEvent.click(screen.getByRole("button", { name: "Last page" }));
+    // Head, 2 group headers and 30 rows: the last row stands right above the footer.
+    expect(Array.from(container.querySelectorAll("tbody tr[data-motion]")).map(index).at(-1)).toBe("33");
+  });
+
   it("is unchanged without a Pagination", () => {
     const { container } = render(<Paged bar={false} />);
     expect(container.querySelector("table")!.hasAttribute("aria-rowcount")).toBe(false);

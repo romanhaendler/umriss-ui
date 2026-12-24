@@ -48,6 +48,18 @@ function groupCell(row: HTMLTableRowElement, column: number): HTMLTableCellEleme
   return cells.reduce<(typeof cells)[number] | undefined>((best, c) => (!best || distance(c) < distance(best) ? c : best), undefined)?.cell;
 }
 
+/** Focuses a cell of the head, brought into view sideways only: the head
+    sticks, and scrolled to in height it sat in the scroll padding kept for
+    it, and the body jumped up beneath it. */
+function focusHead(table: HTMLTableElement, cell: HTMLTableCellElement | undefined) {
+  const area = table.parentElement;
+  const top = area?.scrollTop ?? 0;
+  /* `focus` alone leaves a cell that shows in part where it is. */
+  cell?.focus({ preventScroll: true });
+  cell?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  if (area && area.scrollTop !== top) area.scrollTop = top;
+}
+
 /** A key in the column groups' row: arrows along its groups, down to the head. */
 function onGroupKey(input: GridInput, table: HTMLTableElement, place: Place, event: ReactKeyboardEvent<HTMLTableElement>) {
   const groups = cellsOf(place.cell.parentElement as HTMLTableRowElement).filter((c) => !c.cell.hasAttribute("data-blank"));
@@ -55,7 +67,7 @@ function onGroupKey(input: GridInput, table: HTMLTableElement, place: Place, eve
   const to = { ArrowLeft: groups[i - 1], ArrowRight: groups[i + 1], Home: groups[0], End: groups.at(-1) }[event.key];
   if (event.key === "ArrowDown") moveTo(input, table, { line: 0, column: place.column });
   else if (!to && !(event.key in MOVES) && event.key !== " ") return;
-  else to?.cell.focus({ preventScroll: true });
+  else focusHead(table, to?.cell);
   event.preventDefault();
 }
 
@@ -98,14 +110,13 @@ function moveTo({ grid, lines, ids, virtual }: GridInput, table: HTMLTableElemen
   grid.setState((s) => ({ ...s, widget: false, active: { line: line.key, column: ids[p.column] ?? "", lineIndex: p.line, columnIndex: p.column } }));
   const row = Array.from(table.querySelectorAll<HTMLTableRowElement>("tr[data-grid-line]")).find((r) => r.dataset.gridLine === line.key);
   const cell = row ? cellsOf(row).find((c) => p.column >= c.start && p.column < c.end)?.cell : undefined;
-  /* The head sticks, always in view: scrolled into view it sat in the
-     scroll padding kept for it, and the body jumped up beneath it. A head that
-     does not stick is scrolled to by taking the area to its top. */
+  /* A head that does not stick is scrolled to by taking the area to its top. */
   if (line.key === "head") {
     if (virtual) virtual.showRow(0);
     else if (table.parentElement) table.parentElement.scrollTop = 0;
   }
-  if (cell) cell.focus({ preventScroll: line.key === "head" });
+  if (cell && line.key === "head") focusHead(table, cell);
+  else if (cell) cell.focus();
   else {
     grid.focus.want("cell");
     if (virtual && line.at >= 0) virtual.showRow(line.at);
@@ -190,7 +201,7 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     event.preventDefault();
     const up = (move === "up" || move === "pageUp") && here.line === 0;
     const group = up ? table.querySelector<HTMLTableRowElement>(`tr[data-grid-line="${GROUP_LINE}"]`) : null;
-    if (group) groupCell(group, here.column)?.focus({ preventScroll: true });
+    if (group) focusHead(table, groupCell(group, here.column));
     else moveTo(input, table, stepGrid(lines, here, move, pageOf(place.cell, table)));
     return;
   }
@@ -267,6 +278,8 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse }: Editi
   if (!place) return;
   const line = lines.findIndex((l) => l.key === place.line);
   const column = ids[place.column] ?? "";
+  /* Also where the focus is sent back below: until it is, this is the cell that may leave with it. */
+  grid.focus.hold(place.cell);
   if (editing?.row) {
     if (editing.line !== place.line) return refuse();
     if (column in editing.drafts && column !== editing.column) grid.setState((s) => ({ ...s, editing: s.editing && { ...s.editing, column } }));
@@ -274,8 +287,9 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse }: Editi
     grid.focus.want("editor");
     return;
   }
-  grid.focus.want(null);
-  grid.focus.hold(place.cell);
+  /* A field hands itself the focus as its calendar closes - behind the edit the day has just ended, whose
+     wish for the cell stands. */
+  if (!editing || editing.row || editing.line !== place.line || editing.column !== column) grid.focus.want(null);
   /* From the state as the key just left it: a key moves the Active cell
      and focuses it in one event, and the focus must not undo the goal. */
   grid.setState((s) => {

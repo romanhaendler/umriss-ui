@@ -239,8 +239,9 @@ export function useTableState<Z, K extends string = string>(
   /* A page the rows no longer reach is written back as the clamped one, so
      that rows returning do not carry the reader away from the page they saw.
      Only where some row stands: an empty set (rows still on their way) holds
-     a page of a view handed in. */
-  const clamped = staged && !virtual && projection.filtered.length > 0 ? projection.page : page;
+     a page of a view handed in, and so does a table whose columns have not
+     registered: grouped, it has more pages than its rows alone. */
+  const clamped = staged && !virtual && columns.length > 0 && projection.filtered.length > 0 ? projection.page : page;
   if (clamped !== page) setPageRaw(clamped);
 
   /* The hook always runs - the number of hooks must not hang on whether it

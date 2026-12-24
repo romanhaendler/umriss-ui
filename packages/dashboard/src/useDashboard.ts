@@ -26,7 +26,8 @@ export interface DashboardOptions {
       `defaultValue`. To go to another, call `setView`.
       @default the `defaultView` */
   initialView?: DashboardView;
-  /** Whether the reader may edit. Without it no bar is drawn and the mode cannot be entered.
+  /** Whether the reader may edit. Without it no bar is drawn and the mode cannot be entered;
+      a draft already open keeps its bar until it is left.
       @default true */
   allowEdit?: boolean;
   /** Called once per "Done" that changed something, with the whole arrangement. Not called by `setView`. */
@@ -145,7 +146,8 @@ export function useDashboard({ defaultView, initialView, allowEdit = true, onVie
       const { view, draft } = own.state;
       if (!draft) return;
       const current = draft.steps[draft.at]!;
-      const changed = keep && !same(current, read(view));
+      /* Judged against what the draft started from: a type that arrived since is no change of the reader's. */
+      const changed = keep && !same(current, draft.steps[0]!);
       /* The draft started from a reading of the stored view; the stored widgets that reading left out stay, after it. */
       const written = { ...current, widgets: [...current.widgets, ...unreadWidgets(view, draft.steps[0]!)] };
       put({ ...own.state, view: changed ? written : view, draft: null, catalogue: false });
@@ -179,7 +181,10 @@ export function useDashboard({ defaultView, initialView, allowEdit = true, onVie
     const redo = () => go(1, latest.current.wording.dashboardRedone);
     const reset = () => {
       if (!own.state.draft) return;
-      step(() => read(latest.current.defaultView));
+      step((view) => {
+        const start = read(latest.current.defaultView);
+        return same(view, start) ? view : start;
+      });
       announce(latest.current.wording.dashboardResetDone);
     };
     const editor = (allowed: boolean, draft: Draft | null, catalogue: boolean): Editor => ({

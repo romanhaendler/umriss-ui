@@ -53,6 +53,8 @@ function renderRow(
   index: number,
   absolute: number,
   line?: Extract<Line<unknown>, { kind: "row" }>,
+  /** The lines above it that count on the page before. */
+  continued = 0,
 ) {
   const { registry, hook, layout } = ctx;
   return (
@@ -61,7 +63,7 @@ function renderRow(
       row={row}
       index={index}
       absolute={layout.virtual ? absolute : undefined}
-      ariaRow={ariaRow(layout, absolute)}
+      ariaRow={ariaRow(layout, absolute - continued)}
       registry={registry}
       hook={hook}
       columns={layout.dataColumns}
@@ -208,6 +210,8 @@ function groupedBody(ctx: BodyContext, lines: readonly Line<unknown>[]) {
     ? withContinuation(lines).map((l) => (l.kind === "folded" || !l.continued ? l : { ...l, continued: false }))
     : lines;
   const repeated = shown.length - lines.length;
+  /* The headers a page repeats from the page before are counted there. */
+  const continued = virtual ? 0 : lines.filter((l) => l.kind === "header" && l.continued).length;
   const perLine = virtual && virtual.from > 0 ? virtual.fillerBefore / virtual.from : 0;
   const groupLine = (line: Exclude<Line<unknown>, { kind: "row" }>, key: string, index: number, absolute: number | undefined, ariaAt: number | undefined) => (
     <GroupLine
@@ -238,13 +242,13 @@ function groupedBody(ctx: BodyContext, lines: readonly Line<unknown>[]) {
     if (i < 0) {
       return line.kind === "row" ? null : groupLine(line, `${line.kind}:${line.group.path}:repeated`, at, undefined, undefined);
     }
-    if (line.kind === "row") return renderRow(ctx, line.row, i, absolute, line);
+    if (line.kind === "row") return renderRow(ctx, line.row, i, absolute, line, continued);
     return groupLine(
       line,
       `${line.kind}:${line.group.path}${line.kind === "header" && line.continued ? ":continued" : ""}`,
       i,
       virtual ? absolute : undefined,
-      absolute,
+      absolute < continued ? undefined : absolute - continued,
     );
   };
   return virtual ? (
@@ -274,7 +278,8 @@ export function renderBody(ctx: BodyContext, loading: boolean, stale: boolean): 
   const { layout, registry, hook } = ctx;
   const { virtual, lines, rows, projection } = layout;
   if (loading && !stale) return { body: loadingBody(ctx), empty: false };
-  if (projection.filtered.length === 0 && !lines?.length) return { body: emptyBody(ctx), empty: true };
+  /* A tree may show rows without a match: a branch not loaded, which a search cannot look into. */
+  if (projection.filtered.length === 0 && !lines?.length && !layout.entries?.length) return { body: emptyBody(ctx), empty: true };
   if (lines) return { body: groupedBody(ctx, lines), empty: false };
   if (virtual) {
     return {

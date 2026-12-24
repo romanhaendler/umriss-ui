@@ -34,6 +34,7 @@ import { errorBody, newRowBody, pageFiller, renderBody } from "./frameBody";
 import type { BodyContext } from "./frameBody";
 import { frameLayout } from "./frameLayout";
 import { awaitsFit, useFit } from "./fit";
+import { holdFocus, releaseFocus, useKeptFocus } from "./keptFocus";
 import { linePitch } from "./pinned";
 import { FootRow, HeadRow } from "./headFoot";
 import { MatchOffer } from "./matchOffer";
@@ -124,6 +125,7 @@ export function Frame({
 
   useStickyHeaderHeights(tableRef, stickyHeader);
   useFocusAfterFold(registry, tableRef);
+  useKeptFocus(registry, tableRef);
   useHeldColumnWidths(registry, tableRef, loading);
   useHeldWidthsWhenEmpty(tableRef);
   useFlexWidths(tableRef, registry.hook?.tableState.filtered);
@@ -170,9 +172,9 @@ export function Frame({
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the sort is said
   }, [sortKey]);
 
-  /* Placeholders stand where loading has no row to keep: the counts and the
-     pager then say nothing. */
-  const skeleton = loading && error === undefined && (registry.hook?.publicSnapshot.visible.length ?? 0) === 0;
+  /* Placeholders stand where loading has nothing to keep, no row and no folded
+     group: the counts and the pager then say nothing. */
+  const skeleton = loading && error === undefined && !registry.hook?.publicSnapshot.visible.length && !registry.hook?.tableState.visibleLines?.length;
   useLayoutEffect(() => registry.setSkeleton(skeleton), [registry, skeleton]);
 
   const hook = registry.hook;
@@ -300,7 +302,11 @@ export function Frame({
           aria-colcount={gridMode ? columnCount : undefined}
           aria-readonly={gridMode && !dataColumns.some((e) => e.spec.edit !== undefined) ? true : undefined}
           onKeyDown={gridEvents?.onKeyDown}
-          onFocus={gridEvents?.onFocus}
+          onFocus={(event) => {
+            gridEvents?.onFocus(event);
+            /* A cell of the grid finds its successor itself (`GridFocus`). */
+            if (!gridEvents || !(event.target as Element).closest("[data-grid-line]")) holdFocus(registry, event);
+          }}
           onClick={(event) => {
             gridEvents?.onClick(event);
             if (onCurrentRowChange) chooseRow(event, hook.rowKey, onCurrentRowChange);
@@ -308,7 +314,10 @@ export function Frame({
           }}
           onAuxClick={rowHref && followRow}
           onMouseDown={rowHref && holdRowPress}
-          onBlur={gridEvents?.onBlur}
+          onBlur={(event) => {
+            gridEvents?.onBlur(event);
+            releaseFocus(registry, event);
+          }}
           data-depth={lines ? grouping.length : undefined}
           style={lines ? ({ "--_table-header-levels": grouping.length - 1 } as CSSProperties) : undefined}
           {...name}
@@ -343,6 +352,7 @@ export function Frame({
         <PinPlacement
           table={tableRef}
           blocks={pinned}
+          endHeld={layout.endHeld}
           onSticking={(next) => setSticking((now) => (now.start === next.start && now.end === next.end ? now : next))}
           pinnedKeys={dataColumns.filter((e) => pins[e.spec.id]).map((e) => e.key).join("|")}
         />

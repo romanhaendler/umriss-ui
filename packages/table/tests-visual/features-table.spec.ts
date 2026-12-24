@@ -190,6 +190,8 @@ test.describe("Scenarios › find a late shipment", () => {
     await expect(dataRows(page)).toHaveCount(5);
     // The short last page fills up: the bar stays where it was (ADR-0042).
     expect((await next.boundingBox())!.y).toBe(at);
+    // The step that ended there is disabled: the focus is on the one back.
+    await expect(table(page).getByRole("button", { name: "Previous page", exact: true })).toBeFocused();
   });
 
   test("A bulk action asks once and takes the row out", async ({ page }) => {

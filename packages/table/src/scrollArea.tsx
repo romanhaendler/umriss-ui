@@ -16,12 +16,15 @@ import { columnRow, layoutHeight } from "./pinned";
 export function PinPlacement({
   table: tableRef,
   blocks,
+  endHeld,
   onSticking,
   pinnedKeys,
 }: {
   table: RefObject<HTMLTableElement | null>;
   /** The blocks as pinned - whether they stick is decided here. */
   blocks: PinBlocks;
+  /** The end block sticks even without the room for it: an open Row draft's Save. */
+  endHeld: boolean;
   onSticking: (sticking: { start: boolean; end: boolean }) => void;
   /** Which columns are pinned: another column in a block is another cell to watch. */
   pinnedKeys: string;
@@ -66,7 +69,7 @@ export function PinPlacement({
     now.sticking = sticking;
     onSticking(sticking);
     if (!sticking.start) startWidth = 0;
-    if (!sticking.end) endWidth = 0;
+    if (!sticking.end && !endHeld) endWidth = 0;
     table.style.setProperty("--_table-pin-start", `${startWidth}px`);
     table.style.setProperty("--_table-pin-end", `${endWidth}px`);
     if (startWidth) scroller.style.setProperty("scroll-padding-left", `${startWidth}px`);
@@ -84,7 +87,7 @@ export function PinPlacement({
     if (table.parentElement) observer.observe(table.parentElement);
     return () => observer.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `place` reads the table afresh; the cells change with the blocks
-  }, [tableRef, start, end, blocks.count, pinnedKeys]);
+  }, [tableRef, start, end, endHeld, blocks.count, pinnedKeys]);
   return null;
 }
 
