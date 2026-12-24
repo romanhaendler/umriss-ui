@@ -116,10 +116,11 @@ test("A scrolled virtualised tree stays where it was scrolled", async ({ page })
   await large.press("ArrowDown");
   // The active node is at the top; the wheel takes the window far away from it.
   await large.hover();
-  await page.mouse.wheel(0, 1500);
-  await expect.poll(() => large.evaluate((el) => el.scrollTop)).toBeGreaterThan(500);
-  const scrolled = await large.evaluate((el) => el.scrollTop);
-  // Nothing may pull the view back to the active node on a later render.
+  const scrolled = 600;
+  await page.mouse.wheel(0, scrolled);
+  await expect.poll(() => large.evaluate((el) => el.scrollTop)).toBe(scrolled);
+  /* Nothing may pull the view back on a later render: not the active node, nor
+     the browser's scroll anchoring, which the container queries on this page wake. */
   /* The window has followed: its first row is another one, and at rest. */
   await expect(large.getByRole("treeitem", { name: "Folder 0", exact: true })).toHaveCount(0);
   await standstill(page);

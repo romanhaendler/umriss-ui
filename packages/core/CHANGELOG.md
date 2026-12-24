@@ -27,13 +27,14 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
-## 0.63.0 – A tooltip without content (Dec. 2026)
+## 0.63.0 – A list that stays where it was scrolled (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
 
 ### Fixed
 
 - **A `Tooltip` whose `content` is `null` shows nothing,** where it showed an empty box, and leaves a held finger to its trigger. A trigger whose text is only sometimes cut can keep its tooltip around it.
+- **A virtualised list stays where it was scrolled** on a page with container queries, where a wide scroll could jump back by hundreds of pixels in Chromium: `TreeView`, the lists of `Select`, `Combobox` and `MultiSelect`, and `@umriss-ui/table`.
 
 ## 0.62.0 – Keys, focus and what a screen reader hears (Dec. 2026)
 

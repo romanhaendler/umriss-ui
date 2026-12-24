@@ -49,10 +49,12 @@ function sides(frames: Frame[]) {
 }
 
 test("@quick A Popover scrolls with its trigger, flips only when its side runs out and stays", async ({ page }) => {
-  await page.setViewportSize({ width: 900, height: 260 });
+  await page.setViewportSize({ width: 900, height: 300 });
   await openExample(page, "popover", "anchored-surface");
-  await page.evaluate(() => scrollTo(0, 120));
-  await page.getByRole("button", { name: "Sprint 14", exact: true }).click();
+  /* Below the page's sticky header, with room for the panel under the trigger. */
+  const trigger = page.getByRole("button", { name: "Sprint 14", exact: true });
+  await trigger.evaluate((el) => scrollBy(0, el.getBoundingClientRect().top - 120));
+  await trigger.click();
   const panel = page.getByRole("dialog", { name: "Sprint 14" });
   await expect(panel).toBeVisible();
   expect(await panel.evaluate((el) => getComputedStyle(el).position)).toBe("absolute");

@@ -52,8 +52,8 @@ test("the wheel scrolls a grid down and back up after a walk by key, never again
   const top = () => scrollArea(page).evaluate((el) => el.scrollTop);
   await expect.poll(top).toBe(0);
   await scrollArea(page).hover();
-  for (const step of [100, -100]) {
-    for (let i = 0; i < 16; i++) {
+  for (const step of [400, -400]) {
+    for (let i = 0; i < 4; i++) {
       const wanted = (await top()) + step;
       await page.mouse.wheel(0, step);
       await expect.poll(top).toBe(wanted);

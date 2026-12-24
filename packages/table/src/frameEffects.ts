@@ -62,7 +62,9 @@ export function useTabClearOfEdges(tableRef: TableRef) {
     const focus = ({ target }: FocusEvent) => {
       const control = target as Element;
       const area = table.parentElement;
-      if (!tabbed || !area || !control.closest("tbody")) return;
+      if (!tabbed) return;
+      tabbed = false;
+      if (!area || !control.closest("tbody")) return;
       const box = control.getBoundingClientRect();
       const head = area.style.scrollPaddingTop ? table.tHead?.rows[table.tHead.rows.length - 1]?.cells[0] : undefined;
       const foot = area.style.scrollPaddingBottom ? table.tFoot?.rows[0]?.cells[0] : undefined;

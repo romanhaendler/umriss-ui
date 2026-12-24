@@ -74,6 +74,15 @@ export function useVirtual(count: number, options: VirtualOptions): VirtualRows 
     setScrollTop(top);
   }, [count, rowHeight, viewportHeight, overscan, scrollTop]);
 
+  /* The rows change under the reader as the window moves. A browser that
+     anchors the scroll takes that for a page that grew above, and jumps. */
+  useLayoutEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    el.style.overflowAnchor = "none";
+    return () => void (el.style.overflowAnchor = "");
+  }, []);
+
   /* The visible height lives in the layout, not in the properties. It changes
      with the window, with a collapsed card and with a scrollbar appearing -
      hence observed rather than read once. */
