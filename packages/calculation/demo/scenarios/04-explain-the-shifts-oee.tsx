@@ -199,7 +199,7 @@ const OEE_LIMITS = [
 export default function ExplainTheOee() {
   return (
     <Stack gap={4}>
-      <Grid minItemWidth="180px" gap={4} data-callout="1">
+      <Grid minItemWidth="11.25rem" gap={4} data-callout="1">
         <Stat label="Planned so far" value={count.planned} unit="min" />
         <Stat label="Belt stopped" value={count.downtime} unit="min" />
         <Stat label="Tiles out of the kiln" value={count.total} unit="pcs" />

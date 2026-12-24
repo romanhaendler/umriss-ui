@@ -159,7 +159,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   const [optionsFor, setOptionsFor] = useState<string | null>(null);
   const anchor = useRef<HTMLElement | null>(null);
   /* One per opening of a form: what is typed into the heading's field is one step of it. */
-  const [typing, setTyping] = useState({});
+  const [headingMergeKey, setHeadingMergeKey] = useState({});
   const added = useRef<string | null>(null);
   useEffect(() => {
     if (!added.current) return;
@@ -282,7 +282,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
             <MenuItem
               onSelect={() => {
                 anchor.current = triggers.get(widget.id) ?? null;
-                setTyping({});
+                setHeadingMergeKey({});
                 setOptionsFor(widget.id);
               }}
             >
@@ -406,7 +406,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
               options={optionsWidget.options}
               change={(options) => {
                 /* An application's own form keeps what `change` promises: one step a call. */
-                editor.step(setOptions(optionsWidget.id, options), optionsType === builtin ? typing : undefined);
+                editor.step(setOptions(optionsWidget.id, options), optionsType === builtin ? headingMergeKey : undefined);
                 announce(wording.dashboardOptionsChanged(titleOf(optionsType, options)));
               }}
             />

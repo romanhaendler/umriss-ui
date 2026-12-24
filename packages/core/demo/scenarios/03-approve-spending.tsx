@@ -346,7 +346,7 @@ function Content() {
               </Stack>
             </div>
 
-            <Grid minItemWidth="180px" gap={4} data-callout="3">
+            <Grid minItemWidth="11.25rem" gap={4} data-callout="3">
               <Stat label={`${centre.name} · Q1 so far`} value={before} unit="% of budget" decimals={1} limits={AGAINST_BUDGET} />
               <Stat label="With this invoice" value={after} unit="% of budget" decimals={1} limits={AGAINST_BUDGET} />
               <Stat label="Q1 budget" value={budget} unit="€" decimals={0} />

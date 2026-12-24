@@ -66,7 +66,7 @@ export class SceneGestures {
   private hoverKey = "nothing";
   /** The last assessed ghost, and what it was assessed against. */
   private assessed: {
-    readonly of: readonly unknown[];
+    readonly inputs: readonly unknown[];
     readonly found: { overlaps: Overlap[]; violated: ViolatedDependency[] };
   } | null = null;
   /** The last pointer of a drag, in client coordinates, and the frame that
@@ -945,8 +945,8 @@ export class SceneGestures {
     const data = this.host.data;
     /* Asked for the label and for the canvas, and again at every pointer move:
        within one raster step the ghost is the same. */
-    const of = [ghost.id, ghost.lane, ghost.from, ghost.to, ghost.leadIn, ghost.leadOut, home, data.subtasks, data.dependencies];
-    if (this.assessed?.of.every((value, i) => value === of[i])) return this.assessed.found;
+    const inputs = [ghost.id, ghost.lane, ghost.from, ghost.to, ghost.leadIn, ghost.leadOut, home, data.subtasks, data.dependencies];
+    if (this.assessed?.inputs.every((value, i) => value === inputs[i])) return this.assessed.found;
     const onLane = (s: Subtask) => s.lane === ghost.lane || s.lane === home;
     const others = data.subtasks.filter((s) => s.id !== ghost.id && onLane(s));
     const assessed = [...others, ghost];
@@ -955,7 +955,7 @@ export class SceneGestures {
     const touching = data.dependencies.filter((t) => predecessorOf(t) === ghost.id || successorOf(t) === ghost.id);
     const ends = ghost.id === PLACING ? data.subtasks : data.subtasks.map((s) => (s.id === ghost.id ? ghost : s));
     const found = { overlaps: overlaps(assessed).filter(own), violated: violatedDependencies(ends, touching) };
-    this.assessed = { of, found };
+    this.assessed = { inputs, found };
     return found;
   }
 }

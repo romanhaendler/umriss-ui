@@ -83,9 +83,10 @@ const FOLLOWS_THE_PAGE = /var\(|currentcolor/i;
     `painted` holds the literal colours already asked, which are not asked again. */
 export function resolveSceneColours(root: Element, data: SceneData, painted: Map<string, string>): Colours {
   const forced = forcedColours();
+  const paintOf = (task: { color: string }) => (forced ? FORCED.text : task.color);
   const taskColours: Record<string, string> = {};
   for (const task of data.tasks.values()) {
-    const text = forced ? FORCED.text : task.color;
+    const text = paintOf(task);
     /* Keyed apart from the tokens' names. */
     if (!painted.has(text)) taskColours[`task:${text}`] = text;
   }
@@ -93,7 +94,7 @@ export function resolveSceneColours(root: Element, data: SceneData, painted: Map
   for (const [key, text] of Object.entries(taskColours)) if (!FOLLOWS_THE_PAGE.test(text)) painted.set(text, resolved[key]!);
   const tasks = new Map<string, string>();
   for (const task of data.tasks.values()) {
-    const text = forced ? FORCED.text : task.color;
+    const text = paintOf(task);
     tasks.set(task.id, painted.get(text) ?? resolved[`task:${text}`] ?? task.color);
   }
   return {

@@ -33,7 +33,8 @@ function keptLines(registry: Registry, hook: HookSnapshot, props: TableProps<unk
   const aggregates = dataColumns.map((e) => (e.spec.aggregate !== undefined ? "1" : "0")).join("");
   /* What of the snapshot the lines read: the open rows and branches, by their keys - the snapshot is new on every render. The detail's children count only while something is open: written inline, they are new on every render too. */
   const open = layout.detail ? JSON.stringify([layout.snapshot.expanded, layout.snapshot.branches]) : "";
-  const detail = open === "" || open === "[[],[]]" ? layout.detail !== null : layout.detail;
+  const nothingOpen = layout.snapshot.expanded.length === 0 && layout.snapshot.branches.length === 0;
+  const detail = open === "" || nothingOpen ? layout.detail !== null : layout.detail;
   const made = [loading, lines !== undefined, source, detailRows, hook.rowKey, open, detail, layout.entries, controlColumns, spanEntry !== undefined, aggregates, trailing, blocks.start, blocks.end, blocks.count, footerShown];
   const before = keptByTable.get(registry);
   if (before && before.made.every((m, i) => m === made[i])) return before;

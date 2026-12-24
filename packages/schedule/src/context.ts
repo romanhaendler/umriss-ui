@@ -5,8 +5,10 @@
    the JSX is the registration order - the order of the lanes from top to
    bottom, and the drawing order of the layers. Every render also tells the
    scene where the part stands among the others, so that a lane added in the
-   middle or a list sorted anew stays in that order. Outside a `Schedule` they
-   throw: a lane that silently draws nothing is a lane nobody finds. */
+   middle or a list sorted anew stays in that order - as far as its neighbours
+   render with it: beside parts a memo kept from rendering, a new one goes to
+   the end. Outside a `Schedule` they throw: a lane that silently draws nothing
+   is a lane nobody finds. */
 
 import { createContext, useContext, useEffect, useRef } from "react";
 import type { GroupConfig, LaneConfig, LayerConfig, ScheduleScene } from "./scene";

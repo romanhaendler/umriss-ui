@@ -14,9 +14,11 @@
 import { activeIn } from "../../lib/activeIn";
 import { createContext, useCallback, useContext, useEffect, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
 import { mergeRefs } from "../../lib/mergeRefs";
+import { focusNearest, stopsBefore } from "../../lib/firstTabStop";
 import styles from "./Tag.module.css";
 import { useWording } from "../../lib/language";
 import { CrossGlyph } from "../../lib/glyphs";
@@ -78,7 +80,7 @@ export function TagGroup({ ref, className, children, onKeyDown, onFocus, ...rest
   // The navigation reads the tags out of the DOM, so the order holds when the caller re-sorts.
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.defaultPrevented || chorded(event)) return;
 
     const all = tags();
     if (all.length === 0) return;
@@ -164,8 +166,15 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
     const tags = Array.from(group?.querySelectorAll<HTMLElement>("[data-tag]") ?? []);
     const index = tags.indexOf(element);
     const neighbour = tags[index + 1] ?? tags[index - 1];
+    /* The last tag takes its group with it: the tab stop before it is the way back. */
+    const before = !neighbour && element.contains(activeIn(element)) ? stopsBefore(element) : [];
     onRemove?.();
-    if (neighbour) requestAnimationFrame(() => neighbour.focus());
+    requestAnimationFrame(() => {
+      if (neighbour) return neighbour.focus();
+      /* A caller that kept the tag keeps the focus where it is. */
+      if (element.isConnected) return;
+      focusNearest(before);
+    });
   };
 
   /* Composed with the caller's, as the group does it: `rest` would replace

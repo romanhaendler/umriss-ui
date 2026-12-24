@@ -10,6 +10,7 @@ import {
   ConfirmDialog,
   DatePicker,
   FormField,
+  FormFieldBoundary,
   Grid,
   Heading,
   NumberInput,
@@ -225,7 +226,7 @@ function Content() {
       <Card>
         <CardHeader title="Sprints" />
         <CardBody>
-          <Grid minItemWidth="260px" gap={5}>
+          <Grid minItemWidth="16.25rem" gap={5}>
             <FormField label="Sprint length">
               <RadioGroup
                 value={draft.length}
@@ -242,18 +243,21 @@ function Content() {
                 <DatePicker value={new Date(draft.start)} onValueChange={(date) => date && set("start", date.getTime())} />
               </FormField>
               <FormField label="Working days">
-                <Stack direction="row" gap={3} wrap>
-                  {DAYS.map((d) => (
-                    <Checkbox
-                      key={d}
-                      label={d}
-                      checked={draft.days.includes(d)}
-                      onCheckedChange={(checked) =>
-                        set("days", checked ? DAYS.filter((x) => x === d || draft.days.includes(x)) : draft.days.filter((x) => x !== d))
-                      }
-                    />
-                  ))}
-                </Stack>
+                {/* A boundary: one field id cannot serve seven boxes. The group carries the field's name. */}
+                <FormFieldBoundary>
+                  <Stack direction="row" gap={3} wrap role="group" aria-label="Working days">
+                    {DAYS.map((d) => (
+                      <Checkbox
+                        key={d}
+                        label={d}
+                        checked={draft.days.includes(d)}
+                        onCheckedChange={(checked) =>
+                          set("days", checked ? DAYS.filter((x) => x === d || draft.days.includes(x)) : draft.days.filter((x) => x !== d))
+                        }
+                      />
+                    ))}
+                  </Stack>
+                </FormFieldBoundary>
               </FormField>
               <FormField
                 label="Focus factor"

@@ -26,22 +26,31 @@ function probe(frame: HTMLElement, registry: Registry) {
   /* The percentage resolving is not enough: a content-sized parent (a stretched
      flex or grid item the table itself makes tall) resolves it too. The frame
      is taken out of flow - not out of the tree, so that focus and boxes
-     stay; a parent that keeps its height has one of its own. */
-  const before = parent?.getBoundingClientRect().height ?? 0;
-  const position = frame.style.position;
-  frame.style.position = "absolute";
-  const without = parent?.getBoundingClientRect().height ?? 0;
-  frame.style.position = position;
+     stay; a parent that keeps its height has one of its own.
+
+     A frame that stands stays while the percentage resolves: a neighbour that
+     shrinks below the table makes the parent depend on it, which would unframe
+     the table into a cliff. It becomes framed only when the parent is
+     independent of it, so the answer never flips back and forth on its own.
+
+     Only that becoming asks the question: taking the frame out of flow lays out
+     every row twice, and a table as tall as its rows is probed at each change
+     of its height. */
+  const resolves = Math.abs(full - shorter - STEP) < 0.5;
+  let framed = resolves && registry.framed;
+  if (resolves && !framed) {
+    const before = parent?.getBoundingClientRect().height ?? 0;
+    const position = frame.style.position;
+    frame.style.position = "absolute";
+    const without = parent?.getBoundingClientRect().height ?? 0;
+    frame.style.position = position;
+    framed = Math.abs(before - without) < 0.5;
+  }
   if (scroll) {
     scroll.scrollTop = top;
     scroll.scrollLeft = left;
   }
-  /* A frame that stands stays while the percentage resolves: a neighbour that
-     shrinks below the table makes the parent depend on it, which would unframe
-     the table into a cliff. It becomes framed only when the parent is
-     independent of it, so the answer never flips back and forth on its own. */
-  const resolves = Math.abs(full - shorter - STEP) < 0.5;
-  registry.setFramed(resolves && (registry.framed || Math.abs(before - without) < 0.5));
+  registry.setFramed(framed);
   registry.commit();
 }
 

@@ -113,7 +113,7 @@ export function materializeSeries<T>(
     yMin = baseline;
     yMax = baseline;
   }
-  let gone: Uint8Array | null = null;
+  let unplacedFlags: Uint8Array | null = null;
   for (let i = 0; i < n; i++) {
     const r = rows === null ? i : (rows[i] as number);
     const d = data[r] as T;
@@ -128,7 +128,7 @@ export function materializeSeries<T>(
     // Such a point - and one in removed time, which keeps its position - counts
     // neither in the extent nor as a value.
     const unplaced = placeless || (isGap !== null && isGap(xRaw));
-    if (unplaced) (gone ??= new Uint8Array(n))[i] = 1;
+    if (unplaced) (unplacedFlags ??= new Uint8Array(n))[i] = 1;
     if (!unplaced) {
       if (xv < xMin) xMin = xv;
       if (xv > xMax) xMax = xv;
@@ -181,7 +181,7 @@ export function materializeSeries<T>(
     }
   }
   if (box !== null && outlierAccessor !== null) box.outliers = Float64Array.from(outliers);
-  if (gone !== null) unplacedReadings.set(x, gone);
+  if (unplacedFlags !== null) unplacedReadings.set(x, unplacedFlags);
   return { series: { x, y, y0, w, box, length: n }, extent: { xMin, xMax, yMin, yMax } };
 }
 

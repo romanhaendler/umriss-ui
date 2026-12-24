@@ -151,6 +151,18 @@ describe("the grouping's tag in the table toolbar", () => {
   });
 });
 
+describe("the grouping tag's menu, taking the last level", () => {
+  it("leaves the focus in the page, not on the body", async () => {
+    render(<Orders defaultGrouping="line" />);
+    const tag = screen.getByRole("list", { name: "Grouped by" });
+    fireEvent.click(within(tag).getByRole("button", { name: /^Grouped by/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Stop grouping by Line" }));
+    await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
+    expect(current!.grouping).toEqual([]);
+    expect(document.activeElement).not.toBe(document.body);
+  });
+});
+
 describe("a grouping the application fixes, with groupable={false} and defaultGrouping", () => {
   const headers = () => Array.from(document.querySelectorAll("tbody tr[data-group-path], tbody [aria-expanded]"));
 

@@ -352,7 +352,7 @@ function Content() {
         current={resolved === null ? 3 : 4}
       />
 
-      <Grid minItemWidth="200px" gap={4} data-callout="2">
+      <Grid minItemWidth="12.5rem" gap={4} data-callout="2">
         <Stat
           label={`${SERVICE.name} · p95 latency`}
           value={LATEST.p95}

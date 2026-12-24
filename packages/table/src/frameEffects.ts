@@ -21,6 +21,11 @@ type TableRef = RefObject<HTMLTableElement | null>;
 export function useStickyHeaderHeights(tableRef: TableRef, stickyHeader: boolean) {
   useLayoutEffect(() => {
     const table = tableRef.current;
+    /* The same for a footer that stands at the bottom edge, with a sticky head or in a filled frame. */
+    const foot = table?.tFoot?.rows[0]?.cells[0];
+    if (foot && getComputedStyle(foot).position === "sticky") {
+      table!.parentElement?.style.setProperty("scroll-padding-bottom", `${table!.tFoot!.getBoundingClientRect().height}px`);
+    } else table?.parentElement?.style.removeProperty("scroll-padding-bottom");
     if (table?.parentElement && !stickyHeader) table.parentElement.style.removeProperty("scroll-padding-top");
     if (!table || !stickyHeader) return;
     const head = table.tHead?.getBoundingClientRect().height ?? 0;

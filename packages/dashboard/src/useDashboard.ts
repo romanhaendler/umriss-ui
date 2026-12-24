@@ -77,8 +77,8 @@ export interface Editor {
   /** Whether the catalogue stands, and the means to open and close it. */
   catalogue: boolean;
   setCatalogue: (open: boolean) => void;
-  /** Applies one change to the draft. Changes that follow one another with the same `run` are one step. */
-  step: (edit: Edit, run?: object) => void;
+  /** Applies one change to the draft. Changes that follow one another with the same `mergeKey` are one step. */
+  step: (edit: Edit, mergeKey?: object) => void;
   /** Tells the hook which widget types the dashboard declares, to read a view by. */
   register: (types: Map<string, WidgetTypeProps<unknown>>) => void;
   undo: () => void;
@@ -93,8 +93,8 @@ export interface Editor {
 interface Draft {
   steps: DashboardView[];
   at: number;
-  /** The run the step in view was made by: the next change of the same run replaces it. */
-  run?: object;
+  /** What the step in view merges by: the next change with the same key replaces it. */
+  mergeKey?: object;
 }
 
 interface State {
@@ -159,17 +159,17 @@ export function useDashboard({ defaultView, initialView, allowEdit = true, onVie
     const setCatalogue = (open: boolean) => {
       if (own.state.draft) put({ ...own.state, catalogue: open });
     };
-    const step = (change: Edit, run?: object) => {
+    const step = (change: Edit, mergeKey?: object) => {
       const { draft } = own.state;
       if (!draft) return;
       const current = draft.steps[draft.at]!;
       const next = change(current);
       /* A change that changes nothing is no step: it would leave an undo that does nothing. */
       if (next === current) return;
-      let at = run && draft.run === run ? draft.at - 1 : draft.at;
-      /* A run that ends where it began leaves no step. */
+      let at = mergeKey && draft.mergeKey === mergeKey ? draft.at - 1 : draft.at;
+      /* Merged changes that end where they began leave no step. */
       if (at < draft.at && same(next, draft.steps[at]!)) return put({ ...own.state, draft: { steps: draft.steps.slice(0, at + 1), at } });
-      put({ ...own.state, draft: { steps: [...draft.steps.slice(0, ++at), next], at, run } });
+      put({ ...own.state, draft: { steps: [...draft.steps.slice(0, ++at), next], at, mergeKey } });
     };
     const go = (by: number, said: string) => {
       const { draft } = own.state;

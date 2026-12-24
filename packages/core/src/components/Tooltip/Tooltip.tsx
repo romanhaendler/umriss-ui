@@ -205,10 +205,16 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
             onPointerLeave={(event) => {
               if (event.pointerType !== "touch") leave();
             }}
-            /* A press on the tip takes no focus from the trigger, and its click
-               is not one for whatever surrounds the trigger. */
-            onMouseDown={(event) => event.preventDefault()}
+            /* A press on the tip takes no focus from the trigger, and is not one
+               for whatever surrounds the trigger. */
+            onMouseDown={(event) => {
+              event.preventDefault();
+              event.stopPropagation();
+            }}
+            onPointerDown={(event) => event.stopPropagation()}
             onClick={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onContextMenu={(event) => event.stopPropagation()}
             // Leaving, it is gone for assistive technology at once; the fade is for the eye.
             aria-hidden={!open || undefined}
             // Do not show before the first measurement, or it flashes in the top left.
