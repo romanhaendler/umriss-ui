@@ -246,8 +246,8 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
   const server = options.server === true;
   const rowCount = options.server ? options.rowCount : 0;
   /* How many requests were reported: a total of 0 stands for "not answered
-     yet" until a total was seen or a second request was reported - that one
-     is of a view whose total is known. */
+     yet" until a total was seen or a request was reported while the one before
+     it was no longer out - that one is of a view whose total is known. */
   const reportCount = useRef(0);
   const [answered, setAnswered] = useState(false);
   if (rowCount > 0 && !answered) setAnswered(true);
@@ -756,8 +756,9 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     if (fixed === registry.tableGroupable) return;
     const typed = registry.takeTyped();
     if (reported.current !== reportKey) {
+      /* A later report tells of an answered total only if the one before it is no longer out. */
+      if (++reportCount.current > 1 && (answersKey === null ? !registry.busy : answersKey === reported.current)) setAnswered(true);
       reported.current = reportKey;
-      if (++reportCount.current > 1) setAnswered(true);
       if (DEV) reportedKeys.current.add(reportKey);
       if (typed) {
         registry.holdSearch(() => onRequestNow.current?.(request), PAUSE_MS);
