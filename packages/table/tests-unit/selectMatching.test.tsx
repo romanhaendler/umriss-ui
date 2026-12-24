@@ -24,6 +24,7 @@ describe("useTableSelection - all that match", () => {
     expect(result.current.selected.size).toBe(0);
     expect(result.current.count).toBe(0);
     expect(result.current.allSelected).toBe(true);
+    expect(result.current.someSelected).toBe(false);
 
     act(() => result.current.toggle("b"));
     expect(result.current.isSelected("b")).toBe(false);
