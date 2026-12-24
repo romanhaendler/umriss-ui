@@ -13,6 +13,8 @@ import {
   firstUnsortedIndex,
   instantOf,
   materializeSeries,
+  placeRows,
+  type PlacedRows,
   visibleExtent,
   firstDisorderedBox,
 } from "./materialize";
@@ -43,9 +45,9 @@ import type { AxisConfig, MaterializedSeries, SeriesConfig } from "./types";
     is as likely a category. */
 export const ISO_WITH_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 
-/** The rows of each series, in the series' order. */
+/** The rows of the series, in the series' order; rows several of them share stand once. */
 export function rowsOf(s: ChartScene, entries: readonly SeriesEntry[]): (readonly unknown[])[] {
-  return entries.map((e) => rowsOfSeries(s, e.config));
+  return [...new Set(entries.map((e) => rowsOfSeries(s, e.config)))];
 }
 
 /** The rows of one series: its own `data` as an array (anything else is no rows, and warns), or the chart's. */
@@ -159,6 +161,9 @@ export function materialize(s: ChartScene): void {
   const start = typeof performance === "undefined" ? 0 : performance.now();
   let points = 0;
   readCategories(s);
+  // The rows read along x in this pass, by axis and rows: ten series over the
+  // same rows read each row's place once, and hold one x channel between them.
+  const read = new Map<AxisConfig, Map<readonly unknown[], { rows: Uint32Array | null; placed: PlacedRows }>>();
   for (const entry of s.series.values()) {
     if (entry.materialized !== null) {
       points += entry.materialized.length;
@@ -171,9 +176,6 @@ export function materialize(s: ChartScene): void {
     const xAxis = s.findAxisConfig("x", config.xAxisId);
     if (xAxis?.accessor === undefined) continue; // validate() reports a missing axis in DEV
     const categories = s.categoriesAt("x", xAxis.id);
-    // A category's place is a number like any other x from here on.
-    const places = categories === undefined ? null : categoryPlaces(data, xAxis.accessor, categories.place);
-    entry.rows = places?.rows ?? null;
     // Along y: a matrix' row is named by the data where its y axis has
     // categories, a state band lies in its lane - and a value of any other
     // kind is a number, which is no place among categories.
@@ -209,9 +211,21 @@ export function materialize(s: ChartScene): void {
         );
       }
     }
+    const onAxis = read.get(xAxis) ?? new Map<readonly unknown[], { rows: Uint32Array | null; placed: PlacedRows }>();
+    read.set(xAxis, onAxis);
+    let along = onAxis.get(data);
+    if (along === undefined) {
+      // A category's place is a number like any other x from here on.
+      const places = categories === undefined ? null : categoryPlaces(data, xAxis.accessor, categories.place);
+      const rows = places?.rows ?? null;
+      const x = places === null ? placeOnX(s, config, data, xAxis) : (_d: unknown, i: number) => places.x[i] as number;
+      along = { rows, placed: placeRows(data, x, { rows, xMap: s.mapFor(xAxis), xGap: s.gapFor(xAxis) }) };
+      onAxis.set(data, along);
+    }
+    entry.rows = along.rows;
     const material = materializeSeries(
       data,
-      places === null ? placeOnX(s, config, data, xAxis) : (_d, i) => places.x[i] as number,
+      along.placed,
       misplaced
         ? () => undefined
         : named === undefined
@@ -225,8 +239,6 @@ export function materialize(s: ChartScene): void {
         value: valueChannelOf(config),
         box: boxChannelsOf(config),
         rows: entry.rows,
-        xMap: s.mapFor(xAxis),
-        xGap: s.gapFor(xAxis),
       },
     );
     entry.materialized = material.series;
