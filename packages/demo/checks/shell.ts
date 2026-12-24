@@ -136,6 +136,31 @@ test.beforeEach(async ({ page }) => {
   await page.evaluate(() => document.fonts.ready);
 });
 
+/* The header stays at the top and, narrow, carries the package navigation as
+   its last line: what the focus scrolls into view must end up below it. */
+for (const size of ["100%", "200%"]) {
+  test(`at 320 px the header covers no button that takes the focus, text at ${size}`, { tag: "@quick" }, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });
+    await page.goto(`/${p.contents.pageId}/`);
+    await page.addStyleTag({ content: `html { font-size: ${size} !important; }` });
+    await expect(page.locator("main button").first()).toBeAttached();
+    const covered = await page.evaluate(async () => {
+      await document.fonts.ready;
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+      scrollTo(0, document.body.scrollHeight);
+      const head = document.querySelector(".shellHead")!;
+      return [...document.querySelectorAll<HTMLElement>("main button")].reverse().flatMap((button) => {
+        button.focus();
+        const box = button.getBoundingClientRect();
+        if (document.activeElement !== button || box.width === 0) return [];
+        return box.top < head.getBoundingClientRect().bottom - 0.5 ? [button.textContent || button.ariaLabel] : [];
+      });
+    });
+    expect(covered).toEqual([]);
+  });
+}
+
 test("no word of the front page breaks apart with a root font size of 200 %", { tag: "@quick" }, async ({ page }) => {
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
   await expect

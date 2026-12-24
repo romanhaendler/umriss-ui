@@ -41,7 +41,7 @@
    first, the components after them. It stands at the head of the sidebar,
    above the rubrics. */
 
-import { useCallback, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { CommandPalette, LanguageProvider, useCommandPaletteShortcut } from "@umriss-ui/core";
 import type { Demo } from "./demo";
 import { BASE, hrefOf } from "./href";
@@ -138,6 +138,19 @@ export function Shell({ demo, sentence, german }: ShellProps) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [language, chooseLanguage] = useLanguage();
 
+  /* The header wraps to more lines with a narrow window and a large font, so
+     its height is measured - and before the route's effect lands on a target. */
+  const headRef = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const head = headRef.current!;
+    const measure = () => document.documentElement.style.setProperty("--shell-head", `${head.offsetHeight}px`);
+    if (typeof ResizeObserver === "undefined") return;
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(head);
+    return () => observer.disconnect();
+  }, []);
+
   /* The hooks stand in the order their effects must run in: the palette's
      fetches, the route (address, then landing on the target), the drawer
      (closing on a move, which follows the route's landing and its focus) and
@@ -210,7 +223,7 @@ export function Shell({ demo, sentence, german }: ShellProps) {
             other packages leave this demo, so they are plain links and a full
             load; the current package's link is a link into this demo, which the
             click handler above moves without one. */}
-        <header className="shellHead">
+        <header className="shellHead" ref={headRef}>
           <button
             type="button"
             className="shellIcon shellMenu"

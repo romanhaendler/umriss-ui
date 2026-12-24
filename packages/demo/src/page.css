@@ -191,8 +191,9 @@
    type on the page, and the eye skimmed past it. */
 .sectionTitle {
   margin: 0;
-  /* Its anchor is an address; the sticky header must not cover it. */
-  scroll-margin-top: 76px;
+  /* Its anchor is an address. The room the sticky header takes is the root's
+     scroll padding (shell.css); this is the air under it. */
+  scroll-margin-top: 20px;
   font-size: var(--u-text-lg);
   /* The quarter pixel is deliberate: the head of Examples is 28.25 px high,
      and every example below it is photographed on that quarter-pixel phase;
@@ -402,9 +403,8 @@
   box-shadow: var(--u-edge);
   background: var(--u-color-surface);
   overflow: hidden;
-  /* The sticky header must not lie on the example after a jump. Without this
-     margin every jump lands too high by the header's height. */
-  scroll-margin-top: calc(var(--shell-head, 56px) + 20px);
+  /* A jump lands with some air under the sticky header. */
+  scroll-margin-top: 20px;
 }
 
 .exampleHead {
@@ -536,7 +536,7 @@
   background: var(--u-color-surface);
   overflow: hidden;
   /* "On this page" links it, like an example. */
-  scroll-margin-top: calc(var(--shell-head, 56px) + 20px);
+  scroll-margin-top: 20px;
 }
 
 .configuratorStage {
@@ -682,8 +682,8 @@
 
 .apiTitle {
   margin: 0;
-  /* Its `#type-<Name>` is an address; the sticky header must not cover it. */
-  scroll-margin-top: calc(var(--shell-head, 56px) + 20px);
+  /* Its `#type-<Name>` is an address. */
+  scroll-margin-top: 20px;
   font-size: var(--u-text-sm);
   font-weight: var(--u-weight-medium);
 }
@@ -912,10 +912,9 @@ ul.apiProse {
   }
 }
 
-/* A reference table's row is an address (`#wording-noMatches`); the sticky
-   header must not cover it. */
+/* A reference table's row is an address (`#wording-noMatches`). */
 .referenceTable tr {
-  scroll-margin-top: 76px;
+  scroll-margin-top: 20px;
 }
 
 /* `required` as a word and not a red star: the label the llms text carries
@@ -1076,9 +1075,9 @@ ul.apiProse {
   box-shadow: var(--u-focus-ring);
 }
 
-/* A row's `#<Type>-<prop>` is an address; the sticky header must not cover it. */
+/* A row's `#<Type>-<prop>` is an address. */
 .apiTable tbody tr {
-  scroll-margin-top: 76px;
+  scroll-margin-top: 20px;
 }
 
 /* Links between pages. Without this rule the browser would fall back on its
@@ -1134,7 +1133,7 @@ ul.apiProse {
   display: flex;
   flex-direction: column;
   gap: var(--u-space-3);
-  scroll-margin-top: calc(var(--shell-head, 56px) + 20px);
+  scroll-margin-top: 20px;
 }
 
 .scenarioTitle {

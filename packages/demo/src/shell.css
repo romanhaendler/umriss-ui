@@ -31,6 +31,13 @@ body {
 
 /* ---------------- Kopfleiste ---------------- */
 
+/* Whatever scrolls into view - a jump's target, a control the focus moves to -
+   ends below the sticky header, the package navigation on narrow windows
+   included. The shell sets `--shell-head` to the header's measured height. */
+:root {
+  scroll-padding-top: var(--shell-head, 56px);
+}
+
 .shellHead {
   position: sticky;
   top: 0;
@@ -461,8 +468,8 @@ body {
   /* Two lines: wordmark, search and theme on the first, the packages on
      the second, scrolling sideways inside themselves if they must - the page
      never does. The four links out move to the foot of the sidebar. */
-  /* The header's height, which page.css keeps a jump's target clear of. */
-  .shell {
+  /* The header's height before the shell has measured it. */
+  :root {
     --shell-head: 96px;
   }
   .shellHead {

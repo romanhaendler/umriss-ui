@@ -107,8 +107,7 @@ export function useRoute({ addressOf, fromPlace }: Demo["addresses"]) {
        browser's own opening on a fragment is not relied on - not every engine
        does it, and none does it on a jump without a reload. */
     for (let fold = el.parentElement?.closest("details"); fold; fold = fold.parentElement?.closest("details")) fold.open = true;
-    /* scroll-margin-top keeps the sticky header away from the example;
-       without it the jump lands a little too high. */
+    /* The root's scroll padding keeps the sticky header off the target. */
     el.scrollIntoView({ block: "start", behavior: "auto" });
     /* An anchor that names no example is a plain scroll: the reader asked for
        a heading, not for a place to be shown. */
