@@ -88,13 +88,14 @@ test("a control behind the sticky footer is scrolled to on focus by key, and sta
   await target.evaluate((e: HTMLElement) => e.blur());
   const again = await halfBehind();
   /* The mouse aims once the page stands still: the focus before may still be scrolling it. */
+  let last = Number.NaN;
   await expect
     .poll(async () => {
-      const y = (await target.boundingBox())!.y;
-      await page.waitForTimeout(150);
-      return (await target.boundingBox())!.y - y;
+      const before = last;
+      last = (await target.boundingBox())!.y;
+      return last === before;
     })
-    .toBe(0);
+    .toBe(true);
   const at = (await target.boundingBox())!;
   await page.mouse.click(at.x + at.width / 2, at.y + 2);
   await expect(target).toBeChecked();
