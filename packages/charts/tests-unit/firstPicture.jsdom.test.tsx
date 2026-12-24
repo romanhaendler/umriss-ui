@@ -8,7 +8,7 @@
 import { act } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { Legend, useChart } from "../src";
-import { frame, renderChart, sizePlot } from "./renderChart";
+import { renderChart, sizePlot } from "./renderChart";
 
 let report: (height: number) => Promise<void>;
 beforeEach(() => {
@@ -55,9 +55,12 @@ it("draws the size its legend leaves in the frame of the first picture, and a la
   await report(275);
   expect(canvas.style.height).toBe("275px");
 
+  // The next frame comes when the test says so, however long the report takes.
+  const waiting: FrameRequestCallback[] = [];
+  vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => waiting.push(callback));
   await report(200);
   expect(canvas.style.height).toBe("275px");
-  await frame();
+  act(() => waiting.forEach((callback) => callback(0)));
   expect(canvas.style.height).toBe("200px");
   chart.unmount();
 });
