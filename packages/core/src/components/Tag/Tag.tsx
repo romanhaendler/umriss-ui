@@ -173,7 +173,9 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
       if (neighbour) return neighbour.focus();
       /* A caller that kept the tag keeps the focus where it is. */
       if (element.isConnected) return;
-      focusNearest(before);
+      /* One that placed the focus itself keeps it there. */
+      const active = activeIn(before.at(-1));
+      if (!active || active === document.body) focusNearest(before);
     });
   };
 

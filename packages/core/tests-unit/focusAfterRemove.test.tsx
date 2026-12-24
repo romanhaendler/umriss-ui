@@ -3,7 +3,7 @@
 
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ConfirmDialog, DatePicker, Input, MultiSelect, Select, Tag, TagGroup } from "../src";
 
 afterEach(cleanup);
@@ -81,6 +81,28 @@ describe("the last Tag of a group, removed by its key", () => {
     act(() => void fireEvent.keyDown(tag, { key: "Delete" }));
     await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add filter" }));
+  });
+});
+
+describe("the last Tag, whose application places the focus itself", () => {
+  it("leaves the focus there", async () => {
+    function Bar() {
+      const [on, setOn] = useState(true);
+      const search = useRef<HTMLInputElement>(null);
+      return (
+        <>
+          <button type="button">Add filter</button>
+          {on && <Tag onRemove={() => (setOn(false), search.current?.focus())}>North</Tag>}
+          <input ref={search} aria-label="Search" />
+        </>
+      );
+    }
+    render(<Bar />);
+    const tag = document.querySelector<HTMLElement>("[data-tag]")!;
+    tag.focus();
+    act(() => void fireEvent.keyDown(tag, { key: "Delete" }));
+    await act(() => new Promise((done) => requestAnimationFrame(() => done(undefined))));
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Search" }));
   });
 });
 

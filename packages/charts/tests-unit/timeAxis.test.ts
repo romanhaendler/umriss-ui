@@ -208,6 +208,14 @@ describe("computeLayout - a time axis", () => {
     expect(x.ticks.map((t) => t.label)).toEqual(["16 Mar 07:00:00", "07:00:05", "07:00:10", "07:00:15", "07:00:20"]);
   });
 
+  it("ticks every second step across a clock change", () => {
+    for (const change of [Date.UTC(2026, 2, 29, 1), Date.UTC(2026, 9, 25, 1)]) {
+      const step = { unit: "second" as const, n: 2, ms: 2_000 };
+      const ticks = timeTicks(change - 5_000, change + 5_000, step, "Europe/Berlin");
+      expect(ticks.map((t) => (t - change) / 1_000)).toEqual([-4, -2, 0, 2, 4]);
+    }
+  });
+
   it("labels a calendar axis the same way, dd.MM. is gone", () => {
     const calendar = [
       { from: at(3, 16, 6), to: at(3, 16, 22) },
