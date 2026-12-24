@@ -87,6 +87,8 @@ test("a control behind the sticky footer is scrolled to on focus by key, and sta
 
   await target.evaluate((e: HTMLElement) => e.blur());
   const again = await halfBehind();
+  /* The scroll is drawn before the mouse aims: WebKit hit-tests what it last drew. */
+  await page.evaluate(() => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))));
   const at = (await target.boundingBox())!;
   const point = { x: at.x + at.width / 2, y: at.y + 2 };
   expect(await target.evaluate((e, p) => document.elementFromPoint(p.x, p.y)?.outerHTML === e.outerHTML, point)).toBe(true);
