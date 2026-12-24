@@ -184,12 +184,14 @@ test.describe("Scenarios › find a late shipment", () => {
     await choose(page, "Status", "Out for delivery");
     await expect(dataRows(page)).toHaveCount(10);
     const next = table(page).getByRole("button", { name: "Next page", exact: true });
-    const at = (await next.boundingBox())!.y;
+    /* Below the table's top, since a click may scroll the page. */
+    const place = async () => (await next.boundingBox())!.y - (await table(page).boundingBox())!.y;
+    const at = await place();
     await next.click();
     await next.click();
     await expect(dataRows(page)).toHaveCount(5);
     // The short last page fills up: the bar stays where it was (ADR-0042).
-    expect((await next.boundingBox())!.y).toBe(at);
+    expect(await place()).toBeCloseTo(at, 1);
     // The step that ended there is disabled: the focus is on the one back.
     await expect(table(page).getByRole("button", { name: "Previous page", exact: true })).toBeFocused();
   });
