@@ -69,7 +69,7 @@ The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes the
 - **A poll in server mode leaves no width on the rows it keeps.**
 - **Keys in a column's filter panel or in a popover a cell opened** no longer resize the column or move to another row.
 - **A Row draft that a search, a condition or a sort took off the page** says to a screen reader why it is not left.
-- **A row that Tab brings into view** no longer stops behind the sticky footer.
+- **A row that Tab brings into view** no longer stops behind the sticky footer; in Safari it still can.
 - **Stopping the last grouping level** from the grouping tag's menu keeps the focus in the page.
 - **Another `aggregate` function reaches the group lines,** not the footer alone.
 - **Two infinite values are sorted by the next level.**
