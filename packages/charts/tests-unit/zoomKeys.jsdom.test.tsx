@@ -119,6 +119,13 @@ describe("Zoom by gesture", () => {
     expect(to - from).toBeLessThan(100);
   });
 
+  it("keeps a horizontal or Shift wheel it pans with, and leaves a vertical one to the page", async () => {
+    const host = await chart({});
+    expect(await wheel(host, { deltaX: 40 })).toBe(true);
+    expect(await wheel(host, { shiftKey: true, deltaY: 40 })).toBe(true);
+    expect(await wheel(host, { deltaY: 40 })).toBe(false);
+  });
+
   it("leaves the wheel to the page where it is not", async () => {
     const onViewChange = vi.fn();
     const host = await chart({ zoomable: false, onViewChange });
