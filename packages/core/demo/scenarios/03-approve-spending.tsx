@@ -312,7 +312,7 @@ function Content() {
             <Stepper aria-label="Signatures" data-callout="4" steps={steps} current={current} />
 
             <div data-callout="2" style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--u-text-sm)" }}>
+              <table aria-label="Order lines" style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--u-text-sm)" }}>
                 <thead>
                   <tr style={{ textAlign: "left", color: "var(--u-color-text-secondary)" }}>
                     <th style={{ fontWeight: 500, padding: "4px 8px 4px 0" }}>Line</th>

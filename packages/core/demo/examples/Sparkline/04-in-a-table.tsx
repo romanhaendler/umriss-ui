@@ -96,7 +96,7 @@ const CELL = { padding: "var(--u-space-1) var(--u-space-3)", borderBottom: "1px 
 export default function InATable() {
   return (
     <div style={{ overflowX: "auto" }}>
-      <table style={{ borderCollapse: "collapse", maxWidth: 560, width: "100%" }}>
+      <table aria-label="Service latency" style={{ borderCollapse: "collapse", maxWidth: 560, width: "100%" }}>
         <thead>
           <tr>
             {["Service", "p95, last 2 h", "Now", "Objective"].map((head, i) => (

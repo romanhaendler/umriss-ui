@@ -40,6 +40,17 @@ export interface SmokeSuite {
 
 export type Mount = (content: ReactNode) => Promise<{ host: HTMLDivElement; unmount: () => Promise<void> }>;
 
+/** The tables and grids of a render that a screen reader meets without a name. */
+export function unnamedTables(host: Element): string[] {
+  const named = (table: Element) =>
+    (table.getAttribute("aria-label") ?? "").trim() !== "" ||
+    (table.getAttribute("aria-labelledby") ?? "").split(/\s+/).some((id) => id !== "" && document.getElementById(id)?.textContent?.trim()) ||
+    (table.querySelector(":scope > caption")?.textContent ?? "").trim() !== "";
+  return [...host.querySelectorAll('table, [role="table"], [role="grid"], [role="treegrid"]')]
+    .filter((table) => !/^(presentation|none)$/.test(table.getAttribute("role") ?? "") && !named(table))
+    .map((table) => `<${table.tagName.toLowerCase()}> ${(table.textContent ?? "").slice(0, 60)}`);
+}
+
 /** The tests of the titles and names, for a package whose examples import it by name. */
 export function namedExamples(demo: Demo, packageName: string): void {
   it("each one carries a title", () => {
@@ -82,7 +93,8 @@ export function smokeSuite({ demo, pages, App, wrap = (content) => content, word
 
   const scenarios = () =>
     it.each(demo.scenarios.map((s) => [s.id, s] as const))("renders the scenario %s", async (_name, scenario) => {
-      const { unmount } = await mount(<scenario.Component />);
+      const { host, unmount } = await mount(<scenario.Component />);
+      expect(unnamedTables(host), "tables without a name").toEqual([]);
       await unmount();
     });
 
@@ -110,7 +122,8 @@ export function smokeSuite({ demo, pages, App, wrap = (content) => content, word
     ownTests?.(mount);
 
     it.each(demo.examples.map((e) => [`${e.pageId}/${e.id}`, e] as const))("renders the example %s", async (_name, example) => {
-      const { unmount } = await mount(<example.Component />);
+      const { host, unmount } = await mount(<example.Component />);
+      expect(unnamedTables(host), "tables without a name").toEqual([]);
       await unmount();
     });
 

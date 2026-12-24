@@ -25,7 +25,7 @@ const CELL = { padding: "var(--u-space-2)", borderBottom: "1px solid var(--u-edg
 
 export default function TeamCapacity() {
   return (
-    <table style={{ borderCollapse: "collapse", width: "100%", maxWidth: 560 }}>
+    <table aria-label="Team capacity" style={{ borderCollapse: "collapse", width: "100%", maxWidth: 560 }}>
       <thead>
         <tr>
           <th style={{ ...CELL, textAlign: "left" }}>
