@@ -32,8 +32,8 @@ The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes the
 
 ### Changed
 
-- **The tip of a cut value stays while the pointer rests on it** (WCAG 1.4.13), as core's `Tooltip` does. It goes 150 ms after the pointer has left the cell and the tip, or with a click on it.
-  - Migration: Nothing, unless a test expects the tip gone at once when the pointer leaves the cell.
+- **The tip of a cut value stays while the pointer rests on it** (WCAG 1.4.13), as core's `Tooltip` does. It goes 150 ms after the pointer has left the cell and the tip, or with a click on it. By key it comes 100 ms after the focus, no longer at once.
+  - Migration: Nothing, unless a test expects the tip there at once on focus, or gone at once when the pointer leaves the cell.
 - **Escape hides the tip of a cut value and does nothing else:** the dialog or the panel the table stands in stays open, and the next Escape closes it.
   - Migration: A listener of your own for Escape does not hear the press that hides a tip.
 - **A cut column name is a tab stop where the column can neither be sorted nor resized,** so that its tip can be reached by key.
@@ -42,9 +42,12 @@ The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes the
 ### Fixed
 
 - **In Safari a control that Tab reaches behind the sticky head or footer** is scrolled into view, as in the other browsers.
-- **In server mode `setView` to a later page before the count of rows is known** asks the server for that page once, without asking for another page first.
+- **In server mode `setView` to a later page before the first answer** asks the server for that page once, without asking for another page in between, where the application sets `loading` until the answer is in or hands back `answers`. With neither, the table cannot tell that a request is still out and asks as before.
+- **In server mode a page past the end falls back to page 1 when the first answer has no rows,** with `loading` or `answers`; the pager could stand at "Page 8 of 1".
 - **A tree branch folded and opened again while its rows load** is no longer settled by the late answer to the first asking.
 - **A cut column name shows its whole text by key** in `grid` mode and on a resizable column that is not sortable, and by pointer and key where the name of the time zone stands after it.
+- **A cut value or column name that the focus scrolls into view** shows its whole text there; the scroll took the tip away.
+- **A cut row name that is a button or a link** (`onCurrentRowChange`, `rowHref`) shows its whole text by pointer and by key.
 - **A cut value in a table inside a `RowDetail`** shows one tip, not two on top of each other.
 
 ## 0.62.0 – The focus stays, and large tables are faster (Dec. 2026)
