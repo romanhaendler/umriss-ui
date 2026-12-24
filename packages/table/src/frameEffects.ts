@@ -46,19 +46,19 @@ export function useStickyHeaderHeights(tableRef: TableRef, stickyHeader: boolean
 
 /* WebKit, unlike the others, now and then takes a control half behind the sticky head or footer for one in view and
    leaves it there: the focus by key is brought clear of both. `scrollIntoView` honours the area's scroll padding, which
-   stands where they stick. A text field matches `:focus-visible` under a press too, so a press is noted: nothing may
-   move under the pointer. */
-let pressed = false;
-export function notePress() {
-  pressed = true;
-  /* The focus of a press follows its `mousedown` at once. */
-  setTimeout(() => (pressed = false));
+   stands where they stick. Not for a focus that is to move nothing: that of a press, since a text field matches
+   `:focus-visible` under the pointer too, and one the table places while the reader scrolls. */
+let inPlace = false;
+/** The focus that follows at once - of the press now heard, or placed by the caller - scrolls nothing. */
+export function keepFocusInPlace() {
+  inPlace = true;
+  setTimeout(() => (inPlace = false));
 }
 
 export function showClearOfEdges({ target, currentTarget: table }: { target: EventTarget; currentTarget: HTMLTableElement }) {
   const control = target as Element;
   const area = table.parentElement;
-  if (pressed || !area || !control.closest("tbody") || !control.matches(":focus-visible")) return;
+  if (inPlace || !area || !control.closest("tbody") || !control.matches(":focus-visible")) return;
   const box = control.getBoundingClientRect();
   const head = area.style.scrollPaddingTop ? table.tHead?.rows[table.tHead.rows.length - 1]?.cells[0] : undefined;
   const foot = area.style.scrollPaddingBottom ? table.tFoot?.rows[0]?.cells[0] : undefined;
