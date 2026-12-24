@@ -76,3 +76,28 @@ test("@quick A Popover scrolls with its trigger, flips only when its side runs o
   expect(sides(down).map((r) => r.spread).every((spread) => spread < 1)).toBe(true);
   expect(down.every((f) => f.above)).toBe(true);
 });
+
+test("@quick A Popover that fits on neither side is cut to the larger one and scrolls in itself", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 560 });
+  await openExample(page, "datepicker", "pick-a-day");
+  const trigger = page.locator('[data-example="pick-a-day"] [aria-haspopup="dialog"]').first();
+  /* The trigger in the middle: the calendar fits neither above nor below it. */
+  await trigger.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await trigger.click();
+  const panel = page.getByRole("dialog");
+  await expect(panel).toBeVisible();
+  const read = () =>
+    panel.evaluate((el) => {
+      const anchor = document.querySelector('[data-example="pick-a-day"] [aria-haspopup="dialog"]')!.getBoundingClientRect();
+      const box = el.getBoundingClientRect();
+      return {
+        cut: el.scrollHeight - el.clientHeight,
+        inWindow: box.top >= 7 && box.bottom <= innerHeight - 7,
+        besideTrigger: box.bottom <= anchor.top || box.top >= anchor.bottom,
+      };
+    });
+  /* Polled: the panel grows out of its trigger before it has its full size. */
+  await expect.poll(read).toMatchObject({ inWindow: true, besideTrigger: true });
+  expect((await read()).cut).toBeGreaterThan(0);
+  expect(await panel.evaluate((el) => ((el.scrollTop = el.scrollHeight), el.scrollTop))).toBeGreaterThan(0);
+});

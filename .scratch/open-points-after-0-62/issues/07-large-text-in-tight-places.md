@@ -8,4 +8,4 @@ chart rows are cut early on a narrow window. The search field's placeholder in t
 
 - [ ] The API tables stack their columns where the description has less than about 20 characters.
 - [ ] The placeholder fits, in both languages.
-- [ ] A cut lane or row name shows its whole text by pointer and by key.
+- [x] A cut lane or row name shows its whole text by pointer and by key.

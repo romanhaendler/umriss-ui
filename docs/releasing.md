@@ -38,7 +38,8 @@ A version is released by raising it. On every push to `main`,
 in its `package.json` stands there already; whatever is missing is published,
 in dependency order (`core` and `charts` before what depends on them). Every
 push is checked (`ci.yml`), whether it releases or not. Behind green checks the
-`pack` job, without the token, builds, runs `check:dist` and packs each package;
+`pack` job, without the token, builds and runs `check:dist`, which packs each
+package and checks that very tarball;
 the `publish` job, the only one with the token, installs nothing, runs no package
 script, waits for the approval and hands the tarballs to npm. A version waiting
 for approval does not hold up the checks of later pushes. A later push that
@@ -51,7 +52,10 @@ callers is in [ADR-0066](adr/0066-one-number-peers-over-the-minor-a-rename-lives
 
 After each package the workflow sets its tag, `<dir>-v<version>` — one per
 package, though from `0.34.0` all carry the same number. The tag only
-marks the commit; it triggers nothing, and none is set by hand.
+marks the commit; it triggers nothing. A tag push that GitHub refuses (main has
+moved on with other workflow files) holds up no package: the run publishes the
+rest and then fails, naming the tags, which are set by hand on the commit the
+run published.
 
 No token is involved: each package on npm trusts that workflow through Trusted
 Publishing (package settings → *Trusted Publisher*: owner `romanhaendler`,
@@ -63,7 +67,7 @@ the versions it already has. npm refuses each, and it reaches the refusal only
 with a token, so a missing trust fails the run; a package whose version is not
 on npm fails it too, and a check sets no tag. It runs none of the checks. Under *Publishing
 access* every package requires two-factor authentication and refuses tokens
-that bypass it. The `pack` job packs with pnpm — only pnpm rewrites the
+that bypass it. `check:dist` packs with pnpm — only pnpm rewrites the
 `workspace:` ranges (`@umriss-ui/table` takes `@umriss-ui/core` as
 `workspace:^0.<minor>.0`) — and the `publish` job uploads the tarball with npm: npm
 publishes the tarball, and the job that holds the token has no pnpm at all
@@ -133,7 +137,7 @@ looked at before its baseline is renewed.
    A layout check that fails there in one engine is run here with
    `ENGINES=firefox,webkit pnpm test:visual:quick <package>` (Firefox in the
    Playwright Linux container where it does not start on the machine).
-4. Push to `main`. The run is under *Actions → Publish*; if one package fails,
+4. Push to `main`. The run is under *Actions → Publish*; if one publish fails,
    the rest of that run stops, and the next push — or *Run workflow* on the
    same page — publishes what is still missing.
 5. For a release candidate of a package that has no released version yet, move

@@ -415,7 +415,6 @@
     font-weight: var(--u-weight-medium);
     line-height: var(--u-leading-normal);
     overflow-wrap: anywhere;
-    pointer-events: none;
     animation: cutTipIn var(--u-duration-fast) var(--u-ease-out);
   }
 
