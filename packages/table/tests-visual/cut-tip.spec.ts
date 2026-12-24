@@ -32,6 +32,7 @@ test.beforeEach(async ({ page }) => {
     const body = files.get(path);
     return body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ contentType: type, body: Buffer.from(body) });
   });
+  await page.clock.install();
   await page.goto(`${ORIGIN}/cut-tip.html`);
 });
 
@@ -49,7 +50,7 @@ test("the tip stays while the pointer goes onto it and rests there", { tag: "@qu
   const x = from.x + 20;
   await page.mouse.move(x, from.y + from.height / 2);
   await page.mouse.move(x, to.y + to.height / 2, { steps: 12 });
-  await page.waitForTimeout(600);
+  await page.clock.runFor(600);
   await expect(tipOf(page)).toHaveText(/^Row 1:/);
   await page.mouse.move(5, 200);
   await expect(tipOf(page)).toHaveCount(0);
@@ -66,7 +67,7 @@ for (const [place, button] of [
     await page.keyboard.press("Escape");
     await expect(tipOf(page)).toHaveCount(0);
     /* Past the exit of a modal that would have closed. */
-    await page.waitForTimeout(400);
+    await page.clock.runFor(400);
     await expect(table(page, place)).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(table(page, place)).toHaveCount(0);
