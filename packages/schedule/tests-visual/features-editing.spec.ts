@@ -103,7 +103,8 @@ test("a schedule without intents starts no drag: pressing a subtask pans", async
   await page.mouse.move(plot.x(13, 45) - 100, plot.y("van-1"), { steps: 5 });
   await expect(example.locator("[data-ghost]")).toHaveCount(0);
   await page.mouse.up();
-  expect((await noon.boundingBox())!.x).toBeCloseTo(before - 100, -1);
+  /* The last step of the pan is drawn in the next frame. */
+  await expect.poll(async () => Math.abs((await noon.boundingBox())!.x - (before - 100))).toBeLessThan(5);
 });
 
 test("lead-in grips appear on the selected subtask, and dragging one changes the lead-in", async ({ page }) => {

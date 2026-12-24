@@ -86,7 +86,7 @@ export class SceneKeys {
   constructor(private readonly host: KeyHost) {}
 
   /** Where the keys stand: the hover, whoever set it. */
-  private active(): Active | null {
+  active(): Active | null {
     const hover = this.host.gestures.hover;
     if (hover.kind === "subtask") return { kind: "subtask", id: hover.subtask.id };
     if (hover.kind === "dependency") return { kind: "dependency", id: hover.dependency.id };
@@ -325,6 +325,8 @@ export class SceneKeys {
     const bounds = this.bounds(at);
     if (bounds === null) return;
     const { view } = this.host;
+    /* Read anew (`refresh`) is no step of the keys. */
+    if (reveal) this.host.gestures.tooltipDropped = false;
     const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
     this.host.gestures.setKeyboardHover(hit, {
       x: (clamp(bounds.x0, view.width) + clamp(bounds.x1, view.width)) / 2,

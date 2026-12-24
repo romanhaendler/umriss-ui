@@ -62,7 +62,8 @@ export const OUTLINE: readonly Rubric[] = [
           "**Print.** The schedule prints as the plot shows it: lanes and bars, without the lane chevrons, resize grips, tooltip and focus ring. The plot is not broken across two sheets, and a dark application prints dark ink on white.",
         ],
         keys: [
-          { key: "Tab", action: "Moves the focus into the plot; the first subtask in view becomes the active one." },
+          { key: "Tab", action: "Moves the focus to the lane names, where the column cuts any, then into the plot; there the first subtask in view becomes the active one." },
+          { key: "↑ / ↓ / Home / End on a cut name", action: "The cut name above or below, the first or the last; its tooltip shows the whole text." },
           { key: "← / →", action: "The previous or next subtask on the same lane." },
           { key: "↑ / ↓", action: "The nearest subtask on the lane above or below." },
           { key: "Home / End", action: "The first or last subtask on the lane." },
@@ -77,7 +78,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Alt+I / Alt+O", action: "Proposes a lead-in or a lead-out one raster step longer, where the application handles `leadIn` or `leadOut`; with Shift, one step shorter. Refused, and said so, where it would run into blocked time." },
         ],
         accessibility: [
-          "The schedule is a figure named by `aria-label` or `aria-labelledby`, and its plot one tab stop with the role `application`, read as \"schedule\" (`aria-roledescription`), named alike and described by a summary: the lanes, the subtasks in view, the visible span, the findings by kind, then the keys. The canvas is hidden from a reader; the lane headers are text, and a group's fold button is named \"Fold group\" or \"Unfold group\" with the group's label. One of `aria-label` and `aria-labelledby` is required - name what the plan shows, \"Plan of week 38\".",
+          "The schedule is a figure named by `aria-label` or `aria-labelledby`, and its plot one tab stop with the role `application`, read as \"schedule\" (`aria-roledescription`), named alike and described by a summary: the lanes, the subtasks in view, the visible span, the findings by kind, then the keys. The canvas is hidden from a reader; the lane headers are text. The names the column cuts are one tab stop before the plot, walked by the up and down arrows, Home and End, and each shows its whole text in a tooltip; a whole name is no stop. A group's fold button is named \"Fold group\" or \"Unfold group\" with the group's label. One of `aria-label` and `aria-labelledby` is required - name what the plan shows, \"Plan of week 38\".",
           "When a key comes to rest, a polite live region beside the plot reads the active subtask: its lane, task and name, the day and the times - both dates where it ends on another day - and every finding on it by name - an overlap, a dependency short by how much, blocked time. On a dependency it reads the task, the lag and where the line runs. A pointer announces nothing; [Findings as data](#/findings) gives the application the same findings to list. The words are core's wording, so under `@umriss-ui/core/wording/de` the plot is read as \"Belegungsplan\".",
           "Under forced colours the plot paints itself in the system colours: the work in the text colour, told apart by lane and label; the active subtask in the selection colour; findings marked by a dash; grips and the ghost's label outlined. With reduced motion a group's chevron turns without its movement.",
         ],
@@ -322,7 +323,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Tooltip",
         sentence: "Names what the pointer rests on - a subtask with its times and findings, a dependency with its lag - without a click (also called a hover card). Replace its content when your application knows more than the schedule.",
         about: [
-          "Its words come from the wording of @umriss-ui/core and its numbers from its formats, so a provider switches it with everything else. It steps aside while a drag is in flight and is placed where it has room.",
+          "Its words come from the wording of @umriss-ui/core and its numbers from its formats, so a provider switches it with everything else. It steps aside while a drag is in flight, and from a press or a context menu until the pointer or the keys move to the next target, so that it never covers what your application opens there. It is placed where it has room.",
           "The keyboard's active subtask shows the same tooltip as the pointer.",
         ],
         keysOf: ["schedule"],

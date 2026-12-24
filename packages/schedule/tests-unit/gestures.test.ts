@@ -157,6 +157,104 @@ describe("after a drop", () => {
   });
 });
 
+/* The tooltip lies over whatever the application opens for the press. */
+describe("the tooltip after a press", () => {
+  const shown = (scene: ScheduleScene) => scene.getSnapshot().tooltip !== null;
+  const hovered = () => {
+    const made = sceneWith();
+    made.scene.registerLayer({ kind: "subtasks", data: [{ ...SUBTASK, id: "a-2", from: 5 * HOUR, to: 6 * HOUR }], tasks: [] });
+    made.scene.pointerMove(pointer("pointermove", 1, 300, 20));
+    expect(shown(made.scene)).toBe(true);
+    return made.scene;
+  };
+
+  it("is gone from the press on, through the click and along the bar, until the pointer moves to a target", () => {
+    const scene = hovered();
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    expect(shown(scene)).toBe(false);
+    scene.pointerUp(pointer("pointerup", 1, 300, 20));
+    scene.pointerMove(pointer("pointermove", 1, 310, 20));
+    scene.setOptions({ ...OPTIONS });
+    expect(shown(scene)).toBe(false);
+    scene.pointerMove(pointer("pointermove", 1, 550, 20));
+    expect(shown(scene)).toBe(true);
+  });
+
+  it("comes back over the bar it was pressed on once the pointer has left it", () => {
+    const scene = hovered();
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    scene.pointerUp(pointer("pointerup", 1, 300, 20));
+    scene.pointerLeave();
+    scene.pointerMove(pointer("pointermove", 1, 300, 20));
+    expect(shown(scene)).toBe(true);
+  });
+
+  it("is gone when a context menu is asked for, whoever answers it", () => {
+    for (const handlers of [{}, { onInteraction: () => undefined }]) {
+      const scene = hovered();
+      scene.setHandlers(handlers);
+      scene.contextMenu(new MouseEvent("contextmenu", { button: 2, clientX: 300, clientY: 20 }));
+      expect(shown(scene)).toBe(false);
+    }
+  });
+
+  it("from the keys is gone with the menu key, and back with the next step", () => {
+    const { scene } = sceneWith();
+    scene.registerLayer({ kind: "subtasks", data: [{ ...SUBTASK, id: "a-2", from: 5 * HOUR, to: 6 * HOUR }], tasks: [] });
+    scene.focus(true);
+    expect(shown(scene)).toBe(true);
+    scene.contextMenu(new MouseEvent("contextmenu", { button: 0 }));
+    expect(shown(scene)).toBe(false);
+    /* The plan read anew under the open menu is no step. */
+    scene.setOptions({ ...OPTIONS });
+    expect(shown(scene)).toBe(false);
+    scene.key(new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    expect(shown(scene)).toBe(true);
+  });
+
+  it("stands again where a drag ended on its bar", () => {
+    const scene = hovered();
+    scene.setHandlers({});
+    scene.pointerDown(pointer("pointerdown", 1, 300, 20));
+    scene.pointerMove(pointer("pointermove", 1, 330, 20));
+    scene.pointerUp(pointer("pointerup", 1, 330, 20));
+    expect(shown(scene)).toBe(true);
+  });
+});
+
+describe("a plot shown at twice its size", () => {
+  /* 400 of its own pixels wide, an hour is 50 of them - and 100 on the screen,
+     where it starts at 100, 50. The lane's middle is 22 pixels down, 44 on screen. */
+  const scaled = () => {
+    const { scene } = sceneWith();
+    const plot = document.createElement("div");
+    Object.defineProperty(plot, "offsetWidth", { value: 400 });
+    plot.getBoundingClientRect = () => new DOMRect(100, 50, 800, 400);
+    scene.bind(document.createElement("div"), plot, document.createElement("canvas"), document.createElement("canvas"));
+    scene.resize(400, 200);
+    return scene;
+  };
+
+  it("reads and gives client points at the size it is shown", () => {
+    const scene = scaled();
+    expect(scene.positionAt(400, 94)).toEqual({ time: 3 * HOUR, lane: "press" });
+    expect(scene.positionAt(890, 440)).toEqual({ time: 7.9 * HOUR, lane: null });
+    expect(scene.positionAt(910, 94)).toBeNull();
+    expect(scene.clientPointOf(3 * HOUR, "press")).toEqual({ x: 400, y: 94 });
+  });
+
+  it("hovers the bar under the pointer, and the menu key names its place", () => {
+    const scene = scaled();
+    scene.pointerMove(pointer("pointermove", 1, 490, 94));
+    expect(scene.getSnapshot().tooltip).toMatchObject({ target: { subtask: { id: "a-1" } }, x: 195, y: 22 });
+    const reported: unknown[] = [];
+    scene.setHandlers({ onInteraction: (e) => reported.push(e) });
+    scene.key(new KeyboardEvent("keydown", { key: "Home" }));
+    scene.contextMenu(new MouseEvent("contextmenu", { button: 0 }));
+    expect(reported).toMatchObject([{ type: "contextmenu", clientX: 400 }]);
+  });
+});
+
 describe("a pinch of three fingers", () => {
   it("does not jump when one of the first two lifts", () => {
     const { scene } = sceneWith();

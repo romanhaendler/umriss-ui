@@ -688,20 +688,13 @@ export class ScheduleScene {
   }
 
   private tooltip(): ScheduleSnapshot["tooltip"] {
-    const hover = this.gestures.hover;
-    if (!this.gestures.idle) return null;
-    const target = this.data.tooltipTargetFor(hover);
+    if (!this.gestures.idle || this.gestures.tooltipDropped) return null;
+    const target = this.data.tooltipTargetFor(this.gestures.hover);
     if (target === null) return null;
     const { x, y } = this.gestures.hoverPoint;
     /* A dependency joins two bars that may lie far apart: its tooltip stays at the point. */
-    const bar =
-      hover.kind === "subtask"
-        ? this.keys.bounds({ kind: "subtask", id: hover.subtask.id })
-        : hover.kind === "milestone"
-          ? this.keys.bounds({ kind: "milestone", id: hover.milestone.id })
-          : hover.kind === "blocked"
-            ? this.keys.bounds({ kind: "blocked", id: hover.blocked.id })
-            : null;
+    const at = this.keys.active();
+    const bar = at === null || at.kind === "dependency" ? null : this.keys.bounds(at);
     return { target, x, y, around: bar ?? { x0: x, x1: x, y0: y, y1: y } };
   }
 
@@ -739,25 +732,22 @@ export class ScheduleScene {
 
   /** The time and the lane at a client point, or null outside the plot. */
   positionAt(clientX: number, clientY: number): { time: number; lane: string | null } | null {
-    const rect = this.plot?.getBoundingClientRect();
-    if (rect === undefined) return null;
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    if (x < 0 || y < 0 || x > rect.width || y > rect.height) return null;
+    if (this.plot === null) return null;
+    const { x, y } = this.gestures.local(clientX, clientY);
+    if (x < 0 || y < 0 || x > this.view.width || y > this.view.height) return null;
     return { time: this.view.timeAt(x), lane: this.view.laneIdAt(y) };
   }
 
   /** The client point of a time, on a lane's middle where one is named, or
       null while the schedule is not on screen. */
   clientPointOf(time: number, lane?: string): { x: number; y: number } | null {
-    const rect = this.plot?.getBoundingClientRect();
-    if (rect === undefined) return null;
+    if (this.plot === null) return null;
     const viewport = this.view.viewport();
     /* The SLOT: a lane inside a folded group answers with the middle of its
        strip, so a caller's pin keeps pointing at the work (ADR-0025). */
     const slot = lane === undefined ? null : slotAt(viewport, lane);
     const y = slot === null ? 0 : slot.top + slot.height / 2;
-    return { x: rect.left + xOf(viewport, time), y: rect.top + y };
+    return this.gestures.client(xOf(viewport, time), y);
   }
 
   /** Whether a lane has a row of its own on a mounted plot: not unknown, not

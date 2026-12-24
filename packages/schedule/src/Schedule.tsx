@@ -47,7 +47,7 @@ import { ScheduleContext } from "./context";
 import { warnDeprecated } from "./dev";
 import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTarget } from "./scene";
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
-import { fitHeight, placeTooltip } from "./placeTooltip";
+import { fitHeight, outOfSight, placeTooltip, scaleOf } from "./placeTooltip";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
 import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, timeText, yearsText, type ZoomLimits } from "./timeAxis";
@@ -445,8 +445,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      rendered name knows its width - anew whenever the column changes size or
      anything it renders changes (a row, a name, the count's wording), and once
      the fonts are in. Observed rather than keyed: a key misses what it
-     forgets. `hidden` is an attribute, which the observer leaves out, and not
-     React's, so a render leaves it alone. */
+     forgets. Of the attributes only `data-cut` is observed, for the names' one
+     tab stop; `hidden` is not, nor is it React's, so a render leaves it alone. */
   const headersRef = useRef<HTMLDivElement | null>(null);
   const lastName = useRef<Element | null>(null);
   useLayoutEffect(() => {
@@ -471,7 +471,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     const resized = new ResizeObserver(fit);
     resized.observe(column);
     const changed = new MutationObserver(fit);
-    changed.observe(column, { childList: true, characterData: true, subtree: true });
+    changed.observe(column, { childList: true, characterData: true, subtree: true, attributeFilter: ["data-cut"] });
     return () => {
       live = false;
       resized.disconnect();
@@ -505,7 +505,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      around it cuts it, and is placed in the window from its measured size. It
      is written to the element before the frame is painted, after every render
      - its content may be the caller's own - and again when the page moves
-     under it. */
+     under it. The plot's pixels and its own are the window's only where nothing
+     zooms or scales them. The keys' bar can be scrolled away, and the tooltip
+     hides for as long; the pointer's lies under the pointer. */
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
   const point = snapshot.tooltip;
   useLayoutEffect(() => {
@@ -519,17 +521,21 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       const view = visual
         ? { left: visual.offsetLeft, top: visual.offsetTop, width: visual.width, height: visual.height }
         : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
-      fitHeight(element, view.height);
+      const own = scaleOf(element);
+      fitHeight(element, view.height, own);
       const box = plot.getBoundingClientRect();
+      const scale = scaleOf(plot, box.width);
       const { around } = point;
+      const bar = { left: box.left + around.x0 * scale, right: box.left + around.x1 * scale, top: box.top + around.y0 * scale, bottom: box.top + around.y1 * scale };
       const at = placeTooltip(
-        { x: box.left + point.x, y: box.top + point.y },
-        { left: box.left + around.x0, right: box.left + around.x1, top: box.top + around.y0, bottom: box.top + around.y1 },
-        { width: element.offsetWidth, height: element.offsetHeight },
+        { x: box.left + point.x * scale, y: box.top + point.y * scale },
+        bar,
+        { width: element.offsetWidth * own, height: element.offsetHeight * own },
         view,
       );
-      element.style.left = `${at.left}px`;
-      element.style.top = `${at.top}px`;
+      element.style.left = `${at.left / own}px`;
+      element.style.top = `${at.top / own}px`;
+      element.style.visibility = scene.gestures.byKeyboard && outOfSight(bar, plot, view) ? "hidden" : "";
     };
     place();
     win.addEventListener("scroll", place, true);
@@ -600,7 +606,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           inert={covered || undefined}
           /* The rows are moved, not scrolled: where a focus scrolls the column to
              show its row, the lanes are panned by as much, so that the column and
-             the plot stay in step. */
+             the plot stay in step. A row above the column's start is out of the
+             reach of a scroll: the lanes are panned to it (`onFocus`), and the
+             browser, which would move the page instead, is told not to. */
           onScroll={(event) => {
             const by = event.currentTarget.scrollTop;
             if (by === 0) return;
@@ -612,6 +620,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             if (!name.hasAttribute("data-cut")) return;
             lastName.current = name;
             rove(event.currentTarget, name);
+            const above = aboveColumn(event.currentTarget, name);
+            if (above < 0) scene.scrollLanes(above / scaleOf(event.currentTarget));
           }}
           onKeyDown={(event) => {
             const name = event.target as HTMLElement;
@@ -621,7 +631,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: cut.length - 1 }[event.key];
             if (to === undefined) return;
             event.preventDefault();
-            cut[Math.max(0, Math.min(cut.length - 1, to))]!.focus();
+            const next = cut[Math.max(0, Math.min(cut.length - 1, to))]!;
+            next.focus({ preventScroll: aboveColumn(event.currentTarget, next) < 0 });
           }}
         >
           <div className={styles.headerRun} style={{ transform: `translateY(${-snapshot.scrollY}px)` }}>
@@ -846,24 +857,36 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
 
 /* A lane's or group's name. Where the column cuts it, it is a tab stop and a
    tooltip carries the whole text, for the pointer, the keys and a held finger;
-   a whole name is plain text. The cut ones are one tab stop (`rove`). */
+   a whole name is plain text, though one that becomes whole under the focus
+   keeps it until it leaves. The cut ones are one tab stop (`rove`). The same
+   elements either way: what stands in a label keeps its state. */
 function HeaderName({ children }: { children: ReactNode }): ReactNode {
   const [element, setElement] = useState<HTMLSpanElement | null>(null);
   const [whole, setWhole] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
   useLayoutEffect(() => {
     if (element === null) return;
-    const measure = () => setWhole(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight ? element.textContent : null);
+    const measure = () => setWhole(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight ? element.textContent || null : null);
     measure();
     const resized = new ResizeObserver(measure);
     resized.observe(element);
     return () => resized.disconnect();
   }, [element, children]);
-  const name = (
-    <span ref={setElement} className={styles.headerLabel} data-schedule-overlay="header label" data-cut={whole === null ? undefined : ""} tabIndex={whole === null ? undefined : -1}>
-      {children}
-    </span>
+  return (
+    <Tooltip content={whole}>
+      <span
+        ref={setElement}
+        className={styles.headerLabel}
+        data-schedule-overlay="header label"
+        data-cut={whole === null ? undefined : ""}
+        tabIndex={whole === null && !focused ? undefined : -1}
+        onFocus={(event) => setFocused(event.target === event.currentTarget)}
+        onBlur={() => setFocused(false)}
+      >
+        {children}
+      </span>
+    </Tooltip>
   );
-  return whole === null ? name : <Tooltip content={whole}>{name}</Tooltip>;
 }
 
 /* The cut names of one schedule are one tab stop, the one last focused or else
@@ -874,6 +897,11 @@ function rove(column: HTMLElement, last: Element | null): HTMLElement[] {
   const stop = cut.find((name) => name === last) ?? cut[0];
   for (const name of cut) name.tabIndex = name === stop ? 0 : -1;
   return cut;
+}
+
+/** How far a name's row begins above the column that clips it: negative where it does. */
+function aboveColumn(column: HTMLElement, name: HTMLElement): number {
+  return name.parentElement!.getBoundingClientRect().top - column.getBoundingClientRect().top;
 }
 
 /** Did the focus come by keyboard? A click focuses the plot too, and must not

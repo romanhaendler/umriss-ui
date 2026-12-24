@@ -2,7 +2,7 @@
    plot's edge, and it never lies under the pointer. Light only. */
 
 import { test, expect, type Page } from "@playwright/test";
-import { openExample } from "./navigation";
+import { openExample, settle } from "./navigation";
 import { DAY_OF_PLAN, plotOf } from "./plot";
 
 test.beforeEach(async ({ page }) => {
@@ -25,9 +25,8 @@ const lengthen = (tooltip: ReturnType<Page["locator"]>, lines: number) =>
     for (let i = 1; i <= lines; i++) element.appendChild(document.createElement("span")).textContent = `Line ${i}`;
   }, lines);
 
-async function expectPlaced(page: Page, tooltip: ReturnType<Page["locator"]>, pointer: { x: number; y: number }, name: string) {
+async function expectPlaced(page: Page, tooltip: ReturnType<Page["locator"]>, pointer: { x: number; y: number }) {
   await expect(tooltip).toBeVisible();
-  if (process.env.TOOLTIP_SHOTS) await page.screenshot({ path: `${process.env.TOOLTIP_SHOTS}/${name}.png` });
   const box = (await tooltip.boundingBox())!;
   const size = page.viewportSize()!;
   expect.soft(box.x).toBeGreaterThanOrEqual(0);
@@ -49,17 +48,17 @@ for (const [where, block, hours, lane] of [["top", "start", 13, "van-455"], ["bo
     await lengthen(tooltip, 8);
     pointer.x += 1;
     await page.mouse.move(pointer.x, pointer.y);
-    await expectPlaced(page, tooltip, pointer, where);
+    await expectPlaced(page, tooltip, pointer);
   });
 }
 
 test("a bar at the window's left and right edge keeps its tooltip in the window", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 700 });
   const { plot, tooltip } = await low(page, "end");
-  for (const [name, x, lane] of [["left", plot.x(6, 45), "truck-520"], ["right", plot.x(13, 45), "van-455"]] as const) {
+  for (const [x, lane] of [[plot.x(6, 45), "truck-520"], [plot.x(13, 45), "van-455"]] as const) {
     const pointer = { x, y: plot.y(lane) };
     await page.mouse.move(pointer.x, pointer.y);
-    await expectPlaced(page, tooltip, pointer, name);
+    await expectPlaced(page, tooltip, pointer);
   }
 });
 
@@ -72,7 +71,7 @@ test("a tooltip higher than the window keeps its first lines and cuts between tw
   await lengthen(tooltip, 40);
   pointer.x += 1;
   await page.mouse.move(pointer.x, pointer.y);
-  await expectPlaced(page, tooltip, pointer, "higher-than-window");
+  await expectPlaced(page, tooltip, pointer);
   const lines = await tooltip.evaluate((element) => {
     const edge = element.getBoundingClientRect().bottom;
     return [...element.children].map((line) => {
@@ -90,5 +89,80 @@ test("the keys' tooltip stands in the window as the pointer's does", async ({ pa
   const { element, tooltip } = await low(page, "end");
   await element.focus();
   await page.keyboard.press("ArrowRight");
-  await expectPlaced(page, tooltip, { x: -1, y: -1 }, "keyboard");
+  await expectPlaced(page, tooltip, { x: -1, y: -1 });
 });
+
+test("a context menu opened on a bar has no tooltip over it", async ({ page }) => {
+  await openExample(page, "interactions", "open-a-context-menu");
+  const example = page.locator('[data-example="open-a-context-menu"]');
+  const element = example.locator("[data-schedule-plot]");
+  await element.scrollIntoViewIfNeeded();
+  const box = (await element.boundingBox())!;
+  const tooltip = example.locator("[data-schedule-tooltip]");
+  await page.mouse.move(box.x + box.width / 10, box.y + 22);
+  await expect(tooltip).toBeVisible();
+  await page.mouse.click(box.x + box.width / 10, box.y + 22, { button: "right" });
+  await expect(page.getByRole("menuitem").first()).toBeVisible();
+  await expect(tooltip).toHaveCount(0);
+});
+
+test("the keys' tooltip goes while its bar is scrolled out of the window or of a panel, and comes back with it", async ({ page }) => {
+  const { element, tooltip } = await low(page, "end");
+  await element.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tooltip).toBeVisible();
+  const place = await tooltip.boundingBox();
+
+  await page.evaluate(() => scrollBy({ top: 1000, behavior: "instant" }));
+  await expect(tooltip).toBeHidden();
+  await page.evaluate(() => scrollBy({ top: -1000, behavior: "instant" }));
+  await expect(tooltip).toBeVisible();
+  expect(await tooltip.boundingBox()).toEqual(place);
+
+  const panel = await element.evaluateHandle((plot) => {
+    const panel = plot.closest("[role='figure']")!.parentElement!;
+    panel.style.cssText = "height: 180px; overflow: auto";
+    panel.appendChild(document.createElement("div")).style.height = "900px";
+    return panel;
+  });
+  await panel.evaluate((element) => (element.scrollTop = 300));
+  await expect(tooltip).toBeHidden();
+  await panel.evaluate((element) => (element.scrollTop = 0));
+  await expect(tooltip).toBeVisible();
+});
+
+for (const style of ["zoom: 1.5", "transform: scale(0.7)"]) {
+  test(`under ${style} the tooltip stands at its bar, for the pointer and for the keys`, async ({ page }) => {
+    await openExample(page, "tooltip", "default-tooltip");
+    const example = page.locator('[data-example="default-tooltip"]');
+    const element = example.locator("[data-schedule-plot]");
+    await element.evaluate((plot, style) => {
+      plot.closest<HTMLElement>("[role='figure']")!.parentElement!.style.cssText = style;
+      plot.scrollIntoView({ block: "center", behavior: "instant" });
+    }, style);
+    await settle(page);
+    const plot = await plotOf(page, example, DAY_OF_PLAN);
+    const tooltip = example.locator("[data-schedule-tooltip]");
+
+    /* Below its bar, which lies in its lane, and just right of the point. */
+    const expectAt = async (x: number, lane: string) => {
+      await expect(tooltip).toBeVisible();
+      const tip = (await tooltip.boundingBox())!;
+      const row = plot.row(lane);
+      expect(Math.abs(tip.x - (x + 12))).toBeLessThan(2);
+      expect(tip.y).toBeGreaterThan(plot.y(lane));
+      expect(tip.y).toBeLessThan(plot.box.y + row.top + row.height + 12);
+    };
+    await page.mouse.move(plot.x(13), plot.y("van-455"));
+    await expect(tooltip).toContainText("12:00–14:00");
+    await expectAt(plot.x(13), "van-455");
+    await page.mouse.move(0, 0);
+    await expect(tooltip).toHaveCount(0);
+
+    await element.focus();
+    await page.keyboard.press("ArrowRight");
+    /* Its bar with the lead-in runs from 09:45 to 11:30. */
+    await expect(tooltip).toContainText("10:00–11:30");
+    await expectAt(plot.x(10, 37.5), "van-402");
+  });
+}

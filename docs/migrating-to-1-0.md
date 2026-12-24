@@ -230,6 +230,8 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 
 - **The tooltip no longer covers what it names:** it stands below the bar, above it where there is no room below, or beside it. It lies in the browser's top layer, placed in the window's coordinates.
   - Migration: Nothing, unless a style of your own positions `[data-schedule-tooltip]` inside the plot; it no longer applies.
+- **A press or a context menu closes the tooltip** until the pointer or the keys next move to a target, so that it does not cover the menu or the popover your application opens.
+  - Migration: Nothing, unless a test reads the tooltip after a click on the same bar.
 - **A lane's or group's name that the header column cuts shows its whole text** by pointer, by key and by a held finger. The cut names of a schedule are one tab stop, walked by ArrowUp, ArrowDown, Home and End. The browser's own `title` is gone from the names.
   - Migration: Nothing, unless a test counts the tab stops or reads a name's `title`.
 

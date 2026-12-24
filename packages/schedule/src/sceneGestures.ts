@@ -25,6 +25,7 @@ import {
   type GhostSummary,
   type PlacingItem,
 } from "./sceneGestureTypes";
+import { scaleOf } from "./placeTooltip";
 import { snapTime, type SnapRaster } from "./snap";
 
 export type { GestureHost, GhostSummary, PlacingItem, ScheduleInteraction, SceneHandlers } from "./sceneGestureTypes";
@@ -99,6 +100,10 @@ export class SceneGestures {
       **Active subtask**, and the last input wins. The keys' hover stays when
       the pointer leaves, and the pointer takes it over by moving. */
   byKeyboard = false;
+  /** A press or a context menu dropped the tooltip, which would lie over what
+      the application opens for it - until the pointer or the keys next move to
+      a target. */
+  tooltipDropped = false;
   cursor = "default";
 
   constructor(private readonly host: GestureHost) {}
@@ -158,9 +163,23 @@ export class SceneGestures {
   /* Pointer                                                           */
   /* ---------------------------------------------------------------- */
 
-  private local(clientX: number, clientY: number): { x: number; y: number } {
-    const rect = this.host.plotElement()?.getBoundingClientRect();
-    return { x: clientX - (rect?.left ?? 0), y: clientY - (rect?.top ?? 0) };
+  /** A client point on the plot, and a point of the plot in client coordinates:
+      two scales, where the page zooms or scales the plot. */
+  local(clientX: number, clientY: number): { x: number; y: number } {
+    const { left, top, scale } = this.plotBox();
+    return { x: (clientX - left) / scale, y: (clientY - top) / scale };
+  }
+
+  client(x: number, y: number): { x: number; y: number } {
+    const { left, top, scale } = this.plotBox();
+    return { x: left + x * scale, y: top + y * scale };
+  }
+
+  private plotBox(): { left: number; top: number; scale: number } {
+    const plot = this.host.plotElement();
+    if (plot === null) return { left: 0, top: 0, scale: 1 };
+    const { left, top, width } = plot.getBoundingClientRect();
+    return { left, top, scale: scaleOf(plot, width) };
   }
 
   private report(type: ScheduleInteraction["type"], hit: ScheduleHit, clientX: number, clientY: number, x: number, y: number): void {
@@ -174,6 +193,7 @@ export class SceneGestures {
 
   pointerDown(event: PointerEvent): void {
     if (this.loading) return;
+    this.dropTooltip();
     const { x, y } = this.local(event.clientX, event.clientY);
     if (event.pointerType === "touch") {
       this.touches.set(event.pointerId, { x, y });
@@ -319,6 +339,7 @@ export class SceneGestures {
     const gesture = this.gesture;
     if (gesture.kind === "pending" && gesture.pointerId === event.pointerId) {
       if (Math.hypot(x - gesture.x0, y - gesture.y0) < (event.pointerType === "touch" ? TOUCH_SLOP : CLICK_SLOP)) return;
+      this.tooltipDropped = false;
       if (gesture.mode === "pan" || gesture.subtask === null) {
         this.gesture = { kind: "pan", pointerId: gesture.pointerId, lastX: gesture.x0, lastY: gesture.y0 };
         this.setCursor("grabbing");
@@ -544,6 +565,7 @@ export class SceneGestures {
   }
 
   contextMenu(event: MouseEvent): void {
+    this.dropTooltip();
     if (this.host.handlers().onInteraction === undefined) return;
     event.preventDefault();
     /* Android fires one for the long press that grabs a bar; it is the grab's.
@@ -552,9 +574,9 @@ export class SceneGestures {
     /* The menu key and Shift+F10 carry coordinates of the browser's choosing:
        where the keys hold the hover, the menu is about their target. */
     if (this.byKeyboard && event.button !== 2 && this.gesture.kind === "none") {
-      const rect = this.host.plotElement()?.getBoundingClientRect();
       const at = this.hoverPoint;
-      this.report("contextmenu", this.hover, (rect?.left ?? 0) + at.x, (rect?.top ?? 0) + at.y, at.x, at.y);
+      const client = this.client(at.x, at.y);
+      this.report("contextmenu", this.hover, client.x, client.y, at.x, at.y);
       return;
     }
     const { x, y } = this.local(event.clientX, event.clientY);
@@ -628,8 +650,14 @@ export class SceneGestures {
     this.host.interactionChanged();
   }
 
+  private dropTooltip(): void {
+    this.tooltipDropped = true;
+    this.host.hoverChanged();
+  }
+
   private setHover(hit: ScheduleHit, key: string): void {
     if (key === this.hoverKey) return;
+    this.tooltipDropped = false;
     this.hoverKey = key;
     this.hover = hit;
     this.host.hoverChanged();

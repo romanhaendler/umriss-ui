@@ -11,9 +11,15 @@ test.beforeEach(async ({ page }) => {
 });
 
 const names = (page: Page) => page.locator('[data-example="a-group"] [data-schedule-overlay="header label"]');
+const inColumn = (name: Locator) =>
+  name.evaluate((el) => {
+    const [row, column] = [el.parentElement!, el.closest("[data-schedule-headers]")!].map((box) => box.getBoundingClientRect());
+    return row!.top >= column!.top - 1 && row!.top < column!.bottom - 10;
+  });
 const isCut = (name: Locator) => name.evaluate((el) => el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
 
 test("a whole name is no tab stop", async ({ page }) => {
+  await expect(names(page)).toHaveCount(5);
   for (const name of await names(page).all()) {
     expect(await isCut(name)).toBe(false);
     await expect(name).not.toHaveAttribute("tabindex");
@@ -30,7 +36,6 @@ test("a cut lane name and group name show their whole text by pointer and by key
 
     await name.hover();
     await expect(tip).toBeVisible();
-    if (process.env.TOOLTIP_SHOTS) await page.screenshot({ path: `${process.env.TOOLTIP_SHOTS}/name-${row}.png` });
     await page.mouse.move(0, 0);
     await expect(tip).toBeHidden();
 
@@ -57,6 +62,8 @@ test("the cut names are one tab stop, and the arrows walk them", async ({ page }
   for (const [key, at] of [["ArrowDown", 1], ["ArrowDown", 2], ["ArrowUp", 1], ["End", texts.length - 1], ["Home", 0], ["ArrowDown", 1]] as const) {
     await page.keyboard.press(key);
     await expect(cut.nth(at)).toBeFocused();
+    /* In sight: the column clips a name whose row is panned out of it. */
+    await expect.poll(() => inColumn(cut.nth(at))).toBe(true);
     await expect(page.getByRole("tooltip").filter({ hasText: texts[at]! })).toBeVisible();
     await expect(stops).toHaveCount(1);
   }
@@ -72,8 +79,14 @@ test("the cut names are one tab stop, and the arrows walk them", async ({ page }
   await page.keyboard.press("Shift+Tab");
   await expect(cut.nth(1)).toBeFocused();
 
-  /* A name that becomes whole loses the stop, and another one has it. */
-  await cut.nth(1).evaluate((el) => (el.parentElement!.style.fontSize = "4px"));
+  /* A focused name that becomes whole hands the stop to another one, keeps the
+     focus until it leaves, and is then no stop. */
+  const name = await cut.nth(1).elementHandle();
+  await name!.evaluate((el) => ((el as HTMLElement).parentElement!.style.fontSize = "4px"));
   await expect.poll(() => cut.count()).toBe(texts.length - 1);
   await expect(stops).toHaveCount(1);
+  expect(await name!.evaluate((el) => el === document.activeElement)).toBe(true);
+  await page.keyboard.press("Tab");
+  expect(await name!.evaluate((el) => el === document.activeElement)).toBe(false);
+  expect(await name!.getAttribute("tabindex")).toBeNull();
 });

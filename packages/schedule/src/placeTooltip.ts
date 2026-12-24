@@ -27,12 +27,35 @@ export function placeTooltip(
   return { left: pick(minX, maxX, bar.right + BAR, bar.left - BAR - size.width, after, before), top: pick(minY, maxY, bar.top) };
 }
 
+/** The window's pixels to one of the element's own: other than 1 under a CSS
+    `zoom` or a scaling `transform`. `offsetWidth` is whole pixels, so less than
+    one of difference is none. */
+export function scaleOf(element: HTMLElement, width = element.getBoundingClientRect().width): number {
+  const own = element.offsetWidth;
+  return own === 0 || Math.abs(width - own) < 1 ? 1 : width / own;
+}
+
+/** Whether the bar lies wholly outside the window or an ancestor that clips it. */
+export function outOfSight(bar: { left: number; right: number; top: number; bottom: number }, plot: HTMLElement, view: { left: number; top: number; width: number; height: number }): boolean {
+  const beyond = (box: { left: number; right: number; top: number; bottom: number }) =>
+    bar.bottom < box.top || bar.top > box.bottom || bar.right < box.left || bar.left > box.right;
+  if (beyond({ left: view.left, top: view.top, right: view.left + view.width, bottom: view.top + view.height })) return true;
+  for (let el: HTMLElement | null = plot; el !== null && el !== el.ownerDocument.body; el = el.parentElement) {
+    const { overflow, position } = getComputedStyle(el);
+    if (overflow !== "visible" && beyond(el.getBoundingClientRect())) return true;
+    /* What clips the place a fixed element is written in does not clip it. */
+    if (position === "fixed") return false;
+  }
+  return false;
+}
+
 /** Cuts a tooltip higher than the window: its first lines stay, and the cut
-    falls at the head of the first line that no longer fits, not through one. */
-export function fitHeight(element: HTMLElement, viewHeight: number): void {
+    falls at the head of the first line that no longer fits, not through one.
+    `scale` is the element's (`scaleOf`). */
+export function fitHeight(element: HTMLElement, viewHeight: number, scale: number): void {
   const height = viewHeight - 2 * EDGE;
   element.style.maxHeight = element.style.paddingBottom = "";
-  if (element.offsetHeight <= height) return;
+  if (element.offsetHeight * scale <= height) return;
   const { top } = element.getBoundingClientRect();
   const walker = element.ownerDocument.createTreeWalker(element, NodeFilter.SHOW_TEXT);
   const range = element.ownerDocument.createRange();
@@ -41,6 +64,6 @@ export function fitHeight(element: HTMLElement, viewHeight: number): void {
     range.selectNodeContents(walker.currentNode);
     for (const line of range.getClientRects()) if (line.bottom > top + height) cut = Math.min(cut, line.top);
   }
-  element.style.maxHeight = `${cut - top}px`;
+  element.style.maxHeight = `${(cut - top) / scale}px`;
   element.style.paddingBottom = "0";
 }
