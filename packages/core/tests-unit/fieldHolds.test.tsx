@@ -193,6 +193,25 @@ describe("steppers", () => {
     expect(changed).toHaveBeenCalledTimes(1);
   });
 
+  it("a field disabled only while a change saves ends the repetition", () => {
+    vi.useFakeTimers();
+    const changed = vi.fn();
+    const fields = (disabled: boolean) => (
+      <>
+        <TimeInput aria-label="t" defaultValue="07:05" disabled={disabled} onValueChange={changed} />
+        <NumberInput aria-label="f" defaultValue={1} disabled={disabled} onValueChange={changed} />
+      </>
+    );
+    const { rerender } = render(fields(false));
+    fireEvent.pointerDown(stepper("Increase Hour"), { button: 0 });
+    fireEvent.pointerDown(stepper("Increase value"), { button: 0 });
+    rerender(fields(true));
+    tick(200);
+    rerender(fields(false));
+    for (let i = 0; i < 30; i++) tick(100);
+    expect(changed).toHaveBeenCalledTimes(2);
+  });
+
   it("step once on a click without a pointer, and once on a press with its click", () => {
     render(
       <>

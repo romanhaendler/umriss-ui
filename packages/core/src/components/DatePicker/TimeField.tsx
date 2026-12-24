@@ -50,7 +50,7 @@ export function TimeField({ value, onValue, max, label, next, own, disabled = fa
     onValue(pad2((current + direction + max + 1) % (max + 1)));
     return true;
   };
-  const hold = useHold(step, 60);
+  const hold = useHold(step, 60, disabled || readOnly);
   const startHolding = (direction: 1 | -1) => {
     hold.start(direction);
     own?.current?.focus();

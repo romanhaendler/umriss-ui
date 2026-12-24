@@ -7,6 +7,7 @@ test("Tab through a table with a sticky footer never stops behind it @quick", as
   const example = page.locator('[data-example="the-dispatch-report"]');
   await example.getByRole("checkbox", { name: "Select all" }).focus();
   const hidden: string[] = [];
+  let reached = 0;
   for (let n = 0; n < 40; n++) {
     await page.keyboard.press("Tab");
     const covered = await page.evaluate(() => {
@@ -14,9 +15,11 @@ test("Tab through a table with a sticky footer never stops behind it @quick", as
       const foot = e.closest("table")?.tFoot?.rows[0]?.cells[0];
       if (!foot || !e.closest("tbody")) return null;
       const box = e.getBoundingClientRect();
-      return box.bottom > foot.getBoundingClientRect().top + 1 ? (e.getAttribute("aria-label") ?? e.tagName) : null;
+      return box.bottom > foot.getBoundingClientRect().top + 1 ? (e.getAttribute("aria-label") ?? e.tagName) : "";
     });
+    if (covered !== null) reached++;
     if (covered) hidden.push(covered);
   }
+  expect(reached).toBeGreaterThan(0);
   expect(hidden).toEqual([]);
 });

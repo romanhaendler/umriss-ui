@@ -130,12 +130,15 @@ export function fieldTicks(from: number, to: number, unit: StepUnit, n: number, 
     hour has none, the doubled one has each twice. */
 export function wallMultipleTicks(from: number, to: number, ms: number, zone?: string): number[] {
   const a = offsetAt(from, zone);
-  const b = offsetAt(to, zone);
-  // Seconds take no margin: three hours of them would use up the cap before `from`.
-  const margin = ms < MINUTE ? 0 : 3 * HOUR;
-  const lo = Math.floor((from + Math.min(a, b) - margin) / ms);
-  const hi = Math.min(Math.ceil((to + Math.max(a, b) + margin) / ms), lo + 1200);
   const out: number[] = [];
+  // A clock changes by whole minutes: seconds run through it as if it did not.
+  if (ms < MINUTE) {
+    for (let t = Math.ceil((from + a) / ms) * ms - a; t <= to && out.length < 1200; t += ms) out.push(t);
+    return out;
+  }
+  const b = offsetAt(to, zone);
+  const lo = Math.floor((from + Math.min(a, b) - 3 * HOUR) / ms);
+  const hi = Math.min(Math.ceil((to + Math.max(a, b) + 3 * HOUR) / ms), lo + 1200);
   for (let k = lo; k <= hi; k++) for (const t of instantsAtWall(k * ms, zone)) if (t >= from && t <= to) out.push(t);
   return out.sort((x, y) => x - y);
 }

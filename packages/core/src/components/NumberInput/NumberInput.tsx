@@ -205,7 +205,7 @@ export function NumberInput(props: NumberInputProps) {
     stepBy(event.key === "ArrowUp" ? 1 : -1, event.shiftKey ? 10 : 1);
   };
 
-  const hold = useHold(stepBy, 40);
+  const hold = useHold(stepBy, 40, disabled || !!readOnly);
 
   // A unit given as text is read with the field, as its description.
   const describedBy =
