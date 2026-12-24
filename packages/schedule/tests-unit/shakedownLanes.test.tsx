@@ -91,6 +91,16 @@ describe("a drop", () => {
     scene.pointerUp(pointer("pointerup", 500, 20));
     expect(intents.map((i) => ("subtask" in i ? i.subtask : null))).toEqual(["a-1'"]);
   });
+
+  it("reports nothing for a subtask the application took away while it was dragged", () => {
+    const { scene, intents, layer } = sceneWith();
+    scene.pointerDown(pointer("pointerdown", 300, 20));
+    scene.pointerMove(pointer("pointermove", 400, 20));
+    scene.updateLayer(layer, { kind: "subtasks", data: WORK.slice(1), tasks: [{ id: "a", color: "red" }] });
+    scene.data.rebuild();
+    scene.pointerUp(pointer("pointerup", 400, 20));
+    expect(intents).toEqual([]);
+  });
 });
 
 describe("Alt+Up and Alt+Down", () => {

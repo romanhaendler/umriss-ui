@@ -26,6 +26,58 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.62.0 – The focus stays, and large tables are faster (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **Development says which id of a `defaultGrouping` is passed over, and why:** no column or group key carries it, its column says `groupable={false}` or cannot be grouped by, or it is a fourth level.
+
+### Changed
+
+- **An edit reports only what was changed in it.** A value that moved on in `rows` while the editor was open is no longer reported back with its old value, by `onCellEdit` or in `onRowSave`'s `changes`.
+  - Migration: A handler that expected every field of the row in `changes` reads the others from the row.
+- **A text column with a `sortValue` is searched by the text it shows,** no longer by its sort key.
+  - Migration: A search that relied on the key needs a column, hidden if need be, whose value is that key.
+- **A `Date` that names no point in time is an absent value:** the dash in its cell, no group and no filter value of its own.
+  - Migration: Nothing, unless "Invalid Date" was looked for in the page.
+- **A date column of days without a `format` writes days everywhere:** in group lines, minimum, maximum and range, the list filter and its tag, and a row's spoken name, as its cells do.
+  - Migration: Give the column a `format` where the time of day is wanted.
+- **Ticking a group's box calls `selection.set` once,** instead of `toggle` for each row.
+  - Migration: An application that hands over its own `TableSelection` and listens to `toggle` for a group listens to `set`, as for a range of rows.
+- **A search or a condition does not sort again** where the rows are sorted already.
+  - Migration: A `compare` of your own that counts on being called at each keystroke is not.
+- **`t.visible` of a grouped table without `Pagination` names the rows on the screen:** in the order of the groups, without those of a folded one. It named every row in the order of the data.
+  - Migration: Code that wants every row that matches reads `t.filtered`.
+- **An exported or copied file keeps the head of a column whose field has no value in any row,** and a table without rows keeps the heads of its fields. Such a column was left out, so that a file's columns followed its data.
+  - Migration: Hide the column where the file should not have it.
+
+### Fixed
+
+- **The focus stays in the table when what had it goes:** "Reset", the last tag, a bulk action, a row action that removes its row, a filter whose column lost its values, a server's group that folds, the last step of the pager. It fell to the page, and the next Tab began at the top.
+- **In `grid` mode** a day picked in a date cell gives the focus back to the cell, a cell with a link leaves the tab order when a click outside ends its edit, and a table that loads with a `ColumnGroup` has one tab stop, not two.
+- **The view a table starts with is not reported through `onViewChange`** once its columns are there, and a page that only the grouped table has is kept.
+- **A grouped page that begins inside a group** gives no `aria-rowindex` twice, and none beyond `aria-rowcount`.
+- **A search in a tree that finds nothing while a branch is not loaded** keeps that branch in sight, instead of claiming "Nothing matches".
+- **In a table too narrow for its pinned columns,** Tab through an open row draft no longer stops behind "Save" and "Discard".
+- **A table that loads over groups that are all folded** keeps its counts and the pager's text.
+- **A failed export says so** and leaves its button usable: an `exportRows` that throws at once, a format or an `onExport` that throws.
+- **Rows from beyond a server's page keep their time of day** in an export and a copy.
+- **In server mode, folds and a chosen group end with the grouping they were made under,** so that `onRequest` and a bulk action get no paths of an old one.
+- **A row of a server's group that the page holds in part gives no "n of m",** nor does a group line where the server's groups run over several pages.
+- **A poll in server mode leaves no width on the rows it keeps.**
+- **Keys in a column's filter panel or in a popover a cell opened** no longer resize the column or move to another row.
+- **A Row draft that a search, a condition or a sort took off the page** says to a screen reader why it is not left.
+- **A row that Tab brings into view** no longer stops behind the sticky footer.
+- **Stopping the last grouping level** from the grouping tag's menu keeps the focus in the page.
+- **Another `aggregate` function reaches the group lines,** not the footer alone.
+- **Two infinite values are sorted by the next level.**
+- **A view's `sort: []` stays** when another column it names has gone.
+- **XLSX: a date before 1900 is written as ISO text** (the year 1 was 1901), and text such as `_x0041_` stays as written.
+- **Faster with many rows:** scrolling a virtual grid or tree, a date range beside a search, opening a range or text filter, ticking a group, rendering with a large selection, `scrollToRow` in grouped pages, and a row added to a table as tall as its rows.
+- **The packaged `docs/llms-full.md` is a third smaller:** it names a type once and links each repetition to it.
+
 ## 0.61.0 – A grouping the application fixes (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

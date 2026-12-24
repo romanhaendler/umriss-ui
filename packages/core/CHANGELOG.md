@@ -27,6 +27,67 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.62.0 – Keys, focus and what a screen reader hears (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **`Tree.move` and `Tree.moveAndCheck` take an optional `from`:** the node to move from.
+
+### Changed
+
+- **A tooltip can be pointed at** (WCAG 1.4.13): it stays for 150 ms after the pointer leaves its trigger, and as long as the pointer rests on it. A press on it takes no focus and closes no popover, and no press or click on it reaches what surrounds the trigger.
+  - Migration: A browser test that clicks something a tooltip covers moves the pointer away first. A `mousedown` or `pointerdown` listener of your own on `document` hears a press on a tooltip only in the capture phase.
+- **`NumberInput` leaves its value alone when the focus only passes through.** It no longer rounds it to `decimals` or clamps it into `min` and `max` then, and reports nothing.
+  - Migration: An application that relied on a blur to clamp a stored value clamps it itself.
+- **A `FileInput` that is offered only files `accept` refuses keeps the files it had** and reports nothing.
+  - Migration: Nothing, unless `onValueChange` with an empty list was read as "refused".
+- **A field follows a form's reset only if the form's `onReset` did not prevent it.** It hears the reset at the form's document or shadow root.
+  - Migration: Take a `stopPropagation()` out of `onReset`; it keeps the fields from following.
+- **A `TimeInput`'s field id stands on its hour input** inside a `FormField`, no longer on the `role="group"` element, so that a click on the label focuses the hour.
+  - Migration: Code or a test that found the group by that id finds it by its role.
+- **A picker says "Selected …" only for a value picked in its panel,** no longer for one that hydration, a load, a form reset or the application brings.
+  - Migration: An application that relied on it announces its own change.
+- **The calendar's month arrows carry `aria-disabled` at `min` and `max`,** not `disabled`, so that the arrow that paged there keeps the focus.
+  - Migration: A test reads `aria-disabled="true"`.
+- **A dialog the browser closed is shown again while `open` stays true:** `Modal`, `Drawer`, `ConfirmDialog` and `CommandPalette`, after a second Escape. That includes an owner who sets `open` to false a moment after `onClose`.
+  - Migration: Set `open` to false in `onClose` itself.
+- **`TreeView` leaves the keys of a control inside a node to that control:** a button, a text field, a menu.
+  - Migration: A node whose content was focusable and relied on Enter, Space or the arrows driving the tree calls `activate`, `toggleCheck` or `move` in its own handler.
+- **An arrow, Home or End with Alt, Ctrl or Cmd is the browser's** in `TreeView`, `Tabs`, `TagGroup`, `RadioGroup` and `SegmentedControl`: Alt+← goes back. Ctrl+A in a checkable tree stays.
+  - Migration: Nothing, unless such a combination was documented to your users.
+- **Only the chosen `Tab` carries `aria-controls`;** the others pointed at a panel that is not in the document.
+  - Migration: A test that finds a panel through a tab chooses the tab first.
+
+### Fixed
+
+- **An uncontrolled `RadioGroup` or `SegmentedControl` moves its mark with the arrow keys.**
+- **`readOnly` holds** in `NumberInput` (arrow keys and steppers), in every field of `TimeInput` and in a clearable `Input`, which shows no cross.
+- **A held stepper stops** at the bound, in a field that is disabled meanwhile, and when another stepper is pressed. The steppers also answer a click without a pointer press, as a screen reader, a switch or voice control makes it.
+- **The focus no longer falls to the start of the page** after a clearing cross, a `MultiSelect` chip, a removed file or the last `Tag` was pressed by keyboard, nor after a dialog whose opener is disabled by then, nor after a press outside an open `Popover`, menu or picker that moves no focus itself.
+- **Inside a shadow root** the arrow keys of menus, tabs, tags and `MultiSelect` work, dialogs and context menus give the focus back, the palette scrolls to its mark, and a field reports no blur when the focus moves into its own panel.
+- **A field disabled while its panel is open closes it:** `Combobox`, `MultiSelect`, the four date pickers and `ColorPicker`.
+- **`Combobox`:** typing over a chosen value marks the first find, not the row the old value had.
+- **`MultiSelect`:** Tab past the panel's last control closes it, and chosen values whose options are not loaded are counted in "+N".
+- **`DateRangePicker` and `DateTimeRangePicker`:** Shift+PageUp and Shift+PageDown keep the focus on the day.
+- **`Modal` and `Drawer`:** a press or Escape while the dialog is leaving does not report `onClose` again.
+- **`Popover`:** Escape that cancels an input method's composition leaves the panel open.
+- **`Menu` and `ContextMenu`:** PageUp and PageDown go to the first and the last entry; they scrolled the page, and the menu with it.
+- **`ContextMenu`:** a new `position` while it is open moves the menu there.
+- **`useCommandPaletteShortcut`** leaves Ctrl+Alt+K alone, and Ctrl or Cmd with another Latin letter on the K key (Bépo, Colemak).
+- **`TreeView`:** Enter and Space act on the row that has the focus, not on an active node that a search or a folded branch hides; without an active node no key press is lost.
+- **`Tabs`:** a `value` that names no tab, or a disabled one, leaves the first tab reachable by Tab, and the line under the chosen tab follows a changed label, an added tab and a list first shown later.
+- **`Breadcrumb`:** Ctrl, Cmd or Shift with a click on a level with `href` and `onSelect` opens a new tab or window.
+- **`Textarea` with `autoGrow`** follows a change of its width, being shown after it was mounted hidden, and a form's reset.
+- **`FormField`** shows the hint where `error` is `false` or an empty string.
+- **An `indeterminate` `Checkbox`** keeps its dash on a click.
+- **`TimeInput`** tells a screen reader that it is invalid, required or empty.
+- **`Meter` and `ProgressBar`** read NaN as zero; `Sparkline` leaves values that are not finite out of its line.
+- **A keystroke in a command palette over thousands of entries** takes about half the time, and an arrow key, which renders the two rows it changes, 5 ms instead of 15 with 10,000.
+- **The stylesheet is about 10 kB smaller,** and a bundle without a date range picker no longer carries its presets, about 2 kB.
+- **The German wording reads right:** "3 von 12 Einträgen", durations with "Std." and "Min.", the schedule's lane groups with "zuklappen" and "aufklappen" as everywhere else, and "Die eine Zeile dieser Seite ist ausgewählt."
+
 ## 0.61.0 – Words for the schedule's table (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

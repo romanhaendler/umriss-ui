@@ -18,6 +18,37 @@ moves from here under the rule above.
 
 ---
 
+## 0.62.0 – Work ends at closing time, and parts stand in their order (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Changed
+
+- **An end that lies on a seam of the working calendar is the closing time.** A stretch of the end, by drag or by Alt+Shift+arrow, and a lead-out reported the next opening, so that no gesture could end work at closing time. A start still takes the opening.
+  - Migration: A handler of `onIntent` that expected the next opening as `to` gets the closing time before it, and a `leadOut` shorter by the removed time.
+- **Alt+←/→, Alt+Shift+←/→ and Alt+I/O step by the raster on the clock,** and across removed time to the next raster line. With a raster of a day under a working calendar one key jumped several days.
+  - Migration: Nothing in code; a test that presses these keys under a calendar expects the next raster line.
+- **Alt+↑/↓ passes over a lane that refuses** and proposes the next one that takes the work; where none does, the live region says why.
+  - Migration: A `canMoveTo` or `onIntent` that relied on only the adjacent lane being asked is asked about the lanes behind it too.
+- **The parts' changes are taken once per commit.** Lanes, groups and layers that render together are laid out once, after their effects; lane labels written as elements no longer rebuild the plan once per lane at every render.
+  - Migration: A parent's `useLayoutEffect` that read the schedule right after changing its data sees the previous plan; read it in a `useEffect`.
+
+### Fixed
+
+- **A lane, lane group or layer added in the middle, or a keyed list sorted anew, stands in the order of the JSX;** a group gaining a lane appeared twice. Beside lanes that a `React.memo` wrapper kept from rendering, a new one goes to the end. Under Strict Mode it stood last until the next render.
+- **The cursor of a lane that refuses work dragged in from outside** goes with the drag, and a subtask taken away while it is dragged reports no intent.
+- **Alt+Shift+← and a drag that shortens a bar** no longer lengthen one that is shorter than the raster step.
+- **The label at a seam of the calendar says when work starts again,** 06:00, not the close before it.
+- **A view set on time the calendar removes** is widened to the narrowest zoom span, so that it can be zoomed and panned out of; one panned past the calendar's end no longer reports a span without length.
+- **"In blocked time" is spoken for every refused key,** not only the first of a row.
+- **The context-menu key and Shift+F10 report the subtask the keys stand on.**
+- **After a drop the tooltip follows the pointer,** not the place the bar was picked up; after a cancelled drag it is gone until the pointer moves.
+- **The plot is drawn sharp again** after a move to a screen of another pixel density.
+- **Ctrl with the wheel** no longer zooms several times faster where the browser counts in lines, and the wheel scrolls the open data table, not the hidden lanes behind it.
+- **A pinch no longer jumps when one of three fingers lifts,** and a plot unmounted under a finger no longer keeps the press.
+- **Faster with large plans:** panning with lanes labelled by elements, a drag, the open data table, violated and curved dependencies, and the colours after a change of data.
+- **The README describes the `calendar` prop.**
+
 ## 0.61.0 – Blocked time is reached, dependencies join two tasks, and the table says the whole plan (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
