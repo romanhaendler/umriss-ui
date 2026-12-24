@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { openExample } from "./navigation";
 
-/* Focus not obscured: what Tab reaches in a scrolling table is brought clear of the sticky footer. */
+/* Focus not obscured: what Tab reaches in a scrolling table is brought clear of the sticky head and footer. */
 test("Tab through a table with a sticky footer never stops behind it @quick", async ({ page, browserName }) => {
   test.skip(browserName === "webkit" && process.platform === "darwin", "on a Mac, WebKit's Tab passes checkboxes and buttons by");
   await openExample(page, "grouping", "the-dispatch-report");
@@ -17,6 +17,29 @@ test("Tab through a table with a sticky footer never stops behind it @quick", as
       if (!foot || !e.closest("tbody")) return null;
       const box = e.getBoundingClientRect();
       return box.bottom > foot.getBoundingClientRect().top + 1 ? (e.getAttribute("aria-label") ?? e.tagName) : "";
+    });
+    if (covered !== null) reached++;
+    if (covered) hidden.push(covered);
+  }
+  expect(reached).toBeGreaterThan(0);
+  expect(hidden).toEqual([]);
+});
+
+test("Shift+Tab back up the table never stops behind its sticky head @quick", async ({ page, browserName }) => {
+  test.skip(browserName === "webkit" && process.platform === "darwin", "on a Mac, WebKit's Tab passes checkboxes and buttons by");
+  await openExample(page, "grouping", "the-dispatch-report");
+  const example = page.locator('[data-example="the-dispatch-report"]');
+  await example.locator("tbody input[type=checkbox]").last().focus();
+  const hidden: string[] = [];
+  let reached = 0;
+  for (let n = 0; n < 40; n++) {
+    await page.keyboard.press("Shift+Tab");
+    const covered = await page.evaluate(() => {
+      const e = document.activeElement!;
+      const head = e.closest("table")?.tHead;
+      if (!head || !e.closest("tbody")) return null;
+      const bottom = Math.max(...Array.from(head.rows[head.rows.length - 1]!.cells, (c) => c.getBoundingClientRect().bottom));
+      return e.getBoundingClientRect().top < bottom - 1 ? (e.getAttribute("aria-label") ?? e.tagName) : "";
     });
     if (covered !== null) reached++;
     if (covered) hidden.push(covered);

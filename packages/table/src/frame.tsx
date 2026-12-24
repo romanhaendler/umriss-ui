@@ -30,7 +30,7 @@ import {
   useStickyHeaderHeights,
   useVirtualPitch,
   notePress,
-  showAboveFoot,
+  showClearOfEdges,
 } from "./frameEffects";
 import { errorBody, newRowBody, pageFiller, renderBody } from "./frameBody";
 import type { BodyContext } from "./frameBody";
@@ -306,7 +306,7 @@ export function Frame({
           onKeyDown={gridEvents?.onKeyDown}
           onFocus={(event) => {
             gridEvents?.onFocus(event);
-            showAboveFoot(event);
+            showClearOfEdges(event);
             /* A cell of the grid finds its successor itself (`GridFocus`). */
             if (!gridEvents || !(event.target as Element).closest("[data-grid-line]")) holdFocus(registry, event);
           }}
