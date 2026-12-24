@@ -615,12 +615,16 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
 
   /* A step that lands on an edge, or an edge that comes to it with fewer rows,
      disables the button with the focus, and it would fall to the body: it moves
-     to the nearest step still enabled, on a single page to the page size. */
+     to the nearest step still enabled, on a single page to the page size. The
+     button is remembered: a browser may take the focus from it as it is disabled. */
   const steps = useRef<HTMLSpanElement>(null);
+  const focused = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const buttons = Array.from(steps.current?.querySelectorAll("button") ?? []);
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+    const at = buttons.indexOf(focused.current as HTMLButtonElement);
     if (at < 0 || !buttons[at]!.disabled) return;
+    focused.current = null;
+    if (document.activeElement !== buttons[at] && document.activeElement !== document.body) return;
     const near = buttons
       .map((button, index) => ({ button, index }))
       .filter(({ button }) => !button.disabled)
@@ -670,7 +674,16 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
         </label>
         {/* The four steps and the page wrap as one: a step alone on a line
             of its own, split from its pair, read as a control of its own. */}
-        <span className={styles.pageSteps} ref={steps}>
+        <span
+          className={styles.pageSteps}
+          ref={steps}
+          onFocus={(event) => {
+            focused.current = event.target;
+          }}
+          onBlur={({ target }) => {
+            if (!(target as HTMLButtonElement).disabled && document.activeElement !== target) focused.current = null;
+          }}
+        >
           <IconButton size="sm" disabled={atFirst} aria-label={wording.firstPage} onClick={() => goTo(1)}>
             <EndGlyph className={styles.turned} />
           </IconButton>
