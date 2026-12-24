@@ -47,6 +47,7 @@ import { ScheduleContext } from "./context";
 import { warnDeprecated } from "./dev";
 import type { ScheduleScene, PlacingItem, ScheduleInteraction, ScheduleTooltipTarget } from "./scene";
 import { DEFAULT_LANE_HEIGHT } from "./sceneView";
+import { fitHeight, placeTooltip } from "./placeTooltip";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
 import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, timeText, yearsText, type ZoomLimits } from "./timeAxis";
@@ -498,33 +499,44 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     setGhostAt((current) => (current.x === next.x && current.y === next.y && current.at === next.at ? current : next));
   }, [ghost, ghostKey, snapshot.width, snapshot.height]);
 
-  /* The tooltip is placed from its measured size, not from a guess: beside the
-     pointer where there is room, on the other side where there is not, and
-     clamped into the plot either way - the plot clips what leaves it. */
+  /* The tooltip stands in the top layer, so that neither the plot nor anything
+     around it cuts it, and is placed in the window from its measured size. It
+     is written to the element before the frame is painted, after every render
+     - its content may be the caller's own - and again when the page moves
+     under it. */
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
-  const [tooltipAt, setTooltipAt] = useState({ x: 0, y: 0, at: "" });
   const point = snapshot.tooltip;
-  /* The pointer and the target together: while the placing belongs to another
-     point, the tooltip is not shown - a tooltip placed a frame later would
-     flash in the corner of the plot first. */
-  const pointKey = point === null ? "" : `${point.x}:${point.y}:${point.target.kind}`;
   useLayoutEffect(() => {
     const element = tooltipRef.current;
-    if (point === null || element === null) return;
-    const gap = 12;
-    const place = (at: number, size: number, extent: number) => {
-      const after = at + gap;
-      const before = at - gap - size;
-      const chosen = after + size <= extent - 4 || before < 4 ? after : before;
-      return Math.max(4, Math.min(chosen, extent - size - 4));
+    const plot = element?.parentElement;
+    if (point === null || !element || !plot) return;
+    const win = element.ownerDocument.defaultView!;
+    const place = () => {
+      if (element.showPopover && !element.matches(":popover-open")) element.showPopover();
+      const visual = win.visualViewport;
+      const view = visual
+        ? { left: visual.offsetLeft, top: visual.offsetTop, width: visual.width, height: visual.height }
+        : { left: 0, top: 0, width: win.innerWidth, height: win.innerHeight };
+      fitHeight(element, view.height);
+      const box = plot.getBoundingClientRect();
+      const { around } = point;
+      const at = placeTooltip(
+        { x: box.left + point.x, y: box.top + point.y },
+        { left: box.left + around.x0, right: box.left + around.x1, top: box.top + around.y0, bottom: box.top + around.y1 },
+        { width: element.offsetWidth, height: element.offsetHeight },
+        view,
+      );
+      element.style.left = `${at.left}px`;
+      element.style.top = `${at.top}px`;
     };
-    const next = {
-      x: place(point.x, element.offsetWidth, snapshot.width),
-      y: place(point.y, element.offsetHeight, snapshot.height),
-      at: pointKey,
+    place();
+    win.addEventListener("scroll", place, true);
+    win.addEventListener("resize", place);
+    return () => {
+      win.removeEventListener("scroll", place, true);
+      win.removeEventListener("resize", place);
     };
-    setTooltipAt((current) => (current.x === next.x && current.y === next.y && current.at === next.at ? current : next));
-  }, [point, pointKey, snapshot.width, snapshot.height]);
+  });
 
   return (
     <ScheduleContext value={scene}>
@@ -701,14 +713,10 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             <span
               ref={tooltipRef}
               role="tooltip"
+              popover="manual"
               className={styles.tooltip}
               data-schedule-tooltip=""
               data-schedule-overlay="tooltip"
-              style={{
-                left: `${tooltipAt.x}px`,
-                top: `${tooltipAt.y}px`,
-                visibility: tooltipAt.at === pointKey ? undefined : "hidden",
-              }}
             >
               {typeof tooltip === "function" ? tooltip(snapshot.tooltip.target) : <ScheduleTooltipContent target={snapshot.tooltip.target} />}
             </span>
