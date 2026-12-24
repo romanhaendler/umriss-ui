@@ -767,6 +767,11 @@ export class ScheduleScene {
     return slot !== undefined && !slot.miniature;
   }
 
+  /** Scrolls the lanes by pixels. */
+  scrollLanes(by: number): void {
+    if (this.view.pan(0, by).moved) this.viewMoved(false);
+  }
+
   /** Scrolls the lanes until the lane's row is in view; false, and nothing
       moved, for a lane without a row. */
   scrollToLane(lane: string): boolean {

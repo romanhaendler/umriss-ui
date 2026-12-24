@@ -448,6 +448,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      forgets. `hidden` is an attribute, which the observer leaves out, and not
      React's, so a render leaves it alone. */
   const headersRef = useRef<HTMLDivElement | null>(null);
+  const lastName = useRef<Element | null>(null);
   useLayoutEffect(() => {
     const column = headersRef.current;
     if (column === null) return;
@@ -463,6 +464,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         return name.scrollWidth > name.clientWidth || name.clientHeight > line * 1.5;
       });
       for (const count of counts) count.hidden = cut;
+      rove(column, lastName.current);
     };
     fit();
     void document.fonts?.ready.then(fit);
@@ -591,7 +593,37 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             );
           })}
         </div>
-        <div ref={headersRef} className={styles.headers} data-schedule-headers="" inert={covered || undefined}>
+        <div
+          ref={headersRef}
+          className={styles.headers}
+          data-schedule-headers=""
+          inert={covered || undefined}
+          /* The rows are moved, not scrolled: where a focus scrolls the column to
+             show its row, the lanes are panned by as much, so that the column and
+             the plot stay in step. */
+          onScroll={(event) => {
+            const by = event.currentTarget.scrollTop;
+            if (by === 0) return;
+            event.currentTarget.scrollTop = 0;
+            scene.scrollLanes(by);
+          }}
+          onFocus={(event) => {
+            const name = event.target as HTMLElement;
+            if (!name.hasAttribute("data-cut")) return;
+            lastName.current = name;
+            rove(event.currentTarget, name);
+          }}
+          onKeyDown={(event) => {
+            const name = event.target as HTMLElement;
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !name.hasAttribute("data-cut")) return;
+            const cut = rove(event.currentTarget, name);
+            const at = cut.indexOf(name);
+            const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: cut.length - 1 }[event.key];
+            if (to === undefined) return;
+            event.preventDefault();
+            cut[Math.max(0, Math.min(cut.length - 1, to))]!.focus();
+          }}
+        >
           <div className={styles.headerRun} style={{ transform: `translateY(${-snapshot.scrollY}px)` }}>
             {/* Over no lanes, as many lines as the plot holds. */}
             {loading &&
@@ -812,11 +844,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   );
 }
 
-/** Did the focus come by keyboard? A click focuses the plot too, and must not
-    start the walk. Where the selector is unknown, it is taken as yes. */
 /* A lane's or group's name. Where the column cuts it, it is a tab stop and a
    tooltip carries the whole text, for the pointer, the keys and a held finger;
-   a whole name is plain text. */
+   a whole name is plain text. The cut ones are one tab stop (`rove`). */
 function HeaderName({ children }: { children: ReactNode }): ReactNode {
   const [element, setElement] = useState<HTMLSpanElement | null>(null);
   const [whole, setWhole] = useState<string | null>(null);
@@ -829,13 +859,25 @@ function HeaderName({ children }: { children: ReactNode }): ReactNode {
     return () => resized.disconnect();
   }, [element, children]);
   const name = (
-    <span ref={setElement} className={styles.headerLabel} data-schedule-overlay="header label" tabIndex={whole === null ? undefined : 0}>
+    <span ref={setElement} className={styles.headerLabel} data-schedule-overlay="header label" data-cut={whole === null ? undefined : ""} tabIndex={whole === null ? undefined : -1}>
       {children}
     </span>
   );
   return whole === null ? name : <Tooltip content={whole}>{name}</Tooltip>;
 }
 
+/* The cut names of one schedule are one tab stop, the one last focused or else
+   the first: a plan with many would otherwise put as many stops before the
+   plot. Says which names there are. */
+function rove(column: HTMLElement, last: Element | null): HTMLElement[] {
+  const cut = [...column.querySelectorAll<HTMLElement>("[data-cut]")];
+  const stop = cut.find((name) => name === last) ?? cut[0];
+  for (const name of cut) name.tabIndex = name === stop ? 0 : -1;
+  return cut;
+}
+
+/** Did the focus come by keyboard? A click focuses the plot too, and must not
+    start the walk. Where the selector is unknown, it is taken as yes. */
 function focusVisible(el: HTMLElement): boolean {
   try {
     return el.matches(":focus-visible");
