@@ -238,6 +238,20 @@ describe("a scroll and the tip of a cut value", () => {
     expect(tip()!.textContent).toBe(LABEL);
   });
 
+  it("brings the tip of a focus back once where the focus's scroll came late, and leaves the reader's scroll alone", () => {
+    render(<Shipments sortable={false} resizable />);
+    act(() => head(LABEL).focus());
+    pass(150);
+    expect(tip()!.textContent).toBe(LABEL);
+    fireEvent.scroll(window);
+    expect(tip()).toBeNull();
+    pass(100);
+    expect(tip()!.textContent).toBe(LABEL);
+    fireEvent.scroll(window);
+    pass(500);
+    expect(tip()).toBeNull();
+  });
+
   it("keeps the tip of a focus by key though the scroll puts another cell under a resting pointer", () => {
     render(<Shipments sortable={false} resizable />);
     act(() => head(LABEL).focus());

@@ -18,6 +18,7 @@ const GRACE = 150;
    into view, whose event comes a frame or two later. */
 const REST = 300;
 const FOCUSED = 100;
+const LATE = 1000;
 
 /* The whole of a cut value (ADR-0042): one tip per table, under the pointer
    and on the cell the focus reaches, the Active cell of grid mode among them,
@@ -87,10 +88,13 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
       now.coming = setTimeout(come, wait);
     };
     /* Hides the tip that shows and puts off the one to come: the scroll may be
-       the one the focus itself caused. */
+       the one the focus itself caused. On a busy page that one arrives after the
+       tip, so the first scroll soon after a focus by key only puts it off, too. */
     const scroll = () => {
+      const again = now.scrolled < now.keyed && Date.now() - now.keyed < LATE ? now.box : null;
       now.scrolled = Date.now();
       drop();
+      if (again) show(again, FOCUSED);
     };
     /* A pointer that lies still hears of the cell the keys scrolled under it: that is not the reader's pointing. */
     const over = (event: PointerEvent) => Date.now() - now.keyed >= REST && show(event.target, REST);

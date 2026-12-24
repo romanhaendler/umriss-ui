@@ -47,13 +47,15 @@ test("a focused row scrolled out of the window hands the focus on, not to the bo
 });
 
 test("the wheel scrolls a grid down and back up after a walk by key, never against the reader", { tag: "@quick" }, async ({ page }) => {
+  /* 32 smooth scrolls, each waited out: Firefox caps one at the height of the area, so they stay small. */
+  test.slow();
   await page.keyboard.press("Control+Home");
   for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowDown");
   const top = () => scrollArea(page).evaluate((el) => el.scrollTop);
   await expect.poll(top).toBe(0);
   await scrollArea(page).hover();
-  for (const step of [400, -400]) {
-    for (let i = 0; i < 4; i++) {
+  for (const step of [100, -100]) {
+    for (let i = 0; i < 16; i++) {
       const wanted = (await top()) + step;
       await page.mouse.wheel(0, step);
       await expect.poll(top).toBe(wanted);

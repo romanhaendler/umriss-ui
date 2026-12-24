@@ -116,16 +116,22 @@ test("Tab reaches a cut column name that nothing else makes a stop, and the tip 
 async function openWide(page: Page) {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(`${ORIGIN}/cut-tip.html?wide`);
+  /* A cut column name is a tab stop once it is measured, in the fonts it keeps. */
+  await page.evaluate(() => document.fonts.ready);
+  await expect(page.getByRole("table", { name: "Plain", exact: true }).getByRole("columnheader", { name: "Gross weight in kilograms" })).toHaveAttribute("tabindex", "0");
 }
 
 /* The tip at its cell. The clock runs by itself: set forward, it would overtake the frame that tells of the scroll. */
 async function standsAt(page: Page, cell: Locator, text: string | RegExp) {
   await expect(cell).toBeFocused();
-  await expect(tipOf(page)).toHaveText(text);
-  const own = await box(cell);
-  const tip = await box(tipOf(page));
-  expect(Math.abs(tip.x - own.x)).toBeLessThan(2);
-  expect(tip.y >= own.y + own.height || tip.y + tip.height <= own.y).toBe(true);
+  /* Asked again: a scroll that comes after the tip puts it off once more. */
+  await expect(async () => {
+    await expect(tipOf(page)).toHaveText(text, { timeout: 1000 });
+    const own = await box(cell);
+    const tip = (await tipOf(page).boundingBox({ timeout: 1000 }))!;
+    expect(Math.abs(tip.x - own.x)).toBeLessThan(2);
+    expect(tip.y >= own.y + own.height || tip.y + tip.height <= own.y).toBe(true);
+  }).toPass({ timeout: 10_000 });
 }
 const areaOf = (page: Page, role: "table" | "grid", name: string) => page.getByRole(role, { name, exact: true }).locator("..");
 
