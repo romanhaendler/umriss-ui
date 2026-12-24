@@ -30,6 +30,38 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.62.0 – Limits, gaps and seconds read right (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Changed
+
+- **A limit outside the visible domain has no label,** on a zoomed x axis or a fixed y domain; a band's label stands in the middle of its visible part.
+  - Migration: Widen the axis' `domain` where the label of a limit outside it was relied on.
+- **A time axis over a single instant spans the minute around it** and labels it, instead of 2 ms without a tick.
+  - Migration: Nothing.
+- **The data table lists no row for a reading in time the calendar removed, or without an x,** and they no longer count towards thinning.
+  - Migration: A test that counts the table's rows counts those that are drawn.
+- **The spoken summary of a chart without data begins with the empty text:** `empty` where it is text, else the wording's.
+  - Migration: A test that reads the summary reads that text first.
+
+### Fixed
+
+- **Values that differ only by float noise no longer freeze the tab,** such as `0.3` and `0.1 + 0.2`; they are drawn as a constant series.
+- **A row without an x** no longer hides the reading before it from the tooltip (a step line, which breaks there, excepted), nor stops the arrow keys there.
+- **The arrow keys read each point** of a step line or a state band, not now and then the one before.
+- **A `Chart` hidden and shown again** under the same `useChart` is sized and sharp, without the old Active point.
+- **A new `maxGap` is drawn at once,** and a resize is kept when the pixel ratio changes in the same frame.
+- **A live time axis holds its readings in the repeated hour** of the autumn clock change.
+- **A time axis spanning less than a minute, down to one second, is labelled,** with seconds.
+- **Ctrl and the wheel** no longer zoom several times faster in a browser that counts in lines.
+- **The summary of a zoomed matrix** gives the range of all cells in view.
+- **Spoken ranges carry the year or the seconds** where both ends would read alike, and the same words are announced again.
+- **A matrix with `labels` formats only the cells it writes on:** panning a year of hours is many times faster.
+- **Series over the same rows share their x channel:** a reading appended to ten series of 100,000 points takes a third less script time, and nine of the ten channels are no longer held.
+- **A chart with a legend draws its first picture once,** at the size the legend leaves, not at the full height for one frame and then again.
+- **The README says which `domain` a live time axis takes.**
+
 ## 0.61.0 – A data table's caption names the limits (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

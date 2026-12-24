@@ -14,6 +14,20 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.62.0 – Float remainders are taken off (Dec. 2026)
+
+### Changed
+
+- **Float remainders are taken off every derived number:** `0.3 − 0.1 − 0.2` is 0 and divides as zero, and `0.1 + 0.2` stands on a bound of 0.3 instead of beyond it. Limits, targets and verdicts of such values change.
+  - Migration: Nothing; a verdict that changes was raised by the remainder.
+
+### Fixed
+
+- **Two children with one React `key` both count,** with a warning in development; one of them was shown and counted twice.
+- **A fragment beside a plain operand no longer overwrites it:** the sum showed a wrong number.
+- **The disclosure of a quantity whose key holds a space** keeps its name and its derivation for a screen reader.
+- **A given with an invalid `asOf` and no `ages`** renders without the time instead of throwing.
+
 ## 0.61.0 – Released in step (Dec. 2026)
 
 No change of its own.

@@ -12,6 +12,23 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.62.0 – A list under your own title (Dec. 2026)
+
+### Added
+
+- **`AlarmList` takes `hideHeading`,** for a list under a title of its own; the grid keeps its name.
+- **`Flood.windowMs`:** the window of the rule that found the flood.
+- **Development says so** where `AlarmList` is given `onSnooze` or `onUnsnooze` without a `selection`: it shows no button then. The README shows the smallest list that acknowledges.
+
+### Fixed
+
+- **The banner reads an alarm out again** when it comes back from a shelve.
+- **A flood found over more than ten minutes, with nothing raised in the last ten,** no longer says "0 in 10 min" but its own count over its own window.
+- **The list's live region follows a view whose as-of time runs backwards,** as in a replay.
+- **An alarm raised after the as-of time,** by a source clock ahead, shows a duration of 0, not the distance into the future.
+- **An alarm added to a list of thousands** is drawn in about half the time.
+- **The documentation of `nextLifecycleState` says to pass `lifecycleAt(alarm, now)`:** with the stored state, "resolved" after an ended shelve removed the alarm unseen.
+
 ## 0.61.0 – Released in step (Dec. 2026)
 
 No change of its own.

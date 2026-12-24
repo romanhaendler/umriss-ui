@@ -13,6 +13,29 @@ one section before an upgrade reads that one.
 
 The dashboard joins the other five packages' one number at its first version: they are released together, and a package without a change of its own still gets a heading for it.
 
+## 0.62.0 – A draft survives what happens around it (Dec. 2026)
+
+### Changed
+
+- **Typing into the built-in heading's field is one undo step,** not one a letter.
+  - Migration: Nothing; an application's own `form` still makes one step per `change`.
+- **With Alt, Ctrl or Meta an arrow, Home or End on a widget's head is the browser's** and no longer moves the widget.
+  - Migration: Nothing, unless such a combination was documented to your users.
+- **A draft that is open when `allowEdit` turns false keeps its bar until "Done" or "Cancel".** The bar went and the mode stayed, with Escape as the only way out.
+  - Migration: An application that takes the permission away and wants the mode to end calls `cancel()` or `done()`.
+
+### Fixed
+
+- **A widget type's `form` may use hooks.** One with state of its own crashed the dashboard when it opened.
+- **"Done" reports nothing where the reader changed nothing,** also when a widget type arrived during the draft.
+- **A second Escape while the catalogue closes** no longer discards the draft.
+- **`reset()` on the default arrangement** adds no undo step that does nothing.
+- **A drag ends when the dashboard unmounts, when the editing mode ends and when the widgets change under it.** Before, the page could keep scrolling by itself, and a view with fewer widgets threw.
+- **A drag scrolls the box the dashboard stands in,** and the window once that box is at its end; before, only the window.
+- **The last Undo hands the focus to Redo and the last Redo to Undo,** instead of losing it.
+- **A widget's options form closes with the editing mode.**
+- **A focused head in the editing mode shows the library's ring** instead of the browser's outline.
+
 ## 0.61.0 – Released in step (Dec. 2026)
 
 No change of its own.

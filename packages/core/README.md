@@ -85,8 +85,9 @@ written (see `@umriss-ui/calculation`). The reasons are in
 
 An application whose bundler shakes the tree pays for what it imports, not for
 the package. Minified and gzipped, the stylesheet not counted: an import that
-uses nothing 1.1 kB, `Button` 5.2 kB, `Select` 9.4 kB, `DatePicker` 10.4 kB,
-everything 50.7 kB. The figures come from bundling an entry that imports from
+uses nothing 0.9 kB, `Button` 9.0 kB, `Select` 16.3 kB, `DatePicker` 25.2 kB,
+everything 78.2 kB. The first component brings the wording's and the formats'
+defaults, which the next ones share. The figures, of 0.62.0, come from bundling an entry that imports from
 the built `dist/core.js` with Rollup - the peers external, the stylesheet
 resolved to nothing - then minifying with esbuild and gzipping. `check:dist`
 holds the first of them under 1.5 kB in every package.
