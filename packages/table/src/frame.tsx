@@ -352,6 +352,7 @@ export function Frame({
         <PinPlacement
           table={tableRef}
           blocks={pinned}
+          endHeld={layout.endHeld}
           onSticking={(next) => setSticking((now) => (now.start === next.start && now.end === next.end ? now : next))}
           pinnedKeys={dataColumns.filter((e) => pins[e.spec.id]).map((e) => e.key).join("|")}
         />

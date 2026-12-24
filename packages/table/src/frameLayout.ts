@@ -103,9 +103,10 @@ export function frameLayout({
   /* A block the narrow table has no room for scrolls with the rest; the pin
      itself stays, and sticks again once the table is wide enough. An open
      Row draft keeps its Save in view regardless (ADR-0036). */
+  const endHeld = drafting && rowTools;
   const blocks: PinBlocks = {
     start: sticking.start ? pinned.start : 0,
-    end: sticking.end || (drafting && rowTools) ? pinned.end : 0,
+    end: sticking.end || endHeld ? pinned.end : 0,
     count: columnCount,
   };
 
@@ -156,6 +157,7 @@ export function frameLayout({
     pins,
     pinned,
     blocks,
+    endHeld,
     rows,
     footerShown,
     totals: snapshot.server ? hook.totals : undefined,
