@@ -258,7 +258,11 @@ export function Shell({ demo, sentence, german }: ShellProps) {
             onClick={() => setPaletteOpen(true)}
             aria-haspopup="dialog"
           >
-            {/* One of the two shows, by the field's width (shell.css). */}
+            {/* One of the three shows, by the field's width (shell.css). */}
+            <svg className="shellSearchGlyph" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+              <circle cx="7" cy="7" r="4.25" />
+              <path d="m10.25 10.25 3.25 3.25" />
+            </svg>
             <span className="shellSearchLong">Search pages, props, tokens …</span>
             <span className="shellSearchShort">Search …</span>
             <kbd className="shellKbd">⌘K</kbd>

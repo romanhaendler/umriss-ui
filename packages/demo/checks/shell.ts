@@ -161,6 +161,16 @@ for (const size of ["100%", "200%"]) {
   });
 }
 
+test("where the header's search field holds no word it shows a glyph and keeps its name", { tag: "@quick" }, async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  const field = page.getByRole("button", { name: "Search …" });
+  const glyph = field.locator("svg");
+  await expect(glyph).toBeVisible();
+  const [inner, outer] = [(await glyph.boundingBox())!, (await field.boundingBox())!];
+  expect(inner.x).toBeGreaterThanOrEqual(outer.x);
+  expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width);
+});
+
 test("the header's search field shows its words whole, in both languages", { tag: "@quick" }, async ({ page }) => {
   const words = page.locator(".shellSearch > span:visible");
   for (const width of [1600, 1280, 1024, 390]) {

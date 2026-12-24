@@ -181,10 +181,26 @@ body {
 }
 
 /* The field's words: the long ones where the field holds them, else the short
-   one - measured in `em`, so by the text's size too. Where even that is cut,
-   it ends in an ellipsis and the key stays. */
-.shellSearch > .shellSearchLong {
+   one, else a glyph - measured in `em`, so by the text's size too. The short
+   word stays the button's name under the glyph. */
+.shellSearch > .shellSearchLong,
+.shellSearchGlyph {
   display: none;
+}
+
+@container (max-width: 4.5em) {
+  .shellSearchGlyph {
+    display: block;
+    flex: none;
+    margin-inline: auto;
+  }
+  .shellSearch > .shellSearchShort {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .shellSearch > .shellKbd {
+    display: none;
+  }
 }
 
 @container (min-width: 17em) {
