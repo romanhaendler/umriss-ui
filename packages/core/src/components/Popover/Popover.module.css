@@ -4,14 +4,24 @@
 
 @layer umriss.tokens, umriss.base, umriss.components;
 
+/* The widest a panel gets: the visible part of the window (`--_room`, set by
+   the component - on a pinch-zoomed page narrower than 100vw). In the base
+   layer, so that a component's or a caller's own `max-width` wins; a
+   component's limit keeps the room in its `min()`. */
+@layer umriss.base {
+  .panel {
+    max-width: var(--_room, calc(100vw - 16px));
+  }
+}
+
 @layer umriss.components {
   .panel {
     composes: text raised from "#own-styles";
+    composes: surface from "../../lib/surface.module.css";
     position: fixed;
     z-index: var(--u-z-popover);
     /* Never larger than the window (8px air, as the position keeps): on a
        phone a wide or tall panel scrolls in itself instead of leaving it. */
-    max-width: calc(100vw - 16px);
     max-height: calc(100dvh - 16px);
     overflow: auto;
     /* The surface sits on the panel itself: the panel scrolls, and a surface

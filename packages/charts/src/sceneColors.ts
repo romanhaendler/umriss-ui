@@ -259,7 +259,7 @@ function colourBar(s: ChartScene, entry: SeriesEntry, config: MatrixSeriesConfig
   if (!Number.isFinite(min) || !Number.isFinite(max)) return null;
   const format = config.format === undefined ? (v: number) => formatValue(v, s.wording.locale) : formatFn(config.format, s.wording.locale);
   const edges = barEdges(coloring.stops.length, min, max, format);
-  return { colors: coloring.stops, edges, range: s.wording.levelRange(format(min), format(max)) };
+  return { colors: coloring.stops, edges, range: min === max ? format(min) : s.wording.levelRange(format(min), format(max)) };
 }
 
 /** What a series' chip shows under encoding by marks. */

@@ -3,6 +3,9 @@
 @layer umriss.components {
   .card {
     composes: text from "#own-styles";
+    text-align: start;
+    min-width: 0;
+    min-height: 0;
     background: var(--u-color-surface);
     border: none;
     border-radius: var(--u-radius-lg);
@@ -121,6 +124,14 @@
 
   .flush {
     padding: 0;
+  }
+
+  /* The focus ring of what stands at the card's edge - in a flush body, a
+     splitter pane - lies outside it: the card stops clipping while one is
+     shown. */
+  .card:has(:focus-visible),
+  .collapse:not(.collapsed):has(:focus-visible) > .collapseInner {
+    overflow: visible;
   }
 
   .flush > :global(*) {

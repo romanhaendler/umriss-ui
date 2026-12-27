@@ -12,6 +12,7 @@ import {
   LinearScale,
   calendarFrom,
   removedIntervals,
+  inDoubledHour,
   toWorkingTimeClamped,
   toWallClock,
   type CalendarInput,
@@ -34,7 +35,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type BlockedTime, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, namedDays, timedTicks, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
+import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, namedDays, timedTicks, tickLabelSides, DOUBLED_ROOM, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -271,7 +272,7 @@ export class SceneView {
   /** What the two bands mark, in pixels: the days of the coarse band and the
       ticks of the fine band, or the months of both. */
   bands(): Bands {
-    const step = this.step();
+    let step = this.step();
     const none = { days: [], daysPerDate: 1, dayWidth: 0, months: [], monthRun: 0, ticks: [], step, seams: [] };
     if (this.width <= 0) return none;
     const scale = this.viewport().scale;
@@ -292,9 +293,23 @@ export class SceneView {
     let ticks;
     if (step < DAY) {
       /* Below a day a tick is named where it has room for its time. */
-      const found = fineTicks(this.domain, step, calendar, timeZone).map((tick) => ({ wallClock: tick.wallClock, x: Math.round(scale.toPx(tick.workingTime)) }));
-      const timed = timedTicks(found, room);
-      ticks = found.map((tick) => ({ ...tick, named: timed.has(tick.x) }));
+      const timedAt = (every: number) => {
+        const found = fineTicks(this.domain, every, calendar, timeZone).map((tick) => ({
+          wallClock: tick.wallClock,
+          x: Math.round(scale.toPx(tick.workingTime)),
+          room: inDoubledHour(tick.wallClock, timeZone) ? DOUBLED_ROOM * this.fontScale : undefined,
+        }));
+        const timed = timedTicks(found, room);
+        return found.map((tick) => ({ ...tick, named: timed.has(tick.x) }));
+      };
+      ticks = timedAt(step);
+      /* A narrow plot can hold two times where the step leaves it one: a finer
+         step then, so that a length can be read. */
+      const labels = ticks.filter((tick) => tick.named).map((tick) => ({ x: tick.x, width: room }));
+      if (tickLabelSides(labels, this.width).size < 2) {
+        step = fineStep((this.domain[1] - this.domain[0]) / this.width, (TICK_SPACING * this.fontScale) / 2);
+        ticks = timedAt(step);
+      }
     } else {
       /* From a day on the ticks are the days: a calendar leaves no midnight in
          removed time to tick, or puts it on the day that follows. */
@@ -324,6 +339,10 @@ export class SceneView {
   nowX(): number | null {
     const now = this.options.now;
     if (now === null || this.width <= 0) return null;
+    /* Removed time within the calendar lies on a seam; before and after the
+       calendar there is no place for the present. */
+    const { intervals } = calendarFrom(this.options.calendar);
+    if (intervals.length > 0 && (now < intervals[0]!.from || now > intervals.at(-1)!.to)) return null;
     const x = Math.round(this.viewport().scale.toPx(toWorkingTimeClamped(now, this.options.calendar)));
     return x >= 0 && x <= this.width ? x : null;
   }

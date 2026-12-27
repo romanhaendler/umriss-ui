@@ -24,7 +24,9 @@ export interface FileInputProps
       @default [] */
   defaultValue?: readonly File[];
   /** Reports the files after a choice, a drop or a removal - only those
-      `accept` takes, and one where the input takes one. */
+      `accept` takes, added to the files already there with `multiple`, else
+      the one file that replaces the old. The same file (name, size, date)
+      stands once. */
   onValueChange?: (files: File[]) => void;
   /** Marks the input as invalid. `FormField` sets it itself as soon as it
       carries an `error` - by hand only necessary without `FormField`. */
@@ -32,6 +34,9 @@ export interface FileInputProps
 }
 
 const NO_FILES: readonly File[] = [];
+
+/** What makes two choices the same file. */
+const identity = (file: File) => `${file.name}\0${file.size}\0${file.lastModified}`;
 
 /** A size as a reader says it: kilobytes up to a megabyte, then megabytes
     with one decimal; never "0 kB" for a file that has content. */
@@ -124,8 +129,13 @@ export function FileInput(props: FileInputProps) {
     if (refused.length > 0) announce(refused.map((name) => wording.fileNotAccepted(name)).join(". "), input.current);
     // Nothing taken, something refused: the list stays as it was.
     if (taken.length === 0 && refused.length > 0) return;
-    commit(multiple ? taken : taken.slice(0, 1));
+    if (!multiple) return commit(taken.slice(0, 1));
+    const all = new Map([...files, ...taken].map((file) => [identity(file), file]));
+    if (all.size > files.length) commit([...all.values()]);
   };
+
+  /* Asked of the input, not of the prop: a `<fieldset disabled>` around it locks it too. */
+  const locked = () => input.current?.matches(":disabled") ?? false;
 
   /* A drag that carries files is caught even by a disabled zone: not taking
      it would let the browser open the file in place of the page. */
@@ -145,12 +155,12 @@ export function FileInput(props: FileInputProps) {
       onDragEnter={(event) => {
         if (!carriesFiles(event)) return;
         event.preventDefault();
-        if (!disabled) setDragging(true);
+        if (!locked()) setDragging(true);
       }}
       onDragOver={(event) => {
         if (!carriesFiles(event)) return;
         event.preventDefault(); // this is what makes the zone a drop target
-        event.dataTransfer.dropEffect = disabled ? "none" : "copy";
+        event.dataTransfer.dropEffect = locked() ? "none" : "copy";
       }}
       onDragLeave={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
@@ -158,7 +168,7 @@ export function FileInput(props: FileInputProps) {
       onDrop={(event) => {
         event.preventDefault(); // the browser would open the file instead
         setDragging(false);
-        if (!disabled) take(Array.from(event.dataTransfer?.files ?? []));
+        if (!locked()) take(Array.from(event.dataTransfer?.files ?? []));
       }}
     >
       <span className={styles.key}>

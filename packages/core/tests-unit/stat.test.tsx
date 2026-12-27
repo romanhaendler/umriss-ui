@@ -183,3 +183,10 @@ describe("Freshness is a different axis from the verdict (ADR-0010)", () => {
     expect(screen.queryByText(DEFAULT_WORDING.freshnessFresh)).toBeNull();
   });
 });
+
+describe("The deviation word follows the figure", () => {
+  it("says on target where the deviation rounds to nothing", () => {
+    render(<Stat label="Level" value={80.01} decimals={1} limits={{ target: 80, limits: [] }} />);
+    expect(screen.getByText(DEFAULT_WORDING.deviationOnTarget)).toBeTruthy();
+  });
+});

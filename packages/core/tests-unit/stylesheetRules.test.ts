@@ -139,6 +139,10 @@ describe("ownCorners", () => {
     expect(corners(".a { border-top-left-radius: 4px; }")).toContain("corner-shape: squircle");
   });
 
+  it("keeps a full radius round", () => {
+    expect(corners(".a { border-radius: var(--u-radius-full); }")).toBe(".a { border-radius: var(--u-radius-full); corner-shape: round; }");
+  });
+
   it("leaves a rule without a radius, a caller's element and a declared corner shape alone", () => {
     expect(corners(".a { color: red; }")).not.toContain("corner-shape");
     expect(corners(".a > * { border-radius: 4px; }")).not.toContain("corner-shape");

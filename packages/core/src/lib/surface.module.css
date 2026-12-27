@@ -1,0 +1,22 @@
+/* What opens over the page starts from its own text context: a dialog written
+   inside a table cell inherits the cell's nowrap and alignment, a panel in a
+   configured container inherits that one's. Taken back on every dialog, panel,
+   tooltip and toast region, open and closing alike. In the base layer, so that
+   a component's own rule wins. */
+
+@layer umriss.tokens, umriss.base, umriss.components;
+
+@layer umriss.base {
+  .surface {
+    white-space: normal;
+    text-align: start;
+    text-transform: none;
+    text-indent: 0;
+    letter-spacing: normal;
+    word-spacing: normal;
+    font-style: normal;
+    font-weight: normal;
+    font-variant: normal;
+    cursor: auto;
+  }
+}

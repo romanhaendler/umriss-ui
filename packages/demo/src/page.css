@@ -531,6 +531,8 @@
 .configurator {
   display: grid;
   grid-template-areas: "stage" "panel" "code";
+  /* A stage never grows with what stands on it past the card, which would cut it. */
+  grid-template-columns: minmax(0, 1fr);
   border-radius: var(--u-radius-md);
   box-shadow: var(--u-edge);
   background: var(--u-color-surface);
@@ -1080,6 +1082,7 @@ ul.apiProse {
 /* Links between pages. Without this rule the browser would fall back on its
    own blue, and the demo allows itself nothing the library does not offer. */
 .pageHead a,
+:where(.apiBlock) a,
 .pageList a,
 .pageAbout a,
 .keyTable td a,
@@ -1095,6 +1098,7 @@ ul.apiProse {
 }
 
 .pageHead a:hover,
+:where(.apiBlock) a:hover,
 .pageList a:hover,
 .keyTable td a:hover,
 .exampleLead a:hover,
@@ -1106,6 +1110,7 @@ ul.apiProse {
 }
 
 .pageHead a:focus-visible,
+:where(.apiBlock) a:focus-visible,
 .pageList a:focus-visible,
 .keyTable td a:focus-visible,
 .exampleLead a:focus-visible,
@@ -1170,7 +1175,7 @@ ul.apiProse {
   place-items: center;
   width: 20px;
   height: 20px;
-  margin: -18px 0 0 -18px;
+  margin: -22px 0 0 -22px;
   border-radius: var(--u-radius-full);
   background: var(--u-color-accent);
   box-shadow: 0 0 0 2px var(--u-color-surface);
@@ -1223,4 +1228,20 @@ ul.apiProse {
 .page p code,
 .page li code {
   overflow-wrap: anywhere;
+}
+
+/* On paper the page is light like the components on it, and an example keeps
+   together. One that is longer than a sheet is not clipped: Chromium cuts what
+   a page break pushed down inside a box that hides its overflow. */
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+
+  .example,
+  .configurator,
+  .scenarioStage {
+    break-inside: avoid;
+    overflow: visible;
+  }
 }

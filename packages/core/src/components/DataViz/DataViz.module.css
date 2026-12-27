@@ -7,11 +7,13 @@
     align-items: center;
     gap: var(--u-space-2);
     width: 100%;
-    min-width: 90px;
+    /* 90px where there is room; a narrower place keeps a short track. */
+    min-width: min(90px, 100%);
   }
 
   .track {
     flex: 1;
+    min-width: 24px;
     height: 6px;
     border-radius: var(--u-radius-full);
     background: var(--u-color-surface-sunken);

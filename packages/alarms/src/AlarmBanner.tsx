@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef } from "react";
 import { Badge, Button, VisuallyHidden, useFormats, useFreshness, useWording, warnOnce } from "@umriss-ui/core";
 import type { FreshnessAges, FreshnessReading } from "@umriss-ui/core";
-import { PRIORITIES, floodText, isHidden } from "./alarmModel";
+import { PRIORITIES, floodText, isWaiting, raisedText } from "./alarmModel";
 import type { AlarmProjection, AlarmRow, Priority } from "./alarmModel";
 import { PriorityMark, priorityWord } from "./PriorityMark";
 import styles from "./AlarmBanner.module.css";
@@ -32,8 +32,6 @@ export interface AlarmBannerProps extends Omit<ComponentPropsWithRef<"section">,
   freshness?: FreshnessAges;
 }
 
-const waiting = (row: AlarmRow) => row.lifecycle === "active-unacknowledged" && !isHidden(row.availability);
-
 /**
  * The worst active, unacknowledged alarm in service on every screen, the count per priority, and one tap to the list or to acknowledge. It interrupts a screen reader only for a new alarm of higher priority than the one shown, never for a count.
  */
@@ -60,7 +58,7 @@ function Body({
 }: Omit<AlarmBannerProps, "asOf" | "ages" | "freshness"> & { reading: FreshnessReading | null }) {
   const wording = useWording();
   const formats = useFormats();
-  const rows = view.filtered.filter(waiting);
+  const rows = view.filtered.filter(isWaiting);
   /* The most urgent by rank, whatever order the host sorted the view in; on a tie the view's order decides. */
   const worst = rows.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
   const lost = reading?.freshness === "lost";
@@ -70,11 +68,28 @@ function Body({
   /* With the id it names: an alert that no longer waits is emptied, so that the
      same text is a change, and spoken, when the alarm comes back. */
   const [alert, setAlert] = useState<{ id: string; text: string } | null>(null);
-  /* The time of day alone on the as-of day; a day before it, the date as well. */
-  const raisedText = (row: AlarmRow) => {
-    const raised = new Date(row.alarm.raised);
-    return formats.date(raised) === formats.date(new Date(row.alarm.raised + row.age)) ? formats.time(raised, true) : formats.dateTime(raised, true);
-  };
+  /* The button that was pressed leaves with the last waiting alarm; the focus
+     it held goes on to "Open list", without one to the banner itself. */
+  const acknowledgeButton = useRef<HTMLButtonElement>(null);
+  const openButton = useRef<HTMLButtonElement>(null);
+  /* The banner the button was pressed in, while the focus is on its way. */
+  const pressed = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const banner = pressed.current;
+    if (!banner) return;
+    const { activeElement, body } = document;
+    if (acknowledgeButton.current) {
+      if (activeElement !== acknowledgeButton.current) pressed.current = null;
+      return;
+    }
+    pressed.current = null;
+    if (activeElement !== null && activeElement !== body) return;
+    if (openButton.current) openButton.current.focus();
+    else {
+      banner.tabIndex = -1;
+      banner.focus({ preventScroll: true });
+    }
+  });
 
   useEffect(() => {
     const ids = new Set(rows.map((row) => row.id));
@@ -87,7 +102,7 @@ function Body({
     const best = added.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
     if (best !== undefined) {
       onAnnunciate?.({ kind: "new", priority: best.priority });
-      if (best.rank < previous.rank) setAlert({ id: best.id, text: `${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${raisedText(best)}` });
+      if (best.rank < previous.rank) setAlert({ id: best.id, text: `${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${raisedText(best, formats)}` });
     } else if (previous.ids.size > 0 && ids.size === 0) {
       onAnnunciate?.({ kind: "cleared" });
     }
@@ -105,7 +120,7 @@ function Body({
           <span className={styles.worst}>
             <PriorityMark priority={worst.priority} lifecycle={worst.lifecycle} availability={worst.availability} />
             <span>{worst.type.label}</span>
-            <span className={styles.time}>{raisedText(worst)}</span>
+            <span className={styles.time}>{raisedText(worst, formats)}</span>
           </span>
           {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1)}</span>}
           <span className={styles.counts}>
@@ -119,21 +134,38 @@ function Body({
         </>
       )}
       {view.flood !== null && <Badge tone="warning">{floodText(view.flood, view.rate, wording)}</Badge>}
+      {/* Beside the sentence that already says the line is down, the age alone. */}
       {reading !== null && (
         <span className={styles.asOf} data-freshness={reading.freshness}>
-          {reading.freshness === "lost" ? wording.freshnessDisconnected : reading.freshness === "stale" ? wording.freshnessStale : wording.freshnessFresh}
-          {reading.age !== null && ` · ${formats.relative(reading.age)}`}
+          {lost && worst === undefined
+            ? reading.age !== null && formats.relative(reading.age)
+            : `${reading.freshness === "lost" ? wording.freshnessDisconnected : reading.freshness === "stale" ? wording.freshnessStale : wording.freshnessFresh}${reading.age === null ? "" : ` · ${formats.relative(reading.age)}`}`}
         </span>
       )}
-      {worst !== undefined && onAcknowledge !== undefined && (
-        <Button size="sm" onClick={() => onAcknowledge([worst.id])}>
-          {wording.alarmAcknowledge}
-        </Button>
-      )}
-      {onOpen !== undefined && (
-        <Button size="sm" variant="ghost" onClick={onOpen}>
-          {wording.alarmBannerOpen}
-        </Button>
+      {(onOpen !== undefined || (worst !== undefined && onAcknowledge !== undefined)) && (
+        <span className={styles.actions}>
+          {worst !== undefined && onAcknowledge !== undefined && (
+            /* Only what was seen is acknowledged: the second click of a double
+               click and a held key would take the alarm that moved up. */
+            <Button
+              ref={acknowledgeButton}
+              size="sm"
+              onKeyDown={(event) => event.repeat && event.preventDefault()}
+              onClick={(event) => {
+                if (event.detail > 1) return;
+                pressed.current = document.activeElement === event.currentTarget ? event.currentTarget.closest("section") : null;
+                onAcknowledge([worst.id]);
+              }}
+            >
+              {wording.alarmAcknowledge}
+            </Button>
+          )}
+          {onOpen !== undefined && (
+            <Button ref={openButton} size="sm" variant="ghost" onClick={onOpen}>
+              {wording.alarmBannerOpen}
+            </Button>
+          )}
+        </span>
       )}
       <VisuallyHidden role="alert">{alert?.text}</VisuallyHidden>
     </section>

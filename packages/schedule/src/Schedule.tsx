@@ -41,6 +41,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { AngleGlyph, Skeleton, Tooltip, VisuallyHidden, useFormats, useTimeZoneLabel, useWording } from "@umriss-ui/core";
 import { ScheduleContext } from "./context";
@@ -50,7 +51,7 @@ import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { fitHeight, outOfSight, placeTooltip, scaleOf } from "./placeTooltip";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, timeText, yearsText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, tickLabelSides, timeText, yearsText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -204,9 +205,8 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
 const NO_INTENTS: readonly IntentKind[] = [];
 const DEFAULT_LIMITS = { min: HOUR, max: 28 * DAY };
 const WALL_CLOCK: CalendarInput = [];
-/** Half the width of a time label, and a little more, at a root font size of
-    16 px. */
-const LABEL_MARGIN = 20;
+/** The room a character of a time label takes, at a root font size of 16 px. */
+const LABEL_CHAR = 7;
 /** The widths from which a day's date is written in its medium and long forms. */
 const DATE_ROOM_MEDIUM = 84;
 const DATE_ROOM_LONG = 200;
@@ -339,6 +339,18 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       if (box !== undefined) scene.resize(box.width, box.height);
     });
     observer.observe(plot);
+    /* The page's print layout is not a resize the observer reports, and it
+       prints light: inside the media query's change the layout can be measured
+       and the plot drawn anew, with the HTML labels in the DOM (`flushSync`).
+       The same change on the way back restores the screen; observing anew has
+       the observer report a size that had not settled yet. */
+    const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
+    const onPrint = () => {
+      flushSync(() => scene.redraw(plot.clientWidth, plot.clientHeight));
+      observer.unobserve(plot);
+      observer.observe(plot);
+    };
+    printMedia?.addEventListener?.("change", onPrint);
     /* The reader's root font size: a probe of 1rem resizes exactly when it
        changes, which the document element's own box does not. */
     const probe = document.createElement("div");
@@ -367,6 +379,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       window.removeEventListener("keydown", onKey);
       root.removeEventListener("wheel", onWheel);
       root.removeEventListener("touchmove", onTouchMove);
+      printMedia?.removeEventListener?.("change", onPrint);
       observer.disconnect();
       fontWatch.disconnect();
       probe.remove();
@@ -381,19 +394,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const dateRoom = DATE_ROOM * fontScale;
   const dateRoomMedium = DATE_ROOM_MEDIUM * fontScale;
   const dateRoomLong = DATE_ROOM_LONG * fontScale;
-  const dayLabel = (start: number, width: number, room = dateRoom): string => {
-    const date = new Date(start);
-    if (width >= dateRoomLong) return formats.dateLong(date);
-    if (width >= dateRoomMedium) return formats.date(date);
-    if (width >= room) return formats.dateShort(date);
-    return "";
-  };
 
   /* Where a day is too narrow for its date, one date speaks for a run of days,
      and the same run in both bands: two runs of different length named
      different days above and below the plot. */
   const { daysPerDate, dayWidth, months, monthRun } = snapshot;
-  const labelMargin = LABEL_MARGIN * snapshot.fontScale;
   /* The first day in view that has time on the axis. */
   const firstDay = snapshot.days.findIndex((day) => day.width > 0 && day.x + day.width > 0);
   const roomPerMonth = monthRoom(monthRun) * fontScale;
@@ -405,6 +410,38 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      the picture, the tab order and the accessibility tree. */
   const covered = snapshot.dataTable?.open === true;
   const ghost = snapshot.ghost;
+  /* The dates of the day band. A named day carries one, and so does the first
+     day in view, whose run began before it. The label stands at the visible
+     start of its day - a day that began before the view still says which day it
+     is - and has the run's width as its room, up to the next date or the end of
+     the view. */
+  const dayCells = snapshot.days.map((day, index) => {
+    const labelled = day.named || index === firstDay;
+    const next = snapshot.days.slice(index + 1).find((later) => later.named);
+    const end = next?.x ?? (daysPerDate === 1 ? day.x + day.width : snapshot.width);
+    const visible = Math.min(end, snapshot.width) - Math.max(day.x, 0);
+    /* A run's dates all in the short form: a long one where a run happens to be
+       wider read as a different kind of mark. A named day makes do with the
+       room a clock change leaves it. */
+    const room = daysPerDate === 1 ? visible : Math.min(visible, dateRoom);
+    const holds = (needs: number) => room >= Math.floor(needs * (day.named ? SHORT_DAY : 1));
+    return { day, end, labelled, holds };
+  });
+  /* One form for the whole row, the widest a whole day has room for, so that it
+     holds while the plot pans: a day cut too short for it goes without a date.
+     A shorter one only where no day in view can hold it. */
+  const forms = [
+    [dateRoomLong, formats.dateLong],
+    [dateRoomMedium, formats.date],
+    [dateRoom, formats.dateShort],
+  ] as const;
+  const [formRoom, form] =
+    forms.find(([needs]) => daysPerDate === 1 && dayWidth >= Math.floor(needs * SHORT_DAY) && dayCells.some((cell) => cell.labelled && cell.holds(needs))) ?? forms[2];
+  const timeLabel = (wallClock: number) => (snapshot.step >= DAY ? formats.dateShort(new Date(wallClock)) : timeText(formats, wallClock));
+  const timeSides = tickLabelSides(
+    snapshot.ticks.filter((tick) => tick.named).map((tick) => ({ x: tick.x, width: timeLabel(tick.wallClock).length * LABEL_CHAR * fontScale })),
+    snapshot.width,
+  );
   const spoken = snapshot.spoken;
   const summary = snapshot.summary;
   /* The corner names the year where the band's dates have none. Judged on a
@@ -577,23 +614,12 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
               </span>
             </span>
           ))}
-          {snapshot.days.map((day, index) => {
-            /* A named day carries the date, and so does the first day in view,
-               whose run began before it. The run's width is the label's room, up
-               to the next date or the end of the view. */
-            const labelled = day.named || index === firstDay;
-            const next = snapshot.days.slice(index + 1).find((later) => later.named);
-            const end = next?.x ?? (daysPerDate === 1 ? day.x + day.width : snapshot.width);
-            /* The label stands at the visible start of its day: a day that began
-               before the view still says which day it is. */
+          {dayCells.map(({ day, end, labelled, holds }) => {
             const hidden = Math.max(0, -day.x);
-            const visible = Math.min(end, snapshot.width) - Math.max(day.x, 0);
             return (
               <span key={day.start} className={styles.day} data-line={day.line ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
                 <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
-                  {/* A run's dates all in the short form: a long one where a run
-                      happens to be wider read as a different kind of mark. */}
-                  {labelled ? dayLabel(day.start, daysPerDate === 1 ? visible : Math.min(visible, dateRoom), day.named ? Math.floor(dateRoom * SHORT_DAY) : dateRoom) : ""}
+                  {labelled && holds(formRoom) ? form(new Date(day.start)) : ""}
                 </span>
               </span>
             );
@@ -778,7 +804,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 visibility: ghostAt.at === ghostKey ? undefined : "hidden",
               }}
             >
-              {formats.date(new Date(ghost.from)) === formats.date(new Date(ghost.to))
+              {/* The times alone only where the view and the ghost are one day. */}
+              {[ghost.to, summary.from, summary.to - 1].every((at) => formats.date(new Date(at)) === formats.date(new Date(ghost.from)))
                 ? wording.scheduleGhostTimes(timeText(formats, ghost.from), timeText(formats, ghost.to))
                 : spanText(ghost.from, ghost.to, date)}
               {ghost.refused && <span className={styles.refusal}>{wording.scheduleLaneRefused}</span>}
@@ -807,14 +834,13 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           ))}
           {snapshot.ticks.map((tick) => (
             <span key={tick.wallClock} className={styles.tick} data-line={tick.line ? "" : undefined} style={{ left: `${tick.x}px` }}>
-              {/* A label is left out where the band's edge would cut it, inside
-                  another date's run and too close to the next time. Its line is
-                  a question of its own (`gridLines`). */}
-              {tick.named &&
-                tick.x >= labelMargin &&
-                tick.x <= snapshot.width - labelMargin && (
-                <span className={styles.tickLabel} data-schedule-overlay="time label">
-                  {snapshot.step >= DAY ? formats.dateShort(new Date(tick.wallClock)) : timeText(formats, tick.wallClock)}
+              {/* A label is left out inside another date's run, too close to the
+                  next time, and at an edge where turned inwards it would still
+                  run into its neighbour. Its line is a question of its own
+                  (`gridLines`). */}
+              {tick.named && timeSides.has(tick.x) && (
+                <span className={styles.tickLabel} data-side={timeSides.get(tick.x)} data-schedule-overlay="time label">
+                  {timeLabel(tick.wallClock)}
                 </span>
               )}
             </span>

@@ -31,19 +31,21 @@ export const BOX_ROWS = [...BOX_KEYS.slice(0, 2), "median", ...BOX_KEYS.slice(2)
 /** A box's tooltip and table write this many outliers, and count the rest. */
 export const OUTLIERS_SHOWN = 5;
 
-/** Does a neighbour of the hit lie less than a minute from it? Then the header
-    of a time axis carries the seconds - readings a second apart would
-    otherwise share one header. A property of the data where the pointer is,
-    not of the tick step, which never goes below a minute. */
-export function subMinute(hit: Candidate): boolean {
+/** How finely a time axis' header writes this hit: with the seconds where a
+    neighbour lies less than a minute from it, with the milliseconds where less
+    than a second - readings would otherwise share one header. A property of the
+    data where the pointer is, not of the tick step, which never goes below a
+    minute. */
+export function headPrecision(hit: Candidate): boolean | "ms" {
   const mat = hit.entry.materialized;
   if (mat === null) return false;
   const at = mat.x[hit.index] as number;
-  const near = (d: number) => d > 0 && d < MINUTE;
-  return (
-    (hit.index > 0 && near(at - (mat.x[hit.index - 1] as number))) ||
-    (hit.index + 1 < mat.length && near((mat.x[hit.index + 1] as number) - at))
-  );
+  let near = Number.POSITIVE_INFINITY;
+  for (const i of [hit.index - 1, hit.index + 1]) {
+    const d = Math.abs((mat.x[i] as number) - at); // NaN beyond an end, which compares false
+    if (d > 0 && d < near) near = d;
+  }
+  return near < 1000 ? "ms" : near < MINUTE;
 }
 
 /** What the built-in tooltip writes for one hit. A state has a name and no

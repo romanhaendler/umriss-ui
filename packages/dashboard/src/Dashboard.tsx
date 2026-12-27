@@ -1,6 +1,6 @@
 import { Children, isValidElement, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { announce, Button, Card, Drawer, GripGlyph, Heading, Menu, MenuItem, MenuSeparator, ModalBody, ModalHeader, Popover, Skeleton, Text, useWording } from "@umriss-ui/core";
+import { announce, Button, Card, Drawer, GripGlyph, Heading, Menu, MenuItem, MenuSeparator, ModalBody, ModalHeader, Popover, Skeleton, Text, Tooltip, useWording } from "@umriss-ui/core";
 import { add, move, newId, remove, resize, setOptions } from "./edit";
 import type { RefProp } from "@umriss-ui/core";
 import type { Editor } from "./useDashboard";
@@ -87,6 +87,25 @@ function Body({ title, editing, children }: { title: string; editing: boolean; c
   );
 }
 
+/* A widget's head. A title its box cuts is named in full by a tooltip while the head is pointed at or
+   holds the keyboard's focus: it is measured when asked, since widths and a reader's text spacing
+   change. */
+function CardHead({ title, ...head }: HTMLAttributes<HTMLDivElement> & RefProp<HTMLDivElement> & { title: string }) {
+  const [cut, setCut] = useState(false);
+  const measure = (event: { currentTarget: Element }) => {
+    const heading = event.currentTarget.querySelector(`.${styles.title}`);
+    setCut(!!heading && heading.scrollWidth > heading.clientWidth);
+  };
+  return (
+    <Tooltip content={cut ? title : null}>
+      <div {...head} onPointerEnter={measure} onFocus={measure} />
+    </Tooltip>
+  );
+}
+
+/* A second click of a double-click: "Done" stands where "Edit" was, and the other way round. */
+const again = (event: { detail: number }) => event.detail > 1;
+
 /* Keeps the element of an id in a map for as long as it stands. */
 const track = (map: Map<string, HTMLElement>, id: string) => (el: HTMLElement | null) => {
   if (el) map.set(id, el);
@@ -130,10 +149,13 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   const titles = shown.map(({ widget, type }) => titleOf(type, widget.options));
   const hint = useId();
   const nameOf = (title: string, at: number) => (titles.filter((one) => one === title).length > 1 ? wording.dashboardHead(title, at + 1, total) : title);
+  /* The widget to bring into view after the next commit: added, or moved by key or menu. */
+  const [revealed] = useState(() => new Set<string>());
   const moveTo = (id: string, title: string, to: number) => {
     const from = view.widgets.findIndex((widget) => widget.id === id);
     const target = Math.max(0, Math.min(total - 1, to));
     if (from === target) return;
+    revealed.add(id);
     editor.step(move(id, target));
     announce(wording.dashboardMoved(title, from + 1, target + 1, total));
   };
@@ -145,6 +167,8 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
     drop: (id, onto) => {
       const one = shown.find((s) => s.widget.id === id)!;
       moveTo(id, titleOf(one.type, one.widget.options), view.widgets.findIndex((widget) => widget.id === onto));
+      /* A dropped widget stands where the pointer is. */
+      revealed.clear();
     },
     cancelled: (title) => announce(wording.dashboardDragCancelled(title)),
     active: editing,
@@ -160,11 +184,9 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   const anchor = useRef<HTMLElement | null>(null);
   /* One per opening of a form: what is typed into the heading's field is one step of it. */
   const [headingMergeKey, setHeadingMergeKey] = useState({});
-  const added = useRef<string | null>(null);
   useEffect(() => {
-    if (!added.current) return;
-    cards.get(added.current)?.scrollIntoView?.({ block: "nearest" });
-    added.current = null;
+    for (const id of revealed) cards.get(id)?.scrollIntoView?.({ block: "nearest" });
+    revealed.clear();
   });
   /* After a removal the focus goes on to a head that stands (null: the bar's button). */
   const focusAfter = useRef<string | null | false>(false);
@@ -198,7 +220,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   const listed = [...types.values()].filter((type) => !catalogue || catalogue.includes(type.name));
   const addType = (type: AnyType) => {
     const widget = { id: newId(view, type.name), type: type.name, size: type.start, options: type.defaultOptions };
-    added.current = widget.id;
+    revealed.add(widget.id);
     editor.step(add(widget));
     announce(wording.dashboardAdded(titleOf(type, widget.options), total + 1, total + 1));
   };
@@ -313,8 +335,15 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
       {...rest}
       onKeyDown={(event) => {
         rest.onKeyDown?.(event);
-        /* Escape leaves the mode as Cancel does - unless it was meant for a drag, the catalogue, a form or a menu, which are closed by it first. */
-        if (event.key !== "Escape" || event.defaultPrevented || !editing || drag || editor.catalogue || optionsFor || (event.target as Element).closest('dialog, [role="menu"], [role="dialog"]')) return;
+        /* Escape ends an untouched draft. It is first the business of a drag, the catalogue, a form
+           or a menu - a surface inside the dashboard, never a dialog the dashboard stands in. A draft
+           with changes, or with steps to redo, stays: only "Cancel" throws it away, and the key is
+           kept from such a dialog, which would take the draft with it. */
+        if (event.key !== "Escape" || event.defaultPrevented || !editing || drag || editor.catalogue || optionsFor) return;
+        const surface = (event.target as Element).closest('dialog, [role="menu"], [role="dialog"]');
+        if (surface && !surface.contains(event.currentTarget)) return;
+        event.preventDefault();
+        if (editor.canUndo || editor.canRedo) return;
         successor.current = "edit";
         editor.cancel();
       }}
@@ -329,17 +358,16 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
               <Button ref={redoButton} size="sm" disabled={!editor.canRedo} onClick={() => { successor.current = "undo"; editor.redo(); }}>{wording.dashboardRedo}</Button>
               <Button size="sm" disabled={!editor.canReset} onClick={() => { successor.current = "add"; editor.reset(); }}>{wording.dashboardReset}</Button>
               <Button ref={addButton} size="sm" onClick={() => editor.setCatalogue(true)}>{wording.dashboardAddWidget}</Button>
-              <Button size="sm" onClick={() => { successor.current = "edit"; editor.cancel(); }}>{wording.dashboardCancel}</Button>
-              <Button size="sm" variant="primary" onClick={() => { successor.current = "edit"; editor.done(); }}>{wording.dashboardDone}</Button>
+              <Button size="sm" onClick={(event) => { if (again(event)) return; successor.current = "edit"; editor.cancel(); }}>{wording.dashboardCancel}</Button>
+              <Button size="sm" variant="primary" onClick={(event) => { if (again(event)) return; successor.current = "edit"; editor.done(); }}>{wording.dashboardDone}</Button>
             </>
           ) : (
-            <Button ref={editButton} size="sm" onClick={() => { successor.current = "add"; editor.edit(); }}>{wording.dashboardEdit}</Button>
+            <Button ref={editButton} size="sm" onClick={(event) => { if (again(event)) return; successor.current = "add"; editor.edit(); }}>{wording.dashboardEdit}</Button>
           )}
         </div>
       )}
       {editing && <span id={hint} hidden>{wording.dashboardHeadHint}</span>}
-      {editing && total === 0 && <Text>{wording.dashboardEmptyEditing}</Text>}
-      {!editing && total === 0 && <Text>{wording.dashboardEmpty}</Text>}
+      {total === 0 && <Text className={styles.empty}>{editing ? wording.dashboardEmptyEditing : wording.dashboardEmpty}</Text>}
       <div className={styles.grid} ref={grid}>
         {shown.map(({ widget, type }, i) => {
           const style = placeStyle(places[i]!, sequence.indexOf(i));
@@ -362,13 +390,13 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           }
           return (
             <Card key={widget.id} ref={track(cards, widget.id)} className={styles.item} style={style} data-widget={widget.id} data-editing={editing || undefined} data-dragging={drag?.id === widget.id || undefined} aria-label={nameOf(title, at)}>
-              <div {...head}>
+              <CardHead title={title} {...head}>
                 {editing && <GripGlyph className={styles.grip} />}
                 <Title className={styles.title}>{title}</Title>
                 {editing && <span className={styles.size}>{wording.dashboardSizes[widget.size]}</span>}
                 {editing && locked && <span className={styles.size}>{wording.dashboardLocked}</span>}
                 {menu}
-              </div>
+              </CardHead>
               <Body title={nameOf(title, at)} editing={editing}><Failed size={widget.size} options={widget.options} fallback={<Text tone="secondary">{wording.dashboardFailed}</Text>}><Suspense fallback={<Skeleton width="100%" height="100%" />}><Content render={type.children} size={widget.size} options={widget.options} /></Suspense></Failed></Body>
             </Card>
           );

@@ -151,7 +151,7 @@ describe("a view that ends at New Year's midnight", () => {
 });
 
 describe("the ghost of a drag", () => {
-  it("names both dates of work that ends on another day, and the times alone within one", () => {
+  it("names both dates of work that ends on another day, and the day where the view holds more than one", () => {
     const work: Subtask[] = [
       { id: "n", task: "o", lane: "a", name: "Night", from: at("2026-03-17T22:00+01:00"), to: at("2026-03-18T04:00+01:00") },
     ];
@@ -162,7 +162,17 @@ describe("the ghost of a drag", () => {
     fireEvent.pointerMove(plot, { clientX: 350, clientY: 22, pointerId: 1, buttons: 1 });
     expect(container.querySelector("[data-ghost]")!.textContent).toBe("17/03 20:00–18/03 02:00");
     fireEvent.pointerMove(plot, { clientX: 550, clientY: 22, pointerId: 1, buttons: 1 });
-    expect(container.querySelector("[data-ghost]")!.textContent).toBe("00:00–06:00");
+    expect(container.querySelector("[data-ghost]")!.textContent).toBe("18/03 00:00–06:00");
+  });
+
+  it("names the times alone where the view is one day", () => {
+    const work: Subtask[] = [{ id: "n", task: "o", lane: "a", name: "Day", from: at("2026-03-17T10:00+01:00"), to: at("2026-03-17T12:00+01:00") }];
+    /* 800 px for 16 hours: an hour is 50 px. */
+    const { container } = show(<Plan work={work} domain={[at("2026-03-17T06:00+01:00"), at("2026-03-17T22:00+01:00")]} />);
+    const plot = plotOf(container);
+    fireEvent.pointerDown(plot, { clientX: 250, clientY: 22, pointerId: 1, button: 0, buttons: 1 });
+    fireEvent.pointerMove(plot, { clientX: 350, clientY: 22, pointerId: 1, buttons: 1 });
+    expect(container.querySelector("[data-ghost]")!.textContent).toBe("12:00–14:00");
   });
 });
 

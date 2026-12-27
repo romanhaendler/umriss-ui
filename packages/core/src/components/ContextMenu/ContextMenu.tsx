@@ -2,7 +2,8 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { Popover } from "../Popover";
-import { MENU_ITEMS, MenuContext, handleMenuKeyDown } from "../Menu/Menu";
+import { MENU_ITEMS, MenuContext, handleMenuKeyDown, keepMenuFocus } from "../Menu/Menu";
+import { givingBack } from "../../lib/focusReturn";
 import styles from "../Menu/Menu.module.css";
 
 /* ------------------------------------------------------------------ */
@@ -64,7 +65,10 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
   const panelRef = useRef<HTMLDivElement | null>(null);
   const attachPanel = useCallback((node: HTMLDivElement | null) => {
     panelRef.current = node;
-    node?.querySelector<HTMLButtonElement>(MENU_ITEMS)?.focus();
+    if (!node) return;
+    const stop = keepMenuFocus(node);
+    node.querySelector<HTMLButtonElement>(MENU_ITEMS)?.focus();
+    return stop;
   }, []);
 
   /* The popover measures on opening, scroll and resize, not when its anchor
@@ -76,7 +80,7 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
 
   const close = () => {
     onOpenChange(false);
-    returnRef.current?.focus();
+    givingBack(() => returnRef.current?.focus({ preventScroll: true }));
   };
 
   return (

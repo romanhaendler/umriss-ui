@@ -3,6 +3,7 @@
 
 import { Button, Checkbox, VisuallyHidden } from "@umriss-ui/core";
 import type { Formats, Wording } from "@umriss-ui/core";
+import type { CSSProperties } from "react";
 import { cx, sideClass } from "./cx";
 import type { ColumnEntry, HookSnapshot, Registry } from "./registry";
 import type { RowKey, TableProps } from "./types";
@@ -162,10 +163,11 @@ export function FootRow({
             pin={withEdge(pinAt(leading + i), edges.has(e))}
             totals={layout.totals}
             busy={layout.busy}
+            width={layout.snapshot.widths[e.spec.id]}
           />
         ))}
         {trailing && (
-          <td className={cx(styles.td, pinAt(columnCount - 1).className)} style={pinAt(columnCount - 1).style} />
+          <td className={cx(styles.td, styles.actionsCell, pinAt(columnCount - 1).className)} style={pinAt(columnCount - 1).style} />
         )}
       </tr>
     </tfoot>
@@ -182,6 +184,7 @@ function FooterCell({
   topLevel = false,
   totals,
   busy = false,
+  width,
 }: {
   entry: ColumnEntry;
   rows: readonly unknown[];
@@ -195,16 +198,29 @@ function FooterCell({
   totals?: Readonly<Record<string, unknown>>;
   /** Server mode: the totals are not current. */
   busy?: boolean;
+  /** The column's width - given, dragged or fitted. */
+  width: number | undefined;
 }) {
   if (!entry.spec.aggregate) return <td className={cx(styles.td, pin.className)} style={pin.style} />;
   const kind = typeof entry.spec.aggregate === "function" ? "own" : entry.spec.aggregate;
+  /* The box a body cell's value stands in: one line, the column's width, an
+     ellipsis for text and the tip that completes it. */
+  const box = (given?: { value: unknown }) => (
+    <div
+      className={cx(styles.value, !(kind === "own" && entry.spec.presentation) && styles.valueText, (width !== undefined || entry.spec.flex !== undefined) && styles.sized)}
+      style={width !== undefined ? ({ "--_table-width": `${width}px` } as CSSProperties) : undefined}
+    >
+      <AggregateValue entry={entry} rows={rows} hook={hook} formats={formats} wording={wording} signed given={given} />
+      {topLevel && !totals && <VisuallyHidden>{` (${wording.footerTopLevel})`}</VisuallyHidden>}
+    </div>
+  );
   if (totals) {
     return (
       <td className={cx(styles.td, aggregateIsNumeric(entry, rows) && styles.numeric, sideClass(aggregateSide(entry, rows)), pin.className)} style={pin.style} data-footer={kind}>
         {busy ? (
           <span aria-hidden="true" className={styles.skeleton} style={{ width: "60%" }} />
         ) : (
-          <AggregateValue entry={entry} rows={rows} hook={hook} formats={formats} wording={wording} signed given={{ value: totals[entry.spec.id] }} />
+          box({ value: totals[entry.spec.id] })
         )}
         <VisuallyHidden>{` (${wording.footerOfMatches})`}</VisuallyHidden>
       </td>
@@ -217,8 +233,7 @@ function FooterCell({
       data-footer={kind}
       title={topLevel ? wording.footerTopLevel : undefined}
     >
-      <AggregateValue entry={entry} rows={rows} hook={hook} formats={formats} wording={wording} signed />
-      {topLevel && <VisuallyHidden>{` (${wording.footerTopLevel})`}</VisuallyHidden>}
+      {box()}
     </td>
   );
 }

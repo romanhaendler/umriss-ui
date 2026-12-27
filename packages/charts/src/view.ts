@@ -97,6 +97,15 @@ export function zoomSpan(
   return [from, from + next];
 }
 
+/** A span as wide as `whole` or wider is placed so that it holds all of it;
+    a narrower one stays where it is. */
+export function holding(span: readonly [number, number], whole: readonly [number, number]): [number, number] {
+  const width = span[1] - span[0];
+  if (width < (whole[1] - whole[0]) * (1 - 1e-9)) return [span[0], span[1]];
+  const from = Math.min(whole[0], Math.max(whole[1] - width, span[0]));
+  return [from, from + width];
+}
+
 /** The limits of an axis that names none: at most the data's extent - or the
     axis' own domain, where that is wider, as a "nice" one is: zooming out
     never narrows what the axis shows unzoomed -, at least three data steps,

@@ -31,6 +31,21 @@ import { snapTime, type SnapRaster } from "./snap";
 export type { GestureHost, GhostSummary, PlacingItem, ScheduleInteraction, SceneHandlers } from "./sceneGestureTypes";
 import type { ScheduleInteraction } from "./sceneGestureTypes";
 
+/* While a press on the plot lasts nothing of the page is selected: Safari would
+   select the text around the plot a drag passes over. Held until the pointer is
+   let go, not until the gesture ends: after Escape the button is still down. */
+const RELEASES = ["pointerup", "pointercancel", "lostpointercapture"] as const;
+const noSelection = (event: Event) => event.preventDefault();
+function releaseSelection(): void {
+  document.removeEventListener("selectstart", noSelection);
+  for (const type of RELEASES) window.removeEventListener(type, releaseSelection, true);
+}
+function holdSelection(): void {
+  if (typeof document === "undefined") return;
+  document.addEventListener("selectstart", noSelection);
+  for (const type of RELEASES) window.addEventListener(type, releaseSelection, true);
+}
+
 /** What the pointer is on, as one comparable value: hover is drawn and
     reported when this changes, not on every movement. */
 function keyOf(hit: ScheduleHit): string {
@@ -194,6 +209,7 @@ export class SceneGestures {
   loading = false;
 
   pointerDown(event: PointerEvent): void {
+    if (event.button === 0) holdSelection();
     if (this.loading) return;
     this.dropTooltip();
     const { x, y } = this.local(event.clientX, event.clientY);
@@ -566,6 +582,7 @@ export class SceneGestures {
 
   /** The plot goes away: no release will come for what is pressed. */
   reset(): void {
+    if (typeof document !== "undefined") releaseSelection();
     this.cancelEdit();
     this.press.dispose();
     this.armed = false;

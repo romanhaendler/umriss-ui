@@ -36,6 +36,7 @@
   .region {
     composes: text raised from "#own-styles";
     composes: ring from "#own-styles";
+    composes: surface from "../../lib/surface.module.css";
     position: fixed;
     z-index: var(--u-z-toast);
     width: var(--u-toast-width);
@@ -144,6 +145,47 @@
       width: auto;
       inset-inline: calc(var(--_toast-start) + var(--_safe-start) + var(--_vv-start)) calc(var(--_toast-end) + var(--_safe-end) + var(--_vv-end));
       margin-inline: 0;
+    }
+  }
+
+  /* A deck taller than the window: the cards lie one after the other and the
+     region scrolls, resting at the newest. The padding, taken back by the
+     margin, leaves the shadows their room inside the clip. */
+  .region[data-scroll] {
+    --_pad: var(--u-space-3);
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--u-space-2);
+    box-sizing: content-box;
+    padding: var(--_pad);
+    margin-block: calc(-1 * var(--_pad));
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .region[data-scroll][data-edge="top"] {
+    flex-direction: column;
+  }
+
+  .region[data-scroll]:not([data-along="center"]) {
+    margin-inline: calc(-1 * var(--_pad));
+  }
+
+  .region[data-scroll] .card {
+    position: relative;
+    inset: auto;
+    flex: none;
+    transform: none;
+  }
+
+  .region[data-scroll] .hint {
+    display: none;
+  }
+
+  @media (max-width: 600px) {
+    .region.region[data-scroll] {
+      margin-inline: calc(-1 * var(--_pad));
     }
   }
 
@@ -446,6 +488,10 @@
     font-weight: var(--u-weight-medium);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+  }
+
+  .count[data-away] {
+    visibility: hidden;
   }
 
   .close {

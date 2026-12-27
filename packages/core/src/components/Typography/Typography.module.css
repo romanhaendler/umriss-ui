@@ -15,6 +15,10 @@
   .text,
   .heading {
     margin: 0;
+    /* In a row or a grid cell a long word breaks instead of widening the item
+       past its place. */
+    min-width: 0;
+    max-width: 100%;
     font-family: var(--u-font-sans);
     line-height: var(--u-leading-normal);
     color: var(--u-color-text);

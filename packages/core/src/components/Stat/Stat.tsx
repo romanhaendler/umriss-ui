@@ -74,7 +74,8 @@ function deviationWord(
 ): string | null {
   if (deviation === undefined) return null;
   const amount = formats.number(Math.abs(deviation), decimals);
-  if (deviation === 0) return wording.deviationOnTarget;
+  /* A deviation the figure rounds away is none. */
+  if (amount === formats.number(0, decimals)) return wording.deviationOnTarget;
   return deviation > 0 ? wording.deviationAbove(amount) : wording.deviationBelow(amount);
 }
 

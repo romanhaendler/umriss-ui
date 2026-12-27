@@ -17,6 +17,13 @@
   .root {
     container-type: inline-size;
     width: 100%;
+    /* A parent that asks for the content's width - a flex item, an inline-block, a table cell -
+       would get none from a size container; this is the width it gets then, the list form. */
+    contain-intrinsic-inline-size: min(20rem, 80vw);
+    /* The frame of the mode ends where the widgets do. */
+    max-width: var(--u-dashboard-max-width, 1560px);
+    /* Its own alignment in a centred host. */
+    text-align: start;
     padding: 0 0 var(--u-space-4);
     border-radius: var(--u-radius-lg);
     --_dashboard-row-unit: var(--u-dashboard-row, round(max(50px, 3.125rem), 1px));
@@ -113,19 +120,9 @@
     text-overflow: ellipsis;
   }
 
-  /* A title the text spacing of a reader cuts shows in full while the head is pointed at or holds the focus. */
-  .head:hover .title,
-  .head:focus-within .title {
-    position: relative;
-    z-index: 1;
-    overflow: visible;
-    background: var(--u-color-surface);
-    white-space: normal;
-  }
-
-  .editingHead:hover .title,
-  .editingHead:focus-within .title {
-    background: var(--u-color-surface-pressed);
+  /* "Small · Locked". */
+  .size + .size::before {
+    content: "· ";
   }
 
   .size {
@@ -193,10 +190,17 @@
     margin: 0;
     padding-block-end: calc(var(--u-space-1) + 2px);
     font-size: var(--u-text-lg);
+    /* A word wider than its row breaks rather than widening the page. */
+    overflow-wrap: anywhere;
   }
 
   .headingRow[data-editing] .heading {
     padding-block-end: 0;
+  }
+
+  .empty {
+    display: block;
+    padding-inline: var(--u-space-3);
   }
 
   .body {
@@ -219,11 +223,18 @@
       grid-auto-rows: auto;
     }
 
+    /* A row per place in the sequence, so that a dragged card and its placeholder share one and the
+       card is moved from the place it lands in. */
     .item {
       grid-column: 1;
-      grid-row: auto;
-      order: var(--_dashboard-order, 0);
+      grid-row: calc(var(--_dashboard-order, 0) + 1);
       height: calc(var(--_dashboard-rows) * var(--_dashboard-row-unit) + (var(--_dashboard-rows) - 1) * var(--_dashboard-gap));
+    }
+
+    /* A heading of several lines grows its row. */
+    .headingRow {
+      height: auto;
+      min-height: calc(var(--_dashboard-rows) * var(--_dashboard-row-unit) + (var(--_dashboard-rows) - 1) * var(--_dashboard-gap));
     }
   }
 
@@ -238,12 +249,13 @@
     margin: 0;
     padding: 0;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--u-space-3, 12px);
   }
 
   .entry {
     display: grid;
-    grid-template-columns: 4.5rem 1fr auto;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--u-space-3, 12px);
   }
@@ -262,6 +274,8 @@
 
   .entryText {
     display: grid;
+    /* The column, not the longest word, sets the width; the word breaks in it. */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* On paper the dashboard is its widgets: the edit bar and the buttons of a

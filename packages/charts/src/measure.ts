@@ -8,6 +8,31 @@ export interface TextSize {
   readonly height: number;
 }
 
+/* A page may show the chart larger or smaller than it lays it out: CSS `zoom`
+   or a `transform` on an ancestor - a dialog scaling in among them. Every
+   coordinate of the chart is a layout pixel; what the browser answers in shown
+   pixels is divided back. */
+
+/** How much larger than laid out `el` is shown; 1 where it cannot be told.
+    `offsetWidth` is whole pixels, so a difference under one is none. */
+export function shownScale(el: HTMLElement): number {
+  const laid = el.offsetWidth;
+  const shown = el.getBoundingClientRect().width;
+  return laid > 0 && shown > 0 && Math.abs(shown - laid) > 1 ? shown / laid : 1;
+}
+
+/** The CSS `zoom` on `el` and its ancestors together. */
+export function zoomOf(el: unknown): number {
+  return (el as { currentCSSZoom?: number } | null)?.currentCSSZoom || 1;
+}
+
+/** A pointer event's place in layout pixels: `offsetX` and `offsetY` already
+    leave a transform out, and still hold the zoom. */
+export function pointerAt(event: MouseEvent): { x: number; y: number } {
+  const zoom = zoomOf(event.target);
+  return { x: event.offsetX / zoom, y: event.offsetY / zoom };
+}
+
 const CACHE_CAP = 5_000;
 
 const EMPTY: TextSize = { width: 0, height: 0 };
@@ -44,7 +69,8 @@ export class TextMeasurer {
     span.className = `uc-measure ${className}`;
     span.textContent = text;
     const rect = span.getBoundingClientRect();
-    const size: TextSize = { width: rect.width, height: rect.height };
+    const scale = shownScale(this.root);
+    const size: TextSize = { width: rect.width / scale, height: rect.height / scale };
     // A live time axis adds a label every tick step; the cache must not grow with it.
     if (this.cache.size >= CACHE_CAP) this.cache.clear();
     this.cache.set(key, size);
