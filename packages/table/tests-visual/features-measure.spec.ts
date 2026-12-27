@@ -6,7 +6,7 @@ import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Layout only once (light)");
 
-let open: Awaited<ReturnType<typeof fixture>>;
+let open: Awaited<ReturnType<ReturnType<typeof fixtures>>>;
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   open = await fixtures(import.meta.url)("measure");

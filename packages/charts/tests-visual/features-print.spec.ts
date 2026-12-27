@@ -57,8 +57,11 @@ test("printed from a dark page, a chart is the one printed from a light page", a
   await open(page, "?case=limit");
   const light = await printedPicture(page);
   await open(page, "?case=limit");
-  await page.addStyleTag({ content: ":root { color-scheme: dark }" });
-  await page.waitForTimeout(100);
+  const picture = () => page.locator("canvas.uc-layer-series").evaluate((canvas) => (canvas as HTMLCanvasElement).toDataURL());
+  const onLight = await picture();
+  /* The charts hear an attribute of <html> change, and draw anew. */
+  await page.evaluate(() => (document.documentElement.style.colorScheme = "dark"));
+  await expect.poll(picture).not.toBe(onLight);
   expect(await printedPicture(page)).toEqual(light);
 });
 
