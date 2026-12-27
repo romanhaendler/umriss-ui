@@ -7,8 +7,8 @@
 import { activeIn } from "./activeIn";
 
 /** Watches the items `selector` names inside `container`. Returns what stops
-    the watching. */
-export function keepFocus(container: HTMLElement, selector: string): () => void {
+    the watching. With none left, `otherwise` takes it. */
+export function keepFocus(container: HTMLElement, selector: string, otherwise?: () => HTMLElement | null): () => void {
   const items = () => Array.from(container.querySelectorAll<HTMLElement>(selector));
   let held: { item: Element; index: number } | null = null;
   const note = (event: Event) => {
@@ -31,7 +31,7 @@ export function keepFocus(container: HTMLElement, selector: string): () => void 
     const active = activeIn(container);
     if (active && active !== container.ownerDocument.body) return;
     const now = items();
-    now[Math.min(held.index, now.length - 1)]?.focus();
+    (now[Math.min(held.index, now.length - 1)] ?? otherwise?.())?.focus();
   });
   observer.observe(container, { childList: true, subtree: true });
   return () => {

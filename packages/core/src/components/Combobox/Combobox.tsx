@@ -59,6 +59,8 @@ export interface ComboboxProps<T extends string | number = string>
   chars?: number;
   /** Locks field and panel. */
   disabled?: boolean;
+  /** Shows the choice and lets nothing change it: no panel, no typing, no cross. */
+  readOnly?: boolean;
   /** Marks the field as invalid. `FormField` sets it itself as soon as it
       carries an `error` - by hand only necessary without `FormField`. */
   invalid?: boolean;
@@ -103,6 +105,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
     size: ownSize,
     chars,
     disabled = false,
+    readOnly = false,
     invalid,
     emptyText,
     clearable = false,
@@ -140,7 +143,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState<string | null>(null);
   // Disabled with its panel open: forgotten, or the panel would come back with the field.
-  if (open && disabled) {
+  if (open && (disabled || readOnly)) {
     setOpen(false);
     setQuery(null);
   }
@@ -168,6 +171,8 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   const adding =
     creatable && typed !== "" && !options.some((option) => foldedText(option.label) === foldedText(typed)) ? typed : null;
   const rowCount = filtered.length + (adding === null ? 0 : 1);
+  // While results are on their way the rows are the last search's: none of them is the active one.
+  const active = loading || activeIndex >= rowCount ? -1 : activeIndex;
   const addLabel = adding === null ? "" : wording.createOption(adding);
 
   /* What VoiceOver does not read of an active descendant - how many options
@@ -186,6 +191,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   };
 
   const openPanel = (quiet = false) => {
+    if (readOnly) return;
     setActiveIndex(startIndex(filtered, value));
     setOpen(true);
     if (!quiet) sayCount(filtered.length);
@@ -273,10 +279,12 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
       return;
     }
     if (event.key === "Enter") {
-      if (open && activeIndex < rowCount) {
-        event.preventDefault();
-        chooseRow(activeIndex);
-      }
+      /* Text that names no row must not go on to submit the form: the field
+         would post what it held before, or nothing past `required`. */
+      if (!open || (active < 0 && !loading && !query)) return;
+      event.preventDefault();
+      if (active >= 0) chooseRow(active);
+      else if (!loading) closePanel();
       return;
     }
     if (event.key === "Escape" && open) {
@@ -305,6 +313,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           autoComplete="off"
           enterKeyHint="done"
           {...rest}
+          readOnly={readOnly}
           ref={mergeRefs(ref, inputRef, formRef)}
           type="text"
           role="combobox"
@@ -313,7 +322,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           aria-expanded={open}
           aria-controls={open ? listboxId : undefined}
           aria-autocomplete="list"
-          aria-activedescendant={open && activeIndex < rowCount ? optionId(listboxId, activeIndex) : undefined}
+          aria-activedescendant={open && active >= 0 ? optionId(listboxId, active) : undefined}
           aria-describedby={rest["aria-describedby"] ?? field?.describedBy}
           aria-required={field?.required || undefined}
           aria-invalid={isInvalid || undefined}
@@ -344,12 +353,16 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           onKeyDown={handleKeyDown}
           onBlur={(event) => {
             onBlur?.(event);
+            // A label typed in full is a choice made: leaving takes it, case and accents aside.
+            const named = foldedText(typed);
+            const match = named && options.find((option) => !option.disabled && foldedText(option.label) === named);
+            if (match && !readOnly && match.value !== value) onChange(match.value);
             closePanel();
           }}
         />
         {/* The value is posted, not the label the input shows. */}
-        <FormPost entries={[[name, posted(value, String, formValue)]]} disabled={disabled} />
-        {clearable && !disabled && (value !== null || (query ?? "") !== "") && (
+        <FormPost entries={[[name, posted(value, String, formValue)]]} disabled={disabled} form={props.form} />
+        {clearable && !disabled && !readOnly && (value !== null || (query ?? "") !== "") && (
           <button
             type="button"
             tabIndex={-1}
@@ -374,7 +387,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           aria-hidden="true"
           onMouseDown={(event) => event.preventDefault() /* focus stays in the field */}
           onClick={() => {
-            if (disabled) return;
+            if (disabled || readOnly) return;
             if (open) {
               closePanel();
             } else {
@@ -397,7 +410,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           ...filtered.map((option) => ({ ...option, selected: option.value === value })),
           ...(adding === null ? [] : [{ label: addLabel }]),
         ]}
-        activeIndex={activeIndex}
+        activeIndex={active}
         onActivate={setActiveIndex}
         onChoose={chooseRow}
         emptyText={emptyFor(query ?? "")}
