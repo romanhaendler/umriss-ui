@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-const ROOT = "/Users/romanhaendler/cc/umriss/packages";
+const ROOT = join(import.meta.dirname, "../../../../packages");
 const require = createRequire(join(ROOT, "demo/package.json"));
 const ts = require("typescript");
 

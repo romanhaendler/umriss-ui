@@ -7,8 +7,15 @@
 import { activeIn } from "./activeIn";
 
 /** Watches the items `selector` names inside `container`. Returns what stops
-    the watching. With none left, `otherwise` takes it. */
-export function keepFocus(container: HTMLElement, selector: string, otherwise?: () => HTMLElement | null): () => void {
+    the watching. `gone` tells an item that has left the data from one a
+    virtualised list has merely scrolled out of the document. With no item
+    left, `otherwise` takes the focus. */
+export function keepFocus(
+  container: HTMLElement,
+  selector: string,
+  gone: (item: Element) => boolean = () => true,
+  otherwise?: () => HTMLElement | null,
+): () => void {
   const items = () => Array.from(container.querySelectorAll<HTMLElement>(selector));
   let held: { item: Element; index: number } | null = null;
   const note = (event: Event) => {
@@ -27,7 +34,7 @@ export function keepFocus(container: HTMLElement, selector: string, otherwise?: 
   container.addEventListener("focusin", note);
   container.addEventListener("focusout", left);
   const observer = new MutationObserver(() => {
-    if (!held || held.item.isConnected) return;
+    if (!held || held.item.isConnected || !gone(held.item)) return;
     const active = activeIn(container);
     if (active && active !== container.ownerDocument.body) return;
     const now = items();

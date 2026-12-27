@@ -244,7 +244,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
     keeping.current = null;
     if (!node) return;
     // An option that leaves with the focus hands it to the one in its place, else to the search.
-    keeping.current = keepFocusOn(node, '[role="option"]', () => searchRef.current);
+    keeping.current = keepFocusOn(node, '[role="option"]', undefined, () => searchRef.current);
     if (touchOpened.current && !listRef.current?.dataset.windowed) {
       listRef.current?.querySelector<HTMLElement>(REACHABLE)?.focus();
     } else {

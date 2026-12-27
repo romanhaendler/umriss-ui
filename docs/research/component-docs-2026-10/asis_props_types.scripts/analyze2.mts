@@ -2,7 +2,7 @@ import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-const ROOT = "/Users/romanhaendler/cc/umriss/packages";
+const ROOT = join(import.meta.dirname, "../../../../packages");
 const ts = createRequire(join(ROOT, "demo/package.json"))("typescript");
 const PKGS = ["core", "charts", "table", "schedule", "calculation"];
 const walk = (d: string): string[] => !existsSync(d) ? [] : readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name)) : /\.tsx?$/.test(e.name) ? [join(d, e.name)] : []);

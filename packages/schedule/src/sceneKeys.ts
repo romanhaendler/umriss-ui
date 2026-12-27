@@ -9,7 +9,7 @@
 
 import { MINUTE } from "@umriss-ui/charts";
 import { milestoneMark, slotAt } from "./geometry";
-import { predecessorOf, successorOf, type Dependency, type Intent } from "./model";
+import { predecessorOf, successorOf, type Dependency, type Intent, type Subtask } from "./model";
 import { entersBlockedTime } from "./refusal";
 import type { SceneData, ScheduleTooltipTarget } from "./sceneData";
 import type { SceneGestures, SceneHandlers } from "./sceneGestures";
@@ -27,6 +27,13 @@ const predecessorId = (dependency: Dependency | undefined): string | null => (de
 /** The readout waits for the keys to rest this long - the charts' pause: a
     held key speaks where it stops, not at every step on the way. */
 const READOUT_REST = 150;
+
+/** For how long after an edit by key a change of its subtask is read out: a
+    caller that saves first applies it late. */
+const EDIT_ECHO = 5000;
+
+/** What a readout says of a subtask's place in time. */
+const placeOf = (s: Subtask) => [s.lane, s.from, s.to, s.leadIn, s.leadOut].join(" ");
 
 /** The charts' key factor: a zoom key narrows or widens the span by it. */
 const KEY_ZOOM = 1.25;
@@ -50,6 +57,8 @@ export interface KeyHost {
   handlers(): SceneHandlers;
   visibleDomain(): readonly [number, number];
   select(task: string | null, subtask: string | null): void;
+  /** What is selected, and whether a key may clear it. */
+  selection(): { readonly task: string | null; readonly subtask: string | null; readonly clearable: boolean };
   /** The keys panned the view to bring the active subtask into it. */
   viewMoved(time: boolean): void;
   /** Zooms about a plot x by a factor, through the view's zoom. */
@@ -72,6 +81,10 @@ export interface Spoken {
   /** Set where a zoom key spoke: the span in view, two wall-clock instants,
       and no target. */
   readonly span?: readonly [number, number];
+  /** Set after a key selected or cleared: whether the target is selected now. */
+  readonly selected?: boolean;
+  /** Set where a drag ended because its subtask left the data. */
+  readonly gone?: boolean;
   /** The lane's id, for its header's label; null for a dependency. */
   readonly lane: string | null;
   /** Counts the readouts: the same words twice - a key at the end of a lane -
@@ -82,6 +95,8 @@ export interface Spoken {
 export class SceneKeys {
   spoken: Spoken | null = null;
   private timer: ReturnType<typeof setTimeout> | null = null;
+  /** The subtask a key last edited, what was last read of it, and until when a change is read. */
+  private edited: { readonly id: string; said: string; readonly until: number } | null = null;
 
   constructor(private readonly host: KeyHost) {}
 
@@ -129,6 +144,12 @@ export class SceneKeys {
     if (!event.altKey && this.zoom(event)) return true;
     if (event.altKey) return this.edit(event);
     if (event.key === "Escape") {
+      /* The selection goes first, the keys' place at the next press. */
+      if (this.host.selection().clearable) {
+        this.host.select(null, null);
+        this.sayState();
+        return true;
+      }
       if (!gestures.byKeyboard) return false;
       this.blur();
       return true;
@@ -187,19 +208,69 @@ export class SceneKeys {
       if (shown.length > 0) rows = shown;
     }
     const to = stepSubtask(rows, from, move, this.host.visibleDomain());
+    /* A page key with nothing further to walk to scrolls the lanes by a page. */
+    if ((move === "pageNext" || move === "pagePrevious") && (to === null || to.id === from)) {
+      const scrolled = view.pan(0, move === "pageNext" ? view.height : -view.height);
+      if (scrolled.moved) this.host.viewMoved(scrolled.time);
+      return;
+    }
     if (to === null) return;
     if (to.id.startsWith(MILESTONE)) this.show({ kind: "milestone", id: to.id.slice(MILESTONE.length) });
     else if (to.id.startsWith(BLOCKED)) this.show({ kind: "blocked", id: to.id.slice(BLOCKED.length) });
     else this.show({ kind: "subtask", id: to.id });
   }
 
-  /** Space and Enter select as a click does: the whole task, and the subtask. */
+  /** Space and Enter select as a click does: the whole task, and the subtask.
+      On the selected subtask they clear the selection. */
   private select(): boolean {
     const hover = this.host.gestures.hover;
-    if (hover.kind === "subtask") this.host.select(hover.subtask.task, hover.subtask.id);
-    else if (hover.kind === "dependency") this.host.select(this.host.data.taskOfDependency(hover.dependency), null);
+    if (hover.kind === "subtask") {
+      const now = this.host.selection();
+      const on = now.task === hover.subtask.task && now.subtask === hover.subtask.id;
+      this.host.select(on ? null : hover.subtask.task, on ? null : hover.subtask.id);
+    } else if (hover.kind === "dependency") this.host.select(this.host.data.taskOfDependency(hover.dependency), null);
     else return false;
+    this.host.gestures.byKeyboard = true;
+    this.sayState();
     return true;
+  }
+
+  /** Reads out what the keys stand on and whether it is selected, once the
+      state stands - a caller holding the selection applies it first. */
+  private sayState(): void {
+    this.later(() => {
+      const hover = this.host.gestures.byKeyboard ? this.host.gestures.hover : null;
+      const target = hover === null ? null : this.host.data.tooltipTargetFor(hover);
+      const now = this.host.selection();
+      const selected =
+        hover?.kind === "subtask"
+          ? now.task === hover.subtask.task && now.subtask === hover.subtask.id
+          : hover?.kind === "dependency"
+            ? now.task !== null && now.task === this.host.data.taskOfDependency(hover.dependency)
+            : now.task !== null;
+      return { target, lane: hover === null ? null : laneOfHit(hover), selected };
+    });
+  }
+
+  /** A drag ended because its subtask left the data. */
+  sayGone(): void {
+    this.later(() => ({ target: null, lane: null, gone: true }));
+  }
+
+  /** Writes what `make` gives once the keys rest; null writes nothing. */
+  private later(make: () => Omit<Spoken, "count"> | null): void {
+    if (this.timer !== null) clearTimeout(this.timer);
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      const spoken = make();
+      if (spoken === null) return;
+      this.spoken = { ...spoken, count: (this.spoken?.count ?? 0) + 1 };
+      this.host.spokenChanged();
+    }, READOUT_REST);
+  }
+
+  private expect(s: Subtask): void {
+    this.edited = { id: s.id, said: placeOf(s), until: Date.now() + EDIT_ECHO };
   }
 
   /** Alt+←/→ proposes a move by one step of the raster, Alt+Shift+←/→ a new
@@ -239,13 +310,14 @@ export class SceneKeys {
         }
       }
       gestures.byKeyboard = true;
+      if (taken !== undefined) this.expect(s);
       if (taken !== undefined) this.host.handlers().onIntent?.({ kind: "lane", subtask: s.id, lane: taken });
       this.scheduleReadout(taken === undefined ? refused : undefined);
       return true;
     }
     /* Without a raster a key still needs a step: the fine band's. */
     const raster = gestures.snapStep();
-    const step = raster.step > 0 ? raster : { step: this.host.view.step(), offset: 0 };
+    const step = raster.step > 0 ? raster : { step: this.host.view.bands().step, offset: 0 };
     const blocked = this.host.data.blocked;
     let intent: Intent | null = null;
     let refused = false;
@@ -274,6 +346,7 @@ export class SceneKeys {
     }
     /* An edit is the keys' act, on a subtask the pointer showed them too. */
     gestures.byKeyboard = true;
+    if (intent !== null) this.expect(s);
     if (intent !== null) this.host.handlers().onIntent?.(intent);
     /* The caller applies it, or not; either way the readout says what stands. */
     this.scheduleReadout(refused ? "blocked" : undefined);
@@ -292,7 +365,7 @@ export class SceneKeys {
     if (gestures.loading || hover.kind !== "subtask" || !this.host.view.options.intents.includes(side)) return true;
     const s = hover.subtask;
     const raster = gestures.snapStep();
-    const step = raster.step > 0 ? raster : { step: this.host.view.step(), offset: 0 };
+    const step = raster.step > 0 ? raster : { step: this.host.view.bands().step, offset: 0 };
     const longer = event.shiftKey ? -1 : 1;
     const before = side === "leadIn" ? s.leadIn ?? 0 : s.leadOut ?? 0;
     const at =
@@ -303,6 +376,7 @@ export class SceneKeys {
     const refused = length !== before && entersBlockedTime({ ...s, [side]: length }, s, this.host.data.blocked);
     gestures.byKeyboard = true;
     if (length !== before && !refused) {
+      this.expect(s);
       this.host.handlers().onIntent?.(side === "leadIn" ? { kind: "leadIn", subtask: s.id, leadIn: length } : { kind: "leadOut", subtask: s.id, leadOut: length });
     }
     this.scheduleReadout(refused ? "blocked" : undefined, length !== before && !refused ? { side, length } : undefined);
@@ -405,33 +479,31 @@ export class SceneKeys {
   refresh(): void {
     const at = this.active();
     if (!this.host.gestures.byKeyboard || at === null) return;
-    if (this.hitOf(at) === null || this.bounds(at) === null) this.blur();
-    else this.show(at, false);
+    if (this.hitOf(at) === null || this.bounds(at) === null) return this.blur();
+    this.show(at, false);
+    /* An edit by key applied after its readout: the new place is read too. */
+    const edited = this.edited;
+    if (edited === null || this.timer !== null || at.kind !== "subtask" || at.id !== edited.id || Date.now() > edited.until) return;
+    const subtask = this.host.data.subtaskById.get(at.id);
+    if (subtask !== undefined && placeOf(subtask) !== edited.said) this.scheduleReadout();
   }
 
   /** The readout, written once the keys rest - and only while they still hold
       the hover: a pointer that took it over in the pause is not spoken for. */
   private scheduleReadout(refused?: Refused, lead?: Spoken["lead"]): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
+    this.later(() => {
       const hover = this.host.gestures.hover;
-      if (!this.host.gestures.byKeyboard) return;
+      if (!this.host.gestures.byKeyboard) return null;
       const target = this.host.data.tooltipTargetFor(hover);
-      if (target === null) return;
-      this.spoken = { target, lane: laneOfHit(hover), count: (this.spoken?.count ?? 0) + 1, refused, ...(lead === undefined ? {} : { lead }) };
-      this.host.spokenChanged();
-    }, READOUT_REST);
+      if (target === null) return null;
+      if (this.edited !== null && target.kind === "subtask" && target.subtask.id === this.edited.id) this.edited.said = placeOf(target.subtask);
+      return { target, lane: laneOfHit(hover), refused, ...(lead === undefined ? {} : { lead }) };
+    });
   }
 
   /** The span in view, said once the keys rest - also after a key that changed nothing. */
   private scheduleSpan(): void {
-    if (this.timer !== null) clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      this.timer = null;
-      this.spoken = { target: null, lane: null, span: this.host.visibleDomain(), count: (this.spoken?.count ?? 0) + 1 };
-      this.host.spokenChanged();
-    }, READOUT_REST);
+    this.later(() => ({ target: null, lane: null, span: this.host.visibleDomain() }));
   }
 
   /** Unmount: no readout after it. */

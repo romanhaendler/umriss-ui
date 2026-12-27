@@ -10,19 +10,19 @@ import { drawOverlayLayer, drawSeriesLayer, type DrawBase, type SeriesDrawItem, 
 import { visibleWindow } from "./hit";
 import { type AxisLayout } from "./layout";
 import { firstUnsortedIndex } from "./materialize";
-import { hatchFor, type Hatch } from "./marks";
+import type { Hatch } from "./marks";
 import type { ChartScene } from "./scene";
-import { matrixColors, matrixBuckets, paint, colorFor, limitItems } from "./sceneColors";
+import { matrixColors, matrixBuckets, matrixHatch, paint, colorFor, limitItems } from "./sceneColors";
 import { formatY } from "./sceneSpeech";
 import { LANE_WIDTH, widthOf, stackOf } from "./sceneConfig";
 import { type SeriesEntry } from "./sceneModel";
-import { isHidden } from "./sceneView";
+import { isHidden, zooms } from "./sceneView";
 import { stands } from "./roles";
 import { lastSegmentEnd } from "./state";
 import { FALLBACK_THEME, type ResolvedTheme } from "./theme";
 import type { StateSeriesConfig, BoxChannels, MaterializedSeries } from "./types";
 
-export function drawItems(s: ChartScene): SeriesDrawItem[] {
+export function drawItems(s: ChartScene, ratio = 1): SeriesDrawItem[] {
   const items: SeriesDrawItem[] = [];
   let hatches: Map<string, Hatch> | undefined;
   // A hidden bar leaves no empty place in its group.
@@ -53,11 +53,14 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
     // what shows (downsample.ts); every other kind draws its points.
     const course: Course =
       config.kind === "line" || config.kind === "area"
-        ? downsample(mat, xAxis.scale.domain[0], xAxis.scale.domain[1], xAxis.scale.m, xAxis.scale.b, s.layout.plot.width, config.maxGap)
+        ? // Columns of device pixels: two to a CSS pixel would show as steps.
+          downsample(mat, xAxis.scale.domain[0], xAxis.scale.domain[1], xAxis.scale.m * ratio, xAxis.scale.b * ratio, s.layout.plot.width * ratio, config.maxGap)
         : mat;
     base.x = course.x;
     base.y = course.y;
     base.length = course.length;
+    const xConfig = s.findAxisConfig("x", entry.config.xAxisId);
+    const zoomed = xConfig !== null && zooms(s, xConfig) && s.heldSpans[entry.config.xAxisId] !== undefined;
     switch (config.kind) {
       case "line":
         items.push({
@@ -70,6 +73,9 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
           step: config.step,
           maxGap: course.thinned === true ? undefined : config.maxGap,
           marker: marks?.marker,
+          // Over bars a course of their colour, or of any under forced colours, is lost.
+          halo: items.some((i) => i.kind === "bar"),
+          zoomed,
         });
         break;
       case "area":
@@ -83,6 +89,7 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
           dash: config.dash ?? marks?.dash,
           hatch: marks?.hatch,
           edges: entry.stacked !== null,
+          zoomed,
           // A stack stands on sums at every x; a hole in one member would
           // leave the members above standing on nothing.
           maxGap: entry.stacked === null && course.thinned !== true ? config.maxGap : undefined,
@@ -111,6 +118,7 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
             hatches: marks === null ? null : entry.paint.list.map((_, k) => paintHatch(s, entry, k)),
           },
           turned: s.turned,
+          zeroLine: zeroLineOf(yAxis),
         });
         break;
       }
@@ -124,6 +132,7 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
           offset: placement.offset,
           width: placement.width,
           hatch: marks?.hatch,
+          zoomed,
         });
         break;
       }
@@ -147,6 +156,7 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
           laneBottom: lane.bottom,
           lastEnd: lastEnd(s, entry, mat, xAxis),
           hatches: s.marked() ? config.states.map((z) => (hatches ??= s.stateHatches()).get(z.label) ?? "none") : null,
+          ranks: config.states.map((z) => severityOf(z.color)),
         });
         break;
       }
@@ -157,7 +167,7 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
           kind: "matrix",
           buckets: (entry.buckets ??= matrixBuckets(mat, config.coloring, colors.length)),
           colors: colors,
-          hatches: s.marked() ? colors.map((_, k) => hatchFor(k)) : null,
+          hatches: s.marked() ? colors.map((_, k) => matrixHatch(config.coloring, k)) : null,
           labels: config.labels === true ? cellLabels(s, entry, mat, s.theme ?? FALLBACK_THEME) : null,
           width: cellSize(
             entry.step ?? 0,
@@ -173,6 +183,18 @@ export function drawItems(s: ChartScene): SeriesDrawItem[] {
     }
   });
   return items;
+}
+
+/** Where a value axis draws its zero line (draw.ts, drawGrid). */
+function zeroLineOf(axis: AxisLayout): number | undefined {
+  if (!axis.grid) return undefined;
+  const zero = axis.names === true ? undefined : axis.ticks.find((t) => t.value === 0);
+  return zero === undefined ? undefined : Math.round(zero.px);
+}
+
+/** A state painted in a severity's token carries that severity. */
+function severityOf(color: string): number {
+  return /--uc?-color-(danger|alarm)\b/.test(color) ? 2 : /--uc?-color-warning\b/.test(color) ? 1 : 0;
 }
 
 /** The text of a cell in the matrix' format, and the font it stands in:
@@ -237,7 +259,10 @@ export function placements(s: ChartScene): Map<number, BarPlacement> {
     const group = groups.get(entry.order);
     if (group === undefined) continue;
     const domain = xAxis.scale.domain;
-    out.set(entry.order, barPlacement(effectiveStep(group.step, domain[1] - domain[0]), group.fraction, group.index, group.size));
+    const step = effectiveStep(group.step, domain[1] - domain[0]);
+    // Below 3 px a bar, a gap is a stripe of uneven width: the bars touch.
+    const narrow = (step * Math.abs(xAxis.scale.m)) / group.size < 3;
+    out.set(entry.order, barPlacement(step, narrow && entry.config.kind === "bar" ? 1 : group.fraction, group.index, group.size));
   }
   return out;
 }
@@ -278,14 +303,15 @@ export function lanePx(s: ChartScene, config: StateSeriesConfig, yAxis: AxisLayo
 
 /** What the series layer draws, as the scene stands: the screen's canvas and
     the picture (picture.ts) are both drawn from it. */
-export function seriesInput(s: ChartScene, theme: ResolvedTheme): SeriesLayerInput {
+export function seriesInput(s: ChartScene, theme: ResolvedTheme, ratio: number): SeriesLayerInput {
   return {
     width: s.cssWidth,
     height: s.cssHeight,
     plot: s.layout.plot,
     axes: s.layout.axes,
     theme,
-    series: drawItems(s),
+    series: drawItems(s, ratio),
+    ratio,
     limitBands: limitItems(s, true),
     limitLines: limitItems(s, false),
   };
@@ -296,7 +322,8 @@ export function paintSeriesLayer(s: ChartScene): void {
   const theme = s.theme;
   if (!ctx || !theme) return;
   const start = typeof performance === "undefined" ? 0 : performance.now();
-  drawSeriesLayer(ctx, { ...seriesInput(s, theme), paper: s.paper });
+  const ratio = s.seriesCanvas !== null && s.cssWidth > 0 ? s.seriesCanvas.width / s.cssWidth : 1;
+  drawSeriesLayer(ctx, { ...seriesInput(s, theme, ratio || 1), paper: s.paper });
   s.perf.seriesDrawMs =
     (typeof performance === "undefined" ? 0 : performance.now()) - start;
   s.onPerf?.({ ...s.perf });

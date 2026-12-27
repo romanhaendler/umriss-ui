@@ -12,6 +12,9 @@
     grid-template-columns: minmax(0, var(--_first)) auto minmax(0, var(--_second));
     min-width: 0;
     min-height: 0;
+    /* What the panes' ring room reaches beyond the box is paint only: it is
+       no scroll room of whatever holds the splitter. */
+    contain: layout;
   }
 
   .vertical {
@@ -28,6 +31,12 @@
        the margin: the content lies where the track begins. */
     padding: 3px;
     margin: -3px;
+  }
+
+  /* A folded pane holds nothing to ring, and takes no room. */
+  .pane[inert] {
+    padding: 0;
+    margin: 0;
   }
 
   .separator {
@@ -96,7 +105,9 @@
   /* The line is a ground, and forced colours repaint it with the page's:
      the panes would meet with nothing between them. It takes the system's text colour. */
   @media (forced-colors: active) {
-    .separator::before {
+    .separator::before,
+    .separator:hover::before,
+    .separator:active::before {
       background: CanvasText;
     }
   }

@@ -64,7 +64,8 @@ export function Splitter({
   const firstId = useId();
   const root = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLDivElement>(null);
-  const clamp = (share: number) => Math.min(max, Math.max(min, share));
+  /* A share that is no number would size neither pane: it counts as the middle. */
+  const clamp = (share: number) => Math.min(max, Math.max(min, Number.isNaN(share) ? (min + max) / 2 : share));
   const [own, setOwn] = useState(() => clamp(defaultValue));
   const controlled = valueProp !== undefined;
   const value = clamp(controlled ? valueProp : own);

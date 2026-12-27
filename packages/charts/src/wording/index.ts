@@ -82,6 +82,8 @@ export interface ChartsWording {
   /** A box's outliers: the row's name, and the row's value - their count and
       the first few values, the rest counted. */
   outliers: string;
+  /** The name of a ControlChart's marked points, in legend and tooltip. */
+  violations: string;
   /** A box's optional readings: its mean, its notch's two bounds as one row,
       and how many values stand behind it. */
   mean: string;
@@ -136,6 +138,7 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   median: "Median",
   lowerQuartile: "Lower quartile",
   lowerWhisker: "Lower whisker",
+  violations: "Outside the limits",
   outliers: "Outliers",
   mean: "Mean",
   notch: "Notch",
