@@ -19,7 +19,7 @@ const PEOPLE = [
 export default function NoWorkYet() {
   const { Schedule, Lane, Subtasks } = useSchedule({ initialView: { domain: [at(23, 8), at(27, 18)] } });
   return (
-    <Schedule aria-label="Sprint 15, nothing planned yet" height={188}>
+    <Schedule aria-label="Sprint 15, nothing planned yet" height={170} laneHeight={38}>
       {PEOPLE.map((person) => (
         <Lane key={person.id} id={person.id} label={person.label} />
       ))}
