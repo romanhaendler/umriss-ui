@@ -20,6 +20,8 @@ export default function AtThePointer() {
           maxWidth: 320,
           height: 120,
           display: "grid",
+          /* A column no wider than the box, so that the words break in it. */
+          gridTemplateColumns: "minmax(0, 1fr)",
           placeItems: "center",
           border: "1px dashed var(--u-edge-color-strong)",
           borderRadius: "var(--u-radius-md)",

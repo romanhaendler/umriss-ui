@@ -1155,7 +1155,7 @@ export const DEFAULT_WORDING: Wording = {
   target: "Target",
   deviationAbove: (amount) => `${amount} above target`,
   deviationBelow: (amount) => `${amount} below target`,
-  deviationOnTarget: "on target",
+  deviationOnTarget: "On target",
   freshnessFresh: "Fresh",
   freshnessStale: "Stale",
   freshnessDisconnected: "No connection",

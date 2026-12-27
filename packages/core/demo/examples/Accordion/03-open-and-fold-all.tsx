@@ -15,7 +15,7 @@ export default function OpenAndFoldAll() {
 
   return (
     <Stack gap={3} style={{ maxWidth: 520 }}>
-      <Stack direction="row" gap={2} align="center">
+      <Stack direction="row" gap={2} align="center" wrap>
         <Button size="sm" onClick={() => setOpen(SECTIONS.map((s) => s.value))}>
           Open all
         </Button>

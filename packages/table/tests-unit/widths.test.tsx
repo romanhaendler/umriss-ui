@@ -166,6 +166,17 @@ describe("Sticky parts and density", () => {
     );
     expect(container.querySelector("table")!.className).not.toContain("compact");
   });
+
+  it("a nested provider that names no density keeps the outer one", () => {
+    const { container } = render(
+      <UmrissProvider density="compact">
+        <UmrissProvider toast={{ limit: 1 }}>
+          <List />
+        </UmrissProvider>
+      </UmrissProvider>,
+    );
+    expect(container.querySelector("table")!.className).toContain("compact");
+  });
 });
 
 describe("Virtualisation", () => {

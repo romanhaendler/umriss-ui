@@ -13,15 +13,18 @@
     align-items: center;
     gap: var(--u-space-2);
     width: 100%;
-    min-width: 90px;
+    /* 90px where there is room; a narrower place keeps a short track. */
+    min-width: min(90px, 100%);
   }
 
   .track {
     position: relative;
     flex: 1;
+    min-width: 24px;
     height: 6px;
     border-radius: var(--u-radius-full);
     background: var(--u-color-surface-sunken);
+    box-shadow: inset 0 0 0 1px var(--u-edge-color);
     overflow: hidden; /* the fill has no shadow - clipping is harmless here */
   }
 
@@ -61,7 +64,8 @@
 
   .label {
     flex: none;
-    min-width: 4ch;
+    /* "100 %", with the space a language puts in: the track keeps its length. */
+    min-width: 5ch;
     text-align: right;
     font-family: var(--u-font-mono);
     font-size: var(--u-text-mono);

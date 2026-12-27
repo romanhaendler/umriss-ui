@@ -13,9 +13,10 @@ export interface SparklineProps extends HTMLAttributes<HTMLSpanElement>, RefProp
       takes the width of its container, as a tile's history does; the line
       keeps its stroke and the end point stays round. */
   width?: number | "fill";
-  /** Height in pixels; the default is as high as a table row. With `width`
-      `"fill"` a stylesheet may set the height instead: the drawing follows
-      its box. */
+  /** Height in pixels, as high as a table row. With `width` `"fill"` and no
+      `height` a stylesheet may set the height instead: the drawing follows
+      its box.
+      @default 28 */
   height?: number;
   /** The line is ink, not meaning: `accent` only where exactly one line among
       several is to be emphasised. */
@@ -23,7 +24,7 @@ export interface SparklineProps extends HTMLAttributes<HTMLSpanElement>, RefProp
 }
 
 /** A miniature trend line for table cells; the end point carries the accent. */
-export function Sparkline({ ref, data, width = 96, height = 28, tone = "ink", className, ...rest }: SparklineProps) {
+export function Sparkline({ ref, data, width = 96, height, tone = "ink", className, ...rest }: SparklineProps) {
   const id = useId();
   const fill = width === "fill";
   /* Filling, the drawing is stretched to its box in both directions: it is
@@ -33,7 +34,7 @@ export function Sparkline({ ref, data, width = 96, height = 28, tone = "ink", cl
      an ellipse, and Safari draws a round cap on a zero-length stroke
      stretched. It is an element of its own, set at the end in per cent. */
   const w = fill ? 100 : width;
-  const h = fill ? 100 : height;
+  const h = fill ? 100 : (height ?? 28);
   const padding = fill ? 0 : 3;
   const points = project(data, w, h, padding);
   // Two numbers make a line.
@@ -51,11 +52,11 @@ export function Sparkline({ ref, data, width = 96, height = 28, tone = "ink", cl
       // A name needs a role to stand on: the drawing is one picture.
       role={rest["aria-label"] || rest["aria-labelledby"] ? "img" : undefined}
       {...rest}
-      style={fill ? { height, ...rest.style } : rest.style}
+      style={fill && height !== undefined ? { height, ...rest.style } : rest.style}
     >
       <svg
         width={fill ? "100%" : width}
-        height={fill ? "100%" : height}
+        height={fill ? "100%" : h}
         viewBox={`0 0 ${w} ${h}`}
         preserveAspectRatio={fill ? "none" : undefined}
         overflow={fill ? "visible" : undefined}
@@ -77,7 +78,7 @@ export function Sparkline({ ref, data, width = 96, height = 28, tone = "ink", cl
           strokeLinejoin="round"
           vectorEffect={fill ? "non-scaling-stroke" : undefined}
         />
-        {!fill && <circle cx={endX} cy={endY} r="2.2" className={styles.sparklineDot} />}
+        {!fill && <circle cx={endX} cy={endY} r="2.5" className={styles.sparklineDot} />}
       </svg>
       {fill && <span className={styles.sparklineEnd} style={{ left: `${endX}%`, top: `${endY}%` }} />}
     </span>
