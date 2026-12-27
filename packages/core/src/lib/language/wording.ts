@@ -633,6 +633,12 @@ export interface Wording {
   scheduleVisibleRange: (from: string, to: string) => string;
   /** The keys that walk the plot, select and edit - read after the summary. */
   scheduleKeyHelp: string;
+  /** Read out after a key selected a subtask or a dependency. */
+  scheduleSelected: string;
+  /** Read out after a key cleared the selection. */
+  scheduleNotSelected: string;
+  /** Read out where a drag ended because the data no longer have its subtask. */
+  scheduleDragGone: string;
   /** The disclosure key of the plan's table. */
   scheduleShowData: string;
   scheduleHideData: string;
@@ -1218,7 +1224,10 @@ export const DEFAULT_WORDING: Wording = {
   scheduleNow: (at) => `Now: ${at}.`,
   scheduleVisibleRange: (from, to) => `From ${from} to ${to}.`,
   scheduleKeyHelp:
-    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears.",
+    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects, and clears the selected subtask. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears the selection, pressed again it leaves the subtask.",
+  scheduleSelected: "selected",
+  scheduleNotSelected: "not selected",
+  scheduleDragGone: "Drag ended: the subtask is no longer in the plan.",
   scheduleShowData: "Show data",
   scheduleHideData: "Hide data",
   scheduleTableCaption: (from, to, milestones, blockedTimes) =>

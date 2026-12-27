@@ -851,12 +851,17 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {spoken?.refused !== undefined && (
             <span key={`refused-${spoken.count}`}>{spoken.refused === "lane" ? wording.scheduleLaneRefused : wording.scheduleInBlockedTime(undefined)}</span>
           )}
+          {spoken?.gone === true && <span key={spoken.count}>{wording.scheduleDragGone}</span>}
           {spoken?.span !== undefined && <span key={spoken.count}>{wording.scheduleVisibleRange(instant(spoken.span[0], spokenDate), instant(spoken.span[1], spokenDate))}</span>}
+          {spoken?.selected !== undefined && spoken.target === null && (
+            <span key={spoken.count}>{spoken.selected ? wording.scheduleSelected : wording.scheduleNotSelected}</span>
+          )}
           {spoken !== null && spoken.target !== null && (
             <ScheduleReadout
               key={spoken.count}
               target={spoken.target}
               lead={spoken.lead}
+              selected={spoken.selected}
               date={spokenDate}
               lane={spoken.lane === null ? null : (scene.data.lanes.find((lane) => lane.id === spoken.lane)?.label ?? spoken.lane)}
             />

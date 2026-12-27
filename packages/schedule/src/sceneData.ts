@@ -426,6 +426,8 @@ export type ScheduleTooltipTarget =
       readonly kind: "milestone";
       /** The hovered milestone. */
       readonly milestone: Milestone;
+      /** The other milestones under the pointer, hidden by it or hiding it. */
+      readonly also?: readonly Milestone[];
     }
   | {
       /** A blocked time is hovered. */
