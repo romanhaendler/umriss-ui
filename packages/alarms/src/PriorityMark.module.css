@@ -44,6 +44,9 @@
     font-weight: var(--u-weight-semibold);
     font-variant-numeric: tabular-nums;
     line-height: var(--u-leading-none);
+    /* The shape is a background, which paper leaves out unless told. */
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   /* The outlines differ by level: a diamond, a triangle, a square, a circle. */
@@ -87,6 +90,13 @@
     .mark[data-flashing] {
       outline: 2px solid var(--_alarms-fill);
       outline-offset: 1px;
+    }
+  }
+
+  /* A sheet is one instant: no mark is caught in its dim phase. */
+  @media print {
+    .mark[data-flashing] .shape {
+      animation: none;
     }
   }
 

@@ -8,6 +8,8 @@
     gap: var(--u-space-3);
     min-width: 0;
     height: 100%;
+    /* Its own, whatever the parent centres. */
+    text-align: start;
   }
 
   /* Passes a pane's height on to the table's frame. */
@@ -26,7 +28,7 @@
   }
 
   /* Without a heading a list may have nothing to put in the bar. */
-  .bar:has(> .filler:only-child) {
+  .bar:empty {
     display: none;
   }
 
@@ -36,8 +38,13 @@
     color: var(--u-color-text);
   }
 
-  .filler {
-    flex: 1 1 auto;
+  /* The actions wrap as one group and stand at the end of their line. */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--u-space-3);
+    margin-inline-start: auto;
   }
 
   .asOf {
@@ -54,9 +61,8 @@
     font-weight: var(--u-weight-medium);
   }
 
-  /* The live region is visible: the number of active unacknowledged alarms is
-     the one figure everyone watching the list looks for anyway. Hiding it would
-     mean giving it only to those who use a screen reader. */
+  /* The number of active unacknowledged alarms: the one figure everyone
+     watching the list looks for. */
   .live {
     font-size: var(--u-text-xs);
     color: var(--u-color-text-secondary);
@@ -66,16 +72,24 @@
      line, and on a phone the table's surplus left it the width of its
      longest word - "Checkout / · p95 / latency / above / 300 ms". */
   .alarm {
-    display: block;
+    display: flex;
+    align-items: baseline;
     min-width: 10rem;
   }
 
+  /* The name gives way, the badges do not. */
   .label {
+    min-width: 3rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-weight: var(--u-weight-medium);
   }
 
+  /* A badge is taller than the line and must not move it. */
   .counter {
+    flex: none;
     margin-left: var(--u-space-2);
+    margin-block: -0.125rem;
   }
 
   /* The state holds one line - the badge and the lifecycle beside it; the
@@ -84,7 +98,6 @@
     /* Inline, so that a cell's own alignment holds (the duration stands at the end). */
     display: inline-flex;
     align-items: center;
-    vertical-align: middle;
     white-space: nowrap;
     max-width: 20rem;
   }
@@ -94,7 +107,6 @@
   .duration {
     display: inline-flex;
     align-items: center;
-    vertical-align: middle;
     white-space: nowrap;
     max-width: 20rem;
   }
@@ -130,8 +142,14 @@
   /* The mark and its word, on one line. */
   .priority {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: var(--u-space-2);
+  }
+
+  /* The mark is taller than the line it stands in and must not move it. */
+  .priority > [role="img"] {
+    align-self: center;
+    margin-block: -0.125rem;
   }
 
   .empty {
@@ -185,6 +203,20 @@
   @media print {
     .bar button {
       display: none;
+    }
+
+    /* Paper has no tip: the name stands whole. */
+    .alarm {
+      flex-wrap: wrap;
+    }
+
+    .label {
+      white-space: normal;
+    }
+
+    /* The table holds a cell to one line; on paper the name's cell grows. */
+    .row th > * {
+      max-height: none;
     }
   }
 }
