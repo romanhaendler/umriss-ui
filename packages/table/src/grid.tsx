@@ -90,7 +90,7 @@ export function gridHandlers(input: GridInput) {
 
 export interface GridContextValue {
   editing: Editing | null;
-  setDraft: (column: string, draft: unknown) => void;
+  setDraft: (column: string, draft: unknown, untouch?: boolean) => void;
   /** Ends the edit with this value for the column: reported where it validates. */
   commit: (column: string, value: unknown) => void;
   /** A Row draft's buttons. */
@@ -239,12 +239,22 @@ export function GridFocus({
     /* A Row draft's fields are its stops; its cell as one more would stand
        between them on the way back. */
     if (target && !(editing?.row && target.parentElement?.dataset.gridLine === editing.line)) target.tabIndex = 0;
+    if (stop && key === active?.line) grid.focus.stands(at.line);
     const wish = grid.focus.take(stop !== null);
     if (wish === "editor" || wish === "open") {
       const field = (stop as HTMLTableCellElement | null)?.querySelector<HTMLElement>("input, select, textarea, button");
       /* The cell first, whole: the editor picks its side by the room beside a cell in view. */
       stop?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
       field?.focus();
+      /* A sign typed on a number goes in as if typed there, for the field to read. */
+      const typed = grid.focus.takeTyped();
+      if (typed !== null && field instanceof HTMLInputElement) {
+        /* Once this commit is done, before the next key: an event raised inside it is not heard. */
+        queueMicrotask(() => {
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, typed);
+          field.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+      }
       /* A click that opens the editor selects the value, so that typing
          replaces it; a key that opens it leaves the caret at the end. */
       if (field instanceof HTMLInputElement && field.type === "text") {
@@ -265,15 +275,23 @@ export function GridFocus({
     /* The cell the focus stood in left the document - its row scrolled out of
        a virtual window, or was removed: the focus goes to the cell now at its
        place, in view, not to the body. */
+    const rested = grid.focus.resting !== null && !grid.focus.resting.isConnected;
     if (grid.focus.lost() && document.activeElement === document.body) {
       /* Its row is still among the lines but stands at another index: the
          order changed under the focus. The focus follows the row by its key -
          scrolled into view, the sticky head kept clear - not the cell now at
-         its old place. A row scrolled away stays at its index and is not chased. */
+         its old place, and into its editor where that is open. A row scrolled
+         away stays at its index and is not chased; nor is one the focus only
+         rested on, which stands for another. */
       const now = active ? indexOf.get(active.line) : undefined;
-      const moved = now !== undefined && now !== active!.lineIndex ? lines[now]!.row : undefined;
-      if (moved !== undefined && registry.hook && scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
-      if (target) grid.focus.restOn(target);
+      const moved = now !== undefined && now !== grid.focus.heldAt ? lines[now]!.row : undefined;
+      if (!rested && moved !== undefined && registry.hook) {
+        if (scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
+      }
+      const there = rested ? lines[grid.focus.heldAt]?.key : undefined;
+      const row = there === undefined ? undefined : Array.from(table.querySelectorAll<HTMLTableRowElement>("tr[data-grid-line]")).find((r) => r.dataset.gridLine === there);
+      const cell = (row && cellsOf(row).find((c) => at.column >= c.start && at.column < c.end)?.cell) ?? target;
+      if (cell) grid.focus.restOn(cell);
     }
   });
   return null;
@@ -345,6 +363,13 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
   const draft = editing.drafts[id];
   const error = editing.errors[id] ?? null;
   const setDraft = (value: unknown) => grid.setDraft(id, value);
+  /* A picker's change that it has not handed on yet - a time typed, a date typed: a click elsewhere
+     reports it, as it does a text. None, or the value the row had, leaves the field untouched. */
+  const pickerDraft = (date: Date | null) => {
+    const opened = entry.read(editing.line === NEW_LINE ? editing.fresh : editing.source) ?? null;
+    if (date === null || same(date, opened)) grid.setDraft(id, opened, true);
+    else grid.setDraft(id, date);
+  };
   const label = grid.wording.editCell(spec.label, rowName);
   /* The message is drawn in a popover hidden from a screen reader; this says it, again on every refused Enter. */
   const errors = editing.errors;
@@ -383,9 +408,9 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
     const withTime = spec.edit === "dateTime" || (format !== undefined ? format !== "date" : !allDays(grid.hook.rows.map(entry.read), formats.timeZone));
     const done = (date: Date | null) => (editing.row ? setDraft(date) : grid.commit(id, date));
     field = withTime ? (
-      <DateTimePicker size="sm" withSeconds={typeof format === "string" && format.endsWith("Seconds")} value={draft instanceof Date ? draft : null} onValueChange={done} />
+      <DateTimePicker size="sm" withSeconds={typeof format === "string" && format.endsWith("Seconds")} value={draft instanceof Date ? draft : null} onValueChange={done} onDraftChange={pickerDraft} />
     ) : (
-      <DatePicker size="sm" value={draft instanceof Date ? draft : null} onValueChange={done} />
+      <DatePicker size="sm" value={draft instanceof Date ? draft : null} onValueChange={done} onDraftChange={pickerDraft} />
     );
   } else if (spec.edit === "select") {
     let options: readonly unknown[] = spec.editOptions ?? occurringValues(grid.hook.admitted, entry.read, formats).values;

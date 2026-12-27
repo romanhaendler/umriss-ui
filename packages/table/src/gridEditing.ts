@@ -86,18 +86,23 @@ export function editingActions(input: GridInput) {
 
   /** Opens the cell at `p` - in row mode its whole row. `initial` is what was
       typed; `open` asks the select or the day to show its choices. */
-  const startEdit = (p: GridPosition, initial?: unknown, open = false) => {
+  const startEdit = (p: GridPosition, initial?: unknown, open = false, typed?: string) => {
     const line = lines[p.line]!;
-    /* A Row draft whose row is off the page is not replaced by another. */
-    if (editing?.row && editing.line !== line.key && !settled.has(editing)) return refuse();
     const entry = columnById(ids[p.column] ?? "")!;
+    /* An open draft is not replaced: a Row draft asks to be saved or discarded, a cell's is reported
+       first - and stays where it does not validate. */
+    if (editing && !settled.has(editing)) {
+      if (editing.row && editing.line !== line.key) return refuse();
+      if (!editing.row && (editing.line !== line.key || editing.column !== entry.spec.id) && !save()) return;
+    }
     const drafts: Record<string, unknown> = rowMode ? Object.fromEntries(editingColumns().map((e) => [e.spec.id, e.read(line.row)])) : {};
-    drafts[entry.spec.id] = initial === undefined ? entry.read(line.row) : initial;
+    drafts[entry.spec.id] = typed !== undefined ? null : initial === undefined ? entry.read(line.row) : initial;
+    grid.focus.typed = typed ?? null;
     grid.focus.want(open ? "open" : "editor");
     setState((s) => ({
       ...s,
       active: { line: line.key, column: entry.spec.id, lineIndex: p.line, columnIndex: p.column },
-      editing: { line: line.key, column: entry.spec.id, row: rowMode, drafts, errors: {}, refused: false, source: line.row },
+      editing: { line: line.key, column: entry.spec.id, row: rowMode, drafts, errors: {}, touched: new Set(initial === undefined ? [] : [entry.spec.id]), refused: false, source: line.row },
     }));
   };
 
@@ -109,6 +114,8 @@ export function editingActions(input: GridInput) {
   const save = (patch: Readonly<Record<string, unknown>> = {}, focus = true): boolean => {
     if (!editing || settled.has(editing)) return true;
     const drafts = { ...editing.drafts, ...patch };
+    const touched = new Set(editing.touched);
+    for (const [id, value] of Object.entries(patch)) if (!same(value, editing.drafts[id])) touched.add(id);
     const row = lineRow(editing.line);
     if (row === undefined) {
       drop();
@@ -122,34 +129,40 @@ export function editingActions(input: GridInput) {
     const invalid = Object.keys(drafts).find((id) => errors[id] !== undefined);
     /* A cell's draft whose row left the page has no editor to show the message
        in: it is not reported, and the message is said. */
-    if (invalid !== undefined && !editing.row && away()) {
+    if (invalid !== undefined && !editing.row && (away() || !ids.includes(editing.column))) {
       input.say(errors[invalid]!);
       drop();
       return true;
     }
     if (invalid !== undefined) {
       const column = editing.row ? invalid : editing.column;
-      if (focus) grid.focus.want("editor");
+      /* Without its row, or its column, there is no editor to show the message in: the line under the head says it. */
+      const at = lineIndex(lines).get(editing.line);
+      const unseen = at === undefined || !ids.includes(column);
+      if (focus && !unseen) {
+        grid.focus.want("editor");
+        showDraft();
+      }
       setState((s) => ({
         ...s,
-        active: { line: editing.line, column, lineIndex: Math.max(0, lineIndex(lines).get(editing.line) ?? -1), columnIndex: ids.indexOf(column) },
-        editing: s.editing && { ...s.editing, column, drafts, errors, refused: false },
+        active: unseen ? s.active : { line: editing.line, column, lineIndex: at, columnIndex: ids.indexOf(column) },
+        editing: s.editing && { ...s.editing, column: unseen ? s.editing.column : column, drafts, errors, touched, refused: false },
       }));
       return false;
     }
-    /* Changed by the person: not what the draft opened with - a value that moved on under an untouched
-       field is not put back - and not what the row says by now. */
+    /* Changed by the person - a value that moved on under an untouched field is not put back - and not
+       what the row says by now. A column that no longer exists drops out. */
     const changed = Object.keys(drafts).filter((id) => {
       const read = columnById(id)?.read;
-      return !same(drafts[id], read?.(row)) && !same(drafts[id], read?.(editing.source ?? row));
+      return read !== undefined && touched.has(id) && !same(drafts[id], read(row));
     });
     /* The drafts are what the editors hand in, typed apart from their column; the report names them. */
-    const reported = drafts as RowAdd["values"];
+    const reported = Object.fromEntries(Object.entries(drafts).filter(([id]) => columnById(id))) as RowAdd["values"];
     settled.add(editing);
     if (editing.line === NEW_LINE) onRowAdd?.({ values: reported });
     else if (editing.row) {
       if (changed.length > 0) onRowSave?.({ rowKey: rowKey(row), changes: Object.fromEntries(changed.map((id) => [id, reported[id] as CellEdit<never>["value"]])), row });
-    } else if (changed.length > 0) onCellEdit?.({ rowKey: rowKey(row), columnId: editing.column, value: reported[editing.column] as CellEdit<never>["value"], row });
+    } else if (changed.includes(editing.column)) onCellEdit?.({ rowKey: rowKey(row), columnId: editing.column, value: reported[editing.column] as CellEdit<never>["value"], row });
     if (focus) grid.focus.want("cell");
     /* The editor takes the focus with it and no blur is heard: the cell's controls leave the tab order here. */
     setState((s) => ({ ...s, widget: false, editing: null }));
@@ -163,15 +176,32 @@ export function editingActions(input: GridInput) {
     setState((s) => ({ ...s, editing: null }));
   };
 
+  /** A virtual window that rendered the draft's row away is scrolled back to it. */
+  const showDraft = () => {
+    const line = editing && lines[lineIndex(lines).get(editing.line) ?? -1];
+    if (line) input.virtual?.showRow(Math.max(0, line.at));
+  };
+
   /** A Row draft stays: someone tried to leave it. It says so beside its
       buttons, and the focus goes back into it. */
   const refuse = () => {
     /* Off the page there is no editor to go back to, and the focus must not jump there later. */
-    if (!away()) grid.focus.want("editor");
-    setState((s) => (s.editing ? { ...s, editing: { ...s.editing, refused: true } } : s));
+    const at = editing && !away() ? lineIndex(lines).get(editing.line) : undefined;
+    if (at !== undefined) {
+      grid.focus.want("editor");
+      showDraft();
+    }
+    setState((s) => {
+      if (!s.editing) return s;
+      const { line, column } = s.editing;
+      /* The focus goes back into the draft, so the draft's cell is the Active one again. */
+      const active = at === undefined || !s.editing.row ? s.active : { line, column, lineIndex: at, columnIndex: ids.indexOf(column) };
+      return { ...s, active, editing: { ...s.editing, refused: true } };
+    });
   };
 
-  const setDraft = (column: string, draft: unknown) =>
+  /** `untouch`: the draft goes back to what it was, as if nobody had touched the field. */
+  const setDraft = (column: string, draft: unknown, untouch = false) =>
     setState((s) => {
       if (!s.editing) return s;
       /* A message stays until the draft is right: checked again as it is
@@ -182,7 +212,10 @@ export function editingActions(input: GridInput) {
         if (message) errors[column] = message;
         else delete errors[column];
       }
-      return { ...s, editing: { ...s.editing, drafts: { ...s.editing.drafts, [column]: draft }, errors, refused: false } };
+      const touched = new Set(s.editing.touched);
+      if (untouch) touched.delete(column);
+      else if (!same(draft, s.editing.drafts[column])) touched.add(column);
+      return { ...s, editing: { ...s.editing, drafts: { ...s.editing.drafts, [column]: draft }, errors, touched, refused: false } };
     });
 
   /** "New row": an empty Row draft above the rows, its first cell that edits
@@ -205,6 +238,7 @@ export function editingActions(input: GridInput) {
         /* What `newRow` leaves out is empty - `null`, as an emptied field says it. */
         drafts: Object.fromEntries(columns.map((e) => [e.spec.id, e.read(fresh) ?? null])),
         errors: {},
+        touched: new Set<string>(),
         refused: false,
         fresh,
       },

@@ -202,7 +202,9 @@ export function Frame({
           const columnIndex = gridIds.indexOf(column);
           const lineIndex = Math.max(1, gridLinesNow.findIndex((l) => l.key === rowLine(key)));
           grid.setState((s) => ({ ...s, widget: false, active: { line: rowLine(key), column, lineIndex, columnIndex } }));
-          grid.focus.want("cell");
+          /* A cell that is open takes the focus into its editor: a key would be lost on the cell. */
+          const open = grid.state.editing;
+          grid.focus.want(open?.line === rowLine(key) && (open.row || open.column === column) ? "editor" : "cell");
         },
       }
     : null);
