@@ -160,16 +160,16 @@ describe("CommandPalette - what it says", () => {
   it("counts the finds inside its own dialog, where the page behind is inert", () => {
     const { field, dialog } = setup();
     fireEvent.change(field, { target: { value: "table" } });
-    expect(heard(dialog)).toBe("2 finds");
+    expect(heard(dialog)).toBe("2 results");
     fireEvent.change(field, { target: { value: "tablef" } });
-    expect(heard(dialog)).toBe("1 find");
+    expect(heard(dialog)).toBe("1 result");
     fireEvent.change(field, { target: { value: "zzz" } });
     expect(heard(dialog)).toBe("Nothing found");
   });
 
   it("counts a resting list on opening", () => {
     const { dialog } = setup(ITEMS.slice(0, 2));
-    expect(heard(dialog)).toBe("2 finds");
+    expect(heard(dialog)).toBe("2 results");
   });
 
   it("says nothing on opening to an empty field alone", () => {
