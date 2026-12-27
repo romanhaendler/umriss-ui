@@ -43,3 +43,22 @@ test("an anchor that leaves the page hands the panel's focus to the tab stop bef
   await trigger.evaluate((node) => node.remove());
   await expect(page.getByRole("button", { name: "Before" })).toBeFocused();
 });
+
+/* Safari's Tab skips buttons, so it leaves a panel before its last one. */
+for (const [key, way] of [["Tab", "forward to the next field"], ["Shift+Tab", "back to the trigger"]] as const) {
+  test(`${key} leaves an open date panel and closes it, ${way} @quick`, async ({ page }) => {
+    await openExample(page, "datepicker", "pick-a-day");
+    const trigger = page.locator('[data-example="pick-a-day"] [aria-haspopup="dialog"]').first();
+    await trigger.evaluate((node) => {
+      const next = document.createElement("input");
+      next.setAttribute("aria-label", "Next");
+      node.closest('[data-example="pick-a-day"]')!.append(next);
+    });
+    await trigger.click();
+    const panel = page.getByRole("dialog");
+    await expect(panel).toBeVisible();
+    for (let i = 0; i < 20 && (await panel.count()); i++) await page.keyboard.press(key);
+    await expect(panel).toHaveCount(0);
+    await expect(key === "Tab" ? page.getByRole("textbox", { name: "Next" }) : trigger).toBeFocused();
+  });
+}

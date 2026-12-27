@@ -16,6 +16,10 @@ import { firstTabStop, focusNearest, lastTabStop, stopsBefore } from "../../lib/
 import { givingBack, noteOpener } from "../../lib/focusReturn";
 import { isCovered, isTopSurface, openSurface } from "../../lib/openStack";
 
+/* What Safari's Tab stops at without its "every item" setting. */
+const FIELDS =
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="hidden"], :disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]';
+
 /* A surface opened from inside a panel belongs to it: the panel portals
    elsewhere, so the DOM cannot tell, and the React tree does. Each open
    popover registers its "contains" with the popover around it, at any depth. */
@@ -369,6 +373,49 @@ export function Popover({
     const visualViewport = win.visualViewport;
     const inForeignModal = !!anchorRef.current?.closest(FOREIGN_MODAL);
 
+    /* Safari's Tab skips buttons, so it leaves a panel from a field before
+       the last stop, where the panel's own keys cannot see it. What a Tab
+       brings outside closes the panel too; one that left the panel is sent on
+       from the anchor: forward to the next field, back to the trigger. */
+    /* Where the Tab was pressed is noted with it: on the way past the page's
+       end the focus reports no element it came from. */
+    let tabbed = 0;
+    let left = false;
+    const noteTab = (event: Event) => {
+      const key = event as KeyboardEvent;
+      tabbed = key.key !== "Tab" ? 0 : key.shiftKey ? -1 : 1;
+      const from = event.composedPath()[0] as Node;
+      /* From the body it is the same way on. */
+      if (from !== doc.body) left = !!panelRef.current?.contains(from);
+    };
+    const handleFocusOut = (event: globalThis.FocusEvent) => {
+      const anchor = anchorRef.current;
+      if (!tabbed || !anchor || isInside(event.composedPath()[0] as Node) || isCovered(self)) return;
+      const way = tabbed;
+      tabbed = 0;
+      closeRef.current(false, "tab");
+      if (!left) return;
+      const trigger = (focusRef ?? anchorRef).current;
+      if (way < 0) {
+        trigger?.focus();
+        return;
+      }
+      const after = [...doc.querySelectorAll<HTMLElement>(FIELDS)].filter(
+        (el) =>
+          el.tabIndex >= 0 &&
+          !anchor.contains(el) &&
+          !panelRef.current?.contains(el) &&
+          anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      /* Nearest first, and the trigger where no field follows. */
+      focusNearest([...(trigger ? [trigger] : []), ...after.reverse()]);
+    };
+    if (closeOnTabOut) {
+      doc.addEventListener("keydown", noteTab, true);
+      doc.addEventListener("mousedown", noteTab, true);
+      doc.addEventListener("focusin", handleFocusOut);
+    }
+
     const unregister = registerInParent?.(isInside);
     doc.addEventListener("mousedown", handlePointerDown);
     doc.addEventListener("keydown", handleKeyDown);
@@ -382,6 +429,9 @@ export function Popover({
       visualViewport?.removeEventListener("scroll", reposition);
       unregister?.();
       leaveStack();
+      doc.removeEventListener("keydown", noteTab, true);
+      doc.removeEventListener("mousedown", noteTab, true);
+      doc.removeEventListener("focusin", handleFocusOut);
       doc.removeEventListener("mousedown", handlePointerDown);
       doc.removeEventListener("keydown", handleKeyDown);
       win.removeEventListener("keydown", claimKeyDown, true);
@@ -391,7 +441,7 @@ export function Popover({
     };
     // insideRefs deliberately not in the dependencies: it is read through a ref
     // so that a fresh array per render does not rebind the listeners.
-  }, [open, anchorRef, focusRef, measure, hideOnScroll, registerInParent]);
+  }, [open, anchorRef, focusRef, measure, hideOnScroll, closeOnTabOut, registerInParent]);
 
   const standing = present && !!target;
 
