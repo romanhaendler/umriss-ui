@@ -236,6 +236,18 @@
   /* The typed field takes what the two keys leave, but never less than a
      sample date needs: below that the row wraps instead of the field
      collapsing. */
+  /* Why a typed date is refused, under the field, in the look of a field's error. */
+  .typedError {
+    order: 1;
+    flex-basis: 100%;
+    contain: inline-size;
+    margin: var(--u-space-1) 0 0;
+    font-size: var(--u-text-xs);
+    font-weight: var(--u-weight-medium);
+    line-height: var(--u-leading-tight);
+    color: var(--u-color-danger-text);
+  }
+
   .typed {
     flex: 1 1 0;
     min-width: 11ch;
@@ -302,7 +314,7 @@
   .timeField {
 
     composes: field from "#own-styles";
-    width: 26px;
+    width: 1.625rem;
     border: none;
     background: none;
     padding: 0;
@@ -513,6 +525,13 @@
     width: auto;
   }
 
+  /* The foot wraps within what the months need: its words never widen the
+     panel, which would leave an empty strip beside them. */
+  .rangePanel .foot {
+    width: 0;
+    min-width: 100%;
+  }
+
   /* The right-hand side (the month pair, the time row and the hints): a fixed
      width out of two months - even long hint texts cannot widen it. */
   .rangeRight {
@@ -530,6 +549,8 @@
     flex-direction: column;
     gap: 2px;
     width: 128px;
+    /* With large type, as wide as the longest word of a preset. */
+    min-width: min-content;
     padding-right: var(--u-space-3);
     border-right: 1px solid var(--u-hairline);
   }
@@ -748,17 +769,21 @@
 
   /* The whole field dims, its steppers with it - at their resting presence,
      which the group's hover no longer lifts. */
-  .timeFieldDisabled {
+  .timeFieldWrap:has(> .timeField:disabled) {
     opacity: 0.5;
   }
 
-  .timeFieldDisabled .timeField,
+  .timeGroup:has(.timeField:disabled) .timeSeparator {
+    opacity: 0.5;
+  }
+
+  .timeField:disabled,
   .timeStepper button:disabled {
     cursor: not-allowed;
   }
 
   /* Read-only: out of reach like a number's stepper at its bound, not forbidden. */
-  .timeFieldWrap:not(.timeFieldDisabled) .timeStepper button:disabled {
+  .timeFieldWrap:not(:has(> .timeField:disabled)) .timeStepper button:disabled {
     cursor: default;
     opacity: 0.18;
   }
