@@ -180,7 +180,7 @@ export function Slider(props: SliderProps) {
               const at = typeof mark === "number" ? mark : mark.value;
               const label = typeof mark === "number" ? undefined : mark.label;
               return (
-                <span key={index} data-mark="" className={styles.mark} style={{ left: `${share(at)}%` }}>
+                <span key={index} data-mark="" className={styles.mark} style={{ left: `${share(at)}%`, "--_at": share(at) } as CSSProperties}>
                   {label !== undefined && <span className={styles.markLabel} data-end={at <= min ? "min" : at >= max ? "max" : undefined}>{label}</span>}
                 </span>
               );
