@@ -774,6 +774,15 @@ export interface Wording {
   alarmNone: string;
   /** Empty, but the line is down - that is something other than quiet. */
   alarmNoneDisconnected: string;
+  /** The list under a filter: its figure is then that of the whole list, its
+      empty text names the filter, the view of hidden alarms apart. */
+  alarmActiveBehindFilter: (count: number) => string;
+  alarmNoneHidden: string;
+  alarmNoneFiltered: string;
+  /** "Acknowledge" with nothing unacknowledged among the rows in view: the
+      title, and how many there are further along the list. */
+  alarmNoneInView: string;
+  alarmNoneInViewHint: (count: number) => string;
   alarmAcknowledge: string;
   /** Bulk acknowledgement; the number stands in the text on purpose. */
   alarmAcknowledgeMany: (count: number) => string;
@@ -1295,6 +1304,15 @@ export const DEFAULT_WORDING: Wording = {
   alarmList: "Alarms",
   alarmNone: "No alarms",
   alarmNoneDisconnected: "No alarms – the connection is down",
+  alarmActiveBehindFilter: (count) =>
+    count === 1 ? "Filtered – 1 active alarm, unacknowledged, in all" : `Filtered – ${count} active alarms, unacknowledged, in all`,
+  alarmNoneHidden: "No suppressed or shelved alarms",
+  alarmNoneFiltered: "No alarms match the filter",
+  alarmNoneInView: "No unacknowledged alarm in view",
+  alarmNoneInViewHint: (count) =>
+    count === 1
+      ? "1 unacknowledged alarm is further along the list. Scroll to it, or select it."
+      : `${count} unacknowledged alarms are further along the list. Scroll to them, or select them.`,
   alarmAcknowledge: "Acknowledge",
   alarmAcknowledgeMany: (count) =>
     count === 1 ? "Acknowledge 1 alarm" : `Acknowledge ${count} alarms`,
