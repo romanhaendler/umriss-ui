@@ -21,7 +21,7 @@ export default function MoveInTime() {
   return (
     <Schedule
       aria-label="Two people's work this week"
-      height={140}
+      height={144}
       intents={["move"]}
       onIntent={(intent) => setWork((current) => current.map((item) => applyIntent(item, intent)))}
     >

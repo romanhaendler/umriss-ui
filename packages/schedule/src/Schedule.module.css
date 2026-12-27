@@ -512,6 +512,10 @@
     pointer-events: none;
     white-space: normal;
     overflow-wrap: anywhere;
+    /* The library's own type, whatever the application sets around the plan. */
+    text-align: start;
+    text-transform: none;
+    letter-spacing: normal;
   }
 
   .tooltipHead {
