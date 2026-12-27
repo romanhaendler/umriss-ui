@@ -17,9 +17,10 @@ import styles from "./Schedule.module.css";
     not show. */
 export function useDuration(): (ms: number) => string {
   const wording = useWording();
+  const { count } = useFormats();
   /* Two weeks over the spring clock change are an hour short of them. */
   return (ms) =>
-    Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true }) : formatDuration(ms, wording);
+    Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true, count }) : formatDuration(ms, wording, { count });
 }
 
 /** A span as one reading: the times on one day under that day's date,

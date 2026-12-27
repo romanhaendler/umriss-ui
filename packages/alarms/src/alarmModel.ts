@@ -432,9 +432,9 @@ export function detectFlood(
 /** The flood mark's words: the rate of the last ten minutes, and, where a
     longer rule still holds a flood with nothing that new, its own count over
     its own window. */
-export function floodText(flood: Flood, rate: number, wording: Wording): string {
+export function floodText(flood: Flood, rate: number, wording: Wording, count: Formats["count"]): string {
   const own = rate === 0 && flood.windowMs !== undefined;
-  return wording.alarmFloodHint(own ? flood.count : rate, (own ? flood.windowMs! : RATE_WINDOW_MS) / 60_000);
+  return wording.alarmFloodHint(own ? flood.count : rate, (own ? flood.windowMs! : RATE_WINDOW_MS) / 60_000, count);
 }
 
 /* --- Acknowledging ------------------------------------------------------ */

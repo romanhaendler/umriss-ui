@@ -10,7 +10,7 @@ import type { RefProp } from "../../lib/refProp";
 import styles from "./Select.module.css";
 import { useControlSize } from "../../lib/controlSize";
 import { extentStyle } from "../../lib/extent";
-import { useWording } from "../../lib/language";
+import { useFormats, useWording } from "../../lib/language";
 import { AngleGlyph, CrossGlyph } from "../../lib/glyphs";
 import { mergeRefs } from "../../lib/mergeRefs";
 import { warnDeprecated } from "../../lib/dev";
@@ -95,6 +95,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
   const size = useControlSize(ownSize);
   const field = useFormField();
   const wording = useWording();
+  const formats = useFormats();
   const isInvalid = invalid ?? field?.invalid ?? false;
   const controlled = isControlled(props);
   /* An uncontrolled field's choice lives in the select: the × follows it through what the choices report. */
@@ -154,7 +155,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     setListName(rest["aria-label"] ?? element.labels?.[0]?.textContent ?? wording.options);
     setActiveIndex(Math.max(0, element.selectedIndex));
     setOpen(true);
-    announce(next.length === 0 ? wording.noOptions : wording.optionCount(next.length), element);
+    announce(next.length === 0 ? wording.noOptions : wording.optionCount(next.length, formats.count), element);
   };
 
   const closeList = () => {

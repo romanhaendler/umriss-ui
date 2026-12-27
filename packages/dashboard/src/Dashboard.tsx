@@ -1,6 +1,6 @@
 import { Children, isValidElement, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
-import { announce, Button, Card, Drawer, GripGlyph, Heading, Menu, MenuItem, MenuSeparator, ModalBody, ModalHeader, Popover, Skeleton, Text, useWording } from "@umriss-ui/core";
+import { announce, Button, Card, Drawer, GripGlyph, Heading, Menu, MenuItem, MenuSeparator, ModalBody, ModalHeader, Popover, Skeleton, Text, useFormats, useWording } from "@umriss-ui/core";
 import { add, move, newId, remove, resize, setOptions } from "./edit";
 import type { RefProp } from "@umriss-ui/core";
 import type { Editor } from "./useDashboard";
@@ -96,6 +96,7 @@ const track = (map: Map<string, HTMLElement>, id: string) => (el: HTMLElement | 
 /** The Dashboard of `useDashboard`, drawing a view. */
 export function DashboardOf({ view: given, editor, className, children, catalogue, headingLevel = 2, ...rest }: DashboardProps & { view: DashboardView; editor: Editor }) {
   const wording = useWording();
+  const formats = useFormats();
   const builtin = useMemo(() => headingTypeOf(wording), [wording]);
   const types = new Map<string, AnyType>();
   for (const child of Children.toArray(children)) {
@@ -129,13 +130,13 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   /* Widgets of one title are told apart by their place: a name is what a menu, a figure landmark and a tab stop are found by. */
   const titles = shown.map(({ widget, type }) => titleOf(type, widget.options));
   const hint = useId();
-  const nameOf = (title: string, at: number) => (titles.filter((one) => one === title).length > 1 ? wording.dashboardHead(title, at + 1, total) : title);
+  const nameOf = (title: string, at: number) => (titles.filter((one) => one === title).length > 1 ? wording.dashboardHead(title, at + 1, total, formats.count) : title);
   const moveTo = (id: string, title: string, to: number) => {
     const from = view.widgets.findIndex((widget) => widget.id === id);
     const target = Math.max(0, Math.min(total - 1, to));
     if (from === target) return;
     editor.step(move(id, target));
-    announce(wording.dashboardMoved(title, from + 1, target + 1, total));
+    announce(wording.dashboardMoved(title, from + 1, target + 1, total, formats.count));
   };
 
   const { drag, placeholder, handlers } = useDrag({
@@ -200,7 +201,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
     const widget = { id: newId(view, type.name), type: type.name, size: type.start, options: type.defaultOptions };
     added.current = widget.id;
     editor.step(add(widget));
-    announce(wording.dashboardAdded(titleOf(type, widget.options), total + 1, total + 1));
+    announce(wording.dashboardAdded(titleOf(type, widget.options), total + 1, total + 1, formats.count));
   };
   const optionsType = optionsFor ? types.get(view.widgets.find((widget) => widget.id === optionsFor)?.type ?? "") : undefined;
   const optionsWidget = view.widgets.find((widget) => widget.id === optionsFor);
@@ -216,7 +217,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           ...handlers(widget.id, i),
           role: "group",
           tabIndex: 0,
-          "aria-label": (locked ? wording.dashboardHeadLocked : wording.dashboardHead)(title, at + 1, total),
+          "aria-label": (locked ? wording.dashboardHeadLocked : wording.dashboardHead)(title, at + 1, total, formats.count),
           "aria-describedby": hint,
           onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
             /* With a modifier the key is the browser's: Alt+ArrowLeft goes back. */
@@ -246,7 +247,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           </Button>
         }
       >
-        <MenuItem disabled>{wording.dashboardPlace(at + 1, total)}</MenuItem>
+        <MenuItem disabled>{wording.dashboardPlace(at + 1, total, formats.count)}</MenuItem>
         <MenuItem disabled={at === 0} onSelect={() => moveTo(widget.id, title, 0)}>{wording.dashboardMoveStart}</MenuItem>
         <MenuItem disabled={at === 0} onSelect={() => moveTo(widget.id, title, at - 1)}>{wording.dashboardMoveEarlier}</MenuItem>
         <MenuItem disabled={at === total - 1} onSelect={() => moveTo(widget.id, title, at + 1)}>{wording.dashboardMoveLater}</MenuItem>

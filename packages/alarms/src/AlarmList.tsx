@@ -142,6 +142,7 @@ function SnoozePanel({
   onConfirm: (ms: number, reason: string) => void;
 }) {
   const wording = useWording();
+  const formats = useFormats();
   const [ms, setMs] = useState(String(durations[0]));
   const [reason, setReason] = useState("");
   const [chosen, setChosen] = useState<string | null>(null);
@@ -163,7 +164,7 @@ function SnoozePanel({
           ref={group}
           value={ms}
           onValueChange={setMs}
-          options={durations.map((d) => ({ value: String(d), label: formatDuration(d, wording) }))}
+          options={durations.map((d) => ({ value: String(d), label: formatDuration(d, wording, { count: formats.count }) }))}
         />
       </FormField>
       {reasons.length > 0 && (
@@ -369,7 +370,7 @@ function Body({
 
   const canShelve = onSnooze !== undefined && snoozeDurations !== undefined && snoozeDurations.length > 0;
   const asksReason = snoozeReason !== undefined || (snoozeReasons?.length ?? 0) > 0;
-  const hiddenCount = wording.alarmHidden(projection.hiddenAlarms);
+  const hiddenCount = wording.alarmHidden(projection.hiddenAlarms, formats.count);
 
   /* The panel's anchor, and a counter so that each opening starts empty. */
   const snoozeButton = useRef<HTMLButtonElement>(null);
@@ -464,7 +465,7 @@ function Body({
   const filtering = projection.unfiltered.alarms > projection.filtered.length;
   const waiting = filtering ? projection.unfiltered.activeUnacknowledged : projection.activeUnacknowledged;
   const figure = (count: number) =>
-    disconnected && count === 0 ? "" : filtering ? wording.alarmActiveBehindFilter(count) : wording.alarmActiveUnacknowledged(count);
+    disconnected && count === 0 ? "" : filtering ? wording.alarmActiveBehindFilter(count, formats.count) : wording.alarmActiveUnacknowledged(count, formats.count);
 
   /* The live region speaks one number and changes at most once per two seconds
      of the view's as-of time; the host's next tick delivers the last change.
@@ -480,7 +481,7 @@ function Body({
     <div className={[styles.list, className].filter(Boolean).join(" ")} {...rest} onKeyDown={handleKeyDown}>
       <div className={styles.bar}>
         {!hideHeading && <span className={styles.heading}>{wording.alarmList}</span>}
-        {projection.flood !== null && <Badge tone="warning">{floodText(projection.flood, projection.rate, wording)}</Badge>}
+        {projection.flood !== null && <Badge tone="warning">{floodText(projection.flood, projection.rate, wording, formats.count)}</Badge>}
         {showsAsOf && freshness !== null && (
           <span className={styles.asOf} data-freshness={freshness.freshness}>
             {freshness.freshness === "lost"
@@ -516,7 +517,7 @@ function Body({
               onUnsnooze(snoozed.map((row) => row.id));
             }}
           >
-            {snoozed.length === 0 ? wording.alarmUnsnooze : wording.alarmUnsnoozeMany(snoozed.length)}
+            {snoozed.length === 0 ? wording.alarmUnsnooze : wording.alarmUnsnoozeMany(snoozed.length, formats.count)}
           </Button>
         )}
         {selection !== undefined && onSnooze !== undefined && snoozeDurations !== undefined && canShelve && (
@@ -534,14 +535,14 @@ function Body({
                   setPanelOpen(true);
                 }}
               >
-                {snoozable.length === 0 ? wording.alarmSnooze : wording.alarmSnoozeMany(snoozable.length)}
+                {snoozable.length === 0 ? wording.alarmSnooze : wording.alarmSnoozeMany(snoozable.length, formats.count)}
               </Button>
             ) : (
               <Menu
                 align="end"
                 trigger={
                   <Button ref={snoozeButton} size="sm" disabled={snoozable.length === 0}>
-                    {snoozable.length === 0 ? wording.alarmSnooze : wording.alarmSnoozeMany(snoozable.length)}
+                    {snoozable.length === 0 ? wording.alarmSnooze : wording.alarmSnoozeMany(snoozable.length, formats.count)}
                   </Button>
                 }
               >
@@ -554,7 +555,7 @@ function Body({
                       onSnooze(snoozable.map((row) => row.id), viewAsOf + ms);
                     }}
                   >
-                    {formatDuration(ms, wording)}
+                    {formatDuration(ms, wording, { count: formats.count })}
                   </MenuItem>
                 ))}
               </Menu>
@@ -568,7 +569,7 @@ function Body({
               focusRef={returnTo}
               align="end"
               role="dialog"
-              aria-label={wording.alarmSnoozeMany(snoozable.length)}
+              aria-label={wording.alarmSnoozeMany(snoozable.length, formats.count)}
               className={styles.snoozePanel}
             >
               <SnoozePanel
@@ -605,7 +606,7 @@ function Body({
           >
             {/* Without a selection it does not say "acknowledge 0 alarms" but
                 what the button does - and then asks about the rows in view. */}
-            {acknowledgeable === 0 ? wording.alarmAcknowledge : wording.alarmAcknowledgeMany(acknowledgeable)}
+            {acknowledgeable === 0 ? wording.alarmAcknowledge : wording.alarmAcknowledgeMany(acknowledgeable, formats.count)}
           </Button>
         )}
         </div>
@@ -666,7 +667,7 @@ function Body({
               {/* A chattering type occupies one row of attention, not forty. */}
               {row.chatters && (
                 <Badge tone="warning" pill className={styles.counter}>
-                  {wording.alarmChatterHint(row.frequency)}
+                  {wording.alarmChatterHint(row.frequency, formats.count)}
                 </Badge>
               )}
             </span>
@@ -711,7 +712,7 @@ function Body({
           {(_, row) => raisedText(row, formats)}
         </Column>
         <Column value="duration" label={wording.alarmColumnDuration} sortable={false}>
-          {(ms) => <span className={styles.duration}>{formatDuration(ms, wording, { days: true })}</span>}
+          {(ms) => <span className={styles.duration}>{formatDuration(ms, wording, { days: true, count: formats.count })}</span>}
         </Column>
         <Column value="frequency" label={wording.alarmColumnFrequency} format="count" sortable={false} />
         {/* In a pane of definite height the list pages with a fitted page; new
@@ -730,12 +731,12 @@ function Body({
           }
           setAsk(null);
         }}
-        title={ask === null ? "" : ask.selected ? wording.alarmAcknowledgeSelected(ask.count) : wording.alarmAcknowledgeInView(ask.count)}
+        title={ask === null ? "" : ask.selected ? wording.alarmAcknowledgeSelected(ask.count, formats.count) : wording.alarmAcknowledgeInView(ask.count, formats.count)}
         confirmLabel={wording.alarmAcknowledgeConfirm}
         cancelLabel={wording.alarmAcknowledgeCancel}
       />
       <Modal open={noneInView !== null} onClose={() => setNoneInView(null)} size="sm">
-        <ModalHeader title={wording.alarmNoneInView} description={noneInView === null ? "" : wording.alarmNoneInViewHint(noneInView)} hideClose />
+        <ModalHeader title={wording.alarmNoneInView} description={noneInView === null ? "" : wording.alarmNoneInViewHint(noneInView, formats.count)} hideClose />
         <ModalFooter>
           <Button onClick={() => setNoneInView(null)}>{wording.close}</Button>
         </ModalFooter>

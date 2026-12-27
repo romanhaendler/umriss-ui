@@ -18,7 +18,7 @@ import type { RefProp } from "../../lib/refProp";
 import styles from "./MultiSelect.module.css";
 import { useControlSize } from "../../lib/controlSize";
 import { extentStyle } from "../../lib/extent";
-import { useWording } from "../../lib/language";
+import { useFormats, useWording } from "../../lib/language";
 import { AngleGlyph, CrossGlyph } from "../../lib/glyphs";
 import { announce } from "../../lib/announce";
 
@@ -150,6 +150,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   const size = useControlSize(ownSize);
   const field = useFormField();
   const wording = useWording();
+  const formats = useFormats();
   const placeholderText = placeholder ?? wording.multiSelectPlaceholder;
   const searchPlaceholderText = searchPlaceholder ?? wording.multiSelectSearchPlaceholder;
   // A caller's own text stands for every empty list, as it always has.
@@ -192,7 +193,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
     const count = Options.filterOptions(inScope, term).length;
     announce(
       count > 0
-        ? wording.optionCount(count)
+        ? wording.optionCount(count, formats.count)
         : targetScope === "selected" && inScope.length === 0
           ? wording.nothingSelected
           : emptyFor(term),
@@ -276,7 +277,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   /* A bulk action says how many are chosen now; its button keeps the focus. */
   const bulk = (next: T[]) => {
     onChange(next);
-    announce(wording.selectionCount(next.length), fieldRef.current);
+    announce(wording.selectionCount(next.length, formats.count), fieldRef.current);
   };
   const selectAllOf = () => bulk(Options.selectAllOf(value, filteredValues));
   const selectNoneOf = () => bulk(Options.selectNoneOf(value, filteredValues));
@@ -533,13 +534,13 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   tabIndex={-1}
                   disabled={disabled}
                   className={styles.counter}
-                  aria-label={wording.manageMoreSelected(value.length)}
+                  aria-label={wording.manageMoreSelected(value.length, formats.count)}
                   onClick={(event) => {
                     event.stopPropagation();
                     openPanel("selected");
                   }}
                 >
-                  +{overflowCount}
+                  +{formats.count(overflowCount)}
                 </button>
               )}
             </span>
@@ -651,7 +652,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   onMouseDown={keepFocus}
                   onClick={() => switchScope("selected")}
                 >
-                  {wording.optionScopeSelected(value.length)}
+                  {wording.optionScopeSelected(value.length, formats.count)}
                 </button>
               </div>
               <div className={styles.qol}>
@@ -667,7 +668,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   </Button>
                 </div>
                 <span className={styles.count}>
-                  {wording.multiSelectSummary(value.length, options.length)}
+                  {wording.multiSelectSummary(value.length, options.length, formats.count)}
                 </span>
               </div>
               {filtered.length === 0 ? (

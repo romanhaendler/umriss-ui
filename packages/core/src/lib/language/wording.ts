@@ -23,7 +23,12 @@
    a register of their own and still write `de-DE`. An English wording over
    German notation is visible and deliberate; see ADR-0019. */
 
-/** Everything the library puts out as text. */
+import type { Formats } from "./formats";
+
+/** Everything the library puts out as text.
+
+    An entry with a count in its sentence also gets `write`, the writer of the
+    provider's formats, so that the number carries their group separator. */
 export interface Wording {
   /* -------- Inputs ------------------------------------------------ */
   /** The cross in the text field. */
@@ -49,7 +54,7 @@ export interface Wording {
   optionScope: string;
   optionScopeAll: string;
   /** The second scope, with the count in the text. */
-  optionScopeSelected: (count: number) => string;
+  optionScopeSelected: (count: number, write?: Formats["count"]) => string;
   selectAll: string;
   selectNone: string;
   invertSelection: string;
@@ -57,10 +62,10 @@ export interface Wording {
   /** The cross on a selected value in the trigger. */
   removeSelectedValue: (label: string) => string;
   /** The "+N" counter in the trigger. */
-  manageMoreSelected: (count: number) => string;
+  manageMoreSelected: (count: number, write?: Formats["count"]) => string;
   /** The summary in the panel: "3 / 12". The sentence structure belongs to the
       language, even where it is only a slash here. */
-  multiSelectSummary: (selected: number, total: number) => string;
+  multiSelectSummary: (selected: number, total: number, write?: Formats["count"]) => string;
   /* What the lists say through the live region (listbox-announcements):
      VoiceOver does not read an `aria-activedescendant` option's count or
      state, so the lists say them. The command palette's moving reads the
@@ -69,7 +74,7 @@ export interface Wording {
       zero - an empty list says its own empty text. Named, like the three
       below, after the moment it is spoken in: an announcement labels no
       element. */
-  optionCount: (count: number) => string;
+  optionCount: (count: number, write?: Formats["count"]) => string;
   /** The option the keys moved onto, with what VoiceOver leaves out. */
   optionActive: (
     label: string,
@@ -82,7 +87,7 @@ export interface Wording {
   createOption: (text: string) => string;
   optionRemoved: (label: string) => string;
   /** Said after a bulk action of the panel: how many values are chosen now. */
-  selectionCount: (count: number) => string;
+  selectionCount: (count: number, write?: Formats["count"]) => string;
 
   /* -------- Command palette --------------------------------------- */
   /* Entries of its own, not the combobox's. `noMatches` belongs there: the
@@ -103,9 +108,9 @@ export interface Wording {
   /** The one line when the query finds nothing. */
   paletteNoFinds: string;
   /** What the screen reader hears when the number of finds changes. */
-  paletteFindCount: (count: number) => string;
+  paletteFindCount: (count: number, write?: Formats["count"]) => string;
   /** The last line when more finds exist than `maxFinds` lets stand. */
-  paletteMoreFinds: (count: number) => string;
+  paletteMoreFinds: (count: number, write?: Formats["count"]) => string;
   /** The three key hints in the footer, each the text beside the key. */
   paletteHintMove: string;
   paletteHintChoose: string;
@@ -215,18 +220,18 @@ export interface Wording {
   chooseStartDate: string;
   chooseEndDate: string;
   /** "3 days" or "1 day" - the plural belongs to the language. */
-  days: (count: number) => string;
+  days: (count: number, write?: Formats["count"]) => string;
   /** "3 days selected" */
-  daysSelected: (count: number) => string;
+  daysSelected: (count: number, write?: Formats["count"]) => string;
   /** "17.03. – 19.03. · 3 days" while dragging; the dates come from the
       formats. */
-  rangePreview: (from: string, to: string, count: number) => string;
+  rangePreview: (from: string, to: string, count: number, write?: Formats["count"]) => string;
   /** "3 days (all day)" */
-  daysAllDay: (count: number) => string;
+  daysAllDay: (count: number, write?: Formats["count"]) => string;
   /** "Duration: 1 day 2 hrs 30 min" */
   duration: (parts: readonly string[]) => string;
-  hoursShort: (count: number) => string;
-  minutesShort: (count: number) => string;
+  hoursShort: (count: number, write?: Formats["count"]) => string;
+  minutesShort: (count: number, write?: Formats["count"]) => string;
   /** Daylight-saving change: the hour that does not exist. */
   timeMissingHint: (timeOfDay: string) => string;
   /** The same, with the side put in front ("From"/"To"). */
@@ -320,7 +325,7 @@ export interface Wording {
   /** The selection of one row, named after its row header. */
   selectRow: (row: string) => string;
   /** Said after the user changes the selection of a table in grid mode: the count. */
-  tableSelectedCount: (count: number) => string;
+  tableSelectedCount: (count: number, write?: Formats["count"]) => string;
   /** Said after the user sorts by a column: "Sorted by Name, ascending". */
   sortedAscending: (column: string) => string;
   sortedDescending: (column: string) => string;
@@ -513,7 +518,7 @@ export interface Wording {
   closeToast: string;
   /** The count on the front toast of a closed deck; pressing it shows them all.
     The name starts with the visible text "1 / n". */
-  toastDeckCount: (count: number) => string;
+  toastDeckCount: (count: number, write?: Formats["count"]) => string;
   /** The name of the toasts' region, which Alt+T moves the focus into. */
   toastRegion: string;
   /** The visible hint at an open deck that Alt+T moves the focus into it. */
@@ -596,7 +601,7 @@ export interface Wording {
   scheduleFoldGroup: string;
   scheduleUnfoldGroup: string;
   /** How many lanes a group holds, beside its name in the header. */
-  scheduleLaneCount: (count: number) => string;
+  scheduleLaneCount: (count: number, write?: Formats["count"]) => string;
   /** What a screen reader calls the plot that takes the keys
       (`aria-roledescription`). */
   scheduleRoleDescription: string;
@@ -619,7 +624,7 @@ export interface Wording {
     milestones: number;
     /** Blocked times of the plan; said only where there are any. */
     blockedTimes: number;
-  }) => string;
+  }, write?: Formats["count"]) => string;
   /** The present moment, in the summary and the table's caption where a now
       line is asked for. */
   scheduleNow: (at: string) => string;
@@ -671,12 +676,12 @@ export interface Wording {
   /** The name of a widget's menu button: the widget's title is the thing. */
   dashboardMenu: (title: string) => string;
   /** At the top of the menu, and in the name of a head the arrow keys move. */
-  dashboardPlace: (place: number, of: number) => string;
-  dashboardHead: (title: string, place: number, of: number) => string;
+  dashboardPlace: (place: number, of: number, write?: Formats["count"]) => string;
+  dashboardHead: (title: string, place: number, of: number, write?: Formats["count"]) => string;
   /** The description of a head in the editing mode: what the arrow keys do. */
   dashboardHeadHint: string;
   /** The name of the head of a locked widget in the editing mode. */
-  dashboardHeadLocked: (title: string, place: number, of: number) => string;
+  dashboardHeadLocked: (title: string, place: number, of: number, write?: Formats["count"]) => string;
   /** The word beside a locked widget's size in the mode. */
   dashboardLocked: string;
   /** The disabled line in a locked widget's menu, where the sizes, the options and "Remove" would stand. */
@@ -700,7 +705,7 @@ export interface Wording {
   /** Said when "Done" leaves the mode and nothing was changed. */
   dashboardLeft: string;
   /** What is spoken after a change. */
-  dashboardMoved: (title: string, from: number, to: number, of: number) => string;
+  dashboardMoved: (title: string, from: number, to: number, of: number, write?: Formats["count"]) => string;
   dashboardDragCancelled: (title: string) => string;
   dashboardResized: (title: string, size: string) => string;
   dashboardRemoved: (title: string) => string;
@@ -713,7 +718,7 @@ export interface Wording {
   dashboardAdd: string;
   dashboardAddType: (label: string) => string;
   dashboardFootprint: (columns: number, rows: number) => string;
-  dashboardAdded: (title: string, place: number, of: number) => string;
+  dashboardAdded: (title: string, place: number, of: number, write?: Formats["count"]) => string;
   dashboardOptions: string;
   dashboardOptionsChanged: (title: string) => string;
   dashboardEmpty: string;
@@ -764,7 +769,7 @@ export interface Wording {
   calculationHideDerivation: (label: string) => string;
   /** On a folded line whose operator has more operands than are written out
       beneath it (ADR-0028): how many there are. */
-  calculationOperandCount: (count: number) => string;
+  calculationOperandCount: (count: number, write?: Formats["count"]) => string;
   /** On the line of a sum with no operands, where its formula would stand
       (ADR-0049). */
   calculationNoOperands: string;
@@ -778,25 +783,25 @@ export interface Wording {
   alarmNoneDisconnected: string;
   /** The list under a filter: its figure is then that of the whole list, its
       empty text names the filter, the view of hidden alarms apart. */
-  alarmActiveBehindFilter: (count: number) => string;
+  alarmActiveBehindFilter: (count: number, write?: Formats["count"]) => string;
   alarmNoneHidden: string;
   alarmNoneFiltered: string;
   /** "Acknowledge" with nothing unacknowledged among the rows in view: the
       title, and how many there are further along the list. */
   alarmNoneInView: string;
-  alarmNoneInViewHint: (count: number) => string;
+  alarmNoneInViewHint: (count: number, write?: Formats["count"]) => string;
   alarmAcknowledge: string;
   /** Bulk acknowledgement; the number stands in the text on purpose. */
-  alarmAcknowledgeMany: (count: number) => string;
+  alarmAcknowledgeMany: (count: number, write?: Formats["count"]) => string;
   /** The question of the acknowledge-all dialog: what the list sees (umriss's own rule - the rows in its visible area) or what is selected, and its two buttons. */
-  alarmAcknowledgeInView: (count: number) => string;
-  alarmAcknowledgeSelected: (count: number) => string;
+  alarmAcknowledgeInView: (count: number, write?: Formats["count"]) => string;
+  alarmAcknowledgeSelected: (count: number, write?: Formats["count"]) => string;
   alarmAcknowledgeConfirm: string;
   alarmAcknowledgeCancel: string;
   /** The alarm list's snooze menu, beside "Acknowledge": the word on its
       button, and the sentence with the number of alarms it acts on. */
   alarmSnooze: string;
-  alarmSnoozeMany: (count: number) => string;
+  alarmSnoozeMany: (count: number, write?: Formats["count"]) => string;
   /** The labels in the panel that opens with `snoozeReason`: the duration to
       choose and the reason to give. The panel's own button is `snoozeAlarm`. */
   alarmSnoozeDuration: string;
@@ -805,7 +810,7 @@ export interface Wording {
   alarmSnoozeOtherReason: string;
   /** Ends the snooze of the ticked alarms before its time. */
   alarmUnsnooze: string;
-  alarmUnsnoozeMany: (count: number) => string;
+  alarmUnsnoozeMany: (count: number, write?: Formats["count"]) => string;
   alarmPriorityCritical: string;
   alarmPriorityHigh: string;
   alarmPriorityMedium: string;
@@ -819,19 +824,19 @@ export interface Wording {
   alarmLifecycleResolvedAcknowledged: string;
   /** "Alarm flood: 40 in 10 min" - a flood is marked, never
       suppressed. */
-  alarmFloodHint: (count: number, minutes: number) => string;
+  alarmFloodHint: (count: number, minutes: number, write?: Formats["count"]) => string;
   /** The badge on the first alarm of a group or trip (ISA-18.2 first-out), and the badge on the first alarm of a flood - umriss's own mark, worded apart. */
   alarmFirstOut: string;
   alarmFirstInFlood: string;
   /** "40×" on a chattering alarm type. */
-  alarmChatterHint: (count: number) => string;
+  alarmChatterHint: (count: number, write?: Formats["count"]) => string;
   /** The text of the live region: the number of active unacknowledged alarms. */
-  alarmActiveUnacknowledged: (count: number) => string;
+  alarmActiveUnacknowledged: (count: number, write?: Formats["count"]) => string;
   /** The banner's name as a landmark, its sentence for no unacknowledged alarm and for a lost source, the "n more" after the worst alarm, the button that opens the list, and the text of its alert: the new alarm's priority and label. */
   alarmBanner: string;
   alarmBannerNone: string;
   alarmBannerDisconnected: string;
-  alarmBannerMore: (count: number) => string;
+  alarmBannerMore: (count: number, write?: Formats["count"]) => string;
   alarmBannerOpen: string;
   alarmBannerAlert: (priority: string, label: string) => string;
   alarmColumnAlarm: string;
@@ -858,7 +863,7 @@ export interface Wording {
   alarmAvailabilityDisabled: string;
   /** "Hidden: 3" - the count of the view of snoozed, suppressed and disabled
       alarms, and its name where the list offers the view as a switch. */
-  alarmHidden: (count: number) => string;
+  alarmHidden: (count: number, write?: Formats["count"]) => string;
   /** The availability column of the alarm model: the column menu and the CSV
       header, like the two above. */
   alarmColumnAvailability: string;
@@ -881,29 +886,29 @@ export const DEFAULT_WORDING: Wording = {
   options: "Options",
   optionScope: "View",
   optionScopeAll: "View all",
-  optionScopeSelected: (count) => `Selected (${count})`,
+  optionScopeSelected: (count, write = String) => `Selected (${write(count)})`,
   selectAll: "All",
   selectNone: "None",
   invertSelection: "Invert",
   nothingSelected: "Nothing selected",
   removeSelectedValue: (label) => `Remove ${label}`,
-  manageMoreSelected: (count) => `Manage all ${count} selected`,
-  multiSelectSummary: (selected, total) => `${selected} / ${total}`,
-  optionCount: (count) => (count === 1 ? "1 option" : `${count} options`),
+  manageMoreSelected: (count, write = String) => `Manage all ${write(count)} selected`,
+  multiSelectSummary: (selected, total, write = String) => `${write(selected)} / ${write(total)}`,
+  optionCount: (count, write = String) => (count === 1 ? "1 option" : `${write(count)} options`),
   optionActive: (label, { selected, disabled, group }) =>
     [label, group, selected && "selected", disabled && "unavailable"].filter(Boolean).join(", "),
   optionAdded: (label) => `${label} added`,
   createOption: (text) => `Add "${text}"`,
   optionRemoved: (label) => `${label} removed`,
-  selectionCount: (count) => `${count} selected`,
+  selectionCount: (count, write = String) => `${write(count)} selected`,
 
   palettePlaceholder: "Search …",
   paletteField: "Search",
   palettePanel: "Command palette",
   paletteList: "Finds",
   paletteNoFinds: "Nothing found",
-  paletteFindCount: (count) => (count === 1 ? "1 find" : `${count} finds`),
-  paletteMoreFinds: (count) => (count === 1 ? "1 more find" : `${count} more finds`),
+  paletteFindCount: (count, write = String) => (count === 1 ? "1 find" : `${write(count)} finds`),
+  paletteMoreFinds: (count, write = String) => (count === 1 ? "1 more find" : `${write(count)} more finds`),
   paletteHintMove: "select",
   paletteHintChoose: "open",
   paletteHintClose: "close",
@@ -977,17 +982,17 @@ export const DEFAULT_WORDING: Wording = {
   pickerPicked: (value) => `Selected ${value}`,
   chooseStartDate: "Select start date",
   chooseEndDate: "Select end date – backwards is allowed",
-  days: (count) => `${count} ${count === 1 ? "day" : "days"}`,
-  daysSelected: (count) => `${count} ${count === 1 ? "day" : "days"} selected`,
+  days: (count, write = String) => `${write(count)} ${count === 1 ? "day" : "days"}`,
+  daysSelected: (count, write = String) => `${write(count)} ${count === 1 ? "day" : "days"} selected`,
   /* A thin space around the middle dot (U+2009), as in the rest of the
      library: the separator should touch the two halves without pushing them
      together. */
-  rangePreview: (from, to, count) =>
-    `${from} – ${to} · ${count} ${count === 1 ? "day" : "days"}`,
-  daysAllDay: (count) => `${count} ${count === 1 ? "day" : "days"} (all day)`,
+  rangePreview: (from, to, count, write = String) =>
+    `${from} – ${to} · ${write(count)} ${count === 1 ? "day" : "days"}`,
+  daysAllDay: (count, write = String) => `${write(count)} ${count === 1 ? "day" : "days"} (all day)`,
   duration: (parts) => `Duration: ${parts.join(" ")}`,
-  hoursShort: (count) => `${count} ${count === 1 ? "hr" : "hrs"}`,
-  minutesShort: (count) => `${count} min`,
+  hoursShort: (count, write = String) => `${write(count)} ${count === 1 ? "hr" : "hrs"}`,
+  minutesShort: (count, write = String) => `${write(count)} min`,
   timeMissingHint: (timeOfDay) =>
     `This time does not exist on this day (start of daylight saving time). ${timeOfDay} is used instead.`,
   timeMissingHintSide: (side, timeOfDay) =>
@@ -1046,7 +1051,7 @@ export const DEFAULT_WORDING: Wording = {
   filterColumn: (column) => `Filter ${column}`,
   filterHint: "Filter",
   selectRow: (row) => `Select ${row}`,
-  tableSelectedCount: (count) => `${count} selected`,
+  tableSelectedCount: (count, write = String) => `${write(count)} selected`,
   sortedAscending: (column) => `Sorted by ${column}, ascending`,
   sortedDescending: (column) => `Sorted by ${column}, descending`,
   sortRemoved: (column) => `Sort by ${column} removed`,
@@ -1158,7 +1163,7 @@ export const DEFAULT_WORDING: Wording = {
 
   close: "Close",
   closeToast: "Close message",
-  toastDeckCount: (count) => `1 / ${count}, show all messages`,
+  toastDeckCount: (count, write = String) => `1 / ${write(count)}, show all messages`,
   toastShortcutHint: "Alt+T: jump to the messages",
   toastRegion: "Messages (Alt+T)",
   confirm: "Confirm",
@@ -1199,15 +1204,15 @@ export const DEFAULT_WORDING: Wording = {
   scheduleMilestone: (name) => `Milestone: ${name}`,
   scheduleFoldGroup: "Fold group",
   scheduleUnfoldGroup: "Unfold group",
-  scheduleLaneCount: (count) => (count === 1 ? "1 lane" : `${count} lanes`),
+  scheduleLaneCount: (count, write = String) => (count === 1 ? "1 lane" : `${write(count)} lanes`),
   scheduleRoleDescription: "schedule",
   schedulePlotName: (label) => `${label}, plot`,
-  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones, blockedTimes }) =>
-    `${lanes === 1 ? "1 lane" : `${lanes} lanes`}, ${subtasks === 1 ? "1 subtask" : `${subtasks} subtasks`} in view from ${from} to ${to}. ` +
-    `${overlaps === 1 ? "1 overlap" : `${overlaps} overlaps`}, ${violated === 1 ? "1 violated dependency" : `${violated} violated dependencies`}` +
-    (blocked === 0 ? "." : `, ${blocked === 1 ? "1 subtask" : `${blocked} subtasks`} in blocked time.`) +
-    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 milestone" : `${milestones} milestones`}.`) +
-    (blockedTimes === 0 ? "" : ` ${blockedTimes === 1 ? "1 blocked time" : `${blockedTimes} blocked times`}.`),
+  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones, blockedTimes }, write = String) =>
+    `${lanes === 1 ? "1 lane" : `${write(lanes)} lanes`}, ${subtasks === 1 ? "1 subtask" : `${write(subtasks)} subtasks`} in view from ${from} to ${to}. ` +
+    `${overlaps === 1 ? "1 overlap" : `${write(overlaps)} overlaps`}, ${violated === 1 ? "1 violated dependency" : `${write(violated)} violated dependencies`}` +
+    (blocked === 0 ? "." : `, ${blocked === 1 ? "1 subtask" : `${write(blocked)} subtasks`} in blocked time.`) +
+    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 milestone" : `${write(milestones)} milestones`}.`) +
+    (blockedTimes === 0 ? "" : ` ${blockedTimes === 1 ? "1 blocked time" : `${write(blockedTimes)} blocked times`}.`),
   scheduleNow: (at) => `Now: ${at}.`,
   scheduleVisibleRange: (from, to) => `From ${from} to ${to}.`,
   scheduleKeyHelp:
@@ -1240,10 +1245,10 @@ export const DEFAULT_WORDING: Wording = {
   dashboardRedo: "Redo",
   dashboardReset: "Reset",
   dashboardMenu: (title) => `Actions for ${title}`,
-  dashboardPlace: (place, of) => `Place ${place} of ${of}`,
-  dashboardHead: (title, place, of) => `${title}, place ${place} of ${of}`,
+  dashboardPlace: (place, of, write = String) => `Place ${write(place)} of ${write(of)}`,
+  dashboardHead: (title, place, of, write = String) => `${title}, place ${write(place)} of ${write(of)}`,
   dashboardHeadHint: "Left and right arrows move it one place, up and down one row",
-  dashboardHeadLocked: (title, place, of) => `${title}, place ${place} of ${of}, locked`,
+  dashboardHeadLocked: (title, place, of, write = String) => `${title}, place ${write(place)} of ${write(of)}, locked`,
   dashboardLocked: "Locked",
   dashboardLockedLine: "Locked: keeps its size and options",
   dashboardMoveStart: "Move to start",
@@ -1258,7 +1263,7 @@ export const DEFAULT_WORDING: Wording = {
   dashboardHeadingText: "New section",
   dashboardHeadingField: "Text",
   dashboardLeft: "Editing ended",
-  dashboardMoved: (title, from, to, of) => `${title}: moved from place ${from} to place ${to} of ${of}`,
+  dashboardMoved: (title, from, to, of, write = String) => `${title}: moved from place ${write(from)} to place ${write(to)} of ${write(of)}`,
   dashboardDragCancelled: (title) => `${title}: move cancelled`,
   dashboardResized: (title, size) => `${title}: size ${size}`,
   dashboardRemoved: (title) => `${title} removed. Undo brings it back.`,
@@ -1270,7 +1275,7 @@ export const DEFAULT_WORDING: Wording = {
   dashboardAdd: "Add",
   dashboardAddType: (label) => `Add ${label}`,
   dashboardFootprint: (columns, rows) => `${columns} of 12 columns, ${rows} rows`,
-  dashboardAdded: (title, place, of) => `${title} added, place ${place} of ${of}`,
+  dashboardAdded: (title, place, of, write = String) => `${title} added, place ${write(place)} of ${write(of)}`,
   dashboardOptions: "Options",
   dashboardOptionsChanged: (title) => `${title}: options changed`,
   dashboardEmpty: "This dashboard is empty.",
@@ -1301,37 +1306,37 @@ export const DEFAULT_WORDING: Wording = {
   calculationSource: (source) => `Source: ${source}`,
   calculationShowDerivation: (label) => `Show how ${label} is derived`,
   calculationHideDerivation: (label) => `Hide how ${label} is derived`,
-  calculationOperandCount: (count) => `${count} operands`,
+  calculationOperandCount: (count, write = String) => `${write(count)} operands`,
   calculationNoOperands: "no entries",
 
   alarmList: "Alarms",
   alarmNone: "No alarms",
   alarmNoneDisconnected: "No alarms – the connection is down",
-  alarmActiveBehindFilter: (count) =>
-    count === 1 ? "Filtered – 1 active alarm, unacknowledged, in all" : `Filtered – ${count} active alarms, unacknowledged, in all`,
+  alarmActiveBehindFilter: (count, write = String) =>
+    count === 1 ? "Filtered – 1 active alarm, unacknowledged, in all" : `Filtered – ${write(count)} active alarms, unacknowledged, in all`,
   alarmNoneHidden: "No suppressed or shelved alarms",
   alarmNoneFiltered: "No alarms match the filter",
   alarmNoneInView: "No unacknowledged alarm in view",
-  alarmNoneInViewHint: (count) =>
+  alarmNoneInViewHint: (count, write = String) =>
     count === 1
       ? "1 unacknowledged alarm is further along the list. Scroll to it, or select it."
-      : `${count} unacknowledged alarms are further along the list. Scroll to them, or select them.`,
+      : `${write(count)} unacknowledged alarms are further along the list. Scroll to them, or select them.`,
   alarmAcknowledge: "Acknowledge",
-  alarmAcknowledgeMany: (count) =>
-    count === 1 ? "Acknowledge 1 alarm" : `Acknowledge ${count} alarms`,
-  alarmAcknowledgeInView: (count) =>
-    count === 1 ? "Acknowledge 1 alarm in view" : `Acknowledge ${count} alarms in view`,
-  alarmAcknowledgeSelected: (count) =>
-    count === 1 ? "Acknowledge 1 selected alarm" : `Acknowledge ${count} selected alarms`,
+  alarmAcknowledgeMany: (count, write = String) =>
+    count === 1 ? "Acknowledge 1 alarm" : `Acknowledge ${write(count)} alarms`,
+  alarmAcknowledgeInView: (count, write = String) =>
+    count === 1 ? "Acknowledge 1 alarm in view" : `Acknowledge ${write(count)} alarms in view`,
+  alarmAcknowledgeSelected: (count, write = String) =>
+    count === 1 ? "Acknowledge 1 selected alarm" : `Acknowledge ${write(count)} selected alarms`,
   alarmAcknowledgeConfirm: "Acknowledge",
   alarmAcknowledgeCancel: "Cancel",
   alarmSnooze: "Shelve",
-  alarmSnoozeMany: (count) => (count === 1 ? "Shelve 1 alarm" : `Shelve ${count} alarms`),
+  alarmSnoozeMany: (count, write = String) => (count === 1 ? "Shelve 1 alarm" : `Shelve ${write(count)} alarms`),
   alarmSnoozeDuration: "Duration",
   alarmSnoozeReason: "Reason",
   alarmSnoozeOtherReason: "Other reason",
   alarmUnsnooze: "Unshelve",
-  alarmUnsnoozeMany: (count) => (count === 1 ? "Unshelve 1 alarm" : `Unshelve ${count} alarms`),
+  alarmUnsnoozeMany: (count, write = String) => (count === 1 ? "Unshelve 1 alarm" : `Unshelve ${write(count)} alarms`),
   alarmPriorityCritical: "Critical",
   alarmPriorityHigh: "High",
   alarmPriorityMedium: "Medium",
@@ -1341,18 +1346,18 @@ export const DEFAULT_WORDING: Wording = {
   alarmLifecycleActiveAcknowledged: "In alarm, acknowledged",
   alarmLifecycleResolvedUnacknowledged: "Returned, unacknowledged",
   alarmLifecycleResolvedAcknowledged: "Returned, acknowledged",
-  alarmFloodHint: (count, minutes) => `Alarm flood: ${count} in ${minutes} min`,
+  alarmFloodHint: (count, minutes, write = String) => `Alarm flood: ${write(count)} in ${write(minutes)} min`,
   alarmFirstOut: "First out",
   alarmFirstInFlood: "First in flood",
-  alarmChatterHint: (count) => `${count}×`,
-  alarmActiveUnacknowledged: (count) =>
+  alarmChatterHint: (count, write = String) => `${write(count)}×`,
+  alarmActiveUnacknowledged: (count, write = String) =>
     count === 1
       ? "1 active alarm, unacknowledged"
-      : `${count} active alarms, unacknowledged`,
+      : `${write(count)} active alarms, unacknowledged`,
   alarmBanner: "Alarms",
   alarmBannerNone: "No unacknowledged alarms",
   alarmBannerDisconnected: "No connection – the alarms cannot be seen",
-  alarmBannerMore: (count) => `${count} more`,
+  alarmBannerMore: (count, write = String) => `${write(count)} more`,
   alarmBannerOpen: "Open list",
   alarmBannerAlert: (priority, label) => `New alarm, ${priority}: ${label}`,
   alarmColumnAlarm: "Alarm",
@@ -1368,6 +1373,6 @@ export const DEFAULT_WORDING: Wording = {
   alarmAvailabilitySnoozedUntil: (until) => `Shelved until ${until}`,
   alarmAvailabilitySuppressed: "Suppressed by design",
   alarmAvailabilityDisabled: "Out of service",
-  alarmHidden: (count) => `Suppressed or shelved: ${count}`,
+  alarmHidden: (count, write = String) => `Suppressed or shelved: ${write(count)}`,
   alarmColumnAvailability: "Availability",
 };

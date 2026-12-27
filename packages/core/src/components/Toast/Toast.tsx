@@ -11,7 +11,7 @@ import { roleFromTone } from "../../lib/roleFromTone";
 import { motionOrigin } from "../Popover/position";
 import { Spinner } from "../Spinner";
 import styles from "./Toast.module.css";
-import { useWording } from "../../lib/language";
+import { useFormats, useWording } from "../../lib/language";
 import { CrossGlyph, ToneGlyph } from "../../lib/glyphs";
 import { usePortalTarget, useToastConfig } from "../../lib/provider";
 import type { ToastPosition } from "../../lib/provider";
@@ -302,6 +302,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
 
   const value = useMemo(() => ({ toast, update, dismiss }), [toast, update, dismiss]);
   const wording = useWording();
+  const formats = useFormats();
   const portalTarget = usePortalTarget();
   /* Dialog, then the setting, then the body (`toastTargetFor`). It reads the
      DOM, so it runs in the effect; until then nothing is portalled. With
@@ -436,7 +437,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
                   /* Open, the count is gone and its room stays: giving the
                      width back would wrap the front card's text anew. */
                   <span className={styles.count} data-away="" aria-hidden="true">
-                    1 / {count}
+                    1 / {formats.count(count)}
                   </span>
                 )}
                 {showCount && !open && (
@@ -449,10 +450,10 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
                     tabIndex={-1}
                     onMouseDown={(event) => event.preventDefault()}
                     className={styles.count}
-                    aria-label={wording.toastDeckCount(count)}
+                    aria-label={wording.toastDeckCount(count, formats.count)}
                     onClick={pinOpen}
                   >
-                    1 / {count}
+                    1 / {formats.count(count)}
                   </button>
                 )}
                 {tone !== "loading" && (

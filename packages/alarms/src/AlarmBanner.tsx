@@ -122,18 +122,18 @@ function Body({
             <span>{worst.type.label}</span>
             <span className={styles.time}>{raisedText(worst, formats)}</span>
           </span>
-          {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1)}</span>}
+          {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1, formats.count)}</span>}
           <span className={styles.counts}>
             {PRIORITIES.filter((p) => view.unacknowledgedByPriority[p] > 0).map((p) => (
-              <span key={p} role="group" className={styles.count} aria-label={`${wording.alarmPriorityName(PRIORITIES.indexOf(p) + 1, priorityWord(p, wording))}: ${view.unacknowledgedByPriority[p]}`}>
+              <span key={p} role="group" className={styles.count} aria-label={`${wording.alarmPriorityName(PRIORITIES.indexOf(p) + 1, priorityWord(p, wording))}: ${formats.count(view.unacknowledgedByPriority[p])}`}>
                 <PriorityMark priority={p} lifecycle="active-unacknowledged" aria-hidden="true" role="presentation" />
-                <span aria-hidden="true">{view.unacknowledgedByPriority[p]}</span>
+                <span aria-hidden="true">{formats.count(view.unacknowledgedByPriority[p])}</span>
               </span>
             ))}
           </span>
         </>
       )}
-      {view.flood !== null && <Badge tone="warning">{floodText(view.flood, view.rate, wording)}</Badge>}
+      {view.flood !== null && <Badge tone="warning">{floodText(view.flood, view.rate, wording, formats.count)}</Badge>}
       {/* Beside the sentence that already says the line is down, the age alone. */}
       {reading !== null && (
         <span className={styles.asOf} data-freshness={reading.freshness}>

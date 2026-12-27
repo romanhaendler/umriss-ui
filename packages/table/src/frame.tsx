@@ -159,7 +159,7 @@ export function Frame({
      by the application is not. */
   const chosen = registry.hook?.publicSnapshot.selection;
   useEffect(() => {
-    if (registry.takePicked() && gridMode && selectable && chosen && !chosen.allMatching) announce(wording.tableSelectedCount(chosen.count), tableRef.current);
+    if (registry.takePicked() && gridMode && selectable && chosen && !chosen.allMatching) announce(wording.tableSelectedCount(chosen.count, formats.count), tableRef.current);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- only a change of the selection is said
   }, [chosen?.selected, chosen?.except]);
 
