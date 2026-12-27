@@ -136,11 +136,44 @@
   }
 
   /* The focus ring of what stands at the card's edge - in a flush body, a
-     splitter pane - lies outside it: the card stops clipping while one is
-     shown. */
+     splitter pane - lies outside it: while one is shown, the card clips that
+     much further out, and everything else stays in. `clip` makes no scroll
+     container, so the grid item needs its `min-width` said. */
   .card:has(:focus-visible),
   .collapse:not(.collapsed):has(:focus-visible) > .collapseInner {
-    overflow: visible;
+    overflow: clip;
+    overflow-clip-margin: 3px;
+    min-width: 0;
+  }
+
+  /* Without the margin (WebKit) the card's parts clip instead of the card: a
+     clip on the card itself would cut its shadow. The body gives up its
+     content's height, so that its box ends where the card does. */
+  @supports not (overflow-clip-margin: 3px) {
+    .card:has(:focus-visible),
+    .collapse:not(.collapsed):has(:focus-visible) > .collapseInner {
+      overflow: visible;
+    }
+
+    .card:has(:focus-visible) > :global(*) {
+      clip-path: inset(-3px);
+    }
+
+    .card:has(:focus-visible) > :global(*):not(.header) {
+      min-height: 0;
+    }
+
+    .card:has(:focus-visible) > :global(*):first-child {
+      clip-path: inset(-3px round calc(var(--u-radius-lg) + 3px) calc(var(--u-radius-lg) + 3px) 0 0);
+    }
+
+    .card:has(:focus-visible) > :global(*):last-child {
+      clip-path: inset(-3px round 0 0 calc(var(--u-radius-lg) + 3px) calc(var(--u-radius-lg) + 3px));
+    }
+
+    .card:has(:focus-visible) > :global(*):only-child {
+      clip-path: inset(-3px round calc(var(--u-radius-lg) + 3px));
+    }
   }
 
   .flush > :global(*) {
