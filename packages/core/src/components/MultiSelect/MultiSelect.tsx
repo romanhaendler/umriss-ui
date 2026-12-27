@@ -544,6 +544,9 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                 </button>
               )}
             </span>
+            <span className={styles.printed} aria-hidden="true">
+              {[...selectedOptions.map((option) => option.label), ...(value.length > selectedOptions.length ? [`+${formats.count(value.length - selectedOptions.length)}`] : [])].join(", ")}
+            </span>
             <span ref={measureRef} className={cx(styles.summary, styles.measure)} aria-hidden="true">
               {selectedOptions.slice(0, MEASURED_CHIPS).map((option) => (
                 <span key={option.value} className={styles.chip}>

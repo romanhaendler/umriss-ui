@@ -280,4 +280,31 @@
       inset: -2px 0;
     }
   }
+
+  @media print {
+    /* The choice is a ground with light type on it. Segments that do not fit one line take the next:
+       paper cannot show a shortened word in full. */
+    .control {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      flex-wrap: wrap;
+      height: auto;
+      break-inside: avoid;
+    }
+
+    .segment,
+    .fill .segment {
+      flex: 1 0 auto;
+      max-inline-size: 100%;
+      min-block-size: var(--u-control-height);
+    }
+
+    .sm .segment {
+      min-block-size: var(--u-control-height-sm);
+    }
+
+    .label {
+      white-space: normal;
+    }
+  }
 }

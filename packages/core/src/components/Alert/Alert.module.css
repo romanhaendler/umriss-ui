@@ -202,4 +202,21 @@
       inset: -2px;
     }
   }
+
+  /* A title is not parted from its text by a page break. */
+  @media print {
+    .alert {
+      break-inside: avoid;
+      /* A border, not the shadow outside the box, which stays on the sheet before. The left one is
+         the tone's. */
+      border-top: 1px solid var(--u-edge-color);
+      border-right: 1px solid var(--u-edge-color);
+      border-bottom: 1px solid var(--u-edge-color);
+      box-shadow: none;
+    }
+
+    .close {
+      display: none;
+    }
+  }
 }

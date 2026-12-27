@@ -128,4 +128,13 @@
       top: 10px;
     }
   }
+
+  /* The ground is the value: it stays on paper. */
+  @media print {
+    .rail,
+    .fill {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

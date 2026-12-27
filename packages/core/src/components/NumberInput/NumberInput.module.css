@@ -201,4 +201,11 @@
       align-self: stretch;
     }
   }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .stepper {
+      display: none;
+    }
+  }
 }

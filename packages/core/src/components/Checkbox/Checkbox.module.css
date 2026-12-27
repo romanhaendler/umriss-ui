@@ -187,4 +187,12 @@
       min-height: 24px;
     }
   }
+
+  /* The ground says the state: it stays on paper. */
+  @media print {
+    .box {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

@@ -409,10 +409,14 @@
      page, and a translucent edge or hairline is only as strong as the sheet
      under it - white. Cards and overlays keep their hard edge, and the edges
      and hairlines are opaque greys that survive a black-and-white printer.
-     The ink-and-paper text colours need no change: the print scheme is light
-     (own.module.css). */
+     The page itself prints light like the components on it (own.module.css),
+     or a dark application's own words would be black on black. A focused field
+     prints as it rests. */
   @media print {
     :root {
+      color-scheme: light !important; /* over an application's own choice */
+      --u-focus-ring: var(--u-edge-strong);
+      --u-focus-ring-danger: 0 0 0 1px var(--u-color-danger);
       --u-shadow-card: var(--u-edge);
       --u-shadow-overlay: var(--u-edge);
       --u-edge-color: #c4c4c4;

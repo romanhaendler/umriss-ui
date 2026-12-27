@@ -217,4 +217,12 @@
   .footClear {
     margin-right: auto;
   }
+
+  /* The colour is the value. */
+  @media print {
+    .swatch {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

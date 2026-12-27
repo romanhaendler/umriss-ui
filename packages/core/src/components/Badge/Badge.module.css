@@ -101,4 +101,17 @@
       background: CanvasText;
     }
   }
+
+  @media print {
+    .badge::before {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* The ground is dropped: an edge keeps the badge a badge and its dot's room filled. */
+    .badge {
+      outline: 1px solid var(--u-hairline-strong);
+      outline-offset: -1px;
+    }
+  }
 }

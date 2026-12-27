@@ -209,4 +209,11 @@
       inset: -2px;
     }
   }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .remove {
+      display: none;
+    }
+  }
 }

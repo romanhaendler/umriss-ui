@@ -155,4 +155,11 @@
       animation: none;
     }
   }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .clear {
+      display: none;
+    }
+  }
 }

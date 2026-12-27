@@ -125,4 +125,31 @@
       height: 24px;
     }
   }
+
+  @media print {
+    /* Paper cannot scroll: the splitter is as tall as what it holds, whatever height the caller gave
+       it, and a folded pane stays folded. */
+    .splitter {
+      height: auto !important;
+      contain: none;
+    }
+
+    .vertical {
+      grid-template-rows: auto auto auto;
+    }
+
+    .pane {
+      overflow: visible;
+    }
+
+    .pane[inert] {
+      visibility: hidden;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .grip {
+      display: none;
+    }
+  }
 }
