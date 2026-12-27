@@ -4,7 +4,7 @@
 import "../../src/styles/tokens.css";
 import { createRoot } from "react-dom/client";
 import {
-  Alert, Avatar, Badge, Button, Card, CardBody, CardHeader, Divider, EmptyState, Grid, Heading, Link, Text, VisuallyHidden, Skeleton,
+  Alert, Avatar, Badge, Card, CardBody, CardHeader, Divider, EmptyState, Grid, Heading, Link, Text, VisuallyHidden, Skeleton,
   Spinner, Stack, Tag, TagGroup,
 } from "../../src";
 

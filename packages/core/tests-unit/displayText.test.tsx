@@ -149,9 +149,10 @@ describe("Links, grids, skeletons and nested providers", () => {
   });
 
   it("a nested provider keeps what it does not name; null names no portal target", () => {
-    let seen: ReturnType<typeof useUmriss> | undefined;
+    const seen: { config?: ReturnType<typeof useUmriss> } = {};
     function Read() {
-      seen = useUmriss();
+      // eslint-disable-next-line react-hooks/immutability
+      seen.config = useUmriss();
       return null;
     }
     const target = () => document.body;
@@ -162,7 +163,7 @@ describe("Links, grids, skeletons and nested providers", () => {
         </UmrissProvider>
       </UmrissProvider>,
     );
-    expect(seen).toEqual({ density: "compact", portalTarget: target, toast: { duration: 9, limit: 2 } });
+    expect(seen.config).toEqual({ density: "compact", portalTarget: target, toast: { duration: 9, limit: 2 } });
     cleanup();
     render(
       <UmrissProvider portalTarget={target}>
@@ -171,7 +172,7 @@ describe("Links, grids, skeletons and nested providers", () => {
         </UmrissProvider>
       </UmrissProvider>,
     );
-    expect(seen).toEqual({ density: "regular", portalTarget: null, toast: {} });
+    expect(seen.config).toEqual({ density: "regular", portalTarget: null, toast: {} });
   });
 
   it("an overlay under a nested provider opens in the outer one's target", () => {
