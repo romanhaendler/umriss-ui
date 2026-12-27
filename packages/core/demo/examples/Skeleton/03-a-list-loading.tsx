@@ -40,9 +40,10 @@ export default function AListLoading() {
             {loading ? (
               <>
                 <Skeleton circle width={32} height={32} />
-                <Stack gap={2} style={{ flex: 1 }}>
-                  <Skeleton width="50%" height={14} />
-                  <Skeleton width="35%" height={10} />
+                <Stack gap={1} style={{ flex: 1 }}>
+                  {/* Height and margins make the line height of the name and of the role. */}
+                  <Skeleton width="50%" height="0.875rem" style={{ marginBlock: "0.171875rem" }} />
+                  <Skeleton width="35%" height="0.625rem" style={{ marginBlock: "0.203125rem" }} />
                 </Stack>
               </>
             ) : (

@@ -43,11 +43,11 @@ function initialsOf(name: string): string {
 export function Avatar({ ref, name, src, initials, size = "md", className, ...rest }: AvatarProps) {
   /* The address that failed, not a flag: a new picture gets its own try. */
   const [failed, setFailed] = useState<string>();
-  const picture = src !== undefined && src !== failed;
+  const picture = !!src && src !== failed;
   /* The same name gets the same ground wherever it stands. */
   const tone = Array.from(name).reduce((sum, c) => sum + c.codePointAt(0)!, 0) % 2 === 0 ? styles.neutral : styles.accent;
   return (
-    <span ref={ref} role="img" aria-label={name} className={cx(styles.avatar, styles[size], tone, className)} {...rest}>
+    <span ref={ref} role="img" aria-label={name} className={cx(styles.avatar, styles[size], tone, picture && styles.picture, className)} {...rest}>
       {picture ? (
         <img className={styles.image} src={src} alt="" onError={() => setFailed(src)} />
       ) : (

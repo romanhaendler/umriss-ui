@@ -178,8 +178,7 @@ function finds(kind: Kind): string[] {
     softening a rule to make one pass is not. */
 const EXCEPTIONS: Readonly<Record<string, string>> = {
   "core/NumberInput/NumberInput.module.css: font-size: 0.71875rem":
-    "Mono figures in the small field, a step below --u-text-mono. Two sites in the library and no recurring role; pulled onto a neighbouring size they would move by half a pixel.",
-  "core/DataViz/DataViz.module.css: font-size: 0.71875rem": "The meter's figure - the second of the two sites above, with the same reason.",
+    "Mono figures in the small field, a step below --u-text-mono. One site in the library and no recurring role; pulled onto a neighbouring size they would move by half a pixel.",
   "table/VerdictColumn.module.css: font-size: 0.7em":
     "A proportion, not a size: the verdict glyph stands at 70 % of whatever size its cell has, and follows the cell when the table is set smaller.",
   "table/VerdictColumn.module.css: font-size: 0.9em": "The excess beside the value, likewise a proportion of the cell's size.",

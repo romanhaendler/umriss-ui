@@ -84,7 +84,7 @@ export default function AFilterBar() {
         />
       ) : (
         shown.map((shipment) => (
-          <Stack key={shipment.id} direction="row" gap={3}>
+          <Stack key={shipment.id} direction="row" gap={3} wrap>
             <Text as="span" size="sm" mono>
               {shipment.id}
             </Text>

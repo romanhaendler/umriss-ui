@@ -13,7 +13,7 @@
        descenders on the surface. At the default size the floor is the height. */
     min-height: 20px;
     padding: 0.2em var(--u-space-2);
-    padding-left: calc(var(--u-space-2) + 11px);
+    padding-left: calc(var(--u-space-2) + 0.6875rem);
     border-radius: var(--u-radius-sm);
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
@@ -26,6 +26,8 @@
      dot keeps its place; text-overflow needs one run of text, not the flex
      container's anonymous item. */
   .badge {
+    /* In a column it is as wide as its word. */
+    width: fit-content;
     max-width: 100%;
   }
 
@@ -38,27 +40,28 @@
   .pill {
     border-radius: var(--u-radius-full);
     padding-inline: var(--u-space-3);
-    padding-left: calc(var(--u-space-3) + 11px);
-  }
-
-  .pill::before {
-    left: var(--u-space-3);
+    padding-left: calc(var(--u-space-3) + 0.6875rem);
   }
 
   /* A small status dot - it gives the label a quiet anchor point. */
   .badge::before {
     content: "";
     position: absolute;
-    top: calc(50% - 2.5px);
+    top: calc(50% - 0.15625rem);
     left: var(--u-space-2);
-    width: 5px;
-    height: 5px;
+    width: 0.3125rem;
+    height: 0.3125rem;
     border-radius: var(--u-radius-full);
     /* A circle and not the library's squircle, which the build adds to every
        radius: this small a squircle is a rounded square. */
     corner-shape: round;
     background: currentColor;
     opacity: 0.75;
+  }
+
+  /* After the dot's own rule, which weighs the same. */
+  .pill::before {
+    left: var(--u-space-3);
   }
 
   .neutral {
