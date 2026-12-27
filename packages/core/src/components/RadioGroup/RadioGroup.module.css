@@ -161,7 +161,8 @@
 
   /* ---- Small size ---- */
 
-  .sm {
+  /* A row keeps its own gap: as narrow as the dot's, a dot would belong to either word. */
+  .sm:not(.horizontal) {
     gap: var(--u-space-2);
   }
 

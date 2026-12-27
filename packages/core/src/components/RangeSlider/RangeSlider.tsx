@@ -114,6 +114,20 @@ export function RangeSlider(props: RangeSliderProps) {
     commit(end, next);
   };
 
+  /* With both ends on one value only one thumb lies on top: which end a drag
+     moves is said by its first movement. `null` outside such a drag. */
+  const drag = useRef<{ end: 0 | 1 | null } | null>(null);
+  const dragTo = (input: 0 | 1, next: number) => {
+    const moving = drag.current;
+    if (moving && moving.end === null && next !== from) moving.end = next < from ? 0 : 1;
+    commit(moving?.end ?? input, next);
+  };
+  const endDrag = () => {
+    const end = drag.current?.end;
+    drag.current = null;
+    if (end !== undefined && end !== null) (end === 0 ? lowThumb : highThumb).current?.focus();
+  };
+
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => fieldBlur(event, onBlur, wrap);
 
   // A press on the bare track moves the nearer thumb there and focuses it.
@@ -146,28 +160,34 @@ export function RangeSlider(props: RangeSliderProps) {
       max,
       step,
       value,
-      onChange: (event: { target: { value: string } }) => commit(end, snap(Number(event.target.value), min, max, step)),
+      onChange: (event: { target: { value: string } }) => dragTo(end, snap(Number(event.target.value), min, max, step)),
+      onPointerDown: () => {
+        drag.current = from === to ? { end: null } : null;
+      },
+      onPointerUp: endDrag,
+      onPointerCancel: endDrag,
       onKeyDown: handleKeyDown(end),
     };
   };
 
   return (
     <div
-      ref={mergeRefs(wrap, formRef)}
+      ref={wrap}
       role="group"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : field?.labelId)}
       aria-describedby={ariaDescribedBy ?? field?.describedBy}
       className={cx(styles.rangeSlider, field && styles.field, field && size === "sm" && styles.sm, className)}
-      style={style}
+      /* The natural width holds the readout beside the track, not under it. */
+      style={{ "--_extra": showValue ? room : 0, ...style } as CSSProperties}
     >
       <div className={styles.control} onPointerDown={handleTrackPointer}>
         {/* The groove, and the stretch of it between the two ends. */}
         <div className={styles.rail} aria-hidden="true" style={{ "--_from": share(from), "--_to": share(to) } as CSSProperties}>
           <div className={styles.fill} />
         </div>
-        <input {...rest} {...thumb(0)} onBlur={handleBlur} ref={mergeRefs(ref, lowThumb)} />
-        <input {...thumb(1)} onBlur={handleBlur} ref={highThumb} />
+        <input {...rest} {...thumb(0)} onBlur={handleBlur} ref={mergeRefs(ref, lowThumb, formRef)} />
+        <input {...thumb(1)} form={rest.form} onBlur={handleBlur} ref={highThumb} />
       </div>
       {showValue && (
         <span className={styles.readout} style={{ "--_room": room } as CSSProperties} aria-hidden="true">
