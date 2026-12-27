@@ -406,6 +406,7 @@
     font-size: var(--u-text-sm);
     line-height: var(--u-leading-tight);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     transition: background-color var(--u-transition);
   }
