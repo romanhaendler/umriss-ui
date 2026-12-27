@@ -1082,6 +1082,7 @@ ul.apiProse {
 /* Links between pages. Without this rule the browser would fall back on its
    own blue, and the demo allows itself nothing the library does not offer. */
 .pageHead a,
+:where(.apiBlock) a,
 .pageList a,
 .pageAbout a,
 .keyTable td a,
@@ -1097,6 +1098,7 @@ ul.apiProse {
 }
 
 .pageHead a:hover,
+:where(.apiBlock) a:hover,
 .pageList a:hover,
 .keyTable td a:hover,
 .exampleLead a:hover,
@@ -1108,6 +1110,7 @@ ul.apiProse {
 }
 
 .pageHead a:focus-visible,
+:where(.apiBlock) a:focus-visible,
 .pageList a:focus-visible,
 .keyTable td a:focus-visible,
 .exampleLead a:focus-visible,
@@ -1172,7 +1175,7 @@ ul.apiProse {
   place-items: center;
   width: 20px;
   height: 20px;
-  margin: -18px 0 0 -18px;
+  margin: -22px 0 0 -22px;
   border-radius: var(--u-radius-full);
   background: var(--u-color-accent);
   box-shadow: 0 0 0 2px var(--u-color-surface);
