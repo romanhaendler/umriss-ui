@@ -47,22 +47,25 @@ export async function toPicture(s: ChartScene): Promise<Blob> {
   // which decides, among others, which cells of a matrix write their number.
   canvas.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;visibility:hidden";
   root.appendChild(canvas);
-  // The series layer clears what it draws on, so the ground goes in behind it.
-  const plotRect = plotEl.getBoundingClientRect();
-  ctx.save();
-  ctx.translate((plotRect.left - frame.left) / frame.scale, (plotRect.top - frame.top) / frame.scale);
-  drawSeriesLayer(ctx, seriesInput(s, theme, ratio));
-  ctx.restore();
-  ctx.globalCompositeOperation = "destination-over";
-  ctx.fillStyle = theme.colorBg;
-  ctx.fillRect(0, 0, width, height);
-  ctx.globalCompositeOperation = "source-over";
+  try {
+    // The series layer clears what it draws on, so the ground goes in behind it.
+    const plotRect = plotEl.getBoundingClientRect();
+    ctx.save();
+    ctx.translate((plotRect.left - frame.left) / frame.scale, (plotRect.top - frame.top) / frame.scale);
+    drawSeriesLayer(ctx, seriesInput(s, theme, ratio));
+    ctx.restore();
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = theme.colorBg;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "source-over";
 
-  const images: Array<() => Promise<void>> = [];
-  paintParts(ctx, root, frame, 1, images);
-  // The chips come last: they lie on nothing the painter draws.
-  for (const draw of images) await draw();
-  canvas.remove();
+    const images: Array<() => Promise<void>> = [];
+    paintParts(ctx, root, frame, 1, images);
+    // The chips come last: they lie on nothing the painter draws.
+    for (const draw of images) await draw();
+  } finally {
+    canvas.remove();
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob === null ? reject(new Error("The picture could not be encoded.")) : resolve(blob)), "image/png");
   });
