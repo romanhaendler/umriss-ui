@@ -41,8 +41,8 @@ describe("Combobox while loading", () => {
 });
 
 describe("Combobox with text that names no row", () => {
-  it("Enter closes the list and does not submit", () => {
-    render(<form><Combobox aria-label="c" required options={options} /></form>);
+  it("Enter closes the list and does not submit a required field", () => {
+    render(<form><Combobox aria-label="c" {...{ required: true }} options={options} /></form>);
     type("zzz");
     expect(fireEvent.keyDown(combo(), { key: "Enter" })).toBe(false);
     expect(screen.queryByRole("listbox")).toBeNull();

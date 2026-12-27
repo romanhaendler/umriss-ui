@@ -171,8 +171,12 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   const adding =
     creatable && typed !== "" && !options.some((option) => foldedText(option.label) === foldedText(typed)) ? typed : null;
   const rowCount = filtered.length + (adding === null ? 0 : 1);
-  // While results are on their way the rows are the last search's: none of them is the active one.
-  const active = loading || activeIndex >= rowCount ? -1 : activeIndex;
+  /* The rows as they stood at the last keystroke. Still the same while results are on their way,
+     they are the last search's: none of them is the active one. */
+  const [asked, setAsked] = useState<readonly ComboboxOption<T>[] | null>(null);
+  const stale =
+    loading && asked !== null && asked.length === options.length && asked.every((option, i) => option.value === options[i]!.value);
+  const active = stale || activeIndex >= rowCount ? -1 : activeIndex;
   const addLabel = adding === null ? "" : wording.createOption(adding);
 
   /* What VoiceOver does not read of an active descendant - how many options
@@ -279,12 +283,17 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
       return;
     }
     if (event.key === "Enter") {
-      /* Text that names no row must not go on to submit the form: the field
-         would post what it held before, or nothing past `required`. */
-      if (!open || (active < 0 && !loading && !query)) return;
-      event.preventDefault();
-      if (active >= 0) chooseRow(active);
-      else if (!loading) closePanel();
+      if (!open) return;
+      if (active >= 0) {
+        event.preventDefault();
+        chooseRow(active);
+        return;
+      }
+      /* The browser's `required` looks at the text, the form posts the value: text that names
+         no row must not get a required field past it. */
+      const unmet = !!query && !!(rest as { required?: boolean }).required;
+      if (stale || unmet) event.preventDefault();
+      if (unmet && !stale) closePanel();
       return;
     }
     if (event.key === "Escape" && open) {
@@ -331,6 +340,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           className={cx(styles.input, size === "sm" && styles.sm, clearable && styles.inputClearable, isInvalid && styles.invalid)}
           onChange={(event) => {
             setQuery(event.target.value);
+            setAsked(options);
             // Text erased in a clearable field is the choice erased, as the cross does it; leaving would otherwise bring the old choice back.
             if (clearable && event.target.value === "" && value !== null) onChange(null);
             onSearch?.(event.target.value);
