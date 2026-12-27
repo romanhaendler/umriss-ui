@@ -13,6 +13,8 @@
     border-radius: var(--u-radius-md);
     background: var(--u-color-surface);
     color: var(--u-color-text);
+    /* Its own, whatever the parent centres. */
+    text-align: start;
   }
 
   .worst {
@@ -20,6 +22,10 @@
     align-items: center;
     gap: var(--u-space-2);
     font-weight: var(--u-weight-semibold);
+  }
+
+  .asOf:empty {
+    display: none;
   }
 
   .time,
@@ -43,6 +49,14 @@
     font-weight: var(--u-weight-medium);
   }
 
+  /* At the end of their line, as one group: they stay put when the text before
+     them changes. */
+  .actions {
+    display: inline-flex;
+    gap: var(--u-space-3);
+    margin-inline-start: auto;
+  }
+
   .counts {
     display: inline-flex;
     align-items: center;
@@ -64,5 +78,12 @@
   .none[data-lost] {
     color: var(--u-color-danger-text);
     font-weight: var(--u-weight-medium);
+  }
+
+  /* On paper nothing is pressed. */
+  @media print {
+    .banner button {
+      display: none;
+    }
   }
 }

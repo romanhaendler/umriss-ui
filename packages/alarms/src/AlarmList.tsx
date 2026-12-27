@@ -19,8 +19,8 @@
    application then calls `snooze()` on its own data, or refuses. The list
    reports, the application decides (ADR-0023 says the same of the schedule).
 
-   The live region is polite and reports ONE number: the active unacknowledged
-   ones. Not every arrival – a list that reads out forty arrivals during a flood
+   The live region is polite, hidden and reports ONE number: the active
+   unacknowledged ones, which also stands visible above the list. Not every arrival – a list that reads out forty arrivals during a flood
    gets switched off, and then it reports nothing at all any more.
 
    The table neither sorts nor pages here: the order - the worst first - the
@@ -35,11 +35,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent } from "react";
-import { Badge, Button, Checkbox, ConfirmDialog, FormField, Input, Menu, MenuItem, Popover, RadioGroup, Tooltip, VisuallyHidden, formatDuration, useFreshness, useDensityFor, useFormats, useWording, warnOnce } from "@umriss-ui/core";
+import { Badge, Button, Checkbox, ConfirmDialog, FormField, Input, Menu, MenuItem, Modal, ModalFooter, ModalHeader, Popover, RadioGroup, Tooltip, VisuallyHidden, formatDuration, useFreshness, useDensityFor, useFormats, useWording, warnOnce } from "@umriss-ui/core";
 import type { Formats, FreshnessAges, FreshnessReading, Wording } from "@umriss-ui/core";
 import { Pagination, useTable } from "@umriss-ui/table";
 import type { TableSelection } from "@umriss-ui/table";
-import { countAcknowledgeable, floodText, isActive } from "./alarmModel";
+import { countAcknowledgeable, floodText, isActive, raisedText } from "./alarmModel";
 import { PriorityMark, priorityWord } from "./PriorityMark";
 import type { AlarmProjection, AlarmRow, LifecycleState } from "./alarmModel";
 import styles from "./AlarmList.module.css";
@@ -234,6 +234,19 @@ function availabilityWords(row: AlarmRow, wording: Wording, formats: Formats): {
   }
 }
 
+/** The alarm's name in one line: what the column cuts ends in an ellipsis and
+    stands whole in a tip. */
+function CutName({ text, className }: { text: string; className: string | undefined }) {
+  const [cut, setCut] = useState(false);
+  return (
+    <Tooltip content={cut ? text : null}>
+      <span className={className} onPointerEnter={(event) => setCut(event.currentTarget.scrollWidth > event.currentTarget.clientWidth)}>
+        {text}
+      </span>
+    </Tooltip>
+  );
+}
+
 /** Alarm list: the lifecycle of an alarm, operable.
 
     The cadence lives in a wrapper of its own: without an as-of time and ages
@@ -337,6 +350,9 @@ function Body({
     }
     const count = countAcknowledgeable(alarms, ids, viewAsOf);
     if (count > 0) setAsk({ ids, count, selected });
+    /* The button is enabled by the whole list, the question asks about the
+       rows in view: with none there it says so instead of doing nothing. */
+    else if (!selected && anyAcknowledgeable > 0) setNoneInView(anyAcknowledgeable);
   };
 
   /* The same cut feeds both actions. Only an alarm in service or already
@@ -366,16 +382,34 @@ function Body({
      that arrives before the answer is not acknowledged. */
   const [ask, setAsk] = useState<{ ids: string[]; count: number; selected: boolean } | null>(null);
   const tableBox = useRef<HTMLDivElement>(null);
+  const [noneInView, setNoneInView] = useState<number | null>(null);
 
-  /* The live region speaks one number and changes at most once per two seconds
-     of the view's as-of time; the host's next tick delivers the last change.
-     There is no timer: a host that stops ticking also stops the speech, which
-     is right for a list whose data has stopped. */
-  const [spoken, setSpoken] = useState({ at: viewAsOf, count: projection.activeUnacknowledged });
-  /* With no row shown there is no time to read, so the change is spoken at once. */
-  if (spoken.count !== projection.activeUnacknowledged && (first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
-    setSpoken({ at: viewAsOf, count: projection.activeUnacknowledged });
-  }
+  /* The one cell of the grid the Tab key reaches. */
+  const gridCell = () => {
+    const box = tableBox.current!;
+    const cell = box.querySelector<HTMLElement>('td[tabindex="0"], th[tabindex="0"]');
+    if (cell) return cell;
+    box.tabIndex = -1;
+    return box;
+  };
+
+  /* A pressed button of the bar disables itself once the host has applied what
+     it reported, and the focus would fall to the page. It goes on to the next
+     enabled button of the bar, the one before it, or the grid. */
+  const actions = useRef<HTMLDivElement>(null);
+  const acknowledgeButton = useRef<HTMLButtonElement>(null);
+  const pressed = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    const button = pressed.current;
+    if (button === null || !button.disabled) return;
+    const { activeElement, body } = document;
+    if (activeElement !== null && activeElement !== body && activeElement !== button) return;
+    pressed.current = null;
+    const buttons = Array.from(actions.current?.querySelectorAll("button") ?? []);
+    const at = buttons.indexOf(button);
+    const next = [...buttons.slice(at + 1), ...buttons.slice(0, at).reverse()].find((other) => !other.disabled);
+    (next ?? gridCell()).focus();
+  });
 
   /* The single keys act only while the focus is in the list's grid and not in
      a field (WCAG 2.1.4); a portal's panel or dialog is outside the table and
@@ -407,6 +441,30 @@ function Body({
     setKeyedId(null);
     returnTo.current?.focus();
   };
+  /* The panel asks about alarms; when the last of them is gone, so is the question. */
+  const nothingToShelve = panelOpen && snoozable.length === 0;
+  useEffect(() => {
+    if (!nothingToShelve) return;
+    returnTo.current = gridCell();
+    closePanel();
+  });
+
+  /* Under a filter the figure is that of the whole list, and says so. Without
+     a connection nobody knows that there is none. */
+  const filtering = projection.unfiltered.alarms > projection.filtered.length;
+  const waiting = filtering ? projection.unfiltered.activeUnacknowledged : projection.activeUnacknowledged;
+  const figure = (count: number) =>
+    disconnected && count === 0 ? "" : filtering ? wording.alarmActiveBehindFilter(count) : wording.alarmActiveUnacknowledged(count);
+
+  /* The live region speaks one number and changes at most once per two seconds
+     of the view's as-of time; the host's next tick delivers the last change.
+     There is no timer: a host that stops ticking also stops the speech, which
+     is right for a list whose data has stopped. */
+  const [spoken, setSpoken] = useState({ at: viewAsOf, count: waiting });
+  /* With no row shown there is no time to read, so the change is spoken at once. */
+  if (spoken.count !== waiting && (first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
+    setSpoken({ at: viewAsOf, count: waiting });
+  }
 
   return (
     <div className={[styles.list, className].filter(Boolean).join(" ")} {...rest} onKeyDown={handleKeyDown}>
@@ -437,9 +495,17 @@ function Body({
             <span className={styles.hidden}>{hiddenCount}</span>
           )
         )}
-        <span className={styles.filler} />
+        {selection !== undefined && (onAcknowledge !== undefined || onUnsnooze !== undefined || (onSnooze !== undefined && canShelve)) && (
+        <div ref={actions} className={styles.actions}>
         {selection !== undefined && onUnsnooze !== undefined && (
-          <Button size="sm" disabled={snoozed.length === 0} onClick={() => onUnsnooze(snoozed.map((row) => row.id))}>
+          <Button
+            size="sm"
+            disabled={snoozed.length === 0}
+            onClick={(event) => {
+              pressed.current = document.activeElement === event.currentTarget ? event.currentTarget : null;
+              onUnsnooze(snoozed.map((row) => row.id));
+            }}
+          >
             {snoozed.length === 0 ? wording.alarmUnsnooze : wording.alarmUnsnoozeMany(snoozed.length)}
           </Button>
         )}
@@ -470,7 +536,14 @@ function Body({
                 }
               >
                 {snoozeDurations.map((ms) => (
-                  <MenuItem key={ms} onSelect={() => onSnooze(snoozable.map((row) => row.id), viewAsOf + ms)}>
+                  <MenuItem
+                    key={ms}
+                    onSelect={() => {
+                      if (snoozable.length === 0) return;
+                      pressed.current = snoozeButton.current;
+                      onSnooze(snoozable.map((row) => row.id), viewAsOf + ms);
+                    }}
+                  >
                     {formatDuration(ms, wording)}
                   </MenuItem>
                 ))}
@@ -496,6 +569,7 @@ function Body({
                 askReason={asksReason}
                 onConfirm={(ms, reason) => {
                   const ids = snoozable.map((row) => row.id);
+                  pressed.current = snoozeButton.current;
                   closePanel();
                   onSnooze(ids, viewAsOf + ms, reason === "" ? undefined : reason);
                 }}
@@ -505,22 +579,39 @@ function Body({
         )}
         {selection !== undefined && onAcknowledge !== undefined && (
           <Button
+            ref={acknowledgeButton}
             variant="primary"
             size="sm"
             disabled={affected.length > 0 ? acknowledgeable === 0 : anyAcknowledgeable === 0}
-            onClick={() => (affected.length > 0 ? onAcknowledge(affected) : openAsk())}
+            /* Only what was seen is acknowledged: the second click of a double
+               click and a held key find other alarms than the first did. */
+            onKeyDown={(event) => event.repeat && event.preventDefault()}
+            onClick={(event) => {
+              if (event.detail > 1) return;
+              if (affected.length === 0) return openAsk();
+              pressed.current = document.activeElement === event.currentTarget ? event.currentTarget : null;
+              onAcknowledge(affected);
+            }}
           >
             {/* Without a selection it does not say "acknowledge 0 alarms" but
                 what the button does - and then asks about the rows in view. */}
             {acknowledgeable === 0 ? wording.alarmAcknowledge : wording.alarmAcknowledgeMany(acknowledgeable)}
           </Button>
         )}
+        </div>
+        )}
       </div>
 
-      {/* Polite, and exactly one number. */}
-      <div aria-live="polite" aria-atomic="true" className={styles.live}>
-        {wording.alarmActiveUnacknowledged(spoken.count)}
-      </div>
+      {/* The figure on the screen is the rows' truth; what is spoken follows
+          at its own pace: polite, and exactly one number. */}
+      {figure(waiting) !== "" && (
+        <div aria-hidden="true" className={styles.live}>
+          {figure(waiting)}
+        </div>
+      )}
+      <VisuallyHidden aria-live="polite" aria-atomic="true">
+        {figure(spoken.count)}
+      </VisuallyHidden>
 
       <div ref={tableBox} className={styles.tableBox}>
       <Table
@@ -540,7 +631,11 @@ function Body({
         })}
         /* Empty on a live connection means quiet. Empty on a dead one means
            nothing at all – and that is something else. */
-        empty={<span className={styles.empty}>{disconnected ? wording.alarmNoneDisconnected : wording.alarmNone}</span>}
+        empty={
+          <span className={styles.empty}>
+            {disconnected ? wording.alarmNoneDisconnected : hiddenOnly ? wording.alarmNoneHidden : filtering ? wording.alarmNoneFiltered : wording.alarmNone}
+          </span>
+        }
       >
         {/* First, so that the priority stays in view on a phone, where the table scrolls sideways. */}
         <Column value="priority" label={wording.alarmColumnPriority} sortable={false}>
@@ -554,7 +649,7 @@ function Body({
         <Column id="type" label={wording.alarmColumnAlarm} value={(row) => row.type.label} rowHeader sortable={false}>
           {(label, row) => (
             <span className={styles.alarm}>
-              <span className={styles.label}>{label}</span>
+              <CutName text={label} className={styles.label} />
               {/* Words, not colour: the first of a trip, and the first of a flood. */}
               {row.firstOut && <Badge className={styles.counter}>{wording.alarmFirstOut}</Badge>}
               {projection.flood?.first === row.id && <Badge className={styles.counter}>{wording.alarmFirstInFlood}</Badge>}
@@ -602,9 +697,11 @@ function Body({
           format="dateTimeWithSeconds"
           numeric
           sortable={false}
-        />
+        >
+          {(_, row) => raisedText(row, formats)}
+        </Column>
         <Column value="duration" label={wording.alarmColumnDuration} sortable={false}>
-          {(ms) => <span className={styles.duration}>{formatDuration(ms, wording)}</span>}
+          {(ms) => <span className={styles.duration}>{formatDuration(ms, wording, { days: true })}</span>}
         </Column>
         <Column value="frequency" label={wording.alarmColumnFrequency} format="count" sortable={false} />
         {/* In a pane of definite height the list pages with a fitted page; new
@@ -617,13 +714,22 @@ function Body({
         open={ask !== null}
         onClose={() => setAsk(null)}
         onConfirm={() => {
-          if (ask !== null) onAcknowledge?.(ask.ids);
+          if (ask !== null) {
+            pressed.current = acknowledgeButton.current;
+            onAcknowledge?.(ask.ids);
+          }
           setAsk(null);
         }}
         title={ask === null ? "" : ask.selected ? wording.alarmAcknowledgeSelected(ask.count) : wording.alarmAcknowledgeInView(ask.count)}
         confirmLabel={wording.alarmAcknowledgeConfirm}
         cancelLabel={wording.alarmAcknowledgeCancel}
       />
+      <Modal open={noneInView !== null} onClose={() => setNoneInView(null)} size="sm">
+        <ModalHeader title={wording.alarmNoneInView} description={noneInView === null ? "" : wording.alarmNoneInViewHint(noneInView)} hideClose />
+        <ModalFooter>
+          <Button onClick={() => setNoneInView(null)}>{wording.close}</Button>
+        </ModalFooter>
+      </Modal>
     </div>
   );
 }
