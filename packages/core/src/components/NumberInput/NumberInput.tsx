@@ -11,7 +11,6 @@ import {
   clampNumber,
   decimalsAllowed,
   filterInput,
-  isReadable,
   negativeAllowed,
   parseNumber,
   stepNumber,
@@ -25,6 +24,9 @@ import { useFormats, useWording } from "../../lib/language";
 import { separatorsOf } from "../../lib/language/formats";
 import { announce } from "../../lib/announce";
 import { MinusGlyph, PlusGlyph } from "../../lib/glyphs";
+
+/* What an input method writes full-width (U+FF01 to U+FF5E) as the plain characters. */
+const narrow = (text: string) => text.replace(/[\uff01-\uff5e]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
 
 /** The props of `NumberInput`: a native input's attributes, with the value a
     number or `null`. */
@@ -124,12 +126,20 @@ export function NumberInput(props: NumberInputProps) {
   const formats = useFormats();
   /* The field reads the notation it writes: an application that replaced the
      number format changed both halves at once (ADR-0024). */
-  const separators = useMemo(() => separatorsOf(formats), [formats]);
+  const separators = useMemo(
+    // "12,34,567": the Indian grouping has a group of two before the last one.
+    () => ({ ...separatorsOf(formats), indian: /\d\D\d\d\D/.test(formats.number(1234567)) }),
+    [formats],
+  );
   const write = (value: number) => {
     const text = formats.number(value, decimals);
     return grouping || separators.group === "" ? text : text.replaceAll(separators.group, "");
   };
-  const read = (raw: string) => parseNumber(raw, separators);
+  // A fraction is no whole number: with `decimals={0}` it is not read, and not rounded away unseen.
+  const read = (raw: string) => {
+    const parsed = parseNumber(raw, separators);
+    return parsed !== null && decimals === 0 && !Number.isInteger(parsed) ? null : parsed;
+  };
   // A refused character shows the invalid look for a moment.
   const [refused, setRefused] = useState(false);
   const refusedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -142,12 +152,14 @@ export function NumberInput(props: NumberInputProps) {
   // A paste that cannot be read stays in the field, marked, until the next valid input.
   const [unreadable, setUnreadable] = useState(false);
   const pasted = useRef(false);
-  const isInvalid = (invalid ?? field?.invalid ?? false) || refused || unreadable;
   const unitId = useId();
   const constraints = useMemo<NumberConstraints>(() => ({ min, max, decimals }), [min, max, decimals]);
 
   // In the notation of the formats from the first render on, not after the effect.
   const [text, setText] = useState(() => (value === null ? "" : write(value)));
+  // A minus where nothing below zero is allowed stays to be seen, marked, until leaving clamps it.
+  const below = !negativeAllowed(min) && /^\s*[-\u2212]/.test(text);
+  const isInvalid = (invalid ?? field?.invalid ?? false) || refused || unreadable || below;
   const [focused, setFocused] = useState(false);
   // The last number this field reported: a different `value` came from outside.
   const emitted = useRef<number | null>(value);
@@ -174,7 +186,8 @@ export function NumberInput(props: NumberInputProps) {
     const clamped = clampNumber(next, constraints);
     setText(write(clamped));
     emitted.current = clamped;
-    onChange(clamped);
+    // At a bound there is nothing new to report.
+    if (clamped !== valueRef.current) onChange(clamped);
   };
 
   // Mirror the current state in a ref so that the hold repetition (the
@@ -185,6 +198,49 @@ export function NumberInput(props: NumberInputProps) {
   const valueRef = useRef(value);
   // eslint-disable-next-line react-hooks/refs
   valueRef.current = value;
+
+  // The field's text without its own unit, as a pasted amount may carry it.
+  const withoutUnits = (raw: string) =>
+    [prefix, suffix].reduce<string>((left, unit) => {
+      if (typeof unit !== "string" || unit === "") return left;
+      if (left.startsWith(unit)) return left.slice(unit.length).trim();
+      return left.endsWith(unit) ? left.slice(0, -unit.length).trim() : left;
+    }, raw.trim());
+
+  const take = (input: HTMLInputElement) => {
+    const wasPasted = pasted.current;
+    pasted.current = false;
+    const given = narrow(wasPasted ? withoutUnits(input.value) : input.value);
+    // The minus stays whatever `min` says: struck, "-5" would be 5.
+    // Only the alphabet is judged here; the text stays as typed, so that no sign is rewritten under later ones.
+    const kept = filterInput(given, { decimals }, separators).length === given.length;
+    if (wasPasted && (!kept || (!["", "-"].includes(given.trim()) && read(given) === null))) {
+      /* A paste is kept as it came, marked: dropping or emptying it would
+         lose what the user brought. */
+      announce(wording.numberRefused, input);
+      setText(input.value);
+      setUnreadable(true);
+      return;
+    }
+    if (!kept) {
+      /* A character the field cannot read refuses the whole edit: the field
+         keeps its text instead of reading the rest as another value. */
+      announce(wording.numberRefused, input);
+      setRefused(true);
+      if (refusedTimer.current !== null) clearTimeout(refusedTimer.current);
+      refusedTimer.current = setTimeout(() => setRefused(false), 1200);
+      return;
+    }
+    setUnreadable(false);
+    setRefused(false);
+    setText(given);
+    /* One contract for every route: what goes out is clamped. The text stays
+       local so that typing does not stutter over it. */
+    const parsed = read(given);
+    const out = parsed === null ? null : clampNumber(parsed, constraints);
+    emitted.current = out;
+    onChange(out);
+  };
 
   const readOnly = rest.readOnly;
   /* False where there is nothing left to do, which ends a held stepper. `held` is a repetition: at
@@ -250,11 +306,11 @@ export function NumberInput(props: NumberInputProps) {
         isInvalid && styles.invalid,
         className,
       )}
-      style={{ ...extentStyle(chars, { extra: textChars(prefix) + textChars(suffix) }), ...style }}
+      style={{ ...extentStyle(chars, { extra: textChars(prefix) + textChars(suffix) }), ...(chars !== undefined && chars < 6 && { "--_keep": chars }), ...style }}
     >
       {prefix && <span className={styles.adornment} id={`${unitId}-prefix`}>{prefix}</span>}
       {/* The plain number is posted, not the text the field shows in the reader's notation. */}
-      <FormPost entries={[[name, posted(value, String, formValue)]]} disabled={disabled} />
+      <FormPost entries={[[name, posted(value, String, formValue)]]} disabled={disabled} form={props.form} />
       <input
         ref={mergeRefs(ref, formRef)}
         type="text"
@@ -271,37 +327,11 @@ export function NumberInput(props: NumberInputProps) {
           pasted.current = true;
         }}
         onChange={(event) => {
-          const wasPasted = pasted.current;
-          pasted.current = false;
-          const raw = filterInput(event.target.value, constraints, separators);
-          const readable = raw.length === event.target.value.length && isReadable(raw, separators);
-          if (!readable) {
-            announce(wording.numberRefused, event.target);
-            if (wasPasted) {
-              /* A paste is kept as it came, marked: dropping or emptying it
-                 would lose what the user brought. */
-              setText(event.target.value);
-              setUnreadable(true);
-              return;
-            }
-            /* A character the field cannot read refuses the whole edit: the
-               field keeps its text instead of reading the rest as another
-               value. */
-            setRefused(true);
-            if (refusedTimer.current !== null) clearTimeout(refusedTimer.current);
-            refusedTimer.current = setTimeout(() => setRefused(false), 1200);
-            return;
-          }
-          setUnreadable(false);
-          setRefused(false);
-          setText(raw);
-          /* One contract for every route: what goes out is clamped. The
-             text stays local so that typing does not stutter over it. */
-          const parsed = read(raw);
-          const out = parsed === null ? null : clampNumber(parsed, constraints);
-          emitted.current = out;
-          onChange(out);
+          // An input method's text is read once it is composed; rewritten in between it would be typed twice.
+          if ((event.nativeEvent as InputEvent).isComposing) setText(event.target.value);
+          else take(event.target);
         }}
+        onCompositionEnd={(event) => take(event.currentTarget)}
         {...rest}
         /* After `rest`: `describedBy` already holds the caller's ids with the unit's. */
         aria-describedby={describedBy}
@@ -325,6 +355,7 @@ export function NumberInput(props: NumberInputProps) {
             return;
           }
           const next = read(shown);
+          setUnreadable(false);
           // What was last reported is only written out, not reported again.
           if ((next === null ? null : clampNumber(next, constraints)) === emitted.current) {
             setText(emitted.current === null ? "" : write(emitted.current));
