@@ -2,6 +2,8 @@ import "@fontsource/geist-sans/400.css";
 import "@fontsource/geist-sans/500.css";
 import "@fontsource/geist-sans/600.css";
 import "@fontsource/geist-mono/400.css";
+import "@fontsource/geist-mono/500.css";
+import "@fontsource/geist-mono/600.css";
 /* Fetch the tokens explicitly.
 
    They do stand at the head of `src/index.ts`, but the demo reads the sources,

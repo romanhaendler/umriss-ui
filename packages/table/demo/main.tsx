@@ -2,6 +2,8 @@ import "@fontsource/geist-sans/400.css";
 import "@fontsource/geist-sans/500.css";
 import "@fontsource/geist-sans/600.css";
 import "@fontsource/geist-mono/400.css";
+import "@fontsource/geist-mono/500.css";
+import "@fontsource/geist-mono/600.css";
 /* Fetch the token and base layer explicitly - the way an application does, and
    for the same reason the head of `packages/core/demo/main.tsx` gives: without
    this line the bundler does not take the two stylesheets along, every
