@@ -19,6 +19,11 @@ describe("layoutHeight", () => {
     expect(layoutHeight(row({ width: 600, height: 36 }, scale))).toBeCloseTo(36, 6);
   });
 
+  it("gives the same figure for every frame of an animation, whose division leaves noise", () => {
+    const read = (height: number) => layoutHeight(row({ width: 600, height }, 1));
+    expect([35.99999476, 35.99999232, 36.00001024].map(read)).toEqual([36, 36, 36]);
+  });
+
   it("falls back to the box where nothing is laid out", () => {
     const tr = document.createElement("tr");
     tr.getBoundingClientRect = () => ({ width: 0, height: 20 }) as DOMRect;

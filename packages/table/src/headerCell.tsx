@@ -12,6 +12,7 @@ import { contentWidth } from "./flexWidths";
 import type { HookSnapshot, Registry, ColumnEntry } from "./registry";
 import type { PinnedCell } from "./pinned";
 import { isDateFormat, isRightAligned, sideOf } from "./values";
+import { layoutScale } from "./pinned";
 import styles from "./Table.module.css";
 
 export function HeaderCell({
@@ -51,7 +52,9 @@ export function HeaderCell({
     const cell = grip.closest("th");
     if (!cell) return;
     const startX = event.clientX;
-    const startWidth = cell.getBoundingClientRect().width;
+    /* The pointer and the box are in drawn px, the width in laid-out ones. */
+    const scale = layoutScale(cell.closest("table"));
+    const startWidth = cell.getBoundingClientRect().width / scale;
     const pointer = event.pointerId;
     const before = snapshot.widths[id];
     /* A flex column's minimum ends with its flex, once a width is set: the drag keeps it. */
@@ -59,7 +62,7 @@ export function HeaderCell({
     grip.setPointerCapture(pointer);
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== pointer) return;
-      snapshot.setWidth(id, Math.max(least, startWidth + (e.clientX - startX)));
+      snapshot.setWidth(id, Math.max(least, startWidth + (e.clientX - startX) / scale));
     };
     const stop = () => {
       grip.removeEventListener("pointermove", onMove);
@@ -102,7 +105,7 @@ export function HeaderCell({
       measureAndSet(cell);
       return;
     }
-    const now = cell.getBoundingClientRect().width;
+    const now = cell.getBoundingClientRect().width / layoutScale(cell.closest("table"));
     const step = event.shiftKey ? 32 : 8;
     snapshot.setWidth(id, Math.max(MIN, now + (wider ? step : -step)));
   };

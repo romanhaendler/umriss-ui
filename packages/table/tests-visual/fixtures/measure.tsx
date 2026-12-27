@@ -1,0 +1,69 @@
+/* The fixture of features-measure.spec.ts: tables the demo has no example of -
+   in a modal and a popover, under CSS zoom and scale - one per `?case`. */
+
+import "@umriss-ui/core/styles.css";
+import { useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { createRoot } from "react-dom/client";
+import { Button, Modal, Popover } from "@umriss-ui/core";
+import { useTable } from "../../src";
+
+const ROWS = Array.from({ length: 12 }, (_, i) => ({ id: `r${i + 1}`, name: `Order ${i + 1}`, qty: (i + 1) * 10, note: "Waiting at the north gate" }));
+
+const query = new URLSearchParams(location.search);
+const scaled: CSSProperties = query.has("zoom")
+  ? { zoom: Number(query.get("zoom")) }
+  : query.has("scale")
+    ? { transform: `scale(${query.get("scale")})`, transformOrigin: "0 0" }
+    : {};
+
+function Sticky() {
+  const { Table, Column } = useTable(ROWS, { rowKey: (r) => r.id });
+  return (
+    <div style={query.has("w") ? { width: Number(query.get("w")) } : scaled}>
+      <Table aria-label="Orders" stickyHeader maxHeight={query.has("free") ? undefined : "220px"}>
+        <Column value="name" label="Order" rowHeader />
+        <Column value="qty" label="Quantity" aggregate="sum" />
+      </Table>
+    </div>
+  );
+}
+
+function Overlays() {
+  const [modal, setModal] = useState(false);
+  const [panel, setPanel] = useState(false);
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <Button onClick={() => setModal(true)}>Open the modal</Button>
+      <Button ref={anchor} onClick={() => setPanel(true)}>
+        Open the panel
+      </Button>
+      <Modal open={modal} onClose={() => setModal(false)} title="Orders">
+        <Sticky />
+      </Modal>
+      <Popover open={panel} onOpenChange={setPanel} anchorRef={anchor} aria-label="Panel">
+        <Sticky />
+      </Popover>
+    </>
+  );
+}
+
+function Pins() {
+  const { Table, Column, RowDetail } = useTable(ROWS, { rowKey: (r) => r.id });
+  return (
+    <div style={{ width: 420, ...scaled }}>
+      <Table aria-label="Pinned" selectable>
+        <RowDetail>{(row) => row.note}</RowDetail>
+        <Column value="name" label="Order" rowHeader pin="start" width={120} />
+        <Column value="note" label="Note" width={300} resizable />
+        <Column value="qty" label="Quantity" width={200} />
+      </Table>
+    </div>
+  );
+}
+
+const CASES: Record<string, () => React.ReactNode> = { overlay: Overlays, pins: Pins };
+const Case = CASES[query.get("case") ?? "overlay"]!;
+
+createRoot(document.getElementById("root")!).render(<Case />);

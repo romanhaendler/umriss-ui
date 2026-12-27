@@ -9,7 +9,7 @@ import type { VirtualRows } from "@umriss-ui/core";
 import { DEV, warnOnce } from "./dev";
 import type { Registry } from "./registry";
 import { markStuck } from "./scrollMarks";
-import { columnRow } from "./pinned";
+import { columnRow, layoutHeight, layoutScale, linePitch } from "./pinned";
 import { scrollToRow, showPending } from "./reach";
 import styles from "./Table.module.css";
 
@@ -24,15 +24,16 @@ export function useStickyHeaderHeights(tableRef: TableRef, stickyHeader: boolean
     /* The same for a footer that stands at the bottom edge, with a sticky head or in a filled frame. */
     const foot = table?.tFoot?.rows[0]?.cells[0];
     if (foot && getComputedStyle(foot).position === "sticky") {
-      table!.parentElement?.style.setProperty("scroll-padding-bottom", `${table!.tFoot!.getBoundingClientRect().height}px`);
+      table!.parentElement?.style.setProperty("scroll-padding-bottom", `${layoutHeight(table!.tFoot!)}px`);
     } else table?.parentElement?.style.removeProperty("scroll-padding-bottom");
     if (table?.parentElement && !stickyHeader) table.parentElement.style.removeProperty("scroll-padding-top");
     if (!table || !stickyHeader) return;
-    const head = table.tHead?.getBoundingClientRect().height ?? 0;
-    const headerHeight = table.querySelector("tr[data-line='header']")?.getBoundingClientRect().height ?? 0;
+    const head = table.tHead ? layoutHeight(table.tHead) : 0;
+    const header = table.querySelector<HTMLElement>("tr[data-line='header']");
+    const headerHeight = header ? layoutHeight(header) : 0;
     table.style.setProperty("--_table-head", `${head}px`);
     /* The column row sticks under the row of a group's cells. */
-    const grouped = table.tHead && table.tHead.rows.length > 1 ? table.tHead.rows[0]!.getBoundingClientRect().height : 0;
+    const grouped = table.tHead && table.tHead.rows.length > 1 ? layoutHeight(table.tHead.rows[0]!) : 0;
     table.style.setProperty("--_table-head-group-row", `${grouped}px`);
     table.style.setProperty("--_table-group-header", `${headerHeight}px`);
     /* The browser's own scroll into view - a focused cell, a walked one -
@@ -116,7 +117,10 @@ export function useHeldColumnWidths(registry: Registry, tableRef: TableRef, load
       for (const [cell, { own, set }] of held.current) if (cell.style.width === set) cell.style.width = own;
       held.current.clear();
       const first = body.querySelector<HTMLTableRowElement>(":scope > tr[data-motion]");
-      if (first) previousWidths.current = Array.from(first.cells, (cell) => cell.getBoundingClientRect().width);
+      if (first) {
+        const scale = layoutScale(tableRef.current);
+        previousWidths.current = Array.from(first.cells, (cell) => cell.getBoundingClientRect().width / scale);
+      }
       return;
     }
     const widths = previousWidths.current;
@@ -212,7 +216,7 @@ export function useUnboundedVirtualWarning(virtual: VirtualRows | undefined) {
    application's may each change it. */
 export function useVirtualPitch(registry: Registry, tableRef: TableRef) {
   useLayoutEffect(() => {
-    const head = columnRow(tableRef.current)?.getBoundingClientRect().height;
+    const head = linePitch(tableRef.current);
     if (head && registry.hook?.tableState.virtual) registry.hook.tableState.setPitch(head);
   });
 }
