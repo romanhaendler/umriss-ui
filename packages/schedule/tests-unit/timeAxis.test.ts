@@ -11,7 +11,7 @@ import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, TICK_SPACING, MONTH_ROOM, SHORT_DAY, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, tickLabelSides, TICK_SPACING, MONTH_ROOM, SHORT_DAY, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -173,6 +173,29 @@ describe("timedTicks", () => {
     const xs = [0, 62, 124, 142, 204];
     expect([...timedTicks(xs.map((x) => ({ x })), 44)].sort((a, b) => a - b)).toEqual([0, 62, 142, 204]);
   });
+
+  it("gives a longer label its own room, so that two do not overlap", () => {
+    const ticks = [{ x: 0 }, { x: 70, room: 84 }, { x: 140, room: 84 }, { x: 210 }];
+    expect([...timedTicks(ticks, 44)].sort((a, b) => a - b)).toEqual([0, 140, 210]);
+  });
+});
+
+describe("tickLabelSides", () => {
+  const labels = (...xs: number[]) => xs.map((x) => ({ x, width: 35 }));
+
+  it("turns a label at an edge inwards instead of dropping it", () => {
+    expect([...tickLabelSides(labels(0, 75, 150), 150)]).toEqual([[75, "mid"], [0, "start"], [150, "end"]]);
+    expect([...tickLabelSides(labels(5, 130), 150)]).toEqual([[130, "mid"], [5, "start"]]);
+  });
+
+  it("drops a turned label that would run into its neighbour", () => {
+    expect([...tickLabelSides(labels(2, 50), 300).keys()]).toEqual([50]);
+    expect([...tickLabelSides(labels(0, 50), 50).keys()]).toEqual([0]);
+  });
+
+  it("leaves out what lies outside the band", () => {
+    expect([...tickLabelSides(labels(-4, 75, 160), 150).keys()]).toEqual([75]);
+  });
 });
 
 const opensRun = (start: number, run: number, timeZone?: string, weekStart?: number) => runPosition(start, run, timeZone, weekStart) === 0;
@@ -236,6 +259,14 @@ describe("zoomDomain", () => {
   it("stops at the widest span", () => {
     const zoomed = zoomDomain([0, 20 * HOUR], 0, 3, { min: HOUR, max: DAY });
     expect(zoomed).toEqual([0, DAY]);
+  });
+
+  it("never narrows a span wider than the limit on the way out, nor widens a narrower one on the way in", () => {
+    const limits = { min: HOUR, max: DAY };
+    expect(zoomDomain([0, 90 * DAY], 0, 1.25, limits)).toEqual([0, 90 * DAY]);
+    expect(zoomDomain([0, 90 * DAY], 0, 0.5, limits)).toEqual([0, 45 * DAY]);
+    expect(zoomDomain([0, 30 * MINUTE], 0, 0.8, limits)).toEqual([0, 30 * MINUTE]);
+    expect(zoomDomain([0, 30 * MINUTE], 0, 4, limits)).toEqual([0, 2 * HOUR]);
   });
 });
 

@@ -449,12 +449,7 @@ export class ScheduleScene {
     this.dataCanvas = data;
     this.overlayCanvas = overlay;
     this.painted.clear();
-    this.unsubscribeTheme = subscribeTheme(() => {
-      this.painted.clear();
-      this.colours = null;
-      this.dataStale = true;
-      this.requestDraw();
-    });
+    this.unsubscribeTheme = subscribeTheme(this.repaint);
     this.watchDensity();
     this.viewChanged();
   }
@@ -465,6 +460,25 @@ export class ScheduleScene {
     this.density?.removeEventListener?.("change", this.onDensity);
     this.density = typeof window.matchMedia === "function" ? window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`) : null;
     this.density?.addEventListener?.("change", this.onDensity);
+  }
+
+  /** The colours are read anew and the plot is drawn again. */
+  private repaint = (): void => {
+    this.painted.clear();
+    this.colours = null;
+    this.dataStale = true;
+    this.requestDraw();
+  };
+
+  /** Size and colours anew, drawn now and not in a frame: the print layout,
+      and the way back from it. */
+  redraw(width: number, height: number): void {
+    this.repaint();
+    this.resize(width, height);
+    if (this.frame !== 0) cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    if (this.movePending) this.moveSettled();
+    this.draw();
   }
 
   private onDensity = (): void => {

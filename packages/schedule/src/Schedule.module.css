@@ -233,6 +233,15 @@
     white-space: nowrap;
   }
 
+  /* At an edge of the band the label turns inwards instead of being cut. */
+  .tickLabel[data-side="start"] {
+    transform: translate(2px, -50%);
+  }
+
+  .tickLabel[data-side="end"] {
+    transform: translate(calc(-100% - 2px), -50%);
+  }
+
   /* Size containment: neither the lane headers nor the plot size the root,
      which is its frame's height or its floor. */
   .headers {
@@ -597,15 +606,16 @@
   }
 
   /* On paper the schedule is its lanes and bars: the lane chevrons, the resize
-     grips, the tooltip, the ghost of a drag and the focus ring answer a
-     pointer or a key and are left off; the plot is not broken across two
+     grips, the tooltip, the ghost of a drag, the focus ring and the data
+     table's key answer a pointer or a key and are left off; the plot is not broken across two
      sheets. */
   @media print {
     .chevron,
     .grip,
     .tooltip,
     .ghostLabel,
-    .focusRing {
+    .focusRing,
+    .dataKey {
       display: none;
     }
 
@@ -613,6 +623,18 @@
       box-shadow: none;
       break-inside: avoid;
       color-scheme: light;
+    }
+
+    /* The overlay draws what answers a pointer - and Chromium prints it, empty
+       and drawn anew for the page, as a white sheet over the plan. */
+    .layer + .layer {
+      display: none;
+    }
+
+    /* Without it the browser darkens light text on paper. */
+    .barLabel {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
   }
 }
