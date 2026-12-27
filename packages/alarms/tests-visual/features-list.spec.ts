@@ -155,3 +155,25 @@ test("@quick Acknowledging everything there is leaves the focus in the list", as
   await expect(example.getByRole("button", { name: "Acknowledge", exact: true })).toBeDisabled();
   await expect.poll(() => page.evaluate(() => document.activeElement!.closest("[data-example] table") !== null)).toBe(true);
 });
+
+const isCut = (name: Locator) => name.evaluate((node) => node.scrollWidth > node.clientWidth);
+const height = async (row: Locator) => (await box(row)).height;
+
+test("@quick A name beside its badges stands whole on a phone, in a row as high as the others", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  const example = await stage(page, "trips-and-floods", "a-trip-of-forty-alarms");
+  const rows = example.locator("tbody tr[data-alarm-id]");
+  const name = rows.first().locator("th > * > span > span").first();
+  await expect(name).toHaveText("Boiler feed pump tripped");
+  expect(await isCut(name)).toBe(false);
+  expect(await height(rows.first())).toBe(await height(rows.nth(1)));
+});
+
+test("@quick A long name takes the room a wide table has to spare", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 900 });
+  const example = await stage(page, "trips-and-floods", "a-trip-of-forty-alarms");
+  const name = example.locator("tbody tr[data-alarm-id]").nth(1).locator("th > * > span > span").first();
+  await name.evaluate((node) => (node.textContent = "Coolant level low on the main spindle of the machining centre"));
+  expect((await box(name)).width).toBeGreaterThan(320);
+  expect(await isCut(name)).toBe(false);
+});
