@@ -115,18 +115,19 @@ describe("DatePicker, a typed date", () => {
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
-  // A select of two hundred years is drawn twice: slow in jsdom on a busy machine.
   it("moves the calendar at a year of four digits only, and back when the text turns out wrong", () => {
     vi.useFakeTimers({ now: new Date(2026, 5, 15), toFake: ["Date"] });
-    render(<DatePicker />);
+    // Bounds keep the year list short: two hundred options are slow to draw and to search.
+    render(<DatePicker min={new Date(2015, 0, 1)} max={new Date(2030, 11, 31)} />);
     const field = open();
-    const shownYear = () => (screen.getByRole("combobox", { name: "Year" }) as HTMLSelectElement).value;
+    const shownYear = () => document.querySelector<HTMLSelectElement>('select[aria-label="Year"]')!.value;
     set(field, "29/02/20");
     expect(shownYear()).toBe("2026");
-    set(field, "1/1/9999");
-    set(field, "1/1/99999");
+    set(field, "1/1/2029");
+    expect(shownYear()).toBe("2029");
+    set(field, "1/1/20299");
     expect(shownYear()).toBe("2026");
-  }, 90_000);
+  });
 
   it("does not read the year 0026 as another one", () => {
     const onValueChange = vi.fn();
