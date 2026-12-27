@@ -411,7 +411,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
 
   return (
     <>
-      <FormPost entries={rangeEntries({ name, startName, endName, formValue }, value, (date) => isoWithOffset(date, timeZone))} disabled={disabled} />
+      <FormPost entries={rangeEntries({ name, startName, endName, formValue }, value, (date) => isoWithOffset(date, timeZone))} disabled={disabled} form={props.form} />
       <RangeTrigger
         rootRef={ref}
         formRef={formRef}

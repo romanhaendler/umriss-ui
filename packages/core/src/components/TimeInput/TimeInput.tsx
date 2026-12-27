@@ -126,7 +126,7 @@ export function TimeInput(props: TimeInputProps) {
         })
       }
     >
-      <FormPost entries={[[name, posted(value, (text) => text, formValue)]]} disabled={disabled} />
+      <FormPost entries={[[name, posted(value, (text) => text, formValue)]]} disabled={disabled} form={props.form} />
       <TimeField {...common} own={hourRef} inputProps={{ ...rest, id: id ? undefined : field?.id }} placeholder={blank(0)} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
       <span className={styles.separator} aria-hidden="true">:</span>
       <TimeField {...common} own={minuteRef} placeholder={blank(1)} value={parts[1]} onValue={change(1)} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />

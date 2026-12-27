@@ -53,6 +53,8 @@ export interface RadioGroupProps<T extends string | number>
   /** Name of the radio group within the form.
       @default a generated one */
   name?: string;
+  /** The `id` of the form the group belongs to, where it does not stand inside it. */
+  form?: string;
 }
 
 /** One choice out of a few possibilities, all of them visible. Controlled
@@ -66,6 +68,7 @@ export function RadioGroup<T extends string | number>(props: RadioGroupProps<T>)
     size: ownSize,
     disabled = false,
     name,
+    form,
     className,
     onKeyDown,
     ...fieldRest
@@ -79,6 +82,7 @@ export function RadioGroup<T extends string | number>(props: RadioGroupProps<T>)
     component: "RadioGroup",
     disabled,
     name,
+    form,
     onKeyDown,
     describedBy: rest["aria-describedby"],
     label: rest["aria-label"],
