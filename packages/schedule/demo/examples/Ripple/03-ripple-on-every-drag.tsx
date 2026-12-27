@@ -35,7 +35,7 @@ export default function RippleOnEveryDrag() {
   return (
     <Schedule
       aria-label="Design, build and test of the shop search, rippling"
-      height={184}
+      height={188}
       intents={["move", "stretch"]}
       onIntent={onIntent}
     >
