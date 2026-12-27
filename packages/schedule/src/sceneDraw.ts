@@ -19,6 +19,8 @@ import {
   type SubtaskBox,
   type DependencyPath,
   type Viewport,
+  railHeight,
+  RAIL_INSET,
 } from "./geometry";
 import { resolveAppearance, type ResolvedAppearance } from "./appearance";
 import { slotOf } from "./rows";
@@ -203,6 +205,8 @@ export function drawData(ctx: CanvasRenderingContext2D, input: DrawInput): void 
   const viewport = view.viewport();
   drawGrid(ctx, input, viewport);
   for (const blocked of data.blocked) drawBlocked(ctx, input, viewport, blocked);
+  /* Where each lane has a bar end. */
+  const ends = new Set(view.boxes.map((box) => `${box.outerTo} ${box.subtask.lane}`));
   drawNow(ctx, input);
   for (const layer of data.layers) {
     if (layer.kind === "blocked" || layer.kind === "milestones") continue;
@@ -210,7 +214,7 @@ export function drawData(ctx: CanvasRenderingContext2D, input: DrawInput): void 
     if (layer.kind === "dependencies") {
       for (const path of view.paths) if (own.has(path.dependency) && pathInView(path, view.width, view.height)) drawDependency(ctx, input, path, false);
     } else {
-      for (const box of view.boxes) if (own.has(box.subtask)) drawSubtask(ctx, input, box, 1);
+      for (const box of view.boxes) if (own.has(box.subtask)) drawSubtask(ctx, input, box, 1, ends.has(`${box.outerFrom} ${box.subtask.lane}`));
     }
   }
   for (const overlap of data.overlaps) drawOverlap(ctx, input, viewport, overlap);
@@ -484,11 +488,6 @@ export function workColour(colours: Colours, selection: SelectionColouring, task
   return towardsGrey(colour, 0.5);
 }
 
-/** How far the progress rail sits in from the bar's bottom edge, in pixels.
-    The cap's width and inset stand in `geometry.ts`, because a bar's label has
-    to keep clear of them. */
-const RAIL_INSET = 2;
-
 /* ONE CHANNEL PER STATEMENT.
 
    Everything a bar has to say besides its colour owns exactly one property of
@@ -516,7 +515,7 @@ const RAIL_INSET = 2;
    it; a provisional bar whose outline faded away would read as released work.
 
    A sixth statement needs a sixth CHANNEL. */
-function drawSubtask(ctx: CanvasRenderingContext2D, input: DrawInput, box: SubtaskBox, alpha: number): void {
+function drawSubtask(ctx: CanvasRenderingContext2D, input: DrawInput, box: SubtaskBox, alpha: number, meets = false): void {
   const { view, colours } = input;
   if (!inView(box, view.width, view.height)) return;
   if (box.miniature) {
@@ -563,7 +562,7 @@ function drawSubtask(ctx: CanvasRenderingContext2D, input: DrawInput, box: Subta
         is a mark ON the bar and not the bar's own lower edge. */
   const share = box.subtask.progress;
   if (share !== undefined) {
-    const rail = Math.min(4, Math.max(2, Math.round(height / 6)));
+    const rail = railHeight(height);
     const y = top + height - rail - RAIL_INSET;
     const done = Math.round(width * Math.max(0, Math.min(1, share)));
     /* On a hollow bar the rail takes the TASK colour, not the colour text
@@ -616,6 +615,12 @@ function drawSubtask(ctx: CanvasRenderingContext2D, input: DrawInput, box: Subta
   if (box.depth > 0 && alpha === 1) {
     ctx.strokeStyle = colours.surface;
     ctx.strokeRect(box.outerFrom - 0.5, top - 0.5, box.outerTo - box.outerFrom + 1, height + 1);
+  }
+  /* So does one where a bar begins on the pixel another of its lane ends on,
+     or the two would read as one. A sliver is left whole. */
+  if (meets && box.outerTo - box.outerFrom > 2) {
+    ctx.fillStyle = colours.surface;
+    ctx.fillRect(box.outerFrom, top, 1, height);
   }
 }
 

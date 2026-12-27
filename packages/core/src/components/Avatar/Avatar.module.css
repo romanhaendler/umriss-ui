@@ -15,6 +15,7 @@
     font-weight: var(--u-weight-medium);
     line-height: var(--u-leading-none);
     letter-spacing: 0.02em;
+    -webkit-user-select: none;
     user-select: none;
     /* The ring is the tone's text colour: it holds 3:1 against the page in
        both themes where the ground alone (a sunken surface) does not. */

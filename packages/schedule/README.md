@@ -60,7 +60,7 @@ export function Plan() {
 }
 ```
 
-Malformed data - a subtask that does not end after it starts, an item on a lane no `Lane` declares, a dependency naming no subtask, an id that stands twice - warns in development, once per cause, and is left out in production. An application with imported data checks it where it imports it.
+Malformed data warns in development, once per cause, and throws nothing. An item on a lane no `Lane` declares and a dependency naming no subtask are left out; a subtask that does not end after it starts is drawn as a hairline, and of two with one id both are drawn but only one is found. An application with imported data checks it where it imports it.
 
 ## Editing is controlled
 
@@ -99,11 +99,11 @@ subtask under the application's own id.
 ## What a bar says
 
 `barLabel` writes a line into every bar, cut off where the bar is too narrow and
-left out where nothing would be readable. The text lies on nothing: it takes the
+left out where nothing would be readable - a bar lower than the line, above its progress rail, carries none. The text lies on nothing: it takes the
 first part of its bar that is wide enough to read and free of milestones and of
 bars drawn over it. `appearance` adds what a colour
 cannot say - `"provisional"`, `"fixed"`, `"muted"`, `"open"` - and `progress`
-draws the share that is done as a rail along the bar. `route`, `anchor` and
+draws the share that is done as a rail along the bar. `route`, `attach` and
 `endMarks` decide how a dependency is drawn, per schedule or per dependency, without
 touching what a finding says.
 

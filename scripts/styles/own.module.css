@@ -26,6 +26,10 @@
     color: var(--u-color-text);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* A word longer than its line breaks instead of running out over the edge.
+       `break-word`, not `anywhere`: a column sized by its content keeps the
+       width of its longest word. */
+    overflow-wrap: break-word;
   }
 
   /* A dense surface - the table at `density="compact"` - takes its small
