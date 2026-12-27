@@ -243,6 +243,14 @@ describe("panDomain", () => {
   it("moves both ends by the same amount", () => {
     expect(panDomain([10 * MINUTE, 70 * MINUTE], -5 * MINUTE)).toEqual([5 * MINUTE, 65 * MINUTE]);
   });
+
+  it("never narrows a span wider than the limit on the way out, nor widens a narrower one on the way in", () => {
+    const limits = { min: HOUR, max: DAY };
+    expect(zoomDomain([0, 90 * DAY], 0, 1.25, limits)).toEqual([0, 90 * DAY]);
+    expect(zoomDomain([0, 90 * DAY], 0, 0.5, limits)).toEqual([0, 45 * DAY]);
+    expect(zoomDomain([0, 30 * MINUTE], 0, 0.8, limits)).toEqual([0, 30 * MINUTE]);
+    expect(zoomDomain([0, 30 * MINUTE], 0, 4, limits)).toEqual([0, 2 * HOUR]);
+  });
 });
 
 describe("months", () => {

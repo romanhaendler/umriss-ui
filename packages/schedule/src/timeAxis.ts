@@ -395,7 +395,8 @@ export interface ZoomLimits {
 }
 
 /** Zoom by `factor` (below 1 is closer) around `anchor`, which keeps its place;
-    the span stays within the limits. */
+    the span stays within the limits. A span that already lies outside them
+    stays as it is on the way further out, or in: a step never turns around. */
 export function zoomDomain(
   domain: readonly [number, number],
   anchor: number,
@@ -404,7 +405,7 @@ export function zoomDomain(
 ): [number, number] {
   const span = domain[1] - domain[0];
   if (!(span > 0)) return [domain[0], domain[1]];
-  const next = Math.min(limits.max, Math.max(limits.min, span * factor));
+  const next = Math.min(Math.max(limits.max, span), Math.max(Math.min(limits.min, span), span * factor));
   const share = (anchor - domain[0]) / span;
   const from = anchor - share * next;
   return [from, from + next];
