@@ -37,3 +37,12 @@ test("long names leave every column on a portrait sheet", async ({ page }) => {
   expect(printed.words.flat().filter((word) => word.text === "1" && word.left > 500)).toHaveLength(30);
   expect(overprinted(printed)).toEqual([]);
 });
+
+/* One of the gaps would leave the title at the foot of a sheet, its rows on the next. */
+for (const gap of [860, 880, 900, 920, 940]) {
+  test(`the list's title is not parted from its rows (${gap} px before)`, async ({ page }) => {
+    await open(page, `?gap=${gap}`);
+    const { text } = await sheets(page);
+    for (const sheet of text) if (/active alarms/.test(sheet)) expect(sheet).toContain("number 30 of");
+  });
+}

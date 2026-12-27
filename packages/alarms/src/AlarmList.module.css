@@ -221,6 +221,13 @@
       margin-bottom: var(--u-space-3);
     }
 
+    /* The title and its count stay with the first rows: the head is no break
+       of its own, and neither is the line under it. */
+    .tableBox,
+    .tableBox tbody tr:first-child {
+      break-before: avoid;
+    }
+
     .bar button {
       display: none;
     }
