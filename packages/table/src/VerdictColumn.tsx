@@ -13,6 +13,7 @@
    - Sorting is by the weight of the verdict (ascending ok, unknown, warning,
      alarm), so the worst stands at one end; `sortBy="value"` sorts by the
      value instead. With equal weight the existing order stays (stable sort).
+     `"worst"` does not take the order into account.
    - The export carries the value, not the verdict, which is a function of
      value and limit set.
    - An unknown verdict is a verdict (glossary: Verdict), not an absent value:
@@ -28,7 +29,8 @@ import styles from "./VerdictColumn.module.css";
 interface Reading {
   row: never;
   measured: number | null;
-  /** Absent where the row has no limits. */
+  /** Both absent where the row has no limits. */
+  set?: LimitSet;
   assessment?: Assessment;
 }
 
@@ -132,13 +134,29 @@ function useHeld<T>(next: T): T {
   return useMemo(() => next, [key]);
 }
 
-/* The worst verdict among the readings; with equal weight the first. A reading
-   without a verdict takes no part. */
+/* How far a value is beyond a bound, in relation to the size of the bound - to
+   a bound of 0 as it is. Negative on the near side. */
+const beyond = (excess: number, bound: number) => excess / (Math.abs(bound) || 1);
+
+/* The distance beyond the limit that decided the verdict; with none violated,
+   the nearest limit's, which is negative. */
+const reach = ({ measured, assessment, set }: Reading): number =>
+  assessment!.limit
+    ? beyond(assessment!.excess!, assessment!.limit.value)
+    : Math.max(
+        -Number.MAX_VALUE,
+        ...(measured === null ? [] : (set!.limits ?? []))
+          .filter((l) => Number.isFinite(l.value))
+          .map((l) => beyond(l.side === "upper" ? measured! - l.value : l.value - measured!, l.value)),
+      );
+
+/* The worst verdict among the readings; with equal weight the reading farthest
+   beyond its limit, and of two as far the greater value, so that the order of
+   the rows decides nothing. A reading without a verdict takes no part. */
+const worse = (a: Reading, b: Reading) =>
+  (weightOf(a)! - weightOf(b)! || reach(a) - reach(b) || (a.measured ?? 0) - (b.measured ?? 0)) > 0;
 const worst = (readings: readonly Reading[]): Reading | undefined =>
-  readings.reduce<Reading | undefined>(
-    (found, r) => (r.assessment && (!found || weightOf(r)! > weightOf(found)!) ? r : found),
-    undefined,
-  );
+  readings.reduce<Reading | undefined>((found, r) => (r.assessment && (!found || worse(r, found)) ? r : found), undefined);
 
 export function buildVerdictColumn(
   Column: (props: {
@@ -179,7 +197,7 @@ export function buildVerdictColumn(
           const measured = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
           const set = typeof heldLimits === "function" ? heldLimits(row) : heldLimits;
           if (!set && measured === null) return null;
-          return { row, measured, assessment: set ? assess(raw, set) : undefined };
+          return { row, measured, set, assessment: set ? assess(raw, set) : undefined };
         }).bind(null),
       [heldValue, heldLimits],
     );
