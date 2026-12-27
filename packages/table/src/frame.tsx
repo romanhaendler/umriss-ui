@@ -38,6 +38,7 @@ import { awaitsFit, useFit } from "./fit";
 import { holdFocus, releaseFocus, useKeptFocus } from "./keptFocus";
 import { linePitch } from "./pinned";
 import { FootRow, HeadRow } from "./headFoot";
+import { DraftLine } from "./rowActions";
 import { MatchOffer } from "./matchOffer";
 import { Beyond, HeldHeight, PinPlacement, ViewWidth } from "./scrollArea";
 import { markBeyond, markStuck, markUnder } from "./scrollMarks";
@@ -143,7 +144,7 @@ export function Frame({
   const setAnchor = registry.hook?.tableState.setAnchor;
   useLayoutEffect(() => {
     setAnchor?.(() => {
-      const row = tableRef.current?.tBodies[0]?.contains(document.activeElement) ? (document.activeElement as Element).closest<HTMLElement>("tr[data-motion]") : null;
+      const row = tableRef.current?.contains(document.activeElement) ? (document.activeElement as Element).closest<HTMLElement>("tr[data-motion]") : null;
       return { focus: row?.dataset.motion ?? null, current: currentRow };
     });
   });
@@ -341,6 +342,7 @@ export function Frame({
           )}
         >
           <HeadRow registry={registry} hook={hook} layout={layout} props={props} wording={wording} />
+          {gridEvents?.note && <DraftLine message={gridEvents.note.message} columns={columnCount} wording={wording} save={gridEvents.context.save} discard={gridEvents.context.discard} />}
           <GridContext value={gridEvents ? { ...gridEvents.context, hook, wording } : null}>
             <CurrentRowContext value={{ key: currentRow, report: onCurrentRowChange && ((row) => onCurrentRowChange(hook.rowKey(row), row)), rowHref, renderRowLink }}>
               {fresh && newRowBody(body, fresh)}
@@ -350,7 +352,7 @@ export function Frame({
           {footerShown && <FootRow registry={registry} hook={hook} layout={layout} gridMode={gridMode} formats={formats} wording={wording} />}
         </table>
         </ControlSizeProvider>
-        {shown.empty && <ViewWidth table={tableRef} />}
+        {(shown.empty || gridEvents?.note) && <ViewWidth table={tableRef} />}
         {pageSize > 0 && <HeldHeight table={tableRef} />}
         <Beyond table={tableRef} blocks={blocks} />
         <CutValueTip table={tableRef} />
@@ -368,6 +370,7 @@ export function Frame({
             lines={gridLinesNow}
             ids={gridIds}
             editable={dataColumns.some((e) => e.spec.edit !== undefined) ? gridEvents?.editable : undefined}
+            note={gridEvents?.note ? (gridEvents.note.message ?? wording.saveOrDiscardFirst) : undefined}
             outside={gridEvents?.outside}
             settle={gridEvents?.settle}
             hold={gridEvents?.hold}

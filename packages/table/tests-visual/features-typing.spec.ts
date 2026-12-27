@@ -122,6 +122,32 @@ test("an invalid draft scrolled out of a virtual window: a click elsewhere scrol
   }
 });
 
+for (const query of ["", "&de"]) {
+  test(`a row draft whose row left the page says so under the head, with Save and Discard ${query}`, { tag: "@quick" }, async ({ page }) => {
+    const [save, discard] = query ? ["Speichern", "Verwerfen"] : ["Save", "Discard"];
+    await page.setViewportSize({ width: 360, height: 700 });
+    await open(page, `?case=pages&row&validate${query}`);
+    await cell(page, "R2", 1).click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("z");
+    await page.getByRole("columnheader", { name: /Quantity/ }).getByRole("button").first().click();
+    await page.getByRole("columnheader", { name: /Quantity/ }).getByRole("button").first().click();
+    await expect(page.locator('tr[data-motion="R2"]')).toHaveCount(0);
+    const line = page.locator("tbody").first();
+    const button = line.getByRole("button", { name: save, exact: true });
+    await expect(button).toBeInViewport();
+    const head = (await page.locator("thead").boundingBox())!;
+    const box = (await line.boundingBox())!;
+    expect(Math.abs(box.y - head.y - head.height)).toBeLessThan(2);
+    await expect(line.getByRole("button", { name: discard, exact: true })).toBeInViewport();
+    await button.click();
+    await expect(line).toContainText("Name: Too short");
+    await line.getByRole("button", { name: discard, exact: true }).click();
+    await expect(line.getByRole("button", { name: discard, exact: true })).toHaveCount(0);
+    expect(await log(page)).toEqual([]);
+  });
+}
+
 test("a time typed into a date-time cell is reported on a click elsewhere, Escape in the panel drops it", { tag: "@quick" }, async ({ page }) => {
   await open(page);
   const set = async () => {

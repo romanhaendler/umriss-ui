@@ -146,7 +146,7 @@ export function editingActions(input: GridInput) {
       setState((s) => ({
         ...s,
         active: unseen ? s.active : { line: editing.line, column, lineIndex: at, columnIndex: ids.indexOf(column) },
-        editing: s.editing && { ...s.editing, column: unseen ? s.editing.column : column, drafts, errors, touched, refused: false },
+        editing: s.editing && { ...s.editing, column: unseen ? s.editing.column : column, drafts, errors, touched, refused: unseen },
       }));
       return false;
     }

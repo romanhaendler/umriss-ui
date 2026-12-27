@@ -116,6 +116,18 @@ describe("a Row draft and its columns", () => {
     expect(onSave.mock.calls[0]![0].changes).toEqual({ name: "new" });
   });
 
+  it("validates a hidden column, and says which field and why under the head", () => {
+    const onSave = vi.fn();
+    const view = render(<Grid onSave={onSave} rowMode validate />);
+    stand("name 2");
+    press("Enter");
+    enter("a");
+    act(() => api.toggleColumn("name" as never));
+    save();
+    expect(onSave).not.toHaveBeenCalled();
+    expect(view.container.querySelector("tbody")!.textContent).toContain("Name: Too short");
+  });
+
   it("lets the edited row's detail take the focus", () => {
     render(<Grid rowMode />);
     fireEvent.click(screen.getAllByRole("button", { expanded: false })[1]!);

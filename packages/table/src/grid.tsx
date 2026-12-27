@@ -24,7 +24,7 @@
 
 import { createContext, useContext, useEffect, useLayoutEffect, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
-import { Checkbox, DatePicker, DateTimePicker, FormField, Input, NumberInput, Popover, Select, VisuallyHidden, announce, useFormats, useWording } from "@umriss-ui/core";
+import { Checkbox, DatePicker, DateTimePicker, FormField, Input, NumberInput, Popover, Select, VisuallyHidden, announce, useFormats } from "@umriss-ui/core";
 import type { Wording } from "@umriss-ui/core";
 import { allDays } from "./model/day";
 import type { ColumnEntry, Registry } from "./registry";
@@ -52,7 +52,15 @@ export function gridHandlers(input: GridInput) {
   const actions = editingActions(input);
   const { save, discard, commit, setDraft, editable, addRow, away, drop } = actions;
 
+  /* A Row draft whose row is off the page, or whose invalid field is in a hidden column, has nowhere to
+     say anything: a line under the head does, with its Save and Discard. */
+  const drafting = grid.state.editing?.row ? grid.state.editing : null;
+  const gone = drafting !== null && drafting.line !== NEW_LINE && !lineIndex(input.lines).has(drafting.line) && hasRow(drafting.line);
+  const why = drafting ? Object.keys(drafting.errors).find((id) => gone || !input.ids.includes(id)) : undefined;
+  const note = drafting && (gone || why !== undefined) ? { message: why === undefined ? null : `${input.columnById(why)?.spec.label}: ${drafting.errors[why]}` } : null;
+
   const context: Omit<GridContextValue, "hook" | "wording"> = {
+    note,
     editing: grid.state.editing,
     setDraft,
     commit,
@@ -72,6 +80,7 @@ export function gridHandlers(input: GridInput) {
   const settle = removed ? drop : editing && !editing.row && away() ? () => void save({}, false) : undefined;
 
   return {
+    note,
     onKeyDown: (event: Parameters<typeof onKeyDown>[2]) => onKeyDown(input, actions, event),
     onClick: (event: Parameters<typeof onClick>[2]) => onClick(input, actions, event),
     onFocus: (event: Parameters<typeof onFocus>[2]) => onFocus(input, actions, event),
@@ -96,6 +105,9 @@ export interface GridContextValue {
   /** A Row draft's buttons. */
   save: () => void;
   discard: () => void;
+  /** What the line under the head says while the Row draft cannot say it beside its row; `message`
+      null for the plain "save or discard". */
+  note: { message: string | null } | null;
   /** Reports a confirmed delete, where the table has `onRowDelete`. */
   remove: ((row: unknown) => void) | undefined;
   hook: { rows: readonly unknown[]; admitted: readonly unknown[] };
@@ -144,8 +156,11 @@ export function GridFocus({
   outside,
   settle,
   hold,
+  note,
   registry,
 }: {
+  /** The words of the line under the head, while there is one. */
+  note?: string;
   registry: Registry;
   /** While a Row draft is open: what a step of the pager does instead of paging. */
   hold?: () => void;
@@ -181,12 +196,11 @@ export function GridFocus({
     return () => document.removeEventListener("mousedown", onMouseDown);
   }, [listening, tableRef]);
 
-  /* A refusal stands beside the draft's buttons. Where a search, a condition or a sort took the draft's row off
-     the page, there are none: it is said, on every attempt. */
-  const wording = useWording();
+  /* A refusal stands beside the draft's buttons. Where they are not on the screen, the line under the head
+     holds the words, and they are said on every attempt. */
   const { editing } = grid.state;
   useEffect(() => {
-    if (editing?.refused && !lines.some((l) => l.key === editing.line)) announce(wording.saveOrDiscardFirst, tableRef.current);
+    if (editing?.refused && note !== undefined) announce(note, tableRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per attempt, each a new state of the edit
   }, [editing]);
 

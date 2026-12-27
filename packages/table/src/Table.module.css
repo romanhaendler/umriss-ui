@@ -2178,6 +2178,38 @@
   }
 
   /* "Save or discard this row first", beside a Row draft's buttons. */
+  /* A Row draft that cannot speak beside its row: a line under the head, in view while it holds. */
+  .draftLine > td {
+    position: sticky;
+    top: var(--_table-head, 0px);
+    z-index: 4;
+    padding: 0;
+    background: var(--u-color-surface);
+    border-bottom: 1px solid var(--u-color-border);
+  }
+
+  .draftLine > td > div {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--_table-view, auto);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u-space-2);
+    padding: var(--u-space-1) var(--u-space-3);
+    white-space: normal;
+  }
+
+  .draftLine span {
+    margin-inline-end: auto;
+  }
+
+  /* Clear of the fade at a side that scrolls on. */
+  .scroll:is([data-beyond-start], [data-beyond-end]) .draftLine > td > div {
+    padding-inline: var(--u-space-6);
+  }
+
   .draftMessage {
     padding: var(--u-space-1) var(--u-space-2);
     border-radius: var(--u-radius-sm);

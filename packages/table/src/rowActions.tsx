@@ -142,7 +142,7 @@ export function RowDraftButtons({ name, wording }: { name: string; wording: Word
         {wording.discardRow}
       </Button>
       <Popover
-        open={grid.editing?.refused === true}
+        open={grid.editing?.refused === true && grid.note === null}
         onOpenChange={() => undefined}
         anchorRef={anchor}
         role="none"
@@ -153,5 +153,27 @@ export function RowDraftButtons({ name, wording }: { name: string; wording: Word
         <span role="status">{wording.saveOrDiscardFirst}</span>
       </Popover>
     </div>
+  );
+}
+
+/** The line under the head that stands in for a Row draft's buttons and message while its row, or the
+    field that does not validate, is not on the screen. It stays in view while it holds. */
+export function DraftLine({ message, columns, wording, save, discard }: { message: string | null; columns: number; wording: Wording; save: () => void; discard: () => void }) {
+  return (
+    <tbody>
+      <tr className={styles.draftLine}>
+        <td colSpan={columns}>
+          <div>
+            <span>{message ?? wording.saveOrDiscardFirst}</span>
+            <Button className={styles.toned} size="sm" variant="primary" onClick={save}>
+              {wording.saveRow}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={discard}>
+              {wording.discardRow}
+            </Button>
+          </div>
+        </td>
+      </tr>
+    </tbody>
   );
 }
