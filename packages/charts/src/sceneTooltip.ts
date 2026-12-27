@@ -102,7 +102,12 @@ export function boxParts(
 /** A box's outliers top to bottom as drawn, the first five written out. */
 export function outlierText(s: ChartScene, entry: SeriesEntry, outliers: readonly number[]): string {
   const sorted = [...outliers].sort((a, b) => b - a);
-  return s.wording.outlierList(sorted.slice(0, OUTLIERS_SHOWN).map((v) => formatY(s, entry, v)), Math.max(0, sorted.length - OUTLIERS_SHOWN));
+  const more = Math.max(0, sorted.length - OUTLIERS_SHOWN);
+  const count = (n: number) => formatValue(n, s.wording.locale);
+  return s.wording.outlierList(sorted.slice(0, OUTLIERS_SHOWN).map((v) => formatY(s, entry, v)), more, {
+    total: count(sorted.length),
+    more: count(more),
+  });
 }
 
 /** A hit's chip drawn as its legend entry is: a band's state and a cell's
@@ -133,12 +138,25 @@ function fitRows(s: ChartScene, el: HTMLElement, pointer: number): void {
   for (const row of rows) row.hidden = false;
   more.hidden = true;
   const far = s.hoverRows.map((row, i) => [Math.abs(row.at - pointer), i] as const).sort((a, b) => b[0] - a[0]);
-  for (let n = 1; n < far.length && el.offsetHeight > s.cssHeight; n++) {
-    const point = String(far[n - 1]?.[1]);
-    for (const row of rows) if (row.dataset.point === point) row.hidden = true;
-    more.textContent = s.wording.moreRows(n);
-    more.hidden = false;
+  if (far.length < 2 || el.offsetHeight <= s.cssHeight) return;
+  const count = (n: number) => s.wording.moreRows(n, formatValue(n, s.wording.locale));
+  more.textContent = count(far.length - 1);
+  more.hidden = false;
+  // Read once, then counted: hiding a row and measuring again would lay the page out for every row.
+  let height = el.offsetHeight;
+  const gap = more.parentElement === null ? 0 : parseFloat(getComputedStyle(more.parentElement).rowGap) || 0;
+  // A row is `display: contents`: its height is its tallest cell's.
+  const tall = rows.map((row) => gap + Math.max(0, ...Array.from(row.children, (c) => (c as HTMLElement).offsetHeight)));
+  let n = 0;
+  while (n < far.length - 1 && height > s.cssHeight) {
+    const point = String(far[n++]?.[1]);
+    rows.forEach((row, i) => {
+      if (row.dataset.point !== point) return;
+      row.hidden = true;
+      height -= tall[i] as number;
+    });
   }
+  more.textContent = count(n);
 }
 
 /** 12 px to the right of the crosshair, flipping at the right edge,
