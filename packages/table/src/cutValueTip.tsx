@@ -72,7 +72,15 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
       leave();
       /* Its own value and not one of a table in its detail; none under an
          editor; text only: a cut badge or meter has no words that say it whole. */
-      if (!box || box.closest("td, th") !== cell || box.classList.contains(styles.editingValue!) || (!head && box.childElementCount > 0)) return;
+      if (!box || box.closest("td, th") !== cell || box.classList.contains(styles.editingValue!)) return;
+      /* A footer's value holds its sign and the screen reader's word beside
+         the text: what is seen is what the tip says. */
+      const foot = !!cell.closest("tfoot");
+      const shown = foot ? Array.from(box.childNodes).filter((n) => !(n instanceof HTMLElement && n.offsetWidth <= 1)) : [];
+      const drawn = foot
+        ? shown.some((n) => n instanceof Element && !n.classList.contains(styles.footerKind!))
+        : !head && box.childElementCount > 0;
+      if (drawn) return;
       /* Inside a dialog the tip portals there, or it lies behind the dialog -
          the order of core's floating surfaces. */
       const portal = table.closest("dialog") ?? portalTarget() ?? document.body;
@@ -83,7 +91,7 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
         if (!isCut(box)) return;
         stay();
         now.box = box;
-        setTip({ text: box.textContent ?? "", cell: cell.getBoundingClientRect(), target: portal });
+        setTip({ text: foot ? shown.map((n) => n.textContent?.trim()).join(" ") : (box.textContent ?? ""), cell: cell.getBoundingClientRect(), target: portal });
       };
       now.coming = setTimeout(come, wait);
     };
