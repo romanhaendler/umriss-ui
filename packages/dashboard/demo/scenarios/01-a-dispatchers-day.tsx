@@ -60,9 +60,13 @@ function Kz({ value, unit, verdict, note }: { value: string; unit?: string; verd
   );
 }
 
+const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
 /** The trend: this week as a line with a faint area, last week dashed and muted, on one scale; with `previous` the legend too. */
-function TrendChart({ data, previous, labels = ["this week", "last week"] }: { data: readonly number[]; previous?: readonly number[]; labels?: readonly [string, string] }) {
-  const rows = data.map((now, i) => ({ i, now, before: previous?.[i] ?? now }));
+function TrendChart({ data, previous, latest, labels = ["this week", "last week"] }: { data: readonly number[]; previous?: readonly number[]; latest: string; labels?: readonly [string, string] }) {
+  /* The series are shapes; the axis reads in the figure's own numbers, the last reading being the figure shown. */
+  const scale = Number(latest.replace(",", "")) / data.at(-1)!;
+  const rows = data.map((now, i) => ({ i: (i * 6) / (data.length - 1), now: now * scale, before: (previous?.[i] ?? now) * scale }));
   const { Chart, XAxis, YAxis, Line, Area } = useChart(rows);
   const swatch = (color: string, dashed = false): CSSProperties => ({ display: "inline-block", width: 14, borderTop: `2px ${dashed ? "dashed" : "solid"} ${color}`, verticalAlign: "middle", marginInlineEnd: 5 });
   return (
@@ -75,8 +79,8 @@ function TrendChart({ data, previous, labels = ["this week", "last week"] }: { d
       )}
       <div style={{ flex: "1 1 0", minHeight: 0 }}>
         <Chart aria-label={previous ? `${labels[0]} and ${labels[1]}` : labels[0]} padding={4} style={{ minHeight: 0, height: "100%" }}>
-          <XAxis value="i" domain="data" grid={false} tickFormat={() => ""} />
-          <YAxis grid tickFormat={() => ""} />
+          <XAxis value="i" domain="data" grid={false} ticks={[0, 2, 4, 6]} tickFormat={(day) => DAYS[day as number]!} />
+          <YAxis grid />
           {previous && <Line value="before" name={labels[1]} color="var(--u-color-text-muted)" strokeWidth={1.25} dash={[3, 3]} markers="never" />}
           <Area value="now" name={labels[0]} color="var(--u-color-accent)" fillOpacity={0.09} strokeWidth={1.75} />
         </Chart>
@@ -93,7 +97,7 @@ function Rows({ rows }: { rows: ReadonlyArray<{ verdict: Verdict; text: string; 
         <li key={text} style={{ display: "flex", alignItems: "center", gap: "var(--u-space-3)", padding: "6px 0", borderTop: i ? hairline : undefined }}>
           <Dot verdict={verdict} />
           <Text as="span" size="sm" style={{ flex: "1 1 0", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{text}</Text>
-          {meta && <Text as="span" size="xs" tone="muted" style={{ whiteSpace: "nowrap" }}>{meta}</Text>}
+          {meta && <Text as="span" size="xs" tone="muted" style={{ minWidth: 0, maxWidth: "45%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{meta}</Text>}
         </li>
       ))}
     </ul>
@@ -314,7 +318,8 @@ function Stage({ shown }: { shown: Case }) {
           The library tells the application that a draft is open. What it makes of that is its own business; here it asks.
         </Alert>
       )}
-      <div data-callout="4" style={{ overflowX: "auto" }}>
+      {/* The box that scrolls a wide dashboard keeps room for the shadows of the cards at its edges. */}
+      <div data-callout="4" style={{ overflowX: "auto", padding: "0 var(--u-space-1) var(--u-space-2)" }}>
         <div style={{ width: width ?? "100%" }}>
           <Dashboard headingLevel={3} aria-label="Dispatch, today">
             <HeadingType />
@@ -350,7 +355,7 @@ function Stage({ shown }: { shown: Case }) {
             >
               {({ options, size }) => {
                 if (broken && options.name === "Orders") throw new Error("The trend could not be drawn");
-                return <TrendChart data={TREND[options.name].now} previous={size === "large" ? TREND[options.name].before : undefined} />;
+                return <TrendChart data={TREND[options.name].now} latest={FIGURES[options.name].value} previous={size === "large" ? TREND[options.name].before : undefined} />;
               }}
             </WidgetType>
             <WidgetType name="alerts" label="Open alerts" sentence="What needs attention now." sizes={{ tall: { columns: 4, rows: 4 } }} start="tall" defaultOptions={{}}>
