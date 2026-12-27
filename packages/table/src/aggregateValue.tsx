@@ -159,9 +159,11 @@ export function AggregateValue({
 const isFiniteNumber = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 
 /** The decimals a number carries as written: 0.25 has two, 1234.5 one, 12
-    none - read from its exponent form, which also says it for 1e-7. */
+    none - read from its exponent form, which also says it for 1e-7. At 15
+    significant digits, where a computed number's float noise is gone: 0.1 + 0.2
+    has one decimal, as its cell shows it. */
 const decimalsOf = (n: number): number => {
-  const [mantissa = "", exponent = "0"] = n.toExponential().split("e");
+  const [mantissa = "", exponent = "0"] = Number(n.toPrecision(15)).toExponential().split("e");
   return Math.max(0, (mantissa.split(".")[1]?.length ?? 0) - Number(exponent));
 };
 

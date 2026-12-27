@@ -8,7 +8,7 @@ import type { FlatteningEntry, Formats, Wording } from "@umriss-ui/core";
 import { cx, sideClass } from "./cx";
 import type { HookSnapshot, Registry, ColumnEntry } from "./registry";
 import type { RowKey, TableProps } from "./types";
-import { asText, isAbsent, isRightAligned, sideOf } from "./values";
+import { asText, isAbsent, isBlank, isRightAligned, sideOf } from "./values";
 import { sizeOf } from "./model/grouping";
 import type { Line } from "./model/grouping";
 import { SpanCell } from "./groupLines";
@@ -40,6 +40,7 @@ export function rowName(
   if (!header) return String(hook.rowKey(row));
   const value = header.read(row);
   if (isAbsent(value)) return wording.cellAbsentValue;
+  if (isBlank(value)) return wording.blankValue;
   return asText(value, hook.writtenFormat(header, [value]), formats, wording) ?? String(hook.rowKey(row));
 }
 

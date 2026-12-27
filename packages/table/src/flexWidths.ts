@@ -5,6 +5,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
+import { layoutScale } from "./pinned";
 import styles from "./Table.module.css";
 
 /** The widths of columns that share `free` pixels by their `flex`; one that
@@ -36,7 +37,7 @@ function fitFlexHeads(table: HTMLTableElement) {
   const before = table.style.width;
   heads.forEach((th) => (th.style.width = ""));
   table.style.width = "auto";
-  const taken = table.getBoundingClientRect().width - heads.reduce((sum, th) => sum + th.getBoundingClientRect().width, 0);
+  const taken = (table.getBoundingClientRect().width - heads.reduce((sum, th) => sum + th.getBoundingClientRect().width, 0)) / layoutScale(table);
   table.style.width = before;
   const widths = flexShares(
     scroller.clientWidth - taken,

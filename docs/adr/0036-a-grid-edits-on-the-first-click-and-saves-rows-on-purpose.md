@@ -55,7 +55,15 @@ refused with a word.
 ## Consequences
 
 - A draft row keeps its place while it is open: sort and filter see the stored
-  values; a new `rows` leaves the draft alone; a row gone from `rows` takes
-  its draft with it.
+  values; a new `rows` leaves the draft alone.
+- A row gone from `rows` takes its draft with it, in both modes: nothing is
+  reported. In server mode `rows` is the page, so a row that left it is gone.
+- A row that only left the page - sorted to another one, filtered out, in a
+  folded group - ends a cell's edit as leaving the cell does, reported once, or
+  not at all where the draft does not validate: its message is said. A Row
+  draft stays with its row and is there again when the row is.
+- Where the focused cell leaves the document, the cell that takes the focus
+  acts on no key until an arrow or a click: what was being typed for one row
+  never reaches another.
 - `validate` runs over every open cell on Save; a row-wide check is left until
   a case asks for it.

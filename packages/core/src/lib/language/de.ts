@@ -241,6 +241,7 @@ export const GERMAN_WORDING: Wording = {
   keepRow: "Behalten",
   saveOrDiscardFirst: "Erst diese Zeile speichern oder verwerfen",
   cellAbsentValue: "Kein Wert",
+  blankValue: "Leer",
   booleanYes: "Ja",
   booleanNo: "Nein",
   footerSum: "Summe",

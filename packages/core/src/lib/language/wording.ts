@@ -364,6 +364,9 @@ export interface Wording {
   /** What the screen reader hears for an absent value. Visibly a muted dash
       stands there. */
   cellAbsentValue: string;
+  /** A text of nothing or of spaces only, where it would stand bare: a list
+      filter's choice, a group's header. */
+  blankValue: string;
   /** A boolean without a presentation of its own. */
   booleanYes: string;
   booleanNo: string;
@@ -1070,6 +1073,7 @@ export const DEFAULT_WORDING: Wording = {
   keepRow: "Keep",
   saveOrDiscardFirst: "Save or discard this row first",
   cellAbsentValue: "No value",
+  blankValue: "Blank",
   booleanYes: "Yes",
   booleanNo: "No",
   footerSum: "Sum",

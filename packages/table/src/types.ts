@@ -206,7 +206,9 @@ export interface ColumnBase {
       `pin="start"` pins, and the name by which the row's selection, expander and
       actions are read out. At most one per table. */
   rowHeader?: boolean;
-  /** Right-aligned with tabular figures.
+  /** Right-aligned with tabular figures. Before there is a value - while the first rows load - a column
+      with a number `format`, `aggregate="sum"` or `"avg"`, `edit="number"` or `filter="range"` counts as
+      numeric; any other numeric column of a table that loads needs `numeric`.
       @default decided by the first value present */
   numeric?: boolean;
   /** The side the whole column stands on - label with its tools, values, footer,

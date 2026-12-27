@@ -40,7 +40,7 @@ function Editable({ rows, onCellEdit, grouped = false }: { rows: Pump[]; onCellE
 }
 
 describe("An edit whose row a live update removes", () => {
-  it("is reported, and the focus goes to the row now at its place", () => {
+  it("is not reported, and the focus goes to the row now at its place", () => {
     const onCellEdit = vi.fn();
     const { rerender } = render(<Editable rows={PUMPS} onCellEdit={onCellEdit} />);
     act(() => cellOf("Pump 2").focus());
@@ -48,7 +48,7 @@ describe("An edit whose row a live update removes", () => {
     const input = active() as HTMLInputElement;
     fireEvent.change(input, { target: { value: "Pump 2b" } });
     rerender(<Editable rows={PUMPS.filter((p) => p.id !== "p2")} onCellEdit={onCellEdit} />);
-    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowKey: "p2", columnId: "name", value: "Pump 2b" }));
+    expect(onCellEdit).not.toHaveBeenCalled();
     expect(active()).not.toBe(document.body);
     expect(line()).toBe("row:p3");
   });

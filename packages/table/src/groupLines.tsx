@@ -20,7 +20,7 @@ import { useCountTo } from "./motion";
 import type { ColumnEntry, HookSnapshot } from "./registry";
 import { aggregate, periodText, sizeOf } from "./model/grouping";
 import type { Line, RowGroup } from "./model/grouping";
-import { asText } from "./values";
+import { asText, isBlank } from "./values";
 import { pinnedCell, withEdge } from "./pinned";
 import { groupEdges } from "./columnGroup";
 import type { PinnedCell } from "./pinned";
@@ -33,6 +33,7 @@ import styles from "./Table.module.css";
 export function groupText(entry: ColumnEntry | undefined, value: unknown, hook: HookSnapshot): string {
   const { formats, wording } = hook;
   if (value === undefined) return wording.groupNoValue;
+  if (isBlank(value)) return wording.blankValue;
   const spec = entry?.spec;
   if (spec?.group && value instanceof Date) return periodText(spec.group, value, formats, wording, formats.timeZone);
   const format = !entry || spec?.ownGroupValue ? undefined : hook.writtenFormat(entry, [value]);
@@ -43,7 +44,7 @@ export function groupText(entry: ColumnEntry | undefined, value: unknown, hook: 
     group is the column's own value, otherwise as text. */
 function GroupValue({ entry, group, hook }: { entry: ColumnEntry | undefined; group: RowGroup<unknown>; hook: HookSnapshot }) {
   const spec = entry?.spec;
-  if (group.value !== undefined && spec?.presentation && !spec.ownGroupValue && !spec.group) {
+  if (group.value !== undefined && !isBlank(group.value) && spec?.presentation && !spec.ownGroupValue && !spec.group) {
     return <>{(spec.presentation as (v: unknown, z: unknown) => ReactNode)(group.value, group.rows[0])}</>;
   }
   return <>{groupText(entry, group.value, hook)}</>;

@@ -18,7 +18,7 @@ import type { ComponentType } from "react";
 import { Checkbox, DEFAULT_WORDING, DateRangePicker, FormField, Input, NumberInput, SegmentedControl, Select, useFormats, useWording, zoneDayStart, zoneFields, zoneInstant } from "@umriss-ui/core";
 import type { Formats, Wording } from "@umriss-ui/core";
 import type { Present, TextCondition, TextOperator, TextTerm } from "./types";
-import { asText, ABSENT_KEY, filterKey, isAbsent } from "./values";
+import { asText, ABSENT_KEY, filterKey, isAbsent, isBlank } from "./values";
 import type { Format, ValueKind } from "./values";
 import styles from "./Table.module.css";
 
@@ -219,7 +219,9 @@ function keysOf(list: readonly unknown[]): ReadonlySet<string> {
 const valueText = (value: unknown, env: Omit<FilterEnv, "kind">): string =>
   isAbsent(value)
     ? env.wording.cellAbsentValue
-    : (asText(value, env.format, env.formats, env.wording) ?? String(value));
+    : isBlank(value)
+      ? env.wording.blankValue
+      : (asText(value, env.format, env.formats, env.wording) ?? String(value));
 
 /** What only the table hands a built-in filter. */
 export interface BuiltInEnv {

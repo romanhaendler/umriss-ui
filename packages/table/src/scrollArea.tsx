@@ -6,7 +6,7 @@ import type { RefObject } from "react";
 import { blocksThatStick } from "./model/pinning";
 import type { PinBlocks } from "./model/pinning";
 import { markBeyond, markUnder } from "./scrollMarks";
-import { columnRow, layoutHeight } from "./pinned";
+import { columnRow, layoutHeight, layoutScale } from "./pinned";
 
 /* Where the pinned cells stick: each at the sum of the widths before it in
    its block, read off the head row - after every render and whenever a cell
@@ -49,15 +49,16 @@ export function PinPlacement({
     scroller.style.removeProperty("scroll-padding-right");
     if (!start && !end) return;
     const cells = Array.from(columnRow(table)?.cells ?? []);
+    const scale = layoutScale(table);
     let startWidth = 0;
     for (let i = 0; i < start; i++) {
       table.style.setProperty(`--_table-pin-start-${i}`, `${startWidth}px`);
-      startWidth += cells[i]?.getBoundingClientRect().width ?? 0;
+      startWidth += (cells[i]?.getBoundingClientRect().width ?? 0) / scale;
     }
     let endWidth = 0;
     for (let i = 0; i < end; i++) {
       table.style.setProperty(`--_table-pin-end-${i}`, `${endWidth}px`);
-      endWidth += cells[cells.length - 1 - i]?.getBoundingClientRect().width ?? 0;
+      endWidth += (cells[cells.length - 1 - i]?.getBoundingClientRect().width ?? 0) / scale;
     }
     /* Other columns in a block are other widths. */
     const key = `${start}|${end}|${blocks.count}|${pinnedKeys}`;

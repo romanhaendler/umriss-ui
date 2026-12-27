@@ -29,7 +29,7 @@ import type { Wording } from "@umriss-ui/core";
 import { allDays } from "./model/day";
 import type { ColumnEntry, Registry } from "./registry";
 import { occurringValues } from "./columnFilter";
-import { isAbsent } from "./values";
+import { isAbsent, isBlank } from "./values";
 import { warnOnce } from "./dev";
 import { scrollToRow } from "./reach";
 import { lineIndex, placeOf } from "./model/gridWalk";
@@ -38,7 +38,7 @@ import { NEW_LINE, useGridState } from "./gridState";
 import type { Active, Editing, GridHandle, GridState } from "./gridState";
 import { editingActions, same } from "./gridEditing";
 import type { GridInput } from "./gridEditing";
-import { FOCUSABLE, GROUP_LINE, cellsOf, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
+import { FOCUSABLE, GROUP_LINE, cellsOf, focusCell, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
 import { cx } from "./cx";
 import styles from "./Table.module.css";
 
@@ -48,9 +48,9 @@ export type { Editing, GridHandle, GridInput, GridState };
 /** The frame's handlers for a table in grid mode. Not a hook: they close over
     this render's lines, and the frame calls them after its early return. */
 export function gridHandlers(input: GridInput) {
-  const { grid, rowKey, onRowDelete } = input;
+  const { grid, rowKey, hasRow, onRowDelete } = input;
   const actions = editingActions(input);
-  const { save, discard, commit, setDraft, editable, addRow, gone } = actions;
+  const { save, discard, commit, setDraft, editable, addRow, away, drop } = actions;
 
   const context: Omit<GridContextValue, "hook" | "wording"> = {
     editing: grid.state.editing,
@@ -66,6 +66,10 @@ export function gridHandlers(input: GridInput) {
      open: it is saved on purpose, not by a click elsewhere on the page. */
   const editing = grid.state.editing;
   const outside = editing && !editing.row ? () => void save({}, false) : undefined;
+  /* The edited row left the lines. Removed, its draft goes with it, unreported. Moved off the page, a
+     cell's edit ends as on leaving the cell; a Row draft stays with its row until it is seen again. */
+  const removed = editing !== null && away() && !hasRow(editing.line);
+  const settle = removed ? drop : editing && !editing.row && away() ? () => void save({}, false) : undefined;
 
   return {
     onKeyDown: (event: Parameters<typeof onKeyDown>[2]) => onKeyDown(input, actions, event),
@@ -76,8 +80,7 @@ export function gridHandlers(input: GridInput) {
     editable,
     addRow,
     outside,
-    /* The edited row left the lines: its draft is reported or ended now. */
-    settle: gone() ? () => void save() : undefined,
+    settle,
     /* A Row draft is left only by saving or discarding it, by paging too. */
     hold: editing?.row ? actions.refuse : undefined,
   };
@@ -155,7 +158,7 @@ export function GridFocus({
   editable?: (p: GridPosition) => boolean;
   /** While a cell's edit is open: what a click outside the grid does. */
   outside?: () => void;
-  /** While the row of an edit is gone: ends the edit. */
+  /** Where the row of an edit left the lines: ends the edit. */
   settle?: () => void;
 }) {
   /* A click outside the grid - not in it, and not in a panel one of its
@@ -239,6 +242,8 @@ export function GridFocus({
     const wish = grid.focus.take(stop !== null);
     if (wish === "editor" || wish === "open") {
       const field = (stop as HTMLTableCellElement | null)?.querySelector<HTMLElement>("input, select, textarea, button");
+      /* The cell first, whole: the editor picks its side by the room beside a cell in view. */
+      stop?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
       field?.focus();
       /* A click that opens the editor selects the value, so that typing
          replaces it; a key that opens it leaves the caret at the end. */
@@ -256,7 +261,7 @@ export function GridFocus({
           /* Not in every browser: the select stays focused, one more click opens it. */
         }
       } else if (wish === "open" && (field instanceof HTMLButtonElement || (field instanceof HTMLInputElement && field.type === "checkbox"))) field.click();
-    } else if (wish === "cell") (stop as HTMLTableCellElement | null)?.focus();
+    } else if (wish === "cell") focusCell(stop);
     /* The cell the focus stood in left the document - its row scrolled out of
        a virtual window, or was removed: the focus goes to the cell now at its
        place, in view, not to the body. */
@@ -268,7 +273,7 @@ export function GridFocus({
       const now = active ? indexOf.get(active.line) : undefined;
       const moved = now !== undefined && now !== active!.lineIndex ? lines[now]!.row : undefined;
       if (moved !== undefined && registry.hook && scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
-      target?.focus({ preventScroll: true });
+      if (target) grid.focus.restOn(target);
     }
   });
   return null;
@@ -285,6 +290,43 @@ function resolve(active: Active | null, lines: readonly GridLine[], ids: readonl
 }
 
 /* --- The editor ------------------------------------------------------------------- */
+
+/** Where the value does not fit the cell, the editor grows over its neighbour
+    to the width the value needs - towards the end, or towards the start where
+    the frame or a pinned block ends there. The row does not move. `grow` false
+    gives the editor the cell's width back. */
+function widen(editor: HTMLElement, grow: boolean) {
+  const { style } = editor;
+  style.width = style.left = style.right = "";
+  editor.removeAttribute("data-wide");
+  const control = editor.querySelector<HTMLElement>("input:not([type='checkbox']), select, button[aria-haspopup]");
+  const scroller = editor.closest("table")?.parentElement;
+  if (!grow || !control || !scroller) return;
+  const cell = editor.offsetWidth;
+  let need = cell + control.scrollWidth - control.clientWidth;
+  /* A field squeezed to nothing says only part of what it misses: asked again at the width it asked for. */
+  for (let i = 0; i < 2 && control instanceof HTMLInputElement && need > cell; i++) {
+    style.width = `${need}px`;
+    need += control.scrollWidth - control.clientWidth;
+    style.width = "";
+  }
+  if (!(control instanceof HTMLInputElement)) {
+    /* A select and a day's button say their width as content. */
+    style.width = "max-content";
+    need = editor.offsetWidth;
+    style.width = "";
+  }
+  if (need <= cell) return;
+  /* One px more: the widths are whole, the text is not. */
+  style.width = `${need + 1}px`;
+  style.right = "auto";
+  editor.setAttribute("data-wide", "");
+  const end = scroller.getBoundingClientRect().right - (parseFloat(scroller.style.scrollPaddingRight) || 0);
+  if (editor.getBoundingClientRect().right > end) {
+    style.left = "auto";
+    style.right = "0";
+  }
+}
 
 /** The editor in a cell: the core field for its kind, or the column's own,
     inside a `FormField` whose error is the message of a draft that did not
@@ -309,6 +351,14 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
   useEffect(() => {
     if (errors[id] !== undefined) announce(errors[id], anchor.current);
   }, [errors, id]);
+  /* A new draft is a new width; a column's own editor keeps the cell's. Asked again on focus, which may
+     have scrolled the cell: the side with room is another then. */
+  /* In a Row draft the field with the focus alone grows: all of them at once would cover one another. */
+  const fit = (focused = anchor.current!.contains(document.activeElement)) => {
+    if (typeof spec.edit !== "function") widen(anchor.current!, !editing.row || focused);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `fit` reads what the list names
+  useLayoutEffect(() => fit(), [spec.edit, draft]);
   let field: ReactNode;
   if (typeof spec.edit === "function") {
     field = (spec.edit as (editor: unknown) => ReactNode)({
@@ -349,7 +399,7 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
         {index < 0 && <option value="" />}
         {options.map((option, i) => (
           <option key={i} value={i}>
-            {option instanceof Date ? formats.date(option) : String(option)}
+            {option instanceof Date ? formats.date(option) : isBlank(option) ? grid.wording.blankValue : String(option)}
           </option>
         ))}
       </Select>
@@ -358,7 +408,11 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
     field = <Input size="sm" value={isAbsent(draft) ? "" : String(draft)} onChange={(event) => setDraft(event.target.value)} />;
   }
   return (
-    <div ref={anchor} className={cx(styles.editor, typeof spec.edit !== "function" && styles.sidedEditor)}>
+    <div
+      ref={anchor}
+      onFocus={() => fit(true)}
+      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && fit(false)}
+      className={cx(styles.editor, typeof spec.edit !== "function" && styles.sidedEditor)}>
       <FormField className={styles.editorField} label={<VisuallyHidden>{label}</VisuallyHidden>} error={error ?? undefined}>
         {field}
       </FormField>
