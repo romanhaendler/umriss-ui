@@ -156,8 +156,14 @@
   /* Dimmed once - on the control, or on a single possibility - and the
      not-allowed cursor on every segment that cannot be chosen, the whole
      control's included. */
-  .disabled {
+  .disabled,
+  .control:not(:has(.input:not(:disabled))) {
     opacity: 0.5;
+  }
+
+  /* Every input disabled by a fieldset: the control dims, not each segment a second time. */
+  .control:not(:has(.input:not(:disabled))) .disabled {
+    opacity: 1;
   }
 
   .segment:has(.input:disabled) {
