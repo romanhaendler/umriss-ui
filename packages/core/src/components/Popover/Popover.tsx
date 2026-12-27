@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { CSSProperties, FocusEvent, ReactNode, RefObject } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { cx } from "../../lib/cx";
 import { SurfaceSizeReset } from "../../lib/controlSize";
 import { FormFieldBoundary } from "../FormField";
+import { followAnchor } from "../../lib/followAnchor";
 import { clippedAway, computePosition, motionOrigin, visibleViewport } from "./position";
 import type { PopoverAlign, PopoverPosition, Side } from "./position";
 import styles from "./Popover.module.css";
@@ -186,6 +187,8 @@ export function Popover({
 
   /* The tab stops before the anchor, read while it stands: for one that has left the page. */
   const stopsRef = useRef<HTMLElement[]>([]);
+  /* The anchor's element beside them: React empties `anchorRef` before an unmounting popover can look. */
+  const heldRef = useRef<Element | null>(null);
 
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
@@ -353,7 +356,9 @@ export function Popover({
         /* An anchor scrolled out of a clipping container leaves the panel
            floating over the page: it closes. */
         if (anchorRef.current && clippedAway(anchorRef.current)) closeRef.current(false, "clipped");
-        else measure();
+        /* In this frame, not the next: a sticky anchor that starts or stops
+           sticking turns the panel from absolute to fixed with it. */
+        else flushSync(measure);
       });
     };
     const handleScroll = (event: Event) => {
@@ -445,44 +450,32 @@ export function Popover({
 
   const standing = present && !!target;
 
-  /* What moves or resizes without a scroll: the panel's content arriving, the
-     page changing around the anchor, the anchor leaving it. */
+  /* What moves or resizes without a scroll. */
   useEffect(() => {
     const panel = panelRef.current;
     const anchor = anchorRef.current;
     if (!open || !standing || !panel || !anchor) return;
-    const geometry = () => {
-      const rect = anchorRef.current!.getBoundingClientRect();
-      return `${rect.top} ${rect.left} ${rect.width} ${rect.height} ${panel.offsetWidth} ${panel.offsetHeight}`;
-    };
     stopsRef.current = stopsBefore(anchor);
-    let seen = geometry();
-    let requested = 0;
-    /* At most one look a frame: reading the geometry forces a layout, and live
-       data mutates many times a second. */
-    const look = () => {
-      if (!anchorRef.current?.isConnected) {
-        mutations.disconnect();
-        closeRef.current(false, "clipped");
-        return;
-      }
-      requested ||= requestAnimationFrame(() => {
-        requested = 0;
-        if (!anchorRef.current?.isConnected || geometry() === seen) return;
-        measure();
-        seen = geometry();
-      });
-    };
-    const mutations = new MutationObserver(look);
-    mutations.observe(anchor.getRootNode(), { subtree: true, childList: true, attributes: true, characterData: true });
-    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(look);
-    for (const element of [panel, anchor, anchor.ownerDocument.body]) sizes?.observe(element);
-    return () => {
-      mutations.disconnect();
-      sizes?.disconnect();
-      if (requested) cancelAnimationFrame(requested);
-    };
+    heldRef.current = anchor;
+    return followAnchor(anchor, panel, measure, () => closeRef.current(false, "clipped"));
   }, [open, standing, anchorRef, measure]);
+
+  /* Unmounted with its anchor (a row that leaves) there is nothing left to
+     close: the focus the panel or the anchor held goes to the tab stop before.
+     Looked at after the commit - in the cleanup all of it still stands. */
+  useLayoutEffect(
+    () => () => {
+      const panel = panelRef.current;
+      const anchor = heldRef.current;
+      if (!panel || !anchor || !(panel.contains(activeIn(panel)) || anchor.contains(activeIn(anchor)))) return;
+      const doc = anchor.ownerDocument;
+      const stops = stopsRef.current;
+      queueMicrotask(() => {
+        if (!anchor.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) focusNearest(stops);
+      });
+    },
+    [],
+  );
 
   /* For a dialog opened from inside this panel: where its focus goes once the
      panel is gone. */

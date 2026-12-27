@@ -11,6 +11,8 @@
     background: var(--u-color-text);
     color: var(--u-color-bg);
     border-radius: var(--u-radius-sm);
+    /* The edge forced colours draw. */
+    outline: 1px solid transparent;
     font-family: var(--u-font-sans);
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
