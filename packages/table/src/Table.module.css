@@ -468,7 +468,9 @@
     width: 0.1%;
     min-width: 34px;
     box-sizing: border-box;
-    padding-right: 0;
+    /* Room for the edge a box draws around itself: with type that widens the
+       padding before it, the box fills the cell to its end. */
+    padding-right: 2px;
   }
 
   /* ---- Pinned columns --------------------------- */
@@ -1002,6 +1004,8 @@
     justify-content: center;
     width: 20px;
     height: 20px;
+    /* The browser's own padding would squeeze the glyph. */
+    padding: 0;
     border: none;
     background: none;
     border-radius: var(--u-radius-xs);
