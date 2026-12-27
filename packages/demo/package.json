@@ -26,6 +26,7 @@
     "./checks/overlays": "./checks/overlays.ts",
     "./checks/forcedColors": "./checks/forcedColors.ts",
     "./checks/largeText": "./checks/largeText.ts",
+    "./checks/contentFits": "./checks/contentFits.ts",
     "./checks/floor": "./checks/floor.ts",
     "./checks/touchScale": "./checks/touchScale.ts",
     "./checks/silentPages": "./checks/silentPages.ts",
