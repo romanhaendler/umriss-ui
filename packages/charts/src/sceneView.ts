@@ -14,6 +14,7 @@ import { stands } from "./roles";
 import {
   defaultLimits,
   hidesAll,
+  holding,
   onlyKnown,
   onlyVisible,
   showOnly,
@@ -195,12 +196,20 @@ export function move(s: ChartScene, next: (domain: readonly [number, number], co
   }
 }
 
+/** All of an axis: its own domain, and the data where that reaches further. */
+function wholeOf(s: ChartScene, config: AxisConfig): [number, number] {
+  const extent = s.axisExtent("x", config.id);
+  const own = s.findAxis("x", config.id)?.ownDomain ?? extent;
+  return [Math.min(own[0], extent[0]), Math.max(own[1], extent[1])];
+}
+
 /** Zoom by `factor` (below 1 is closer) around a pixel, which keeps its
     value; the span stays within the axis' zoom limits. */
 export function zoomAt(s: ChartScene, px: number, factor: number): void {
   const p = s.layout.plot;
   const share = p.width > 0 ? Math.min(1, Math.max(0, (px - p.x) / p.width)) : 0.5;
-  move(s, (domain, config) => zoomSpan(domain, share, factor, limitsOf(s, config)));
+  // Zoomed out as far as it goes, all of the axis is on screen, wherever a pan had taken the span.
+  move(s, (domain, config) => holding(zoomSpan(domain, share, factor, limitsOf(s, config)), wholeOf(s, config)));
 }
 
 /** Pan by a distance in pixels; positive moves the content right. */

@@ -144,6 +144,15 @@ describe("Zoom limits", () => {
     expect(to - from).toBeCloseTo(50);
   });
 
+  it("shows the whole again when zoomed out, wherever the span was panned to", async () => {
+    const views: ChartView[] = [];
+    const host = await chart({ onViewChange: (v) => views.push(v) });
+    await press(host, "+");
+    for (let i = 0; i < 4; i++) await press(host, "ArrowLeft", true);
+    for (let i = 0; i < 12; i++) await press(host, "-");
+    expect(views.at(-1)).toEqual({});
+  });
+
   it("stops at three data steps and the data's extent without limits", async () => {
     const views: ChartView[] = [];
     const host = await chart({ onViewChange: (v) => views.push(v) });
