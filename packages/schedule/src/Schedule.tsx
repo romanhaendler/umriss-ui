@@ -36,6 +36,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   useSyncExternalStore,
   type HTMLAttributes,
   type ReactNode,
@@ -51,7 +52,7 @@ import { DEFAULT_LANE_HEIGHT } from "./sceneView";
 import { fitHeight, outOfSight, placeTooltip, scaleOf } from "./placeTooltip";
 import { ScheduleReadout, ScheduleTooltipContent, useSpanText } from "./ScheduleTooltip";
 import type { Intent, IntentKind, Subtask, DependencyAttachment, DependencyEnds, DependencyRoute } from "./model";
-import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, tickLabelSides, timeText, yearsText, type ZoomLimits } from "./timeAxis";
+import { DATE_ROOM, dateIn, fontScaleOf, monthRoom, monthText, presentText, SHORT_DAY, tickLabelsShown, timeText, yearsText, type ZoomLimits } from "./timeAxis";
 import type { SnapRaster } from "./snap";
 import styles from "./Schedule.module.css";
 
@@ -162,9 +163,10 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       follows from its `leaves` and `arrives` alone.
       @default "centre" */
   attach?: DependencyAttachment;
-  /** Whether a dependency's two ends carry a dot (`"dot"`) or the line
-      stands alone (`"none"`). The dot says where the line is anchored - a
-      help while a plan is being read, and noise in a plan full of short moves.
+  /** Whether a dependency's two ends are marked (`"dot"`: a dot where it
+      leaves, an arrowhead where it arrives) or the line stands alone
+      (`"none"`). The marks say where the line is anchored and which way it runs
+      - a help while a plan is being read, and noise in a plan full of short moves.
       A dependency may say otherwise for itself.
       @default "dot" */
   endMarks?: DependencyEnds;
@@ -194,6 +196,10 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       `Milestones` and `DataTable`, in the order they are to stand and be
       drawn. */
   children?: ReactNode;
+  /** What stands in the middle of a plot without any subtask, milestone or
+      blocked time; lanes stay. Not while `loading`.
+      @default the wording's `scheduleEmpty` */
+  empty?: ReactNode;
   /** The old name of `endMarks`.
       @deprecated since 0.58 - use `endMarks`. */
   ends?: DependencyEnds;
@@ -246,6 +252,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     tooltip,
     now,
     loading = false,
+    empty,
     className,
     style,
     children,
@@ -416,7 +423,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
      is - and has the run's width as its room, up to the next date or the end of
      the view. */
   const dayCells = snapshot.days.map((day, index) => {
-    const labelled = day.named || index === firstDay;
+    /* The first day in view only where no earlier one speaks for its run: a
+       named day that ends exactly at the view's edge still does. */
+    const labelled = day.named || (index === firstDay && !snapshot.days.slice(0, index).some((earlier) => earlier.named));
     const next = snapshot.days.slice(index + 1).find((later) => later.named);
     const end = next?.x ?? (daysPerDate === 1 ? day.x + day.width : snapshot.width);
     const visible = Math.min(end, snapshot.width) - Math.max(day.x, 0);
@@ -438,11 +447,15 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const [formRoom, form] =
     forms.find(([needs]) => daysPerDate === 1 && dayWidth >= Math.floor(needs * SHORT_DAY) && dayCells.some((cell) => cell.labelled && cell.holds(needs))) ?? forms[2];
   const timeLabel = (wallClock: number) => (snapshot.step >= DAY ? formats.dateShort(new Date(wallClock)) : timeText(formats, wallClock));
-  const timeSides = tickLabelSides(
-    snapshot.ticks.filter((tick) => tick.named).map((tick) => ({ x: tick.x, width: timeLabel(tick.wallClock).length * LABEL_CHAR * fontScale })),
-    snapshot.width,
-  );
+  const labelled = (marks: readonly { x: number; text: string }[]) =>
+    tickLabelsShown(marks.map((mark) => ({ x: mark.x, width: mark.text.length * LABEL_CHAR * fontScale })), snapshot.width);
+  const timeShown = labelled(snapshot.ticks.filter((tick) => tick.named).map((tick) => ({ x: tick.x, text: timeLabel(tick.wallClock) })));
+  /* A month a calendar removes keeps its line and gives up its label. */
+  const monthLabels = months.filter((month) => month.width >= roomPerMonth).map((month) => ({ x: month.x, text: monthText(formats, month.start, monthRun) }));
+  const monthsShown = labelled(monthLabels);
   const spoken = snapshot.spoken;
+  /* A plan that takes no intent has no keys that move anything. */
+  const keyHelp = intents.length === 0 ? wording.scheduleKeyHelpReadOnly : wording.scheduleKeyHelp;
   const summary = snapshot.summary;
   /* The corner names the year where the band's dates have none. Judged on a
      whole day's width, not on the days as the view cuts them, so that it holds
@@ -608,7 +621,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         </div>
         <div className={styles.dayBand} aria-hidden="true" data-schedule-days="" data-schedule-clip="day band">
           {months.map((month, index) => (
-            <span key={month.start} className={styles.day} data-line="" style={{ left: `${month.x}px`, width: `${month.width}px` }}>
+            <span key={month.start} className={styles.day} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
               <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
                 {monthShown(month) >= roomPerMonth ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
               </span>
@@ -617,7 +630,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {dayCells.map(({ day, end, labelled, holds }) => {
             const hidden = Math.max(0, -day.x);
             return (
-              <span key={day.start} className={styles.day} data-line={day.line ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
+              <span key={day.start} className={styles.day} data-line={day.line && day.x > 0 ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
                 <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
                   {labelled && holds(formRoom) ? form(new Date(day.start)) : ""}
                 </span>
@@ -696,7 +709,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                     aria-label={`${header.collapsed === true ? wording.scheduleUnfoldGroup : wording.scheduleFoldGroup}: ${typeof header.label === "string" ? header.label : header.group}`}
                     onClick={() => scene.toggleGroup(header.group!)}
                   >
-                    <AngleGlyph size={9} data-open={header.collapsed === false ? "" : undefined} />
+                    <AngleGlyph size={Math.round(9 * fontScale)} data-open={header.collapsed === false ? "" : undefined} />
                   </button>
                 )}
                 <HeaderName>{header.label}</HeaderName>
@@ -749,6 +762,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         >
           <canvas ref={dataRef} className={styles.layer} aria-hidden="true" />
           <canvas ref={overlayRef} className={styles.layer} aria-hidden="true" />
+          {snapshot.empty && !loading && (
+            <span className={styles.empty} data-schedule-empty="">
+              <span>{empty ?? wording.scheduleEmpty}</span>
+            </span>
+          )}
           {snapshot.grips.map((grip) => (
             <span
               key={grip.kind}
@@ -771,7 +789,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                    bars do, and that is an overlap - a finding, drawn on
                    purpose (CONTEXT.md, **Overlap**). */
                 data-schedule-may-cover=""
-                data-on={bar.dark ? "dark" : "light"}
+                data-on={bar.on}
                 style={{ left: `${bar.x}px`, top: `${bar.y}px`, width: `${bar.width}px`, height: `${bar.height}px` }}
               >
                 <span className={styles.barLabelText}>{label(bar.subtask)}</span>
@@ -820,12 +838,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           <span className={styles.focusRing} aria-hidden="true" />
         </div>
         <div className={`${styles.corner} ${styles.cornerBottom}`} />
-        <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band">
+        <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band" style={{ "--_schedule-band": `${snapshot.width}px` } as CSSProperties}>
           {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
           {months.map((month) => (
-            <span key={month.start} className={styles.tick} data-line="" style={{ left: `${month.x}px` }}>
-              {/* A month a calendar removes keeps its line and gives up its label. */}
-              {month.width >= roomPerMonth && month.x >= roomPerMonth / 2 && month.x <= snapshot.width - roomPerMonth / 2 && (
+            <span key={month.start} className={styles.tick} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, "--_schedule-x": `${month.x}px` } as CSSProperties}>
+              {month.width >= roomPerMonth && monthsShown.has(month.x) && (
                 <span className={styles.tickLabel} data-schedule-overlay="time label">
                   {monthText(formats, month.start, monthRun)}
                 </span>
@@ -833,13 +850,13 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             </span>
           ))}
           {snapshot.ticks.map((tick) => (
-            <span key={tick.wallClock} className={styles.tick} data-line={tick.line ? "" : undefined} style={{ left: `${tick.x}px` }}>
+            <span key={tick.wallClock} className={styles.tick} data-line={tick.line && tick.x > 0 ? "" : undefined} style={{ left: `${tick.x}px`, "--_schedule-x": `${tick.x}px` } as CSSProperties}>
               {/* A label is left out inside another date's run, too close to the
-                  next time, and at an edge where turned inwards it would still
+                  next time, and at an edge where pushed inwards it would still
                   run into its neighbour. Its line is a question of its own
                   (`gridLines`). */}
-              {tick.named && timeSides.has(tick.x) && (
-                <span className={styles.tickLabel} data-side={timeSides.get(tick.x)} data-schedule-overlay="time label">
+              {tick.named && timeShown.has(tick.x) && (
+                <span className={styles.tickLabel} data-schedule-overlay="time label">
                   {timeLabel(tick.wallClock)}
                 </span>
               )}
@@ -871,19 +888,24 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             sentence waits for the first snapshot the scene makes after mount. */}
         <VisuallyHidden id={summaryId}>
           {snapshot === scene.getServerSnapshot()
-            ? wording.scheduleKeyHelp
+            ? keyHelp
             : [
-                `${wording.scheduleSummary({ ...summary, from: instant(summary.from), to: instant(summary.to) }, {
-                  lanes: formats.count(summary.lanes),
-                  subtasks: formats.count(summary.subtasks),
-                  overlaps: formats.count(summary.overlaps),
-                  violated: formats.count(summary.violated),
-                  blocked: formats.count(summary.blocked),
-                  milestones: formats.count(summary.milestones),
-                  blockedTimes: formats.count(summary.blockedTimes),
-                })}${zoneLabel === null ? "" : ` ${zoneLabel}.`}`,
+                /* No counts of a plan that is still on its way. */
+                ...(loading
+                  ? []
+                  : [
+                      `${wording.scheduleSummary({ ...summary, from: instant(summary.from), to: instant(summary.to) }, {
+                        lanes: formats.count(summary.lanes),
+                        subtasks: formats.count(summary.subtasks),
+                        overlaps: formats.count(summary.overlaps),
+                        violated: formats.count(summary.violated),
+                        blocked: formats.count(summary.blocked),
+                        milestones: formats.count(summary.milestones),
+                        blockedTimes: formats.count(summary.blockedTimes),
+                      })}${zoneLabel === null ? "" : ` ${zoneLabel}.`}`,
+                    ]),
                 ...(nowAt === null ? [] : [presentText(formats, wording, nowAt, scene.data.extent, [summary.from, summary.to])]),
-                wording.scheduleKeyHelp,
+                keyHelp,
               ].join(" ")}
         </VisuallyHidden>
         {/* After the plot, so that the table's key follows it in the tab

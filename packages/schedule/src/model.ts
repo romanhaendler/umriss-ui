@@ -140,7 +140,7 @@ interface DependencyFields {
       above: those say what the dependency connects, this says where the line
       touches. */
   readonly attach?: DependencyAttachment;
-  /** Whether this one's ends are marked with a dot, where it is not marked
+  /** Whether this one's ends are marked, where it is not marked
       like the rest. Also picture only. */
   readonly endMarks?: DependencyEnds;
   /** The old name of `endMarks`.
@@ -183,8 +183,9 @@ export type DependencyRoute = "curve" | "straight" | "orthogonal";
     The tree has an **Anchor** of its own as well (CONTEXT.md). */
 export type DependencyAttachment = "centre" | "nearest";
 
-/** Whether a dependency's two ends carry a dot. The dot says where the line is
-    anchored, which is worth saying while a plan is being read and is noise in a
+/** Whether a dependency's two ends are marked: `"dot"` puts a dot where it
+    leaves and an arrowhead where it arrives. The marks say where the line is
+    anchored and which way it runs, which is worth saying while a plan is being read and is noise in a
     plan full of short moves - so it is the caller's choice. */
 export type DependencyEnds = "dot" | "none";
 

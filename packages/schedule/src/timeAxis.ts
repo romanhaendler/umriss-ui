@@ -170,13 +170,26 @@ export function monthText(formats: Formats, start: number, run: number, withYear
   const { locale, timeZone } = formats;
   const month = run >= 12 ? undefined : "short";
   const year = run >= 12 || withYear || zoneFields(start, timeZone).month === 0 ? "numeric" : undefined;
+  const format = monthFormat(locale, timeZone, month, year);
+  if (month === undefined || year === undefined) return format.format(start);
+  /* One form of a month's name, with the year and without: German writes "Juli
+     2025" beside "Jul". A name that only extends the lone one gives way to it. */
+  const alone = monthFormat(locale, timeZone, month, undefined).format(start);
+  const stem = alone.replace(/\.$/, "");
+  return format
+    .formatToParts(start)
+    .map((part) => (part.type === "month" && part.value.startsWith(stem) ? alone : part.value))
+    .join("");
+}
+
+function monthFormat(locale: string, timeZone: string | undefined, month: "short" | undefined, year: "numeric" | undefined): Intl.DateTimeFormat {
   const key = `${locale}|${timeZone}|${month}|${year}`;
   let format = monthFormats.get(key);
   if (format === undefined) {
     format = new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone, month, year });
     monthFormats.set(key, format);
   }
-  return format.format(start);
+  return format;
 }
 
 interface OpenDays {
@@ -355,32 +368,34 @@ export function timedTicks(ticks: readonly { readonly x: number; readonly room?:
   return timed;
 }
 
-/** Where a time label stands against its tick. */
-export type LabelSide = "start" | "mid" | "end";
+/** The room between a label pushed in at an edge and that edge, in pixels. */
+const LABEL_EDGE = 2;
 
-/** The time labels a band `bandWidth` pixels wide shows, by their tick's x:
-    centred on the tick, turned inwards where the band's edge would cut it, and
-    then left out where it would run into its neighbour. */
-export function tickLabelSides(labels: readonly { readonly x: number; readonly width: number }[], bandWidth: number): ReadonlyMap<number, LabelSide> {
-  const sides = new Map<number, LabelSide>();
+/** The labels a band `bandWidth` pixels wide shows, by their tick's x. A label
+    is centred on its tick and pushed in no further than the edge needs
+    (`.tickLabel` does the same with the width as rendered), so it moves with a
+    pan without a step; one that is pushed in and would run into its neighbour
+    is left out. */
+export function tickLabelsShown(labels: readonly { readonly x: number; readonly width: number }[], bandWidth: number): ReadonlySet<number> {
+  const shown = new Set<number>();
   const taken: [number, number][] = [];
-  const turned: { x: number; width: number; side: LabelSide }[] = [];
+  const pushed: { x: number; from: number; to: number }[] = [];
   for (const { x, width } of labels) {
     if (x < 0 || x > bandWidth) continue;
-    if (x < width / 2) turned.push({ x, width, side: "start" });
-    else if (x > bandWidth - width / 2) turned.push({ x, width, side: "end" });
+    const centred = x - width / 2;
+    const from = Math.max(LABEL_EDGE, Math.min(centred, bandWidth - LABEL_EDGE - width));
+    if (from !== centred) pushed.push({ x, from, to: from + width });
     else {
-      sides.set(x, "mid");
-      taken.push([x - width / 2, x + width / 2]);
+      shown.add(x);
+      taken.push([from, from + width]);
     }
   }
-  for (const { x, width, side } of turned) {
-    const [from, to] = side === "start" ? [x, x + width] : [x - width, x];
-    if (taken.some(([a, b]) => from < b + 4 && to > a - 4)) continue;
-    sides.set(x, side);
+  for (const { x, from, to } of pushed) {
+    if (taken.some(([a, b]) => from < b + 2 && to > a - 2)) continue;
+    shown.add(x);
     taken.push([from, to]);
   }
-  return sides;
+  return shown;
 }
 
 /** The clock time of an instant; inside the hour a clock change doubles it

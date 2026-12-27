@@ -633,6 +633,8 @@ export interface Wording {
   scheduleVisibleRange: (from: string, to: string) => string;
   /** The keys that walk the plot, select and edit - read after the summary. */
   scheduleKeyHelp: string;
+  /** The same for a plan that takes no intent: nothing moves by key. */
+  scheduleKeyHelpReadOnly: string;
   /** Read out after a key selected a subtask or a dependency. */
   scheduleSelected: string;
   /** Read out after a key cleared the selection. */
@@ -668,6 +670,12 @@ export interface Wording {
   scheduleOpenEnd: string;
   /** A subtask's progress in per cent, the number already formatted. */
   scheduleProgress: (percent: string) => string;
+  /** A blocked time without a start, where its start would stand. */
+  scheduleOpenStart: string;
+  /** The findings a tooltip counts instead of writing them out. */
+  scheduleMore: (count: number, formatted?: string) => string;
+  /** A plot without subtasks, milestones and blocked times. */
+  scheduleEmpty: string;
 
   /* -------- @umriss-ui/dashboard ----------------------------------- */
   /* The dashboard's entries stand here for the table's reason: one provider
@@ -1225,6 +1233,8 @@ export const DEFAULT_WORDING: Wording = {
   scheduleVisibleRange: (from, to) => `From ${from} to ${to}.`,
   scheduleKeyHelp:
     "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects, and clears the selected subtask. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears the selection, pressed again it leaves the subtask.",
+  scheduleKeyHelpReadOnly:
+    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects, and clears the selected subtask. Escape clears the selection, pressed again it leaves the subtask.",
   scheduleSelected: "selected",
   scheduleNotSelected: "not selected",
   scheduleDragGone: "Drag ended: the subtask is no longer in the plan.",
@@ -1247,7 +1257,10 @@ export const DEFAULT_WORDING: Wording = {
   scheduleFixed: "fixed",
   scheduleMuted: "muted",
   scheduleOpenEnd: "open end",
-  scheduleProgress: (percent) => `${percent} % done`,
+  scheduleProgress: (percent) => `${percent}% done`,
+  scheduleOpenStart: "no start",
+  scheduleMore: (count, formatted) => `+ ${formatted ?? count} more`,
+  scheduleEmpty: "No data",
   dashboardEdit: "Edit",
   dashboardEditing: "Editing the dashboard",
   dashboardCancel: "Cancel",
