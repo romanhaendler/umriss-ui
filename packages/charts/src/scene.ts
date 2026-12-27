@@ -1005,7 +1005,7 @@ export class ChartScene {
 
   /** An x value in the format of its x axis - the header's, or a point's own.
       @internal */
-  xLabel(xAxisId: string, xValue: number, seconds = false, year = false): string {
+  xLabel(xAxisId: string, xValue: number, seconds: boolean | "ms" = false, year = false): string {
     const xAxis = findAxis(this, "x", xAxisId);
     return xAxis === null ? String(xValue) : xAxis.format(xValue, seconds, year);
   }

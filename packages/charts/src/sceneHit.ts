@@ -19,7 +19,7 @@ import { isHidden } from "./sceneView";
 import { segmentEnd, segmentIndex } from "./state";
 import { FALLBACK_THEME } from "./theme";
 import type { HoverState, MaterializedSeries, Rect, TooltipHit, TooltipPoint } from "./types";
-import { subMinute, tooltipRow } from "./sceneTooltip";
+import { headPrecision, tooltipRow } from "./sceneTooltip";
 
 
 
@@ -85,7 +85,7 @@ export function showAt(s: ChartScene, x: number, y: number): boolean {
     // Written out once per hit, not per movement: a format is not free.
     const xAxisId = hit.primary.entry.config.xAxisId;
     s.hoverKey = key;
-    s.hoverXLabel = s.xLabel(xAxisId, hit.primary.xValue, subMinute(hit.primary));
+    s.hoverXLabel = s.xLabel(xAxisId, hit.primary.xValue, headPrecision(hit.primary));
     s.hoverRows = hit.chosen.map((k) => tooltipRow(s, k, xAxisId));
     s.hoverOrders = hit.chosen.map((k) => k.entry.order);
     s.hoverTotals = totalsOf(s, hit.chosen);
