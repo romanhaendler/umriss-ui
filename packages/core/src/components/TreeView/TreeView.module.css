@@ -12,6 +12,8 @@
     --tree-indent: var(--u-space-4);
     display: flex;
     flex-direction: column;
+    /* In a grid or flex cell the rows' labels give way, not the cell. */
+    min-width: 0;
     font-size: var(--u-text-sm);
     color: var(--u-color-text);
   }
@@ -64,11 +66,16 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 16px;
-    height: 16px;
+    width: 1rem;
+    height: 1rem;
     color: var(--u-color-text-secondary);
     border-radius: var(--u-radius-xs);
     transition: transform var(--u-transition-path);
+  }
+
+  .chevron > svg {
+    width: 0.625rem;
+    height: 0.625rem;
   }
 
   .chevronOpen {
@@ -79,8 +86,8 @@
      branch still stays recognisable as a branch, because it carries the dot. */
   .placeholder {
     flex: none;
-    width: 16px;
-    height: 16px;
+    width: 1rem;
+    height: 1rem;
   }
 
   .emptyDot {
@@ -88,8 +95,8 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 16px;
-    height: 16px;
+    width: 1rem;
+    height: 1rem;
     color: var(--u-color-text-muted);
   }
 
@@ -169,8 +176,8 @@
     .chevron,
     .placeholder,
     .emptyDot {
-      width: 24px;
-      height: 24px;
+      width: 1.5rem;
+      height: 1.5rem;
     }
   }
 }

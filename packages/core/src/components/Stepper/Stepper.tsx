@@ -138,7 +138,7 @@ export function Stepper({ ref, steps, current, orientation = "horizontal", class
             <span className={styles.marker} aria-hidden="true">
               {state === "done" ? (
                 /* The toast's tick, at the marker's size. */
-                <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true">
+                <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" className={styles.tick}>
                   <path
                     d="M2.2 5.3 4.2 7.3l3.6-4.1"
                     fill="none"
@@ -149,7 +149,7 @@ export function Stepper({ ref, steps, current, orientation = "horizontal", class
                   />
                 </svg>
               ) : state === "failed" ? (
-                <CrossGlyph size={8} />
+                <CrossGlyph size={8} className={styles.cross} />
               ) : (
                 index + 1
               )}
