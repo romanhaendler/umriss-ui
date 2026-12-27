@@ -8,7 +8,7 @@
 
 import { createLongPress } from "@umriss-ui/core";
 import { MINUTE, calendarFrom, toWorkingTimeClamped, toWallClock } from "@umriss-ui/charts";
-import { autoPanSpeed } from "./autoPan";
+import { armedSpeed, autoPanStep, unarmed, type Armed } from "./autoPan";
 import { wallClockWithin } from "./timeAxis";
 import { violatedDependencies, overlaps, type ViolatedDependency, type Overlap } from "./findings";
 import { edgeAt, partAt, type SubtaskBox } from "./geometry";
@@ -89,6 +89,9 @@ export class SceneGestures {
       pans along while it is near an edge. */
   private lastClient = { x: 0, y: 0 };
   private panFrame = 0;
+  private panTime: number | null = null;
+  /** Which edges the drag under way may pan at, per axis. */
+  private armedEdges: { x: Armed; y: Armed } | null = null;
   /** Whether the pointer last stood over a lane the dragged work may not go
       to. It is a fact about the pointer and not about the ghost, which stayed
       where it was allowed. */
@@ -144,6 +147,7 @@ export class SceneGestures {
     const found = this.ghostFindings(gesture.ghost, this.ghostHome(gesture));
     return {
       ghost: gesture.ghost,
+      held: this.heldId,
       overlaps: found.overlaps,
       violated: found.violated,
       refusedLanes: gesture.refused,
@@ -152,6 +156,11 @@ export class SceneGestures {
          that the ghost is held on purpose right now. */
       tether: this.refused || this.blocked ? this.dragPoint : null,
     };
+  }
+
+  /** The subtask a drag holds: its bar stands faded while the ghost is out. */
+  get heldId(): string | null {
+    return this.gesture.kind === "edit" ? this.gesture.subtask.id : null;
   }
 
   ghostSummary(): GhostSummary | null {
@@ -211,6 +220,9 @@ export class SceneGestures {
   pointerDown(event: PointerEvent): void {
     if (event.button === 0) holdSelection();
     if (this.loading) return;
+    /* A finger that touches while a mouse or a pen holds the plot is not heard. */
+    const held = this.gesture;
+    if ("pointerId" in held && held.pointerId !== event.pointerId && event.pointerType === "touch" && !this.touches.has(held.pointerId)) return;
     this.dropTooltip();
     const { x, y } = this.local(event.clientX, event.clientY);
     if (event.pointerType === "touch") {
@@ -221,7 +233,7 @@ export class SceneGestures {
         this.armed = false;
         if (this.gesture.kind !== "pinch") {
           this.cancelEdit();
-          this.gesture = { kind: "pinch", distance: this.touchDistance() };
+          this.gesture = this.pinch();
         }
         return;
       }
@@ -354,11 +366,15 @@ export class SceneGestures {
       this.touches.set(event.pointerId, { x, y });
       this.press.pointerMove(event);
       if (this.gesture.kind === "pinch") {
-        const distance = this.touchDistance();
-        if (distance > 0 && this.gesture.distance > 0 && this.host.view.zoomAt(this.touchCentre(), this.gesture.distance / distance)) {
-          this.host.viewMoved(true);
-        }
-        this.gesture = { kind: "pinch", distance };
+        /* The instant between the fingers stays between them: zoomed about where
+           they were, then panned to where they are. */
+        const { distance, centre } = this.gesture;
+        const next = this.pinch();
+        const view = this.host.view;
+        const zoomed = distance > 0 && next.distance > 0 && next.distance !== distance && view.zoomAt(centre, distance / next.distance);
+        const panned = next.centre === centre ? null : view.pan(centre - next.centre, 0);
+        if (zoomed || panned?.moved) this.host.viewMoved(zoomed || panned!.time);
+        this.gesture = next;
         return;
       }
     }
@@ -383,8 +399,11 @@ export class SceneGestures {
     if (current.kind === "edit" && current.pointerId === event.pointerId) {
       this.lastClient = { x: event.clientX, y: event.clientY };
       this.dragPoint = { x, y };
+      this.arm(x, y);
       this.restOver(y);
-      this.gesture = { ...current, ghost: this.heldGhost(current, x, y) };
+      const edit = this.refreshHeld();
+      if (edit === null) return;
+      this.gesture = { ...edit, ghost: this.heldGhost(edit, x, y) };
       /* The hand learns what the eye may have missed: over a refused lane or
          blocked time the cursor says no, and says it again as soon as the
          pointer leaves. */
@@ -409,6 +428,7 @@ export class SceneGestures {
       pointerId: from.pointerId,
       mode,
       subtask,
+      lane0: subtask.lane,
       /* The working time the drag took hold at - not a pixel, because
          auto-pan moves the scale under a drag in flight. */
       t0: this.host.view.viewport().scale.fromPx(from.x0),
@@ -417,7 +437,59 @@ export class SceneGestures {
          lanes that are closed are marked before the pointer reaches one. */
       refused: mode === "move" ? this.askRefused(subtask, subtask.lane) : NONE_REFUSED,
     };
+    this.armedEdges = null;
+    this.arm(this.host.view.viewport().scale.toPx(this.host.view.viewport().scale.fromPx(from.x0)), from.y0);
     this.setCursor(mode === "move" ? "grabbing" : "ew-resize");
+  }
+
+  /** The pointer of a drag has been here: which edges that arms. */
+  private arm(x: number, y: number): { dx: number; dy: number } {
+    const view = this.host.view;
+    this.armedEdges ??= { x: unarmed(x), y: unarmed(y) };
+    return { dx: armedSpeed(this.armedEdges.x, x, view.width), dy: armedSpeed(this.armedEdges.y, y, view.height) };
+  }
+
+  /** The held subtask as the data have it now, the ghost carried over to it:
+      a drag writes back nothing the data have changed under it. A host may have
+      reminted its ids, so where the id is gone or names another task the
+      subtask is found again by what it is. Where it is nowhere, the drag ends
+      and says so. Null where no drag holds a subtask. */
+  private refreshHeld(): Extract<Gesture, { kind: "edit" }> | null {
+    const gesture = this.gesture;
+    if (gesture.kind !== "edit") return null;
+    const data = this.host.data;
+    const was = gesture.subtask;
+    const same = data.subtaskById.get(was.id);
+    const now =
+      same?.task === was.task ? same : data.subtasks.find((s) => s.task === was.task && s.lane === was.lane && s.from === was.from && s.to === was.to);
+    if (now === undefined) {
+      this.cancelEdit();
+      this.host.subtaskGone();
+      return null;
+    }
+    if (now === was) return gesture;
+    /* What the drag had not touched follows the data. */
+    const g = gesture.ghost;
+    const kept = <K extends "from" | "to" | "lane" | "leadIn" | "leadOut">(key: K) => (g[key] === was[key] ? now[key] : g[key]);
+    let ghost: Subtask = { ...now };
+    if (gesture.mode === "move") {
+      const from = kept("from") as number;
+      ghost = { ...now, from, to: from + (now.to - now.from), lane: kept("lane") as string };
+    } else if (gesture.mode === "stretch-from") ghost = { ...now, from: kept("from") as number };
+    else if (gesture.mode === "stretch-to") ghost = { ...now, to: kept("to") as number };
+    else if (kept(gesture.mode) !== undefined) ghost = { ...now, [gesture.mode]: kept(gesture.mode) };
+    if (entersBlockedTime(ghost, now, data.blocked)) ghost = now;
+    const next = { ...gesture, subtask: now, ghost };
+    this.gesture = next;
+    return next;
+  }
+
+  /** The data changed: a drag under way reads its subtask and its ghost anew. */
+  dataChanged(): void {
+    const edit = this.refreshHeld();
+    if (edit === null) return;
+    const { x, y } = this.local(this.lastClient.x, this.lastClient.y);
+    this.gesture = { ...edit, ghost: this.heldGhost(edit, x, y) };
   }
 
   /** The finger has been held on a bar: the bar is grabbed, unless the finger
@@ -442,6 +514,9 @@ export class SceneGestures {
   }
 
   pointerUp(event: PointerEvent): void {
+    /* Another button let go while the primary one still drags (WebKit says
+       pointerup for it) is no drop. */
+    if (event.button > 0 && (event.buttons & 1) !== 0) return;
     if (event.pointerType === "touch") {
       this.press.pointerUp();
       this.armed = false;
@@ -456,7 +531,7 @@ export class SceneGestures {
           this.gesture = { kind: "none" };
         } else {
           /* Another pair goes on: from its own distance, not the old pair's. */
-          this.gesture = { kind: "pinch", distance: this.touchDistance() };
+          this.gesture = this.pinch();
         }
         return;
       }
@@ -476,6 +551,8 @@ export class SceneGestures {
         this.cancelEdit();
         return;
       }
+      const edit = this.refreshHeld();
+      if (edit === null) return;
       this.stopAutoPan();
       this.closeGestureFolds();
       this.gesture = { kind: "none" };
@@ -485,9 +562,8 @@ export class SceneGestures {
          drag ran; where it now turns the lane down, the LANE is dropped and
          the move in time survives. One refusal costs the planner one half of
          the gesture, not both. */
-      const kept =
-        gesture.ghost.lane === gesture.subtask.lane || this.allowed(gesture.subtask, gesture.ghost.lane);
-      const intents = this.intentsOf(gesture.subtask, gesture.ghost, gesture.mode).filter(
+      const kept = edit.ghost.lane === edit.subtask.lane || this.allowed(edit.subtask, edit.ghost.lane);
+      const intents = this.intentsOf(edit.subtask, edit.ghost, edit.mode).filter(
         (intent) => kept || intent.kind !== "lane",
       );
       this.refused = false;
@@ -505,15 +581,21 @@ export class SceneGestures {
       pointer leaves the zone. */
   private autoPan(): void {
     if (this.panFrame !== 0 || typeof requestAnimationFrame !== "function") return;
-    const step = () => {
+    const step = (now = performance.now()) => {
       this.panFrame = 0;
-      const gesture = this.gesture;
-      if (gesture.kind !== "edit" && gesture.kind !== "place") return;
+      const gesture = this.gesture.kind === "edit" ? this.refreshHeld() : this.gesture;
+      if (gesture === null || (gesture.kind !== "edit" && gesture.kind !== "place")) return;
       const view = this.host.view;
       const { x, y } = this.local(this.lastClient.x, this.lastClient.y);
-      const dx = autoPanSpeed(x, view.width);
-      const dy = autoPanSpeed(y, view.height);
-      if (dx === 0 && dy === 0) return;
+      const speed = this.arm(x, y);
+      if (speed.dx === 0 && speed.dy === 0) {
+        this.panTime = null;
+        return;
+      }
+      const elapsed = this.panTime === null ? 1000 / 60 : now - this.panTime;
+      this.panTime = now;
+      const dx = autoPanStep(speed.dx, elapsed, view.width);
+      const dy = autoPanStep(speed.dy, elapsed);
       const panned = view.pan(dx, dy);
       if (!panned.moved) return;
       this.dragPoint = { x, y };
@@ -534,9 +616,13 @@ export class SceneGestures {
   private stopAutoPan(): void {
     if (this.panFrame !== 0) cancelAnimationFrame(this.panFrame);
     this.panFrame = 0;
+    this.panTime = null;
   }
 
   pointerCancel(event: PointerEvent): void {
+    const gesture = this.gesture;
+    /* The cancel of a finger that was not heard is not the drag's. */
+    if ("pointerId" in gesture && gesture.pointerId !== event.pointerId && !this.touches.has(event.pointerId)) return;
     this.press.pointerCancel();
     this.armed = false;
     this.touches.delete(event.pointerId);
@@ -592,6 +678,9 @@ export class SceneGestures {
   }
 
   contextMenu(event: MouseEvent): void {
+    /* A right click during a drag opens nothing: a menu would take the pointer
+       from the drag. */
+    if (this.editing) event.preventDefault();
     this.dropTooltip();
     if (this.host.handlers().onInteraction === undefined) return;
     event.preventDefault();
@@ -703,9 +792,9 @@ export class SceneGestures {
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   }
 
-  private touchCentre(): number {
+  private pinch(): Extract<Gesture, { kind: "pinch" }> {
     const [a, b] = [...this.touches.values()];
-    return a && b ? (a.x + b.x) / 2 : 0;
+    return { kind: "pinch", distance: this.touchDistance(), centre: a && b ? (a.x + b.x) / 2 : 0 };
   }
 
   /* ---------------------------------------------------------------- */
@@ -758,6 +847,8 @@ export class SceneGestures {
     this.lastClient = { x: event.clientX, y: event.clientY };
     this.dragPoint = { x, y };
     const underWay = this.gesture.kind === "place";
+    if (!underWay) this.armedEdges = null;
+    this.arm(x, y);
     this.gesture = { kind: "place", ghost, item: placing, refused };
     if (underWay) this.host.hoverChanged();
     else this.host.interactionChanged();
@@ -856,7 +947,8 @@ export class SceneGestures {
 
   snapStep(): SnapRaster {
     const snap = this.host.view.options.snap;
-    if (snap === "ticks") return { step: this.host.view.step(), offset: 0 };
+    /* The raster of the lines as drawn: the band may draw a finer step than the zoom alone gives. */
+    if (snap === "ticks") return { step: this.host.view.bands().step, offset: 0 };
     if (snap === false) return { step: 0, offset: 0 };
     return typeof snap === "number" ? { step: snap, offset: 0 } : snap;
   }
@@ -887,7 +979,10 @@ export class SceneGestures {
         if (intents.includes("move") && Math.abs(delta * scale.m) >= CLICK_SLOP) from = this.shifted(s.from, delta, step);
         let lane = gesture.ghost.lane;
         if (intents.includes("lane")) {
-          const wanted = this.onLane(y) ?? lane;
+          /* Over the lane it was taken from the drag asks for no other one,
+             wherever the data have moved the bar since. */
+          const over = this.onLane(y);
+          const wanted = over === null ? lane : over === gesture.lane0 ? s.lane : over;
           /* A lane the subtask may not go to is refused, and the ghost stays
              where it last stood: a planner always sees where a drop would
              land, and never somewhere it could not. The set was asked when the
@@ -957,21 +1052,10 @@ export class SceneGestures {
     return seam > 0 ? calendar.intervals[seam - 1]!.to : toWallClock(working, calendar);
   }
 
-  /** The id to report: a host may have reminted its ids since the drag began,
-      so where the old id is gone the subtask is found again by what it is -
-      task, lane and times. Null where it is no longer in the plan. */
-  private currentId(original: Subtask): string | null {
-    const data = this.host.data;
-    if (data.subtaskById.has(original.id)) return original.id;
-    const same = data.subtasks.find((s) => s.task === original.task && s.lane === original.lane && s.from === original.from && s.to === original.to);
-    return same?.id ?? null;
-  }
-
   private intentsOf(original: Subtask, ghost: Subtask, mode: EditMode): Intent[] {
     const intents: Intent[] = [];
     const allowed = this.host.view.options.intents;
-    const id = this.currentId(original);
-    if (id === null) return intents;
+    const { id } = original;
     if (mode === "move") {
       if (ghost.from !== original.from && allowed.includes("move")) intents.push({ kind: "move", subtask: id, from: ghost.from, to: ghost.to });
       if (ghost.lane !== original.lane && allowed.includes("lane")) intents.push({ kind: "lane", subtask: id, lane: ghost.lane });

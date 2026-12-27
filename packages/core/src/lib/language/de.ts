@@ -84,6 +84,9 @@ export const GERMAN_WORDING: Wording = {
   datePanel: "Datum wählen",
   dateClear: "Datum leeren",
   typeDate: "Datum eingeben",
+  notATime: "Keine gültige Uhrzeit",
+  requiredHint: "Pflichtfeld",
+  notAColor: "Keine gültige Farbe",
   notADate: "Kein gültiges Datum",
   dateOutOfRange: (min, max) =>
     min && max ? `Nicht zwischen ${min} und ${max}` : min ? `Nicht vor ${min}` : `Nicht nach ${max}`,
@@ -383,7 +386,10 @@ export const GERMAN_WORDING: Wording = {
   scheduleNow: (at) => `Jetzt: ${at}.`,
   scheduleVisibleRange: (from, to) => `Von ${from} bis ${to}.`,
   scheduleKeyHelp:
-    "Pfeil links und rechts gehen die Bahn entlang, Pfeil hoch und runter wechseln die Bahn, Pos1 und Ende springen zur ersten und letzten Teilaufgabe, Bild auf und Bild ab springen ein Zehntel der Ansicht. Plus zoomt hinein, Minus zoomt heraus, Null zeigt die gesamte Arbeit. Schließende eckige Klammer oder T folgt einer Abhängigkeit hinaus, öffnende eckige Klammer oder Umschalt und T geht zurück. Leertaste oder Eingabe wählt aus. Alt mit Pfeil links oder rechts schlägt eine Verschiebung vor, Alt und Umschalt ein neues Ende, Alt mit Pfeil hoch oder runter eine andere Bahn, Alt mit I einen längeren Vorlauf, Alt mit O einen längeren Nachlauf, mit Umschalt einen kürzeren. Escape lässt die aktive Teilaufgabe los.",
+    "Pfeil links und rechts gehen die Bahn entlang, Pfeil hoch und runter wechseln die Bahn, Pos1 und Ende springen zur ersten und letzten Teilaufgabe, Bild auf und Bild ab springen ein Zehntel der Ansicht und blättern durch die Bahnen, wo es nichts mehr anzuspringen gibt. Plus zoomt hinein, Minus zoomt heraus, Null zeigt die gesamte Arbeit. Schließende eckige Klammer oder T folgt einer Abhängigkeit hinaus, öffnende eckige Klammer oder Umschalt und T geht zurück. Leertaste oder Eingabe wählt aus und hebt die Auswahl der gewählten Teilaufgabe auf. Alt mit Pfeil links oder rechts schlägt eine Verschiebung vor, Alt und Umschalt ein neues Ende, Alt mit Pfeil hoch oder runter eine andere Bahn, Alt mit I einen längeren Vorlauf, Alt mit O einen längeren Nachlauf, mit Umschalt einen kürzeren. Escape hebt die Auswahl auf, noch einmal gedrückt lässt es die aktive Teilaufgabe los.",
+  scheduleSelected: "ausgewählt",
+  scheduleNotSelected: "nicht ausgewählt",
+  scheduleDragGone: "Ziehen beendet: Die Teilaufgabe ist nicht mehr im Plan.",
   scheduleShowData: "Daten zeigen",
   scheduleHideData: "Daten verbergen",
   scheduleTableCaption: (from, to, milestones, blockedTimes) =>

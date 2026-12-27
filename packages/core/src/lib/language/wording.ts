@@ -127,6 +127,12 @@ export interface Wording {
   dateClear: string;
   /** The name of the DatePicker panel's typed field. */
   typeDate: string;
+  /** Announced when the text typed or pasted into a time field is no time. */
+  notATime: string;
+  /** Said with a required field whose role cannot carry `aria-required`: the pickers' triggers. */
+  requiredHint: string;
+  /** Said under the ColorPicker's hex field when what was entered is no colour. */
+  notAColor: string;
   /** Announced when the typed text is no date. */
   notADate: string;
   /** Announced when the typed date lies outside `min` and `max`; each bound is written in the formats in use, `null` where there is none. */
@@ -633,6 +639,12 @@ export interface Wording {
   scheduleVisibleRange: (from: string, to: string) => string;
   /** The keys that walk the plot, select and edit - read after the summary. */
   scheduleKeyHelp: string;
+  /** Read out after a key selected a subtask or a dependency. */
+  scheduleSelected: string;
+  /** Read out after a key cleared the selection. */
+  scheduleNotSelected: string;
+  /** Read out where a drag ended because the data no longer have its subtask. */
+  scheduleDragGone: string;
   /** The disclosure key of the plan's table. */
   scheduleShowData: string;
   scheduleHideData: string;
@@ -919,6 +931,9 @@ export const DEFAULT_WORDING: Wording = {
   datePanel: "Select date",
   dateClear: "Clear date",
   typeDate: "Type a date",
+  notATime: "Not a time",
+  requiredHint: "Required",
+  notAColor: "Not a colour",
   notADate: "Not a date",
   dateOutOfRange: (min, max) =>
     min && max ? `Not between ${min} and ${max}` : min ? `Not before ${min}` : `Not after ${max}`,
@@ -1218,7 +1233,10 @@ export const DEFAULT_WORDING: Wording = {
   scheduleNow: (at) => `Now: ${at}.`,
   scheduleVisibleRange: (from, to) => `From ${from} to ${to}.`,
   scheduleKeyHelp:
-    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears.",
+    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects, and clears the selected subtask. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears the selection, pressed again it leaves the subtask.",
+  scheduleSelected: "selected",
+  scheduleNotSelected: "not selected",
+  scheduleDragGone: "Drag ended: the subtask is no longer in the plan.",
   scheduleShowData: "Show data",
   scheduleHideData: "Hide data",
   scheduleTableCaption: (from, to, milestones, blockedTimes) =>
