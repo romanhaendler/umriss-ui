@@ -145,6 +145,9 @@
   }
 
   .label {
+    /* Gives the switch its baseline: the track before it has none. */
+    align-self: baseline;
+    overflow-wrap: anywhere;
     font-size: var(--u-text-sm);
     line-height: var(--u-leading-tight);
   }
