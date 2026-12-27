@@ -7,11 +7,15 @@
 
 @layer umriss.components {
   .group {
+    --_group-edge: var(--u-edge-strong);
     display: inline-flex;
     align-items: stretch;
+    /* Never wider than its place: the labels end in an ellipsis. */
+    max-width: 100%;
   }
 
   .group > * {
+    min-width: 0;
     position: relative;
     border-radius: 0;
   }
@@ -88,6 +92,7 @@
   /* The trigger keeps 8 px a side, more than a small button's own: at 6 px it
      would be 21 px wide, under the 24 px a pointer target needs (WCAG 2.5.8). */
   .split .trigger {
+    flex: none;
     padding-left: var(--u-space-2);
     padding-right: var(--u-space-2);
   }

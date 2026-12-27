@@ -40,6 +40,25 @@
     cursor: progress;
   }
 
+  /* Loading, the button keeps its width. A label with an icon gives the icon's
+     place to the spinner; otherwise the spinner lies over the label, whose ink
+     goes while its words still name the button. */
+  .button:where([aria-busy="true"]) {
+    position: relative;
+  }
+
+  .button[aria-busy="true"] .label:has(> svg) > svg {
+    display: none;
+  }
+
+  .button:not(.square)[aria-busy="true"] .label:not(:has(> svg)) {
+    opacity: 0;
+  }
+
+  .button:not(.square)[aria-busy="true"]:not(:has(.label > svg)) > .spinner {
+    position: absolute;
+  }
+
   /* A button that cannot be used: the sunken ground and the muted type, which
      hold 4.5:1 against each other (and the type against the surface 3:1) in
      both themes. Fading the live colours instead left a ghost at 1.6:1 and
@@ -49,6 +68,12 @@
     background: var(--u-color-surface-sunken);
     box-shadow: none;
     color: var(--u-color-text-muted);
+  }
+
+  /* In a group the edges are the outline: a disabled button keeps its own
+     there (`--_group-edge`, ButtonGroup). */
+  .secondary:disabled {
+    box-shadow: var(--_group-edge, none);
   }
 
   .ghost:disabled,
