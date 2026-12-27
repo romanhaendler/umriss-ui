@@ -23,6 +23,9 @@ import styles from "./Tag.module.css";
 import { useWording } from "../../lib/language";
 import { CrossGlyph } from "../../lib/glyphs";
 
+/* A key's name as `aria-keyshortcuts` takes it, the same in every language. */
+const REMOVE_KEY = "Delete";
+
 /** What a tag stands for - never the only statement, its text says it too. */
 export type TagTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
@@ -200,7 +203,7 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
       // Standing alone, a focus stop needs a role to carry its name.
       role={inGroup ? "listitem" : removable ? "group" : undefined}
       aria-labelledby={removable && !named ? textId : undefined}
-      aria-keyshortcuts={removable ? "Delete" : undefined}
+      aria-keyshortcuts={removable ? REMOVE_KEY : undefined}
       // Being switched off is more than a class: the accessibility tree needs the statement.
       aria-disabled={disabled || undefined}
       /* Inside the group, the group manages the tab stop – here stands only
