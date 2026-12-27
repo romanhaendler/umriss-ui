@@ -230,6 +230,7 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
     // the page is printed. The same change on the way back restores the screen.
     const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
     const onPrint = (): void => {
+      scene.setPaper(printMedia?.matches === true);
       const box = plot.getBoundingClientRect();
       scene.requestResize(box.width, box.height);
       flushSync(() => scene.frameNow());
@@ -240,6 +241,8 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
       observer.observe(plot);
     };
     printMedia?.addEventListener?.("change", onPrint);
+    // Mounted into a print layout, there is no change to hear.
+    if (printMedia?.matches === true) scene.setPaper(true);
 
     // Leaving the window ends the hover just as pointerleave does.
     const onBlur = (): void => scene.pointerLeave();

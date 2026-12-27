@@ -231,6 +231,8 @@ export class ChartScene {
   pendingHeight: number | null = null;
   /** @internal */
   dpr = 1;
+  /** The page is being printed. @internal */
+  paper = false;
   /** @internal */
   dprMedia: MediaQueryList | null = null;
   /** @internal */
@@ -598,6 +600,14 @@ export class ChartScene {
   /** Called by the ResizeObserver; coalesced onto one rAF. */
   requestResize(cssWidth: number, cssHeight: number): void {
     requestResize(this, cssWidth, cssHeight);
+  }
+
+  /** Both layers are drawn anew for paper and again for the screen (draw.ts,
+      `wipe`), also where the size stays. */
+  setPaper(paper: boolean): void {
+    this.paper = paper;
+    this.seriesDirty = true;
+    this.markOverlayDirty();
   }
 
   /** Draws what is due now. @internal */

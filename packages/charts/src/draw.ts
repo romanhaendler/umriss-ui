@@ -167,6 +167,8 @@ export interface SeriesLayerInput {
       an area series. */
   limitBands: readonly LimitDrawItem[];
   limitLines: readonly LimitDrawItem[];
+  /** The page is being printed. */
+  paper?: boolean;
 }
 
 /** Align 1-px lines to half pixels. */
@@ -896,12 +898,27 @@ function drawLimits(
   }
 }
 
+/** Empties a layer. On paper, neither by `clearRect` nor by assigning the size
+    it has: a canvas drawn while the page prints is recorded call by call, either
+    of those is recorded as a clear, and on the sheet a clear wipes whatever lies
+    below - the other canvas, the page. A change of size is not recorded, so the
+    width goes one pixel up and back. That resets the context, the transform with
+    it. */
+function wipe(ctx: CanvasRenderingContext2D, width: number, height: number, paper: boolean | undefined): void {
+  if (paper !== true) return ctx.clearRect(0, 0, width, height);
+  const transform = ctx.getTransform();
+  const pixels = ctx.canvas.width;
+  ctx.canvas.width = pixels + 1;
+  ctx.canvas.width = pixels;
+  ctx.setTransform(transform);
+}
+
 export function drawSeriesLayer(
   ctx: CanvasRenderingContext2D,
   input: SeriesLayerInput,
 ): void {
   const { width, height, plot, series } = input;
-  ctx.clearRect(0, 0, width, height);
+  wipe(ctx, width, height, input.paper);
   if (plot.width <= 0 || plot.height <= 0) return;
 
   drawGrid(ctx, input);
@@ -977,6 +994,8 @@ export interface OverlayLayerInput {
   /** The stretch a reader is marking, in pixels - drawn while the pointer is
       down and never kept (ADR-0074). */
   band?: readonly [number, number] | null;
+  /** The page is being printed. */
+  paper?: boolean;
 }
 
 export function drawOverlayLayer(
@@ -984,7 +1003,7 @@ export function drawOverlayLayer(
   input: OverlayLayerInput,
 ): void {
   const { width, height, plot, theme, hover } = input;
-  ctx.clearRect(0, 0, width, height);
+  wipe(ctx, width, height, input.paper);
   if (input.band != null && plot.width > 0 && plot.height > 0) {
     // The first series colour: the theme's emphasis. In forced colours that is
     // the text colour, so the band is an outline and no fill.

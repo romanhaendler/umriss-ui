@@ -296,7 +296,7 @@ export function paintSeriesLayer(s: ChartScene): void {
   const theme = s.theme;
   if (!ctx || !theme) return;
   const start = typeof performance === "undefined" ? 0 : performance.now();
-  drawSeriesLayer(ctx, seriesInput(s, theme));
+  drawSeriesLayer(ctx, { ...seriesInput(s, theme), paper: s.paper });
   s.perf.seriesDrawMs =
     (typeof performance === "undefined" ? 0 : performance.now()) - start;
   s.onPerf?.({ ...s.perf });
@@ -314,6 +314,7 @@ export function paintOverlayLayer(s: ChartScene): void {
     hover: s.hover,
     syncPx: s.syncedPx(),
     turned: s.turned,
+    paper: s.paper,
     band: s.range?.live === true ? [s.range.from, s.range.to] : null,
   });
   s.positionTooltip();

@@ -148,8 +148,10 @@ export function applyPendingSize(s: ChartScene): void {
   const w = Math.max(0, Math.round(s.cssWidth * dpr));
   const h = Math.max(0, Math.round(s.cssHeight * dpr));
   for (const canvas of [seriesCanvas, overlayCanvas]) {
-    canvas.width = w;
-    canvas.height = h;
+    // Only a size that changes: assigning the one it has clears the canvas,
+    // which on paper wipes what lies below it (draw.ts, `wipe`).
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     canvas.style.width = `${s.cssWidth}px`;
     canvas.style.height = `${s.cssHeight}px`;
   }
