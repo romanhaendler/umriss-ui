@@ -975,9 +975,15 @@
   /* Where the four steps and the status (263 px under a finger) no longer fit
      on a line, the status stands above the steps and the steps stay one row. */
   @container (max-width: 262px) {
+    /* The whole width, so that centred is the frame's middle. */
+    .paginationControls,
+    .pageSteps {
+      flex-basis: 100%;
+      justify-content: center;
+    }
+
     .pageSteps {
       flex-wrap: wrap;
-      justify-content: center;
     }
 
     .paginationStatus {
@@ -1085,6 +1091,12 @@
 
   /* The ratio "43 of 1,204". The status remains in the document even when empty
      (toolbar.tsx); empty it takes no space. */
+  /* Saying nothing, the status takes no gap: what stands after it starts on
+     the group's edge. */
+  .filteredCount:empty {
+    position: absolute;
+  }
+
   .filteredCount {
     flex: none;
     font-family: var(--u-font-mono);
