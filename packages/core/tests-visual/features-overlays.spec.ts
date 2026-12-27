@@ -2,7 +2,7 @@
    example is changed by hand, then the boxes are measured. */
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { openExample } from "./navigation";
+import { openExample, standstill } from "./navigation";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Behaviour tests only once (light)");
 
@@ -30,7 +30,7 @@ test("a question's buttons keep a modal's distance from its sentence @quick", as
   await page.getByRole("button", { name: "Delete the draft" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByRole("button", { name: "Delete" })).toBeVisible();
-  await page.waitForTimeout(400);
+  await standstill(page);
   const sentence = await box(dialog.getByText("Its three lines"));
   const button = await box(dialog.getByRole("button", { name: "Delete" }));
   expect(button.y - (sentence.y + sentence.height)).toBeGreaterThanOrEqual(24);
@@ -47,7 +47,7 @@ test("footer buttons that do not fit wrap, the main action at the end @quick", a
     button.textContent = "Änderungen endgültig verwerfen";
     main.textContent = "Wartungsauftrag speichern";
   });
-  await page.waitForTimeout(400);
+  await standstill(page);
   const sheet = await box(dialog.locator("[data-umriss-footer]").locator(".."));
   const first = await box(dialog.getByRole("button", { name: "Änderungen endgültig verwerfen" }));
   const main = await box(dialog.getByRole("button", { name: "Wartungsauftrag speichern" }));
@@ -67,7 +67,7 @@ async function openPopover(page: Page) {
   await trigger.click();
   const panel = page.getByRole("dialog", { name: "Sprint 14" });
   await expect(panel).toBeVisible();
-  await page.waitForTimeout(400);
+  await standstill(page);
   return { trigger, panel };
 }
 
@@ -121,7 +121,7 @@ async function fullDeck(page: Page) {
   const button = page.getByRole("button", { name: "Go offline" });
   for (let i = 0; i < 7; i++) await button.click();
   const region = page.getByRole("region", { name: "Messages (Alt+T)" });
-  await page.waitForTimeout(500);
+  await standstill(page);
   return region;
 }
 
@@ -132,7 +132,7 @@ test("an open deck taller than the window scrolls to its oldest toast @quick", a
   await expect(cards).toHaveCount(7);
   const oldest = cards.first();
   await oldest.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(500);
+  await standstill(page);
   await expect(oldest).toBeInViewport({ ratio: 1 });
   expect((await box(region)).y).toBeGreaterThanOrEqual(-12);
 });
@@ -143,6 +143,6 @@ test("the front toast keeps its width when the deck opens @quick", async ({ page
   const closed = (await box(text)).width;
   await region.hover();
   await expect(region).toHaveAttribute("data-open", "");
-  await page.waitForTimeout(500);
+  await standstill(page);
   expect((await box(text)).width).toBe(closed);
 });
