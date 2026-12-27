@@ -441,12 +441,22 @@ function Body({
     setKeyedId(null);
     returnTo.current?.focus();
   };
-  /* The panel asks about alarms; when the last of them is gone, so is the question. */
-  const nothingToShelve = panelOpen && snoozable.length === 0;
+  /* The panel asks about alarms; when the last of them is gone, so is the
+     question, and the focus it held goes to the grid. */
+  if (panelOpen && snoozable.length === 0) {
+    setPanelOpen(false);
+    setKeyedId(null);
+  }
+  const panelWasOpen = useRef(false);
   useEffect(() => {
-    if (!nothingToShelve) return;
-    returnTo.current = gridCell();
-    closePanel();
+    const was = panelWasOpen.current;
+    panelWasOpen.current = panelOpen;
+    if (!was || panelOpen || snoozable.length > 0) return;
+    const { activeElement, body } = document;
+    if (activeElement === null || activeElement === body || activeElement.matches(":disabled") || activeElement.closest('[role="dialog"]')) {
+      returnTo.current = gridCell();
+      returnTo.current.focus();
+    }
   });
 
   /* Under a filter the figure is that of the whole list, and says so. Without
