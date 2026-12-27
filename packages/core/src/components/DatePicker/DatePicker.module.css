@@ -89,6 +89,8 @@
   .panel {
     composes: text from "#own-styles";
     --_calendar-month: min(max(266px, 16.625rem), var(--_room, 100vw - 16px) - 2 * var(--u-space-3));
+    /* The largest a weekday's three capitals may be, out of the seven columns. */
+    --_weekday-fits: calc(var(--_calendar-month) / 24);
     /* What scrolls into view stays clear of the foot, which lies on the panel's lower edge. */
     scroll-padding-bottom: 3.5rem;
     width: calc(var(--_calendar-month) + 2 * var(--u-space-3));
@@ -189,7 +191,7 @@
     white-space: nowrap;
     text-align: center;
     /* Never larger than its column holds: in a small window with large type the seven would run together. */
-    font-size: min(var(--u-text-xs), var(--_calendar-month) / 24);
+    font-size: min(var(--u-text-xs), var(--_weekday-fits));
     font-weight: var(--u-weight-medium);
     letter-spacing: var(--u-tracking-caps);
     text-transform: var(--u-transform-caps);
