@@ -11,7 +11,7 @@ import { MINUTE, calendarFrom, toWorkingTimeClamped, toWallClock } from "@umriss
 import { autoPanSpeed } from "./autoPan";
 import { wallClockWithin } from "./timeAxis";
 import { violatedDependencies, overlaps, type ViolatedDependency, type Overlap } from "./findings";
-import { edgeAt, partAt } from "./geometry";
+import { edgeAt, partAt, type SubtaskBox } from "./geometry";
 import { occupied, predecessorOf, successorOf, type Intent, type PlaceIntent, type Subtask } from "./model";
 import { entersBlockedTime, refusedLanes } from "./refusal";
 import { ghostBox, type GhostDrawing } from "./sceneDraw";
@@ -223,7 +223,7 @@ export class SceneGestures {
          (`touchMove`), because under `pan-y` the browser has already chosen
          at touch start. */
       this.gesture = { kind: "pending", pointerId: event.pointerId, x0: x, y0: y, mode: "pan", subtask: null };
-      this.armed = this.modeAt(x, y).mode === "move";
+      this.armed = this.modeAt(x, y, true).mode === "move";
       this.press.pointerDown(event);
     } else if ((grip === "leadIn" || grip === "leadOut") && selected !== null) {
       this.gesture = { kind: "pending", pointerId: event.pointerId, x0: x, y0: y, mode: grip, subtask: selected };
@@ -298,7 +298,7 @@ export class SceneGestures {
   }
 
   /** What a press at a point would start, given the intents the caller handles. */
-  private modeAt(x: number, y: number): { mode: EditMode | "pan"; subtask: Subtask | null } {
+  private modeAt(x: number, y: number, finger = false): { mode: EditMode | "pan"; subtask: Subtask | null } {
     const view = this.host.view;
     const intents = view.options.intents;
     /* A milestone is above the work and is not moved: a press on it pans, as
@@ -311,15 +311,23 @@ export class SceneGestures {
       const edge = box === undefined || box.miniature ? null : edgeAt(box, x, y);
       return edge === null ? { mode: "pan", subtask: null } : { mode: edge === "from" ? "stretch-from" : "stretch-to", subtask: box!.subtask };
     }
+    /* A finger grabs no edge - too narrow a target - and so has the whole bar
+       for the move. */
+    const stretch = intents.includes("stretch") && !finger;
+    const movable = intents.includes("move") || intents.includes("lane");
+    const stretchAt = (box: SubtaskBox): { mode: EditMode; subtask: Subtask } | null => {
+      const edge = stretch ? edgeAt(box, x, y, movable) : null;
+      return edge === null ? null : { mode: edge === "from" ? "stretch-from" : "stretch-to", subtask: box.subtask };
+    };
+    /* The bar under the pointer goes before one that is only within reach:
+       where two bars touch, each keeps its own end. */
     for (let i = view.boxes.length - 1; i >= 0; i--) {
       const box = view.boxes[i]!;
-      if (intents.includes("stretch")) {
-        const edge = edgeAt(box, x, y);
-        if (edge !== null) return { mode: edge === "from" ? "stretch-from" : "stretch-to", subtask: box.subtask };
-      }
-      if (partAt(box, x, y) !== null) {
-        return intents.includes("move") || intents.includes("lane") ? { mode: "move", subtask: box.subtask } : { mode: "pan", subtask: box.subtask };
-      }
+      if (partAt(box, x, y) !== null) return stretchAt(box) ?? { mode: movable ? "move" : "pan", subtask: box.subtask };
+    }
+    for (let i = view.boxes.length - 1; i >= 0; i--) {
+      const found = stretchAt(view.boxes[i]!);
+      if (found !== null) return found;
     }
     return { mode: "pan", subtask: null };
   }
@@ -402,7 +410,7 @@ export class SceneGestures {
     const gesture = this.gesture;
     if (!this.armed || this.loading || gesture.kind !== "pending") return;
     const { x, y } = this.local(at.x, at.y);
-    const { mode, subtask } = this.modeAt(gesture.x0, gesture.y0);
+    const { mode, subtask } = this.modeAt(gesture.x0, gesture.y0, true);
     if (mode !== "move" || subtask === null) return;
     this.lastClient = { x: at.x, y: at.y };
     this.dragPoint = { x, y };

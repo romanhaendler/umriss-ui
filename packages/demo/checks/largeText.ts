@@ -27,7 +27,7 @@ export interface LargeTextSuite {
 }
 
 /** One finding, as the browser reports it. */
-interface Raw {
+export interface Raw {
   example: string;
   kind: string;
   /** The text's element and its surface, by component: `badge in badge`. */
@@ -51,8 +51,10 @@ export interface Open {
   fix: string;
 }
 
-/* One function, because `page.evaluate` serialises it and nothing outside it. */
-function probe(): Raw[] {
+/* One function, because `page.evaluate` serialises it and nothing outside it.
+   With `edge` the stage itself counts as a surface, for text that lies on
+   nothing nearer. */
+export function probe(edge = false): Raw[] {
   const px = (v: string) => parseFloat(v) || 0;
   const surfaceOf = (el: Element): Element | null => {
     for (
@@ -60,6 +62,7 @@ function probe(): Raw[] {
       e && e !== document.body;
       e = e.parentElement
     ) {
+      if (edge && e.matches(".exampleStage")) return e;
       const s = getComputedStyle(e);
       const hasBg =
         s.backgroundColor !== "transparent" &&
@@ -140,6 +143,8 @@ function probe(): Raw[] {
       let clip: CSSStyleDeclaration | null = null;
       let clamped = false;
       for (let e: Element | null = el; e; e = e.parentElement) {
+        /* The stage's own clip hides what leaves it; it does not excuse it. */
+        if (edge && e.matches(".exampleStage")) break;
         const cs = getComputedStyle(e);
         if (cs.overflowX !== "visible" || cs.overflowY !== "visible") {
           clip = cs;
@@ -189,7 +194,7 @@ export function checkLargeText({ demo, open, examples }: LargeTextSuite): void {
     }) => {
       await page.clock.setFixedTime(new Date("2026-03-17T10:30:00"));
       await open(page, pageId);
-      const at100 = await page.evaluate(probe);
+      const at100 = await page.evaluate(probe, false);
       await page.addStyleTag({
         content: "html { font-size: 200% !important; }",
       });
@@ -199,7 +204,7 @@ export function checkLargeText({ demo, open, examples }: LargeTextSuite): void {
             requestAnimationFrame(() => requestAnimationFrame(done)),
           ),
       );
-      const at200 = await page.evaluate(probe);
+      const at200 = await page.evaluate(probe, false);
       const before = new Set(at100.map(key));
       const open_ = OPEN.filter((o) => o.demo === demo && o.page === pageId);
       const fresh = at200.filter((f) => !before.has(key(f)));

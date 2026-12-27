@@ -127,3 +127,19 @@ describe("barLabelBox under bars drawn over it", () => {
     expect(barLabelBox(box(100, 300), 800, [], [over(90, 310)])).toBeNull();
   });
 });
+
+describe("a label and the room it has", () => {
+  const working = { subtask: { id: "s", task: "t", lane: "l", from: 0, to: 0, progress: 0.5 } };
+
+  it("is centred above the progress rail", () => {
+    /* A rail of 4 px, 2 px above the bottom edge. */
+    expect(barLabelBox(box(100, 300, working), 800)).toEqual({ x: 100, width: 200, y: 10, height: 17 });
+  });
+
+  it("is left out where the bar is lower than its line", () => {
+    expect(barLabelBox(box(100, 300, { height: 11 }), 800)).toBeNull();
+    expect(barLabelBox(box(100, 300, { height: 13 }), 800)).not.toBeNull();
+    expect(barLabelBox(box(100, 300, { ...working, height: 15 }), 800)).toBeNull();
+    expect(barLabelBox(box(100, 300, { height: 23 }), 800, [], [], 24)).toBeNull();
+  });
+});

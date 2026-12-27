@@ -87,6 +87,7 @@
     flex: none;
     font-size: var(--u-text-sm);
     color: var(--u-color-text-muted);
+    -webkit-user-select: none;
     user-select: none;
   }
 

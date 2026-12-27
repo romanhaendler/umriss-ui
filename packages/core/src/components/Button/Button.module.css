@@ -20,6 +20,7 @@
     font-weight: var(--u-weight-medium);
     line-height: var(--u-leading-none);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     white-space: nowrap;
     transition:

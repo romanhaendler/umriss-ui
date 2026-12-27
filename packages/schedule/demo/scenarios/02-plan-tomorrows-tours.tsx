@@ -245,7 +245,7 @@ export default function TourPlan() {
       <div data-callout="1">
         <Schedule
           aria-label="Tours of Wednesday, 18 March"
-          height={470}
+          height={480}
           intents={["move"]}
           onIntent={apply}
           barLabel={(bar) => bar.name ?? ""}

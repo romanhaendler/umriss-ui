@@ -69,6 +69,7 @@
     display: inline-flex;
     align-items: center;
     color: var(--u-color-text-muted);
+    -webkit-user-select: none;
     user-select: none;
   }
 

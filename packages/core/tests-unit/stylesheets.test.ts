@@ -444,6 +444,19 @@ function canonFinds(check: CanonCheck): string[] {
   );
 }
 
+describe("Safari's prefix", () => {
+  /* Safari knows `user-select` only by its prefix, and a package's build adds
+     none: a drag then selects the page's text. */
+  it("stands beside every user-select", () => {
+    const bare = Object.entries({ ...LIBRARY, "own-styles/own.module.css": OWN }).flatMap(([path, css]) =>
+      [...withoutComments(css).matchAll(/(-webkit-user-select:\s*([\w-]+);\s*)?(?<!-)user-select:\s*([\w-]+)/g)]
+        .filter(([, , prefixed, plain]) => prefixed !== plain)
+        .map(([found]) => `${path}: ${found}`),
+    );
+    expect(bare).toEqual([]);
+  });
+});
+
 describe("The interaction-state canon", () => {
   const check = (kind: CanonCheck) => () => {
     expect([...new Set(canonFinds(kind))].filter((find) => !(find in CANON_EXCEPTIONS))).toEqual([]);
