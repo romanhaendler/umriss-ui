@@ -52,7 +52,8 @@ export function TooltipHtml({ scene }: { scene: ChartScene }): ReactNode {
                   {hover.hit.points.map((point, k) => {
                     const row = snapshot.rows[k];
                     return (
-                      <Fragment key={`${point.seriesName}-${point.index}`}>
+                      // The place in the list: two series may share a name and a row.
+                      <Fragment key={k}>
                         <div className="uc-tooltip-row">
                           {row?.chip != null ? (
                             <MarkChip color={row.chip.color} mark={row.chip.mark} />

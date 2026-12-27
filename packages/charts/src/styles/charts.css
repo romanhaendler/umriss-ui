@@ -91,6 +91,11 @@
     /* Numbers run in tabular figures everywhere - axes as well as tooltip. */
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
+    /* The page's capitals, slant and spacing stay outside: "ms" in capitals is
+       another unit, and the labels are measured as they are written here. */
+    text-transform: none;
+    letter-spacing: normal;
+    font-style: normal;
   }
 
   .uc-plot {
@@ -98,6 +103,10 @@
     flex: 1 1 auto;
     min-height: 0;
     min-width: 0;
+    /* A drag pans or marks a range; it selects no labels, and in Safari no
+       canvas. The data table holds the same text to copy. */
+    -webkit-user-select: none;
+    user-select: none;
   }
 
   /* Read, not seen: the readout and the summary. */

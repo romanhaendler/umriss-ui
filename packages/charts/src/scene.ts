@@ -231,6 +231,8 @@ export class ChartScene {
   pendingHeight: number | null = null;
   /** @internal */
   dpr = 1;
+  /** The page is being printed. @internal */
+  paper = false;
   /** @internal */
   dprMedia: MediaQueryList | null = null;
   /** @internal */
@@ -598,6 +600,14 @@ export class ChartScene {
   /** Called by the ResizeObserver; coalesced onto one rAF. */
   requestResize(cssWidth: number, cssHeight: number): void {
     requestResize(this, cssWidth, cssHeight);
+  }
+
+  /** Both layers are drawn anew for paper and again for the screen (draw.ts,
+      `wipe`), also where the size stays. */
+  setPaper(paper: boolean): void {
+    this.paper = paper;
+    this.seriesDirty = true;
+    this.markOverlayDirty();
   }
 
   /** Draws what is due now. @internal */
@@ -995,7 +1005,7 @@ export class ChartScene {
 
   /** An x value in the format of its x axis - the header's, or a point's own.
       @internal */
-  xLabel(xAxisId: string, xValue: number, seconds = false, year = false): string {
+  xLabel(xAxisId: string, xValue: number, seconds: boolean | "ms" = false, year = false): string {
     const xAxis = findAxis(this, "x", xAxisId);
     return xAxis === null ? String(xValue) : xAxis.format(xValue, seconds, year);
   }

@@ -77,7 +77,7 @@ export function timeDomain(min: number, max: number, step: TimeStep, zone?: stri
   return [lower, end < max ? instantOf(upper, step.unit, step.n, 1, zone) : end];
 }
 
-type Formats = Record<"clock" | "clockSeconds" | "dayMonth" | "dayMonthYear" | "monthYear" | "yearOnly", Intl.DateTimeFormat>;
+type Formats = Record<"clock" | "clockSeconds" | "clockMillis" | "dayMonth" | "dayMonthYear" | "monthYear" | "yearOnly", Intl.DateTimeFormat>;
 
 const formats = new Map<string, Formats>();
 
@@ -90,6 +90,7 @@ function formatsFor(locale: string, timeZone?: string): Formats {
     f = {
       clock: new Intl.DateTimeFormat(locale, clock),
       clockSeconds: new Intl.DateTimeFormat(locale, { ...clock, second: "2-digit" }),
+      clockMillis: new Intl.DateTimeFormat(locale, { ...clock, second: "2-digit", fractionalSecondDigits: 3 }),
       dayMonth: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone }),
       dayMonthYear: new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone }),
       monthYear: new Intl.DateTimeFormat(locale, { month: "short", year: "numeric", timeZone }),
@@ -112,10 +113,10 @@ function clockText(t: number, f: Intl.DateTimeFormat, locale: string, zone?: str
     put a comma between the two. With `seconds` the clock carries them:
     readings less than a minute apart would otherwise share one text. With
     `year` the date carries it: `17 Mar 2026 15:23`. */
-export function timeText(t: number, seconds = false, locale = "en-GB", zone?: string, year = false): string {
+export function timeText(t: number, seconds: boolean | "ms" = false, locale = "en-GB", zone?: string, year = false): string {
   if (!Number.isFinite(t)) return "";
   const f = formatsFor(locale, zone);
-  return `${(year ? f.dayMonthYear : f.dayMonth).format(t)} ${clockText(t, seconds ? f.clockSeconds : f.clock, locale, zone)}`;
+  return `${(year ? f.dayMonthYear : f.dayMonth).format(t)} ${clockText(t, seconds === "ms" ? f.clockMillis : seconds ? f.clockSeconds : f.clock, locale, zone)}`;
 }
 
 /** Whether two instants lie in different calendar years of the zone - an axis
