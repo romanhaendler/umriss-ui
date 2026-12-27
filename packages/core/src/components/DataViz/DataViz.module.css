@@ -17,6 +17,8 @@
     height: 6px;
     border-radius: var(--u-radius-full);
     background: var(--u-color-surface-sunken);
+    /* The ground alone is hardly seen on a surface, and in the dark not at all. */
+    box-shadow: inset 0 0 0 1px var(--u-edge-color);
     overflow: hidden; /* the fill has no shadow - clipping is harmless here */
   }
 
@@ -35,10 +37,13 @@
 
   .meterLabel {
     flex: none;
-    min-width: 4ch;
+    /* "100 %", with the space a language puts in: the track keeps its length. */
+    min-width: 5ch;
     text-align: right;
     font-family: var(--u-font-mono);
-    font-size: 0.71875rem;
+    font-size: var(--u-text-mono);
+    font-weight: var(--u-weight-regular);
+    text-transform: none;
     letter-spacing: var(--u-tracking-figures);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text-secondary);
@@ -50,6 +55,8 @@
     /* Its drawing has a fixed width: squeezed in a row, it would draw over its
        neighbours instead of letting them wrap. */
     flex: none;
+    /* In a table cell the drawing stands on the middle, as the marks do. */
+    vertical-align: middle;
     color: var(--u-color-text-secondary);
   }
 
@@ -61,6 +68,14 @@
     flex: 1 1 auto;
     width: 100%;
     min-width: 0;
+    height: 28px;
+  }
+
+  /* Out of the flow: the drawing neither stands on a line of text nor asks
+     for a height of its own. */
+  .sparklineFill > svg {
+    position: absolute;
+    inset: 0;
   }
 
   /* The end point of a filling line, as round as the circle of a fixed one.

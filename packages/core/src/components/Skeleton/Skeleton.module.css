@@ -17,6 +17,7 @@
   }
 
   .circle {
+    flex: none;
     border-radius: var(--u-radius-full);
   }
 

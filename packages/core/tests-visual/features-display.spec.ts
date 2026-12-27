@@ -20,7 +20,9 @@ const cutBy = (target: Locator) =>
       const s = getComputedStyle(node);
       if (s.overflowX === "visible" && s.overflowY === "visible") continue;
       const b = node.getBoundingClientRect();
-      const by = [b.left - ring.left, b.top - ring.top, ring.right - b.right, ring.bottom - b.bottom];
+      /* A clipping box with a margin paints that much beyond itself. */
+      const margin = s.overflowX === "clip" ? parseFloat(s.getPropertyValue("overflow-clip-margin")) || 0 : 0;
+      const by = [b.left - ring.left, b.top - ring.top, ring.right - b.right, ring.bottom - b.bottom].map((px) => px - margin);
       if (by.some((px) => px > 0.5)) cut.push(`${node.className}: ${by.map((px) => Math.round(px))}`);
     }
     return cut;

@@ -35,6 +35,9 @@
     z-index: var(--u-z-toast);
     width: auto;
     height: auto;
+    box-sizing: border-box;
+    max-width: calc(100vw - 2 * var(--u-space-3));
+    white-space: normal;
     margin: 0;
     padding: var(--u-space-2) var(--u-space-4);
     overflow: visible;
