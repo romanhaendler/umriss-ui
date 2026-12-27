@@ -12,7 +12,7 @@ import { usePortalTarget } from "../../lib/provider";
 import { FOREIGN_MODAL, absoluteOrigin, fixedOrigin, isShadowRoot, portalTargetFor } from "../../lib/portalTarget";
 import type { PortalTarget } from "../../lib/portalTarget";
 import { usePresence } from "../../lib/motion";
-import { firstTabStop, lastTabStop } from "../../lib/firstTabStop";
+import { firstTabStop, focusNearest, lastTabStop, stopsBefore } from "../../lib/firstTabStop";
 import { givingBack, noteOpener } from "../../lib/focusReturn";
 import { isCovered, isTopSurface, openSurface } from "../../lib/openStack";
 
@@ -180,6 +180,9 @@ export function Popover({
     if (open) setPosition(null);
   }
 
+  /* The tab stops before the anchor, read while it stands: for one that has left the page. */
+  const stopsRef = useRef<HTMLElement[]>([]);
+
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
       /* A panel closed by scrolling takes the focus it holds with it: that goes back to the trigger. */
@@ -187,7 +190,13 @@ export function Popover({
       const orphaned = (reason === "scroll" || reason === "clipped") && !!panel && panel.contains(activeIn(panel));
       onOpenChange(false, reason);
       // Never scrolling: the page may have been scrolled away from the trigger on purpose.
-      if ((returnFocus || orphaned) && restoreFocus) givingBack(() => (focusRef ?? anchorRef).current?.focus({ preventScroll: true }));
+      if ((returnFocus || orphaned) && restoreFocus) {
+        givingBack(() => {
+          (focusRef ?? anchorRef).current?.focus({ preventScroll: true });
+          /* A trigger that is gone took nothing: the nearest tab stop before where it stood. */
+          if (orphaned && panel.contains(activeIn(panel))) focusNearest(stopsRef.current);
+        });
+      }
     },
     [onOpenChange, restoreFocus, anchorRef, focusRef],
   );
@@ -396,6 +405,7 @@ export function Popover({
       const rect = anchorRef.current!.getBoundingClientRect();
       return `${rect.top} ${rect.left} ${rect.width} ${rect.height} ${panel.offsetWidth} ${panel.offsetHeight}`;
     };
+    stopsRef.current = stopsBefore(anchor);
     let seen = geometry();
     let requested = 0;
     /* At most one look a frame: reading the geometry forces a layout, and live
