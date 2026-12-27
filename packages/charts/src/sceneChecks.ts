@@ -94,6 +94,14 @@ export function validate(s: ChartScene): void {
     }
   }
   checkRoles(s);
+  // Six hatches tell six states apart (marks.ts); a seventh is drawn as the first.
+  const states = new Set([...s.series.values()].flatMap(({ config }) => (config.kind === "state" ? config.states.map((z) => z.label) : [])));
+  if (states.size > 6) {
+    warnOnce(
+      "more-than-six-states",
+      `${states.size} states on one chart: by hatch only six are told apart, as under forced colours and \`encoding="marks"\`.`,
+    );
+  }
   // A bar group calculates with one width fraction - that of the first member.
   // Boxes stand in the same group.
   const fractions = new Map<string, number>();

@@ -4,10 +4,10 @@
 
 import { paintColor, paintHatch, withVerdict } from "./barPaint";
 import { formatValue } from "./format";
-import { hatchFor, type Hatch } from "./marks";
+import type { Hatch } from "./marks";
 import { BOX_KEYS } from "./materialize";
 import type { ChartScene } from "./scene";
-import { colorFor, legendMark } from "./sceneColors";
+import { colorFor, legendMark, matrixHatch } from "./sceneColors";
 import { type SeriesEntry, type Candidate, type LegendMark, type TooltipRow } from "./sceneModel";
 import { formatY } from "./sceneSpeech";
 import { type ResolvedTheme } from "./theme";
@@ -114,7 +114,7 @@ export function tooltipChip(s: ChartScene, k: Candidate, theme: ResolvedTheme): 
     mark: { dash: null, marker: null, swatches: [{ color: theme.colorText, hatch }], ground: theme.colorBg },
   });
   if (config.kind === "state") return swatch(s.stateHatches().get(k.segment?.label ?? "") ?? "none");
-  if (config.kind === "matrix") return swatch(hatchFor(k.entry.buckets?.[k.index] ?? 0));
+  if (config.kind === "matrix") return swatch(matrixHatch(config.coloring, k.entry.buckets?.[k.index] ?? 0));
   const mark = legendMark(s, k.entry, theme);
   if (mark === null) return null;
   const paintIndex = k.entry.paint?.of[k.index] ?? 0;
