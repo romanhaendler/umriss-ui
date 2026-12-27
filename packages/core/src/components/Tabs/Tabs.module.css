@@ -86,10 +86,11 @@
   .panel {
     composes: text from "#own-styles";
     composes: ring from "#own-styles";
-    /* The content stands 4px in, on the line of the tabs' words; the margin
-       keeps the panel's ring off the hairline. */
+    /* The content is as wide as the tab list's line: a table or a card in it
+       stands flush with what is above the tabs. The margin keeps the panel's
+       ring off the line. */
     margin-top: var(--u-space-1);
-    padding: calc(var(--u-space-4) - var(--u-space-1)) var(--u-space-1) 0;
+    padding-top: calc(var(--u-space-4) - var(--u-space-1));
     border-radius: var(--u-radius-sm);
   }
 
