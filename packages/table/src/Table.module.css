@@ -919,6 +919,19 @@
     position: absolute;
   }
 
+  /* The selection's line in the tools' place (toolbar.tsx): first without the
+     selection, to learn the toolbar's height, then with nothing but it. */
+  .toolbar[data-selection-instead="asked"] [data-selection],
+  .toolbar[data-selection-instead="shown"] > .toolbarGroup:first-child,
+  .toolbar[data-selection-instead="shown"] > .toolbarGroup + .toolbarGroup > :not([data-selection]) {
+    position: absolute;
+    visibility: hidden;
+  }
+
+  .toolbar[data-selection-instead="asked"] [data-selection] {
+    visibility: visible;
+  }
+
   /* `<Search grow />`: the group holding it takes the rest of the toolbar's
      line, the search the rest of the group's. Grown from its natural width, not
      from 0 (`flex: 1`): it still wraps where it did and is never squeezed away. */
