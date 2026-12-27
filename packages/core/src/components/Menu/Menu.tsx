@@ -114,7 +114,7 @@ export function Menu({ trigger, children, align = "start" }: MenuProps) {
 
   const closeMenu = () => {
     setOpen(false);
-    triggerRef.current?.focus();
+    triggerRef.current?.focus({ preventScroll: true });
   };
 
   /* On opening, focus goes to the first selectable entry (the last, after ArrowUp) as soon as the panel

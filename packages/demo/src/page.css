@@ -531,6 +531,8 @@
 .configurator {
   display: grid;
   grid-template-areas: "stage" "panel" "code";
+  /* A stage never grows with what stands on it past the card, which would cut it. */
+  grid-template-columns: minmax(0, 1fr);
   border-radius: var(--u-radius-md);
   box-shadow: var(--u-edge);
   background: var(--u-color-surface);
