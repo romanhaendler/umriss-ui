@@ -140,6 +140,21 @@
     box-shadow: none;
   }
 
+  /* The content at the card's corners has their shape, also while the card does
+     not clip. It is not the library's own element: the build adds no
+     `corner-shape` here. */
+  .flush:last-child > :global(*):last-child {
+    border-end-start-radius: var(--u-radius-lg);
+    border-end-end-radius: var(--u-radius-lg);
+    corner-shape: squircle;
+  }
+
+  .card > .flush:first-child > :global(*):first-child {
+    border-start-start-radius: var(--u-radius-lg);
+    border-start-end-radius: var(--u-radius-lg);
+    corner-shape: squircle;
+  }
+
   /* Under a finger the fold key is hit 2 px taller above and below, the 24 px square of WCAG 2.5.8. */
   @media (pointer: coarse) {
     .collapseButton {
