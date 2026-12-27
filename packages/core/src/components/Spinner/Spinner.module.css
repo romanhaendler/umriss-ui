@@ -2,6 +2,7 @@
 
 @layer umriss.components {
   .spinner {
+    vertical-align: middle;
     animation: rotate var(--u-duration-spin) var(--u-ease-steady) infinite;
   }
 
