@@ -59,4 +59,13 @@ describe("the hovered points", () => {
     await hover(view.host, 390);
     expect(head(view.host)).toBe("20");
   });
+
+  it("are one row per series, also where two series share a name", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const view = await renderChart(<Course names={["Pump", "Pump"]} />);
+    unmount = view.unmount;
+    for (const x of [45, 130, 220, 300, 390]) await hover(view.host, x);
+    expect(values(view.host)).toEqual(["4", "40"]);
+  });
 });
