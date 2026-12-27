@@ -3,7 +3,7 @@
    pixel ratio changes, and when a frame is due. Functions over the scene. */
 
 import { warnOnce } from "./dev";
-import { TextMeasurer } from "./measure";
+import { TextMeasurer, zoomOf } from "./measure";
 import type { ChartScene } from "./scene";
 import { paintSeriesLayer, paintOverlayLayer } from "./sceneDraw";
 import { clearActive, pointerMove } from "./sceneHit";
@@ -143,13 +143,17 @@ export function applyPendingSize(s: ChartScene): void {
   s.cssHeight = s.pendingHeight;
   s.pendingWidth = null;
   s.pendingHeight = null;
-  const { seriesCanvas, overlayCanvas, seriesCtx, overlayCtx, dpr } = s;
+  const { seriesCanvas, overlayCanvas, seriesCtx, overlayCtx } = s;
   if (!seriesCanvas || !overlayCanvas || !seriesCtx || !overlayCtx) return;
+  // A zoomed chart needs that many more pixels to stay sharp.
+  const dpr = s.dpr * zoomOf(seriesCanvas);
   const w = Math.max(0, Math.round(s.cssWidth * dpr));
   const h = Math.max(0, Math.round(s.cssHeight * dpr));
   for (const canvas of [seriesCanvas, overlayCanvas]) {
-    canvas.width = w;
-    canvas.height = h;
+    // Only a size that changes: assigning the one it has clears the canvas,
+    // which on paper wipes what lies below it (draw.ts, `wipe`).
+    if (canvas.width !== w) canvas.width = w;
+    if (canvas.height !== h) canvas.height = h;
     canvas.style.width = `${s.cssWidth}px`;
     canvas.style.height = `${s.cssHeight}px`;
   }
