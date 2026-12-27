@@ -6,6 +6,7 @@
 @layer umriss.components {
   .dialog {
     composes: text raised from "#own-styles";
+    composes: surface from "../../lib/surface.module.css";
     border: none;
     margin: 0;
     /* The sides and the foot keep clear of the hardware's insets under
