@@ -28,8 +28,9 @@ const plainOf = (raw: string, separators: Separators): string =>
  * Whether the text can stand as a number in the notation: digits, at most one
  * decimal separator, an optional exponent ("1E-11", which a tiny value is
  * written in), and group separators only between digits of the integer part,
- * never after a leading zero ("0,5" in English is not 5). An empty text and a
- * lone minus can stand: they are "no value".
+ * never after a leading zero ("0,5" in English is not 5). One group separator
+ * may stand at the very end: it has just been typed. An empty text and a lone
+ * minus can stand: they are "no value".
  */
 export function isReadable(raw: string, separators: Separators = DEFAULT_SEPARATORS): boolean {
   /* Where the group separator is itself a space (fr, sv), a space between digits is that separator and
@@ -44,7 +45,8 @@ export function isReadable(raw: string, separators: Separators = DEFAULT_SEPARAT
   const { group } = separators;
   if (group === "" || !integer.includes(group)) return /^-?\d*$/.test(integer);
   const escaped = group.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`^-?[1-9]\\d*(?:${escaped}\\d+)*$`).test(integer);
+  const justTyped = parts.length === 1 && exponent === undefined ? `(?:${escaped})?` : "";
+  return new RegExp(`^-?[1-9]\\d*(?:${escaped}\\d+)*${justTyped}$`).test(integer);
 }
 
 /**

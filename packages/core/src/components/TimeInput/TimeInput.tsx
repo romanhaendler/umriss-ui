@@ -25,7 +25,9 @@ export interface TimeInputProps
   /** Uncontrolled: the time to start at.
       @default null */
   defaultValue?: string | null;
-  /** Reports every change as `HH:mm` (`HH:mm:ss` with `withSeconds`); `null` when a form's reset empties the field. */
+  /** Reports every change as `HH:mm` (`HH:mm:ss` with `withSeconds`), and `null` when the field is left with every part
+      erased or a form's reset empties it. An erased part reports nothing; leaving with only some empty brings the old
+      time back. */
   onValueChange?: (value: string | null) => void;
   /** Adds a field for the seconds. */
   withSeconds?: boolean;
@@ -87,8 +89,11 @@ export function TimeInput(props: TimeInputProps) {
   const [draft, setDraft] = useState<Parts | null>(null);
   const compose = (of: Parts) =>
     of.map((text) => Math.min(59, +text || 0)).map((n, i) => (i === 0 ? Math.min(23, n) : n)).map(pad2).slice(0, withSeconds ? 3 : 2).join(":");
-  // A draft the owner did not take over (a controlled value that stayed) gives way to the value.
-  const parts = draft && compose(draft) === value ? draft : shown;
+  const count = withSeconds ? 3 : 2;
+  const erased = (of: Parts) => of.slice(0, count).includes("");
+  // A draft the owner did not take over (a controlled value that stayed) gives way to the value; one with an
+  // erased part stands until the field is left.
+  const parts = draft && (erased(draft) || compose(draft) === value) ? draft : shown;
 
   const change = (at: 0 | 1 | 2) => (text: string) => {
     // The first field set on an empty time brings the others to zero.
@@ -96,11 +101,11 @@ export function TimeInput(props: TimeInputProps) {
     next[at] = text;
     setDraft(next);
     const composed = compose(next);
-    if (composed !== value) report(composed);
+    if (!erased(next) && composed !== value) report(composed);
   };
 
-  const blank = parts[0] === "" ? "--" : undefined;
-  const common = { disabled, readOnly, placeholder: blank, invalid: isInvalid, required: field?.required } as const;
+  const blank = (at: 0 | 1 | 2) => (parts[at] === "" ? "--" : undefined);
+  const common = { disabled, readOnly, takesEmpty: true, invalid: isInvalid, required: field?.required } as const;
 
   return (
     <span
@@ -115,19 +120,20 @@ export function TimeInput(props: TimeInputProps) {
       style={style}
       onBlur={(event: FocusEvent<HTMLSpanElement>) =>
         fieldBlur(event, (e) => {
+          if (value !== null && draft?.slice(0, count).every((part) => part === "")) report(null);
           setDraft(null);
           onBlur?.(e as never);
         })
       }
     >
       <FormPost entries={[[name, posted(value, (text) => text, formValue)]]} disabled={disabled} />
-      <TimeField {...common} own={hourRef} inputProps={{ ...rest, id: id ? undefined : field?.id }} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
+      <TimeField {...common} own={hourRef} inputProps={{ ...rest, id: id ? undefined : field?.id }} placeholder={blank(0)} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
       <span className={styles.separator} aria-hidden="true">:</span>
-      <TimeField {...common} own={minuteRef} value={parts[1]} onValue={change(1)} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
+      <TimeField {...common} own={minuteRef} placeholder={blank(1)} value={parts[1]} onValue={change(1)} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
       {withSeconds && (
         <>
           <span className={styles.separator} aria-hidden="true">:</span>
-          <TimeField {...common} own={secondRef} value={parts[2]} onValue={change(2)} max={59} label={wording.second} />
+          <TimeField {...common} own={secondRef} placeholder={blank(2)} value={parts[2]} onValue={change(2)} max={59} label={wording.second} />
         </>
       )}
     </span>

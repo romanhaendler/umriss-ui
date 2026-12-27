@@ -129,6 +129,8 @@ export function Calendar({
       event.preventDefault();
       const next = clampDay(addDays(active, step), bounds);
       onActive(next);
+      // A range previews the day the keys stand on, as it does the one under the pointer.
+      onHoverDay?.(next);
       if (viewFollows(next, view)) onView(startOfMonth(next));
       return;
     }
@@ -138,6 +140,7 @@ export function Calendar({
       noteKey();
       event.preventDefault();
       onActive(moved);
+      onHoverDay?.(moved);
       if (viewFollows(moved, view)) onView(startOfMonth(moved));
       return;
     }
