@@ -193,3 +193,13 @@ for (const style of ["zoom: 1.5", "transform: scale(0.7)"]) {
     await expectAt(plot.x(10, 37.5), "van-402");
   });
 }
+
+test("the tooltip keeps its own type under an application's", async ({ page }) => {
+  const { plot, tooltip } = await low(page, "end");
+  await page.mouse.move(plot.x(10, 45), plot.y("van-402"));
+  await expect(tooltip).toBeVisible();
+  await page.addStyleTag({ content: "[data-example] { text-transform: uppercase; letter-spacing: 3px; text-align: center; }" });
+  await expect(tooltip).toHaveCSS("text-transform", "none");
+  await expect(tooltip).toHaveCSS("letter-spacing", "normal");
+  await expect(tooltip).toHaveCSS("text-align", "start");
+});

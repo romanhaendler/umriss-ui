@@ -97,7 +97,6 @@ export function DataTable(): ReactNode {
         return laneOrder.has(subtask.lane) && scene.drawnInView(own.from, own.to);
       })
       .map((subtask) => ({
-        key: `subtask ${subtask.id}`,
         lane: subtask.lane,
         at: subtask.from,
         current: subtask.task === scene.selectedTask,
@@ -117,7 +116,6 @@ export function DataTable(): ReactNode {
     const marks: Entry[] = data.milestones
       .filter((milestone) => laneOrder.has(milestone.lane) && scene.drawnInView(milestone.at, milestone.at))
       .map((milestone) => ({
-        key: `milestone ${milestone.id}`,
         lane: milestone.lane,
         at: milestone.at,
         name: wording.scheduleMilestone(milestone.label ?? milestone.id),
@@ -127,7 +125,6 @@ export function DataTable(): ReactNode {
       .shownBlocked()
       .filter((blocked) => laneOrder.has(blocked.lane) && scene.drawnInView(blocked.from, blocked.to))
       .map((blocked) => ({
-        key: `blocked ${blocked.id}`,
         lane: blocked.lane,
         at: blocked.from,
         name: [wording.scheduleBlockedTime, blocked.label].filter(Boolean).join(", "),
@@ -139,7 +136,7 @@ export function DataTable(): ReactNode {
     const listed = [...marks, ...stops, ...rows];
     const taken = new Set(listed.map((entry) => entry.lane));
     /* While data is on its way, an empty lane is not yet a free one. */
-    const free: Entry[] = snapshot.loading ? [] : data.lanes.filter((lane) => !taken.has(lane.id)).map((lane) => ({ key: `lane ${lane.id}`, lane: lane.id, at: 0 }));
+    const free: Entry[] = snapshot.loading ? [] : data.lanes.filter((lane) => !taken.has(lane.id)).map((lane) => ({ lane: lane.id, at: 0 }));
     const entries = [...listed, ...free].sort((a, b) => (laneOrder.get(a.lane) as number) - (laneOrder.get(b.lane) as number) || a.at - b.at);
 
     const lanes = new Map(data.lanes.map((lane) => [lane.id, lane] as const));
@@ -176,8 +173,9 @@ export function DataTable(): ReactNode {
           </tr>
         </thead>
         <tbody>
-          {entries.map((entry) => (
-            <tr key={entry.key} aria-current={entry.current ? "true" : undefined}>
+          {entries.map((entry, index) => (
+            /* Not by the id: the data may hold it twice. */
+            <tr key={index} aria-current={entry.current ? "true" : undefined}>
               {grouped && <td>{paths.get(entry.lane)}</td>}
               <td>{lanes.get(entry.lane)!.label}</td>
               {entry.name === undefined ? (
@@ -227,7 +225,6 @@ export function DataTable(): ReactNode {
 
 /** A row of the table; one without a name is a lane's that has nothing in view. */
 interface Entry {
-  readonly key: string;
   readonly lane: string;
   readonly at: number;
   readonly current?: boolean;
