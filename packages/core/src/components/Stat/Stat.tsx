@@ -100,7 +100,7 @@ function FreshnessLine({
   const age = reading.age;
   return (
     <span className={styles.asOf} data-freshness={reading.freshness}>
-      {word}
+      <span className={styles.word}>{word}</span>
       {age !== null && <span className={styles.age}>{formats.relative(age)}</span>}
     </span>
   );
@@ -161,7 +161,13 @@ export function Stat({ ref, label, value: valueGiven, unit, decimals, limits, hi
         <div className={styles.figures}>
           <span className={styles.label}>{label}</span>
           <span className={styles.valueRow}>
-            <span className={styles.value} data-quality={qualityWord ? quality : undefined}>{display}</span>
+            <span
+              className={styles.value}
+              data-quality={known && qualityWord ? quality : undefined}
+              title={display}
+            >
+              {display}
+            </span>
             {known && unit !== undefined && <span className={styles.unit}>{unit}</span>}
           </span>
           {showsVerdict && (

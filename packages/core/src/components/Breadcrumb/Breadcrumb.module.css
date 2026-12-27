@@ -32,16 +32,17 @@
   }
 
   /* When even the folded trail does not fit, the first level gives way long
-     before the current page does, down to a few letters. The hidden copy keeps
-     every level's own width. */
-  .list:not(.measure) > .item:first-child {
+     before the current page does, down to a few letters, and then folds too.
+     The hidden copy keeps every level's own width. */
+  .list:not(.measure) > .firstItem {
     flex: 0 100 auto;
     min-width: 6ch;
   }
 
-  .list:not(.measure) > .item:first-child > :first-child {
+  /* `clip` on the sides only: the hit area above and below stays. */
+  .list:not(.measure) > .firstItem > :first-child {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
   }
 
@@ -73,7 +74,7 @@
 
   .current {
     min-width: 0;
-    overflow: hidden;
+    overflow-x: clip;
     text-overflow: ellipsis;
     font-weight: var(--u-weight-medium);
     color: var(--u-color-text);
@@ -88,8 +89,8 @@
     align-items: center;
     justify-content: center;
     min-width: var(--u-control-height-sm);
-    height: var(--u-control-height-sm);
-    padding: 0 var(--u-space-1);
+    /* As high as a level, so that folding moves nothing below. */
+    padding: 2px var(--u-space-1);
     text-decoration: underline dotted;
     text-underline-offset: 3px;
     border: none;
@@ -110,8 +111,24 @@
     background: var(--u-color-surface-pressed);
   }
 
+  /* A link and the key are hit 2px beyond their box above and below: the 24px
+     of WCAG 2.5.8, with nothing drawn differently. */
+  .link,
+  .more {
+    position: relative;
+  }
+
+  .link::after,
+  .more::after {
+    content: "";
+    position: absolute;
+    inset: -2px 0;
+  }
+
   .separator {
     flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
     color: var(--u-color-text-muted);
   }
 
@@ -127,18 +144,5 @@
     overflow: hidden;
     visibility: hidden;
     pointer-events: none;
-  }
-
-  /* Under a finger a link is hit 2 px taller above and below, the 24 px square of WCAG 2.5.8. */
-  @media (pointer: coarse) {
-    .link {
-      position: relative;
-    }
-
-    .link::after {
-      content: "";
-      position: absolute;
-      inset: -2px 0;
-    }
   }
 }

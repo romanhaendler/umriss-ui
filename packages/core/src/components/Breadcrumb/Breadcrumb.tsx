@@ -7,7 +7,7 @@ import { useWording } from "../../lib/language";
 import { mergeRefs } from "../../lib/mergeRefs";
 import type { RefProp } from "../../lib/refProp";
 import { Menu, MenuItem } from "../Menu";
-import { foldedCount } from "./fold";
+import { foldedCount, foldsFirst } from "./fold";
 import styles from "./Breadcrumb.module.css";
 
 /** One level of the trail. */
@@ -45,6 +45,7 @@ export function Breadcrumb({ ref, items, className, ...rest }: BreadcrumbProps) 
   const navRef = useRef<HTMLElement>(null);
   const measureRef = useRef<HTMLOListElement>(null);
   const [folded, setFolded] = useState(0);
+  const [noFirst, setNoFirst] = useState(false);
 
   const measure = useCallback(() => {
     const nav = navRef.current;
@@ -54,6 +55,15 @@ export function Breadcrumb({ ref, items, className, ...rest }: BreadcrumbProps) 
     const more = copy.querySelector<HTMLElement>("[data-measure-more]")?.offsetWidth ?? 0;
     const gap = Number.parseFloat(getComputedStyle(copy).columnGap) || 0;
     setFolded(foldedCount(levels, more, gap, nav.clientWidth));
+    /* Both floors go with the type: about three letters of the first level
+       beside its chevron, and a word of the current page. */
+    const type = Number.parseFloat(getComputedStyle(copy).fontSize) || 0;
+    setNoFirst(foldsFirst(levels, more, gap, nav.clientWidth, type * 4, type * 6));
+    /* A cut name says itself. */
+    for (const level of nav.querySelectorAll<HTMLElement>("[data-level] > :first-child")) {
+      if (level.scrollWidth > level.clientWidth) level.title = level.textContent ?? "";
+      else level.removeAttribute("title");
+    }
   }, []);
 
   /* After every commit - a changed trail changes the widths - and on every
@@ -69,7 +79,7 @@ export function Breadcrumb({ ref, items, className, ...rest }: BreadcrumbProps) 
   }, [measure]);
 
   const last = items.length - 1;
-  const hidden = items.slice(1, 1 + folded);
+  const hidden = items.slice(noFirst ? 0 : 1, 1 + folded);
   const follow = (item: BreadcrumbEntry) => {
     if (item.onSelect) item.onSelect();
     else if (item.href && isSafeTarget(item.href)) window.location.assign(item.href);
@@ -112,8 +122,9 @@ export function Breadcrumb({ ref, items, className, ...rest }: BreadcrumbProps) 
     <nav ref={mergeRefs(navRef, ref)} aria-label={wording.breadcrumb} className={cx(styles.breadcrumb, className)} {...rest}>
       <ol className={styles.list}>
         {items.map((item, index) => {
-          if (index > 0 && index <= folded) {
-            if (index > 1) return null;
+          const from = noFirst ? 0 : 1;
+          if (index >= from && index <= folded) {
+            if (index > from) return null;
             return (
               <li key="more" className={styles.item}>
                 <Menu
@@ -134,7 +145,11 @@ export function Breadcrumb({ ref, items, className, ...rest }: BreadcrumbProps) 
             );
           }
           return (
-            <li key={index} className={cx(styles.item, index === last && styles.lastItem)}>
+            <li
+              key={index}
+              data-level=""
+              className={cx(styles.item, index === 0 && styles.firstItem, index === last && styles.lastItem)}
+            >
               {level(item, index)}
               {index < last && separator}
             </li>

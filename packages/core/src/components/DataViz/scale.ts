@@ -18,12 +18,13 @@ export function project(
   const finite = data.filter(Number.isFinite);
   const minimum = Math.min(...finite);
   const maximum = Math.max(...finite);
-  const span = maximum - minimum || 1;
+  // Halved, so that the span of the largest numbers stays finite.
+  const span = maximum / 2 - minimum / 2 || 1;
   const steps = Math.max(1, data.length - 1);
   return data.flatMap((value, index) => {
     if (!Number.isFinite(value)) return [];
     const x = padding + (index / steps) * (width - padding * 2);
-    const y = padding + (1 - (value - minimum) / span) * (height - padding * 2);
+    const y = padding + (1 - (value / 2 - minimum / 2) / span) * (height - padding * 2);
     return [[x, y] as const];
   });
 }

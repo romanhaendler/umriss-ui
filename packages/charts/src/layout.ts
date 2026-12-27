@@ -135,6 +135,8 @@ export interface AxisLayout {
   /** A y axis' limit labels stand inside the plot, not beside the ticks: in
       the band they would have taken more than LIMIT_SHARE of the width. */
   limitsInside: boolean;
+  /** A y axis whose ticks are the names of categories, not numbers. */
+  names?: boolean;
   /** An x axis whose limit labels have a line of their own: its distance from
       the plot's edge. */
   limitRowAt?: number;
@@ -663,6 +665,7 @@ function buildY(
       orientation: axis.orientation,
       position: axis.position,
       label: axis.label,
+      ...(axis.tickValues !== undefined && !axis.numeric && { names: true }),
       grid: axis.grid,
       band,
       size,

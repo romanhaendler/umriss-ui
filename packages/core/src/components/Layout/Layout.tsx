@@ -1,5 +1,6 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import { cx } from "../../lib/cx";
+import { warnOnce } from "../../lib/dev";
 import type { RefProp } from "../../lib/refProp";
 import styles from "./Layout.module.css";
 
@@ -80,6 +81,12 @@ export interface GridProps extends HTMLAttributes<HTMLDivElement>, RefProp<HTMLD
 /** Children in a grid: a fixed number of columns, a list of column widths,
     or as many columns as fit at `minItemWidth`. */
 export function Grid({ ref, columns = 2, minItemWidth, gap = 4, className, style, children, ...rest }: GridProps) {
+  /* The browser drops such a rule without a word, and one column stands. */
+  if (minItemWidth && !Number.isNaN(Number(minItemWidth))) {
+    warnOnce("@umriss-ui/core", "grid:minItemWidth", `Grid: minItemWidth="${minItemWidth}" has no unit; say "${minItemWidth}px".`);
+  } else if (!minItemWidth && (typeof columns === "number" ? !Number.isInteger(columns) || columns < 1 : columns.length === 0)) {
+    warnOnce("@umriss-ui/core", "grid:columns", `Grid: columns takes a whole number from 1 or a list of widths, not ${JSON.stringify(columns)}.`);
+  }
   return (
     <div
       ref={ref}

@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useState } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
@@ -9,7 +9,9 @@ interface CardContextValue {
   collapsible: boolean;
   collapsed: boolean;
   toggle: () => void;
-  bodyId: string;
+  /** The ids of the bodies the fold key controls. */
+  bodyIds: string[];
+  addBody: (id: string) => () => void;
 }
 
 const CardContext = /* @__PURE__ */ createContext<CardContextValue | null>(null);
@@ -54,12 +56,16 @@ export function Card({
     if (!controlled) setOwnCollapsed(!collapsed);
     onCollapsedChange?.(!collapsed);
   };
-  const bodyId = useId();
+  const [bodyIds, setBodyIds] = useState<string[]>([]);
+  const [addBody] = useState(() => (id: string) => {
+    setBodyIds((ids) => [...ids, id]);
+    return () => setBodyIds((ids) => ids.filter((other) => other !== id));
+  });
 
   return (
     <section ref={ref} className={cx(styles.card, className)} {...rest}>
       <CardContext
-        value={{ collapsible, collapsed, toggle, bodyId }}
+        value={{ collapsible, collapsed, toggle, bodyIds, addBody }}
       >
         {children}
       </CardContext>
@@ -94,12 +100,14 @@ export interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "t
 export function CardHeader({ ref, title, eyebrow, actions, divider = false, className, ...rest }: CardHeaderProps) {
   const card = useContext(CardContext);
   const wording = useWording();
+  const keyId = useId();
+  const titleId = useId();
 
   return (
     <div ref={ref} className={cx(styles.header, divider && styles.divider, className)} {...rest}>
       <div className={styles.headerText}>
         {eyebrow && <span className={styles.eyebrow}>{eyebrow}</span>}
-        <h2 className={styles.title}>{title}</h2>
+        <h2 id={titleId} className={styles.title}>{title}</h2>
       </div>
       {(actions || card?.collapsible) && (
         <div className={styles.headerRight}>
@@ -107,10 +115,13 @@ export function CardHeader({ ref, title, eyebrow, actions, divider = false, clas
           {card?.collapsible && (
             <button
               type="button"
+              id={keyId}
+              // "Hide Orders": several cards' keys are told apart.
+              aria-labelledby={`${keyId} ${titleId}`}
               className={styles.collapseButton}
               onClick={card.toggle}
               aria-expanded={!card.collapsed}
-              aria-controls={card.bodyId}
+              aria-controls={card.bodyIds.join(" ") || undefined}
             >
               {card.collapsed ? wording.show : wording.hide}
             </button>
@@ -140,11 +151,15 @@ export interface CardBodyProps extends HTMLAttributes<HTMLDivElement>, RefProp<H
     takes what the rest leaves. */
 export function CardBody({ ref, flush = false, className, children, ...rest }: CardBodyProps) {
   const card = useContext(CardContext);
+  const ownId = useId();
+  const id = rest.id ?? ownId;
+  const addBody = card?.collapsible ? card.addBody : undefined;
+  useLayoutEffect(() => addBody?.(id), [addBody, id]);
 
   const body = (
     <div
       ref={ref}
-      id={card?.bodyId}
+      id={card?.collapsible ? ownId : undefined}
       className={cx(styles.body, flush && styles.flush, className)}
       {...rest}
     >

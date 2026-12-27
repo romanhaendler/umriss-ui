@@ -15,7 +15,6 @@
    canvas elements aria-hidden. */
 
 import {
-  Fragment,
   useCallback,
   useContext,
   useEffect,
@@ -365,7 +364,8 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
   // The legend stands in the DOM where it is drawn, so that Tab follows the picture. Keyed siblings, so that a change
   // of side moves the nodes and remounts nothing; a chart without a legend keeps the children first.
   const legendFirst = useLayoutPart(scene, (s) => s.legend === null || s.legend.placement === "top" || s.legend.placement === "left");
-  const kids = <Fragment key="children">{children}</Fragment>;
+  // The children read the chart's merged wording, its own `wording` prop included.
+  const kids = <ChartsWordingContext key="children" value={wording}>{children}</ChartsWordingContext>;
   // The image is the plot area, not the root: the root contains the legend, and the descendants of an image are
   // presentational to a screen reader. The legend stands beside it and stays reachable.
   const plot = (

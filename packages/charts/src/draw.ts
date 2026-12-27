@@ -38,6 +38,10 @@ export interface LineDrawItem extends DrawBase {
   maxGap?: number;
   /** The markers' shape; a circle without one. */
   marker?: MarkerShape;
+  /** The course runs over bars: a stroke of the ground lies beneath it. */
+  halo?: boolean;
+  /** Its x axis is zoomed: nothing shows left or right of the plot. */
+  zoomed?: boolean;
 }
 
 export interface AreaDrawItem extends DrawBase {
@@ -56,6 +60,7 @@ export interface AreaDrawItem extends DrawBase {
   edges?: boolean;
   /** A step in x longer than this closes the section; off without it. */
   maxGap?: number;
+  zoomed?: boolean;
 }
 
 export interface BarDrawItem extends DrawBase {
@@ -76,6 +81,9 @@ export interface BarDrawItem extends DrawBase {
   /** A stacked member: a line in the ground's colour along each foot parts
       it from the bar below. */
   edges?: boolean;
+  /** Where the value axis draws its zero line, in pixels: bars on it stand on
+      the line's edge, from either side. */
+  zeroLine?: number;
   /** Bars with a colour of their own: per bar the index into `colors` and,
       under encoding by marks, `hatches`. */
   paints?: { of: Uint32Array; colors: readonly string[]; hatches: readonly Hatch[] | null };
@@ -91,6 +99,7 @@ export interface BoxDrawItem extends DrawBase {
   width: number;
   /** Lines across the box, in the series' colour. */
   hatch?: Hatch;
+  zoomed?: boolean;
 }
 
 export interface ScatterDrawItem extends DrawBase {
@@ -112,6 +121,9 @@ export interface StateDrawItem extends DrawBase {
   lastEnd: number;
   /** A hatch per state code, across its colour; null draws colour alone. */
   hatches?: readonly Hatch[] | null;
+  /** How grave each state is, by code; where several share a device pixel the
+      gravest shows, among equals the one with the longest time. */
+  ranks?: readonly number[];
 }
 
 export interface MatrixDrawItem extends DrawBase {
@@ -151,6 +163,8 @@ export interface LimitDrawItem {
   /** Dash pattern; empty means solid. It carries the difference between a chosen
       and a calculated limit (ADR-0008). */
   dash: readonly number[];
+  /** A stroke of the ground beneath the line. */
+  halo?: boolean;
   /** A band hatched in its colour, not only tinted. */
   hatch?: boolean;
 }
@@ -169,6 +183,14 @@ export interface SeriesLayerInput {
   limitLines: readonly LimitDrawItem[];
   /** The page is being printed. */
   paper?: boolean;
+  /** Device pixels per pixel of the layer; 1 without it. */
+  ratio?: number;
+}
+
+/** A pixel on the nearest device pixel. The slack makes two edges that are one
+    but for float noise round alike. */
+function snap(px: number, ratio: number): number {
+  return Math.round(px * ratio + 1e-6) / ratio;
 }
 
 /** Align 1-px lines to half pixels. */
@@ -192,7 +214,8 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: SeriesLayerInput): void 
       ctx.beginPath();
       let any = false;
       for (const tick of axis.ticks) {
-        const isZero = axis.orientation === "y" && tick.value === 0;
+        // A name's place 0 is not the number 0.
+        const isZero = axis.orientation === "y" && axis.names !== true && tick.value === 0;
         if (isZero !== zeroLine) continue;
         any = true;
         if (sideOf(axis) === "y") {
@@ -268,6 +291,8 @@ interface Markers {
   alpha: number;
   /** Rings: stroked, not filled. */
   ring?: boolean;
+  /** A rim of this colour around each. */
+  halo?: string;
 }
 
 /** Is the centre inside the plot? Half a pixel of slack for float noise at
@@ -276,7 +301,7 @@ function inPlot(plot: Rect, px: number, py: number): boolean {
   return px >= plot.x - 0.5 && px <= plot.x + plot.width + 0.5 && py >= plot.y - 0.5 && py <= plot.y + plot.height + 0.5;
 }
 
-function drawLine(ctx: CanvasRenderingContext2D, item: LineDrawItem, plot: Rect, late: Markers[]): void {
+function drawLine(ctx: CanvasRenderingContext2D, item: LineDrawItem, plot: Rect, ground: string, late: Markers[]): void {
   const n = item.length;
   const xm = item.xScale.m;
   const xb = item.xScale.b;
@@ -316,6 +341,12 @@ function drawLine(ctx: CanvasRenderingContext2D, item: LineDrawItem, plot: Rect,
     held = py;
   }
 
+  if (item.halo === true) {
+    ctx.strokeStyle = ground;
+    ctx.lineWidth = item.strokeWidth + 2;
+    ctx.setLineDash([]);
+    ctx.stroke(path);
+  }
   ctx.strokeStyle = item.color;
   ctx.lineWidth = item.strokeWidth;
   if (item.dash !== undefined && item.dash.length > 0) {
@@ -339,7 +370,7 @@ function drawLine(ctx: CanvasRenderingContext2D, item: LineDrawItem, plot: Rect,
       const py = value * ym + yb;
       if (inPlot(plot, px, py)) markerPath(points, shape, px, py, r);
     }
-    late.push({ path: points, color: item.color, alpha: item.alpha }); // batched marker pass
+    late.push({ path: points, color: item.color, alpha: item.alpha, ...(item.halo === true && { halo: ground }) }); // batched marker pass
   }
 }
 
@@ -445,6 +476,28 @@ function drawArea(ctx: CanvasRenderingContext2D, item: AreaDrawItem, plot: Rect,
   ctx.stroke(lone);
 }
 
+/** The stretch between two pixels on device pixels, as start and length: the
+    edges are rounded, not the length, so that neighbours share one edge. Never
+    less than one device pixel. */
+function span(a: number, b: number, ratio: number): [number, number] {
+  const from = snap(Math.min(a, b), ratio);
+  return [from, Math.max(1 / ratio, snap(Math.max(a, b), ratio) - from)];
+}
+
+/** A bar's end and foot on device pixels. One standing on zero where the zero
+    line is drawn begins at that line's side, not under or short of it. */
+function reach(end: number, foot: number, footValue: number, zeroLine: number | undefined, ratio: number): [number, number] {
+  const to = snap(end, ratio);
+  let from = snap(foot, ratio);
+  if (zeroLine !== undefined && footValue === 0 && end !== foot) {
+    // The line covers [zeroLine, zeroLine + 1]; a pixel it only partly covers is the bar's.
+    from = end < foot ? Math.ceil(zeroLine * ratio - 1e-6) / ratio : Math.floor((zeroLine + 1) * ratio + 1e-6) / ratio;
+  }
+  // A value that is one is never less than a device pixel.
+  if (end !== foot && (end < foot ? from - to : to - from) < 1 / ratio) return [from + (end < foot ? -1 : 1) / ratio, from];
+  return [to, from];
+}
+
 /* ---------------- Bars (ADR-0002) ----------------
 
    Offset and width come in in domain units and are turned into pixels with the
@@ -452,7 +505,7 @@ function drawArea(ctx: CanvasRenderingContext2D, item: AreaDrawItem, plot: Rect,
    One Path2D and one fill() for the whole series, or per colour where the bars
    have their own. */
 
-function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, ground: string): void {
+function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, ground: string, ratio: number): void {
   const n = item.length;
   const xm = item.xScale.m;
   const xb = item.xScale.b;
@@ -477,10 +530,13 @@ function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, 
     const py = value * ym + yb;
     const footPx = us === null ? baselinePx : (us[i] as number) * ym + yb;
     if (Number.isNaN(footPx)) continue; // a gap in the baseline leaves it out too
-    (paths[of?.[i] ?? 0] ??= new Path2D()).rect(px, py, widthPx, footPx - py);
+    const [left, width] = span(px, px + widthPx, ratio);
+    const [end, foot] = reach(py, footPx, us === null ? item.baseline : (us[i] as number), item.zeroLine, ratio);
+    (paths[of?.[i] ?? 0] ??= new Path2D()).rect(left, end, width, foot - end);
     if (feet !== null && us?.[i] !== 0) {
-      feet.moveTo(px, footPx);
-      feet.lineTo(px + widthPx, footPx);
+      const at = snap(footPx, ratio);
+      feet.moveTo(left, at);
+      feet.lineTo(left + width, at);
     }
   }
   // forEach passes over the paints no bar in the window has.
@@ -499,7 +555,7 @@ function drawBars(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, 
 
 /** As drawBars, with the place running down the plot and the value across it:
     a loop of its own, so that neither branches per point. */
-function drawBarsAcross(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, ground: string): void {
+function drawBarsAcross(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: Rect, ground: string, ratio: number): void {
   const n = item.length;
   const xm = item.xScale.m;
   const xb = item.xScale.b;
@@ -522,10 +578,13 @@ function drawBarsAcross(ctx: CanvasRenderingContext2D, item: BarDrawItem, plot: 
     const px = value * ym + yb;
     const footPx = us === null ? baselinePx : (us[i] as number) * ym + yb;
     if (Number.isNaN(footPx)) continue;
-    (paths[of?.[i] ?? 0] ??= new Path2D()).rect(footPx, py, px - footPx, heightPx);
+    const [top, height] = span(py, py + heightPx, ratio);
+    const [end, foot] = reach(px, footPx, us === null ? item.baseline : (us[i] as number), item.zeroLine, ratio);
+    (paths[of?.[i] ?? 0] ??= new Path2D()).rect(foot, top, end - foot, height);
     if (feet !== null && us?.[i] !== 0) {
-      feet.moveTo(footPx, py);
-      feet.lineTo(footPx, py + heightPx);
+      const at = snap(footPx, ratio);
+      feet.moveTo(at, top);
+      feet.lineTo(at, top + height);
     }
   }
   paths.forEach((path, k) => {
@@ -721,20 +780,68 @@ function drawScatter(item: ScatterDrawItem, plot: Rect, late: Markers[]): void {
    this costs as many fill() calls as there are states and not as many as there
    are changes. */
 
-function drawStateBand(ctx: CanvasRenderingContext2D, item: StateDrawItem, plot: Rect, ground: string): void {
+function drawStateBand(ctx: CanvasRenderingContext2D, item: StateDrawItem, plot: Rect, ground: string, ratio: number): void {
   const n = item.length;
   const xm = item.xScale.m;
   const xb = item.xScale.b;
   const xs = item.x;
   const ys = item.y;
-  const top = item.laneTop;
-  const height = item.laneBottom - item.laneTop;
+  const top = snap(item.laneTop, ratio);
+  const height = snap(item.laneBottom, ratio) - top;
   const count = item.colors.length;
   if (count === 0 || height <= 0) return;
 
   const paths: Path2D[] = [];
   for (let k = 0; k < count; k++) paths.push(new Path2D());
+  const ranks = item.ranks;
+
+  /* One state per device pixel: parts of pixels would mix into a colour no
+     state has, and a rare grave state would vanish in it. Runs of one state
+     are one rectangle. */
+  const lo = Math.floor(plot.x * ratio);
+  const hi = Math.ceil((plot.x + plot.width) * ratio);
+  let runCode = -1;
+  let runFrom = 0;
+  let runTo = 0;
   let any = false;
+  const put = (k: number, from: number, to: number) => {
+    if (k === runCode && from === runTo) {
+      runTo = to;
+      return;
+    }
+    if (runCode >= 0) paths[runCode]?.rect(runFrom / ratio, top, (runTo - runFrom) / ratio, height);
+    runCode = k;
+    runFrom = from;
+    runTo = to;
+    any ||= k >= 0;
+  };
+
+  // The one pixel column several segments share, and each state's share of it.
+  const share = new Float64Array(count);
+  const touched: number[] = [];
+  let column = Number.NaN;
+  const settle = () => {
+    let best = -1;
+    let covered = 0;
+    for (const k of touched) {
+      const d = (ranks?.[k] ?? 0) - (ranks?.[best] ?? 0);
+      if (best < 0 || d > 0 || (d === 0 && (share[k] as number) > (share[best] as number))) best = k;
+      covered += share[k] as number;
+    }
+    // Mostly gap stays a hole, unless what is there is grave.
+    if (best >= 0 && (covered >= 0.5 - 1e-6 || (ranks?.[best] ?? 0) > 0)) put(best, column, column + 1);
+    for (const k of touched) share[k] = 0;
+    touched.length = 0;
+  };
+  const add = (k: number, at: number, part: number) => {
+    if (!(part > 1e-6)) return;
+    if (at !== column) {
+      settle();
+      column = at;
+    }
+    if (share[k] === 0) touched.push(k);
+    share[k] = (share[k] as number) + part;
+  };
 
   for (let i = 0; i < n; i++) {
     const code = ys[i] as number;
@@ -742,14 +849,29 @@ function drawStateBand(ctx: CanvasRenderingContext2D, item: StateDrawItem, plot:
     // would be a claim about the interval.
     if (Number.isNaN(code)) continue;
     const k = code | 0;
-    const path = paths[k];
-    if (path === undefined) continue; // code outside the state list
+    if (paths[k] === undefined) continue; // code outside the state list
     const from = xs[i] as number;
     const to = segmentEnd(xs, n, i, item.lastEnd);
     if (!(to > from)) continue;
-    path.rect(from * xm + xb, top, (to - from) * xm, height);
-    any = true;
+    const a = Math.max(lo, (from * xm + xb) * ratio);
+    const b = Math.min(hi, (to * xm + xb) * ratio);
+    if (!(b > a)) continue;
+    const first = Math.ceil(a - 1e-6);
+    const last = Math.floor(b + 1e-6);
+    if (first > last) {
+      add(k, last, b - a); // within one column
+      continue;
+    }
+    add(k, first - 1, first - a);
+    if (last > first) {
+      settle();
+      column = Number.NaN;
+      put(k, first, last);
+    }
+    add(k, last, b - last);
   }
+  settle();
+  put(-1, 0, 0);
   if (!any) return;
 
   for (let k = 0; k < count; k++) {
@@ -765,7 +887,7 @@ function drawStateBand(ctx: CanvasRenderingContext2D, item: StateDrawItem, plot:
    path per bucket: the same batched move as with the state band, and for the same
    reason - the number of colours is small, the number of cells is not. */
 
-function drawMatrix(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: Rect, theme: ResolvedTheme): void {
+function drawMatrix(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: Rect, theme: ResolvedTheme, ratio: number): void {
   const ground = theme.colorBg;
   const n = item.length;
   const xm = item.xScale.m;
@@ -799,7 +921,9 @@ function drawMatrix(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: R
     if (px + widthPx < plot.x || px > plot.x + plot.width) continue;
     const py = (ys[i] as number) * ym + yb - heightPx / 2;
     if (py + heightPx < plot.y || py > plot.y + plot.height) continue;
-    path.rect(px, py, widthPx, heightPx);
+    const [left, width] = span(px, px + widthPx, ratio);
+    const [top, height] = span(py, py + heightPx, ratio);
+    path.rect(left, top, width, height);
   }
 
   for (let k = 0; k < count; k++) {
@@ -810,10 +934,42 @@ function drawMatrix(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: R
   if (item.labels != null) drawCellLabels(ctx, item, plot, theme);
 }
 
+const DARK_INK = "#18181b";
+const inkCache = new Map<string, string>();
+let swatch: CanvasRenderingContext2D | null | undefined;
+
+/** Dark or white, whichever contrasts more with `color` over `ground`. The
+    colour is painted onto one pixel and read back, so that any CSS colour the
+    canvas can draw is understood; where it cannot be read, dark. */
+function inkOn(color: string, ground: string): string {
+  const key = `${color}\0${ground}`;
+  let ink = inkCache.get(key);
+  if (ink !== undefined) return ink;
+  if (swatch === undefined) {
+    const canvas = typeof document === "undefined" ? null : document.createElement("canvas");
+    if (canvas !== null) canvas.width = canvas.height = 1;
+    swatch = canvas?.getContext("2d", { willReadFrequently: true }) ?? null;
+  }
+  if (swatch === null || typeof swatch.getImageData !== "function") return DARK_INK;
+  swatch.fillStyle = ground;
+  swatch.fillRect(0, 0, 1, 1);
+  swatch.fillStyle = color;
+  swatch.fillRect(0, 0, 1, 1);
+  const [r = 255, g = 255, b = 255] = Array.from(swatch.getImageData(0, 0, 1, 1).data, (v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Contrast with white against contrast with DARK_INK (luminance 0.0098).
+  ink = 1.05 / (light + 0.05) > (light + 0.05) / 0.0598 ? "#ffffff" : DARK_INK;
+  inkCache.set(key, ink);
+  return ink;
+}
+
 /** Each cell's text, centred, where its width plus 4 px and the line's height
     plus 2 px fit in the part of the cell the plot shows; elsewhere none, never
-    cut. The text stands in the text colour over a halo of the ground, which
-    keeps it legible on every stop without a colour parser. */
+    cut. The text is dark or white, whichever stands out from its cell; over a
+    hatch, a rim of the cell's colour keeps the lines off the digits. */
 function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: Rect, theme: ResolvedTheme): void {
   const { text: textOf, font, lineHeight } = item.labels as NonNullable<MatrixDrawItem["labels"]>;
   const widthPx = item.width * item.xScale.m;
@@ -825,8 +981,8 @@ function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plo
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineWidth = 3;
-  ctx.strokeStyle = theme.colorBg;
-  ctx.fillStyle = theme.colorText;
+  // Under forced colours every cell is the text colour.
+  const inks = item.colors.map((c) => (theme.forced ? theme.colorBg : inkOn(c, theme.colorBg)));
   for (let i = 0; i < item.length; i++) {
     if ((item.buckets[i] as number) < 0) continue;
     const left = Math.max((item.x[i] as number) * item.xScale.m + item.xScale.b - widthPx / 2, plot.x);
@@ -839,17 +995,30 @@ function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plo
     if (ctx.measureText(text).width + 4 > right - left) continue;
     const cx = (left + right) / 2;
     const cy = (top + bottom) / 2;
-    ctx.strokeText(text, cx, cy);
+    const k = item.buckets[i] as number;
+    if ((item.hatches?.[k] ?? "none") !== "none") {
+      ctx.strokeStyle = item.colors[k] as string;
+      ctx.strokeText(text, cx, cy);
+    }
+    ctx.fillStyle = inks[k] as string;
     ctx.fillText(text, cx, cy);
   }
 }
 
 /* ---------------- Limits ---------------- */
 
+/** A limit's 1 px line on half pixels, and one that lies on the plot's edge
+    just inside it, where the clip leaves it whole. */
+function onPlot(px: number, start: number, end: number): number {
+  const at = crisp(px);
+  return px >= start - 0.5 && px <= end + 0.5 ? Math.min(end - 0.5, Math.max(start + 0.5, at)) : at;
+}
+
 function drawLimits(
   ctx: CanvasRenderingContext2D,
   plot: Rect,
   limits: readonly LimitDrawItem[],
+  ground: string,
 ): void {
   for (const g of limits) {
     if (g.band) {
@@ -883,13 +1052,20 @@ function drawLimits(
     }
     ctx.beginPath();
     if (g.orientation === "y") {
-      const py = crisp(g.fromPx);
+      const py = onPlot(g.fromPx, plot.y, plot.y + plot.height);
       ctx.moveTo(plot.x, py);
       ctx.lineTo(plot.x + plot.width, py);
     } else {
-      const px = crisp(g.fromPx);
+      const px = onPlot(g.fromPx, plot.x, plot.x + plot.width);
       ctx.moveTo(px, plot.y);
       ctx.lineTo(px, plot.y + plot.height);
+    }
+    // A limit is read against what it crosses: a stroke of the ground parts it from a bar of any colour.
+    if (g.halo === true) {
+      ctx.strokeStyle = ground;
+      ctx.lineWidth = 3;
+      ctx.setLineDash([]);
+      ctx.stroke();
     }
     ctx.strokeStyle = g.color;
     ctx.lineWidth = 1;
@@ -924,10 +1100,14 @@ export function drawSeriesLayer(
 
   drawGrid(ctx, input);
 
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(plot.x, plot.y, plot.width, plot.height);
-  ctx.clip();
+  const ratio = input.ratio ?? 1;
+  const ground = input.theme.colorBg;
+  const clipTo = (x: number, y: number) => {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(plot.x - x, plot.y - y, plot.width + 2 * x, plot.height + 2 * y);
+    ctx.clip();
+  };
 
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
@@ -935,22 +1115,36 @@ export function drawSeriesLayer(
 
   // Bands first: they are ground.
   ctx.globalAlpha = 1;
-  drawLimits(ctx, plot, input.limitBands);
+  clipTo(0, 0);
+  drawLimits(ctx, plot, input.limitBands, ground);
+  ctx.restore();
+
+  // A course or a box at an end of its domain is as thick as elsewhere: its
+  // clip is half its stroke wider there. Not across a zoomed end, and not for
+  // bars and cells, whose whole area would show beyond it.
+  let widest = 0;
+  for (const item of series) {
+    if (item.kind === "line" || item.kind === "area") widest = Math.max(widest, item.strokeWidth / 2 + (item.kind === "line" && item.halo === true ? 1 : 0));
+    else if (item.kind === "box") widest = Math.max(widest, BOX_MEDIAN / 2);
+  }
 
   for (const item of series) {
     if (item.length === 0) continue;
+    const bleed = item.kind === "line" || item.kind === "area" || item.kind === "box";
+    const over = bleed ? Math.ceil(widest) : 0;
+    clipTo(bleed && item.zoomed !== true ? over : 0, over);
     ctx.globalAlpha = item.alpha;
     // Exactly one branch per series, outside the point loop: the calculation in
     // the loop thereby stays monomorphic and allocation-free.
     switch (item.kind) {
       case "line":
-        drawLine(ctx, item, plot, late);
+        drawLine(ctx, item, plot, ground, late);
         break;
       case "area":
-        drawArea(ctx, item, plot, input.theme.colorBg);
+        drawArea(ctx, item, plot, ground);
         break;
       case "bar":
-        (item.turned === true ? drawBarsAcross : drawBars)(ctx, item, plot, input.theme.colorBg);
+        (item.turned === true ? drawBarsAcross : drawBars)(ctx, item, plot, ground, ratio);
         break;
       case "box":
         drawBoxes(ctx, item, plot, late);
@@ -959,18 +1153,19 @@ export function drawSeriesLayer(
         drawScatter(item, plot, late);
         break;
       case "state":
-        drawStateBand(ctx, item, plot, input.theme.colorBg);
+        drawStateBand(ctx, item, plot, ground, ratio);
         break;
       case "matrix":
-        drawMatrix(ctx, item, plot, input.theme);
+        drawMatrix(ctx, item, plot, input.theme, ratio);
         break;
     }
+    ctx.restore();
   }
 
   // Lines last: they are landmarks and must stay visible above a filled area.
   ctx.globalAlpha = 1;
-  drawLimits(ctx, plot, input.limitLines);
-
+  clipTo(0, 0);
+  drawLimits(ctx, plot, input.limitLines, ground);
   ctx.restore();
 
   for (const markers of late) {
@@ -980,6 +1175,11 @@ export function drawSeriesLayer(
       ctx.lineWidth = 1;
       ctx.stroke(markers.path);
     } else {
+      if (markers.halo !== undefined) {
+        ctx.strokeStyle = markers.halo;
+        ctx.lineWidth = 2;
+        ctx.stroke(markers.path);
+      }
       ctx.fillStyle = markers.color;
       ctx.fill(markers.path);
     }
