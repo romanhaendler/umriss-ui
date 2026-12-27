@@ -216,6 +216,9 @@ export interface DataTableGroup {
 
 /** One row of the built-in tooltip, written out once per hit. */
 export interface TooltipRow {
+  /** The hit's pixel along the value axis: the rows nearest the pointer stay
+      where not all fit. */
+  at: number;
   /** The value in the format of the point's y axis; a state's name. */
   value: string;
   /** The point's x value in the format of its own x axis - empty where that

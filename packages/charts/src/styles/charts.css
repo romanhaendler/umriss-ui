@@ -691,6 +691,10 @@
     opacity: 0;
     transition: opacity var(--uc-transition);
     min-width: 96px;
+    /* Never wider than the chart: names wrap inside. */
+    box-sizing: border-box;
+    max-width: min(20rem, 100%);
+    overflow-wrap: anywhere;
     padding: 7px 9px;
     border: 1px solid var(--uc-color-axis);
     border-radius: var(--uc-radius);
@@ -718,7 +722,7 @@
 
   .uc-tooltip-list {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 3px 8px;
     align-items: center;
   }
@@ -733,8 +737,13 @@
     border-radius: var(--uc-radius-chip);
   }
 
-  .uc-tooltip-name {
-    white-space: nowrap;
+  /* `display: contents` would outweigh the `hidden` attribute. */
+  .uc-tooltip-row[hidden] {
+    display: none;
+  }
+
+  .uc-tooltip-more {
+    grid-column: 1 / -1;
   }
 
   /* A stack's total has no chip: its name takes the chip's column as well. */
@@ -757,6 +766,12 @@
     font-family: var(--uc-font-mono);
     text-align: right;
     white-space: nowrap;
+  }
+
+  /* A box's list of outliers breaks between its numbers. */
+  .uc-tooltip-part + .uc-tooltip-value {
+    white-space: normal;
+    overflow-wrap: normal;
   }
 
   /* Under a finger no target is smaller than 24 x 24 px (WCAG 2.5.8). A legend

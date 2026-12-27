@@ -53,7 +53,7 @@ export function TooltipHtml({ scene }: { scene: ChartScene }): ReactNode {
                     const row = snapshot.rows[k];
                     return (
                       <Fragment key={`${point.seriesName}-${point.index}`}>
-                        <div className="uc-tooltip-row">
+                        <div className="uc-tooltip-row" data-point={k}>
                           {row?.chip != null ? (
                             <MarkChip color={row.chip.color} mark={row.chip.mark} />
                           ) : (
@@ -69,7 +69,7 @@ export function TooltipHtml({ scene }: { scene: ChartScene }): ReactNode {
                           <span className="uc-tooltip-value">{row?.box == null ? row?.value : null}</span>
                         </div>
                         {row?.box?.map((part) => (
-                          <div className="uc-tooltip-row" key={part.label}>
+                          <div className="uc-tooltip-row" data-point={k} key={part.label}>
                             <span className="uc-tooltip-name uc-tooltip-part">{part.label}</span>
                             <span className="uc-tooltip-value">{part.value}</span>
                           </div>
@@ -86,6 +86,8 @@ export function TooltipHtml({ scene }: { scene: ChartScene }): ReactNode {
                       </Fragment>
                     );
                   })}
+                  {/* Written and shown by the scene, where the rows do not all fit. */}
+                  <div className="uc-tooltip-more" hidden />
                   {/* The limits of the hit's y axis, when asked for: no chip, a limit is no series. */}
                   {snapshot.limits.map((l, i) => (
                     <div className="uc-tooltip-row" key={`limit-${i}`}>
