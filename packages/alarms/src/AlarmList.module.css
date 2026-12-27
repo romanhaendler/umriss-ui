@@ -77,8 +77,16 @@
     min-width: 10rem;
   }
 
+  /* The table holds a cell to a measure that would cut the name beside its
+     badges; here the name alone has one, wider where the window is, and the
+     column takes what name and badges need. */
+  .row th > * {
+    max-width: none;
+  }
+
   /* The name gives way, the badges do not. */
   .label {
+    max-width: max(20rem, 25vw);
     min-width: 3rem;
     overflow: hidden;
     text-overflow: ellipsis;

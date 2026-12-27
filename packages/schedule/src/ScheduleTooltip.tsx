@@ -17,9 +17,10 @@ import styles from "./Schedule.module.css";
     not show. */
 export function useDuration(): (ms: number) => string {
   const wording = useWording();
+  const { count } = useFormats();
   /* Two weeks over the spring clock change are an hour short of them. */
   return (ms) =>
-    Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true }) : formatDuration(ms, wording);
+    Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true, count }) : formatDuration(ms, wording, { count });
 }
 
 /** A span as one reading: the times on one day under that day's date,
@@ -161,13 +162,13 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
             {wording.scheduleOverlapWith(other.name ?? other.id)}
           </span>
         ))}
-        {target.violatedDependencies.map((violated) => (
-          <span key={violated.dependency} className={styles.finding}>
+        {target.violatedDependencies.map((violated, index) => (
+          <span key={index} className={styles.finding}>
             {wording.scheduleViolatedBy(duration(violated.shortBy))}
           </span>
         ))}
-        {target.blocked.map((blocked) => (
-          <span key={blocked.id} className={styles.finding}>
+        {target.blocked.map((blocked, index) => (
+          <span key={index} className={styles.finding}>
             {wording.scheduleInBlockedTime(blocked.label)}
           </span>
         ))}

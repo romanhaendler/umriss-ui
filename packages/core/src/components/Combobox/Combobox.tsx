@@ -13,7 +13,7 @@ import type { RefProp } from "../../lib/refProp";
 import styles from "./Combobox.module.css";
 import { useControlSize } from "../../lib/controlSize";
 import { extentStyle } from "../../lib/extent";
-import { useWording } from "../../lib/language";
+import { useFormats, useWording } from "../../lib/language";
 import { AngleGlyph, CrossGlyph } from "../../lib/glyphs";
 import { announce, silence } from "../../lib/announce";
 import { foldedText } from "../../lib/search";
@@ -131,6 +131,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   const size = useControlSize(ownSize);
   const field = useFormField();
   const wording = useWording();
+  const formats = useFormats();
   const placeholderText = placeholder ?? wording.comboboxPlaceholder;
   // A caller's own text stands for every empty list, as it always has.
   const emptyFor = (text: string) => emptyText ?? (text === "" && options.length === 0 ? wording.noOptions : wording.noMatches);
@@ -173,7 +174,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
      stand, and an option's state - the field says itself. The count on every
      opening, the pointer's too; the option moved onto only for the keys. */
   const sayCount = (count: number, text = query ?? "") =>
-    announce(count === 0 ? emptyFor(text) : wording.optionCount(count), inputRef.current);
+    announce(count === 0 ? emptyFor(text) : wording.optionCount(count, formats.count(count)), inputRef.current);
 
   // The count of the rows the text would show, the Add row too.
   const countFor = (text: string) => {

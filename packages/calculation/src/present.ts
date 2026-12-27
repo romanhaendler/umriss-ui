@@ -164,7 +164,7 @@ export function lineText(
     if (quantity.operands.length === 0) return { names: wording.calculationNoOperands };
     /* The count stands on the line only; the sentence keeps the formula. */
     if (!spoken && quantity.operands.length > OPERANDS_WRITTEN_OUT) {
-      return { names: wording.calculationOperandCount(quantity.operands.length) };
+      return { names: wording.calculationOperandCount(quantity.operands.length, formats.count(quantity.operands.length)) };
     }
     const terms = (text: (q: Quantity, at?: Position) => string) =>
       quantity.operands

@@ -4,6 +4,7 @@ import type { ButtonHTMLAttributes, HTMLAttributes, KeyboardEvent as ReactKeyboa
 import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
 import { idPart } from "../../lib/idPart";
+import { keepFocus } from "../../lib/keepFocus";
 import { mergeRefs } from "../../lib/mergeRefs";
 import type { RefProp } from "../../lib/refProp";
 import styles from "./Tabs.module.css";
@@ -127,6 +128,10 @@ export function TabList({
     for (const element of [list, ...tabElements]) observer.observe(element);
     return () => observer.disconnect();
   });
+
+  useLayoutEffect(() => {
+    if (listRef.current) return keepFocus(listRef.current, '[role="tab"]:not([disabled])');
+  }, []);
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
