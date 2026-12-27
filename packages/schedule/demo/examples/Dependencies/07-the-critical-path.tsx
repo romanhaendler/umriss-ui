@@ -40,7 +40,7 @@ export default function CriticalPath() {
   return (
     <Stack gap={3}>
       <Switch label="Mark the critical path" checked={marked} onChange={(event) => setMarked(event.target.checked)} />
-      <Schedule aria-label="Portal work, the critical path marked" height={188} attach="nearest">
+      <Schedule aria-label="Portal work, the critical path marked" height={232} attach="nearest">
         <Lane id="noah" label="Noah Fischer" />
         <Lane id="mira" label="Mira Stone" />
         <Lane id="arjun" label="Arjun Mehta" />

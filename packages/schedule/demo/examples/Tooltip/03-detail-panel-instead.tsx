@@ -104,7 +104,7 @@ export default function DetailPanelInstead() {
     <Stack gap={3}>
       <Schedule
         aria-label="Sprint 14 of the web team"
-        height={260}
+        height={276}
         tooltip={false}
         onInteraction={onInteraction}
       >

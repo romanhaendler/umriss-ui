@@ -22,7 +22,7 @@ export default function SnapToADuration() {
   return (
     <Schedule
       aria-label="Work planned in half days"
-      height={140}
+      height={144}
       snap={HALF_DAY}
       intents={["move", "stretch"]}
       onIntent={(intent) => setWork((current) => current.map((item) => applyIntent(item, intent)))}

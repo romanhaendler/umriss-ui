@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 import { HOUR, subscribeTheme, toWorkingTimeClamped } from "@umriss-ui/charts";
 import { zoneDayStart, zoneFields, zoneInstant } from "@umriss-ui/core";
 import { resolveAppearance } from "./appearance";
-import { barLabelBox, inView, milestoneMark, slotAt, xOf, axisTime } from "./geometry";
+import { barLabelBox, LABEL_LINE, inView, milestoneMark, slotAt, xOf, axisTime } from "./geometry";
 import { SceneData, type GroupConfig, type LaneConfig, type LayerConfig, type ScheduleTooltipTarget } from "./sceneData";
 import type { Subtask } from "./model";
 import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, sameColours, workColour, type Colours } from "./sceneDraw";
@@ -665,7 +665,7 @@ export class ScheduleScene {
     }
     return visible.flatMap((box) => {
       const above = lowered.get(box.subtask.lane)?.filter((other) => other.depth > box.depth);
-      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), above);
+      const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), above, LABEL_LINE * view.fontScale);
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
          the surface and takes the text colour, a muted one is the mix and not

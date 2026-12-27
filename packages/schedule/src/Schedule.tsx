@@ -89,7 +89,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       @default 44 */
   laneHeight?: number;
   /** Width of the lane headers in pixels - at most 28 % of the schedule
-      (never under 88 pixels), so that on a phone the plot keeps the larger part.
+      (never under 120 pixels), so that on a phone the plot keeps the larger part.
       @default 160 */
   headerWidth?: number;
   /** A working calendar: the intervals in which time counts. Nights and
@@ -666,7 +666,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             {loading &&
               snapshot.headers.length === 0 &&
               Array.from({ length: Math.floor(snapshot.height / Math.round(laneHeight * fontScale)) }, (_, line) => (
-                <div key={line} className={styles.header} style={{ height: `${Math.round(laneHeight * fontScale)}px` }}>
+                <div key={line} className={styles.header} style={{ height: `${Math.round(laneHeight * fontScale)}px`, paddingLeft: "12px" }}>
                   <Skeleton width="60%" />
                 </div>
               ))}
@@ -760,9 +760,10 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             />
           ))}
           {label !== undefined &&
-            snapshot.bars.map((bar) => (
+            snapshot.bars.map((bar, index) => (
               <span
-                key={bar.subtask.id}
+                /* Not the id: the data may hold it twice. */
+                key={index}
                 className={styles.barLabel}
                 data-bar-label={bar.subtask.id}
                 data-schedule-overlay="bar label"
@@ -891,7 +892,14 @@ function HeaderName({ children }: { children: ReactNode }): ReactNode {
   const [focused, setFocused] = useState(false);
   useLayoutEffect(() => {
     if (element === null) return;
-    const measure = () => setWhole(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight ? element.textContent || null : null);
+    /* Without what is hidden from a screen reader: an Avatar's initials beside
+       a name are not part of it. */
+    const text = () => {
+      const copy = element.cloneNode(true) as HTMLElement;
+      for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+      return copy.textContent?.trim() || null;
+    };
+    const measure = () => setWhole(element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight ? text() : null);
     measure();
     const resized = new ResizeObserver(measure);
     resized.observe(element);

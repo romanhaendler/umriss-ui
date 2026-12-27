@@ -13,6 +13,12 @@ const PROJECTS: readonly Task[] = [
   { id: "portal", name: "Member portal", color: "light-dark(#7c3aed, #a98bfa)" },
 ];
 
+const PEOPLE = [
+  { id: "noah", label: "Noah Fischer" },
+  { id: "chloe", label: "Chloe Durand" },
+  { id: "arjun", label: "Arjun Mehta" },
+];
+
 const WORK: readonly Subtask[] = [
   { id: "design", task: "shop", lane: "noah", from: day(16), to: day(17, 17), name: "Search results layout" },
   { id: "build", task: "shop", lane: "chloe", from: day(17), to: day(19, 17), name: "Search results page" },
@@ -27,6 +33,10 @@ const LEAVE: readonly BlockedTime[] = [{ id: "arjun-holiday", lane: "arjun", fro
 
 const when = (instant: number) => new Date(instant).toLocaleString("en-GB", { weekday: "short", hour: "2-digit", minute: "2-digit" });
 const hours = (ms: number) => Math.round(ms / 3_600_000);
+/* The findings carry ids; a reader gets the names. */
+const person = (id: string) => PEOPLE.find((p) => p.id === id)?.label ?? id;
+const work = (id: string) => WORK.find((w) => w.id === id)?.name ?? id;
+const handover = (id: string) => HANDOVERS.find((h) => h.id === id)!;
 
 export default function ListTheFindings() {
   const { Schedule, Lane, Subtasks, Dependencies, BlockedTimes } = useSchedule({ initialView: { domain: [day(16, 0), day(21, 0)] } });
@@ -34,10 +44,10 @@ export default function ListTheFindings() {
 
   return (
     <Stack gap={3}>
-      <Schedule aria-label="Three people's week with its findings" height={184}>
-        <Lane id="noah" label="Noah Fischer" />
-        <Lane id="chloe" label="Chloe Durand" />
-        <Lane id="arjun" label="Arjun Mehta" />
+      <Schedule aria-label="Three people's week with its findings" height={188}>
+        {PEOPLE.map((p) => (
+          <Lane key={p.id} id={p.id} label={p.label} />
+        ))}
         <BlockedTimes data={LEAVE} />
         <Dependencies data={HANDOVERS} />
         <Subtasks data={WORK} tasks={PROJECTS} />
@@ -45,17 +55,18 @@ export default function ListTheFindings() {
       <ul style={{ margin: 0, paddingLeft: 18 }}>
         {found.overlaps.map((o) => (
           <Text as="li" size="sm" key={`${o.first}/${o.second}`}>
-            Double-booked: {o.lane} has {o.first} and {o.second} from {when(o.from)} to {when(o.to)}
+            Double-booked: {person(o.lane)} has {work(o.first)} and {work(o.second)} from {when(o.from)} to {when(o.to)}
           </Text>
         ))}
         {found.violatedDependencies.map((v) => (
           <Text as="li" size="sm" key={v.dependency}>
-            Too early: {v.dependency} leaves {when(v.departure)} for a start at {when(v.arrival)}, {hours(v.shortBy)} hours short
+            Too early: {work(handover(v.dependency).successor!)} starts {when(v.arrival)}, but needs {hours(handover(v.dependency).lag)} hours after {work(handover(v.dependency).predecessor!)} ends{" "}
+            {when(v.departure)} - {hours(v.shortBy)} hours short
           </Text>
         ))}
         {found.inBlockedTime.map((b) => (
           <Text as="li" size="sm" key={`${b.subtask}/${b.blocked}`}>
-            In leave: {b.subtask} covers {b.blocked} from {when(b.from)} to {when(b.to)}
+            On leave: {work(b.subtask)} runs into {person(WORK.find((w) => w.id === b.subtask)!.lane)}'s holiday from {when(b.from)} to {when(b.to)}
           </Text>
         ))}
       </ul>
