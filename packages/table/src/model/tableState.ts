@@ -13,6 +13,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTableSelection } from "./useTableSelection";
 import type { TableSelection } from "./useTableSelection";
 import { filterSort, groupStage, pageStage, tableModel } from "./tableModel";
+import { whole as wholeNumber } from "./view";
 import { linesOf, pageStarts, rowsOf } from "./grouping";
 import type { ModelColumn, SortLevel, TableInput, TableProjection, WholeSort } from "./tableModel";
 import type { SortDirection } from "./tableModel";
@@ -190,6 +191,7 @@ export function useTableState<Z, K extends string = string>(
   const [order, setOrder] = useState<readonly K[]>(initialView?.order ?? []);
   const [widths, setWidths] = useState<Readonly<Record<string, number>>>(() => widthsOf(initialView));
   /** Takes a view as if it were the start: what it leaves out goes back to its default. */
+  /* `useTable` hands in views it has read (`readView`). */
   const restart = (view: TableView<K>) => {
     setSearchRaw(view.search ?? "");
     setSort(sortOf(view));
@@ -322,7 +324,9 @@ export function useTableState<Z, K extends string = string>(
     return line < 0 ? 1 : pageStarts(shown.lines, size).filter((start) => start <= line).length;
   }, [rowKey, server]);
 
-  const setPageSize = useCallback((size: number | "fit") => {
+  const setPageSize = useCallback((given: number | "fit") => {
+    const size = given === "fit" ? given : wholeNumber(given, 0);
+    if (size === undefined) return;
     setPageRaw(pageKeeping(size === "fit" ? defaultPageSize : size));
     setPageSizeRaw(size === "fit" ? null : size);
     setFittedRaw(null);
