@@ -804,8 +804,13 @@
       display: none;
     }
 
+    /* One grid of lines: Chromium sets the rows of nested subgrids before it
+       breaks them, and printed one line over the next at a page break. */
+    .list,
+    .item,
+    .derivation,
     .derivation[hidden] {
-      display: grid;
+      display: contents;
     }
 
     .derivation::before {

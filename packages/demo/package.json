@@ -30,7 +30,9 @@
     "./checks/floor": "./checks/floor.ts",
     "./checks/touchScale": "./checks/touchScale.ts",
     "./checks/silentPages": "./checks/silentPages.ts",
-    "./checks/trustedTypes": "./checks/trustedTypes.ts"
+    "./checks/trustedTypes": "./checks/trustedTypes.ts",
+    "./checks/fixture": "./checks/fixture.ts",
+    "./checks/sheets": "./checks/sheets.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
