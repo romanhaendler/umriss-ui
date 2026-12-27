@@ -79,12 +79,14 @@ function DataTableInner({ scene }: { scene: ChartScene }): ReactNode {
         <div ref={panelRef} id={state.id} className="uc-data-panel" style={style} tabIndex={0}>
           {groups.map((group) => (
             <table key={group.key} className="uc-data-table">
-              <caption>{group.caption}</caption>
+              <caption>
+                <span>{group.caption}</span>
+              </caption>
               <thead>
                 <tr>
                   {group.columns.map((column, k) => (
-                    <th key={k} scope="col">
-                      {column}
+                    <th key={k} scope="col" title={column}>
+                      {k === 0 ? column : <span>{column}</span>}
                     </th>
                   ))}
                 </tr>

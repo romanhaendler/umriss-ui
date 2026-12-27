@@ -3,7 +3,7 @@
    over the scene. */
 
 import { DEV, warnOnce } from "./dev";
-import { computeLayout, coversTick, sideOf, type AxisInput, type AxisLayout } from "./layout";
+import { computeLayout, coversRow, coversTick, sideOf, type AxisInput, type AxisLayout } from "./layout";
 import { limitLabels } from "./sceneColors";
 import { isMidnight } from "./time";
 import { axisExtent, visibleExtent, type Extent } from "./materialize";
@@ -270,10 +270,22 @@ export function updateLayout(s: ChartScene): void {
       locale: s.wording.locale,
     });
   s.layout = lay(inputs);
-  // A limit's label covers the tick labels it reaches over. Where that would
-  // leave an x axis fewer than two of them, its labels take a line of their
-  // own: without ticks no reading has a place.
+  // A limit's label covers the tick labels it reaches over. Without ticks no
+  // reading has a place: where that would leave an x axis fewer than two of
+  // them, its labels take a line of their own; where it would leave a y axis
+  // fewer than two, or an end without its number, its labels go inside the plot.
   const labels = limitLabels(s);
+  const inward = new Set(
+    s.layout.axes
+      .filter((axis) => {
+        const own = labels.filter((l) => l.axisKey === axis.key);
+        if (sideOf(axis) !== "y" || own.length === 0 || axis.names) return false;
+        const covered = axis.ticks.filter((t) => own.some((l) => coversRow(l, t)));
+        const atEnd = covered.some((t) => axis.domain.some((end) => Math.abs(axis.scale.toPx(end) - t.px) < 0.5));
+        return atEnd || axis.ticks.length - covered.length < Math.min(2, axis.ticks.length);
+      })
+      .map((axis) => axis.key),
+  );
   const crowded = new Set(
     s.layout.axes
       .filter((axis) => {
@@ -284,7 +296,11 @@ export function updateLayout(s: ChartScene): void {
       })
       .map((axis) => axis.key),
   );
-  if (crowded.size > 0) s.layout = lay(inputs.map((a) => (crowded.has(a.key) ? { ...a, limitRow: true } : a)));
+  if (crowded.size + inward.size > 0) {
+    s.layout = lay(
+      inputs.map((a) => (crowded.has(a.key) ? { ...a, limitRow: true } : inward.has(a.key) ? { ...a, limitsInside: true } : a)),
+    );
+  }
   // A span that is the axis' own domain is its default, no part of the view.
   for (const axis of s.layout.axes) {
     const span = s.heldSpans[axis.id];

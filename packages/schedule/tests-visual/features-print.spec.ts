@@ -6,6 +6,8 @@
    is printed. */
 
 import { test, expect, type Page } from "@playwright/test";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
+import { sheets } from "@umriss-ui/demo/checks/sheets";
 import { openExample } from "./navigation";
 
 test.beforeEach(({ browserName }) => {
@@ -75,4 +77,19 @@ test("paper shows no table button, and an open table all the same", async ({ pag
   await page.emulateMedia({ media: "print" });
   await expect(example.getByRole("table")).toBeVisible();
   await expect(example.getByRole("button", { name: /data/ })).toHaveCount(0);
+});
+
+test("an open table prints every row, and nothing of the plot beneath it", async ({ page }) => {
+  const open = await fixtures(import.meta.url)("print");
+  await open(page);
+  await page.getByRole("button", { name: "Show data" }).click();
+  const screen = await page.getByRole("figure").or(page.locator("[data-schedule-plot]")).first().boundingBox();
+  const { text } = await sheets(page);
+  const printed = text.join("\n");
+  expect(new Set(printed.match(/Step \d+ of 60/g)).size).toBe(60);
+  expect(printed).toContain("After the plan.");
+  /* The lane headers beside the plot are not there: a machine stands in the table's rows alone. */
+  expect(printed.match(/Machine 30\b/g)).toHaveLength(2);
+  expect(text.every((sheet) => /Step|Before/.test(sheet))).toBe(true);
+  await expect.poll(() => page.getByRole("figure").or(page.locator("[data-schedule-plot]")).first().boundingBox()).toEqual(screen);
 });

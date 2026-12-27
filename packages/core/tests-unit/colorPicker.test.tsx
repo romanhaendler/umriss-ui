@@ -90,7 +90,7 @@ describe("ColorPicker value", () => {
     expect(hex().value).toBe("#dc2626");
   });
 
-  it("ignores a partial hex value and snaps back to the current colour on blur", () => {
+  it("ignores a partial hex value and keeps it in the field, marked, on blur", () => {
     const changed = vi.fn();
     render(<Held start="#2563eb" onValueChange={changed} />);
     open();
@@ -98,7 +98,9 @@ describe("ColorPicker value", () => {
     expect(changed).not.toHaveBeenCalled();
     expect(hex().value).toBe("#2563e");
     fireEvent.blur(hex());
-    expect(hex().value).toBe("#2563eb");
+    expect(hex().value).toBe("#2563e");
+    expect(hex().getAttribute("aria-invalid")).toBe("true");
+    expect(changed).not.toHaveBeenCalled();
   });
 });
 

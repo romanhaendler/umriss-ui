@@ -649,7 +649,7 @@
   /* On paper the schedule is its lanes and bars: the lane chevrons, the resize
      grips, the tooltip, the ghost of a drag, the focus ring and the data
      table's key answer a pointer or a key and are left off; the plot is not broken across two
-     sheets. */
+     sheets. Paper shows what the plot shows, or the data table where it is open. */
   @media print {
     .chevron,
     .grip,
@@ -664,6 +664,28 @@
       box-shadow: none;
       break-inside: avoid;
       color-scheme: light;
+    }
+
+    /* An open table is what is read: it stands alone, as long as its rows. The
+       panel is a scroll box in a row of the plan's grid, which would cut it. */
+    .root:has(> .dataPanel) {
+      display: block;
+      height: auto !important;
+      min-height: 0 !important;
+      overflow: visible;
+      break-inside: auto;
+    }
+
+    .root:has(> .dataPanel) > :not(.dataPanel) {
+      display: none;
+    }
+
+    .dataPanel {
+      overflow: visible;
+    }
+
+    .dataTable tr {
+      break-inside: avoid;
     }
 
     /* The overlay draws what answers a pointer - and Chromium prints it, empty

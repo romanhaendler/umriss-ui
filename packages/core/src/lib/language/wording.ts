@@ -127,6 +127,12 @@ export interface Wording {
   dateClear: string;
   /** The name of the DatePicker panel's typed field. */
   typeDate: string;
+  /** Announced when the text typed or pasted into a time field is no time. */
+  notATime: string;
+  /** Said with a required field whose role cannot carry `aria-required`: the pickers' triggers. */
+  requiredHint: string;
+  /** Said under the ColorPicker's hex field when what was entered is no colour. */
+  notAColor: string;
   /** Announced when the typed text is no date. */
   notADate: string;
   /** Announced when the typed date lies outside `min` and `max`; each bound is written in the formats in use, `null` where there is none. */
@@ -933,6 +939,9 @@ export const DEFAULT_WORDING: Wording = {
   datePanel: "Select date",
   dateClear: "Clear date",
   typeDate: "Type a date",
+  notATime: "Not a time",
+  requiredHint: "Required",
+  notAColor: "Not a colour",
   notADate: "Not a date",
   dateOutOfRange: (min, max) =>
     min && max ? `Not between ${min} and ${max}` : min ? `Not before ${min}` : `Not after ${max}`,

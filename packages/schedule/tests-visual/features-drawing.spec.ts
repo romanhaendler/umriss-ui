@@ -2,8 +2,9 @@
    narrow plot, the label of a drag, the tooltip and the key at large type. */
 
 import { test, expect, type Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
+const fixture = fixtures(import.meta.url);
 let open: Awaited<ReturnType<typeof fixture>>;
 test.beforeAll(async () => {
   open = await fixture("plan");

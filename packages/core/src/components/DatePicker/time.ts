@@ -6,6 +6,7 @@
    needs the same parts - a picker is no home for shared logic. */
 
 import { zoneFields, zoneInstant } from "../../lib/zone";
+import { asciiDigits } from "./typed";
 
 export type DstStatus =
   | { kind: "ok"; date: Date }
@@ -94,6 +95,34 @@ export function truncateInstant(instant: Date, withSeconds: boolean): Date {
 }
 
 export const pad2 = (n: number) => String(n).padStart(2, "0");
+
+/** What a key or a paste brought, with full-width and Arabic digits and signs as ASCII ones. */
+export const typedText = (text: string) => asciiDigits(text.normalize("NFKC"));
+
+/** The time of day a pasted text names - "14:30", "1430", "2:30 PM", a date with a time, "14:30 Uhr" - as hour,
+    minute and second; `null` where it is none. A text with a zone offset is none: it names an instant, not a wall clock. */
+export function readTime(text: string): [hour: number, minute: number, second: number] | null {
+  const bare = typedText(text)
+    .trim()
+    .replace(/^\d{1,4}([-./])\d{1,2}\1\d{1,4}(?:,\s*|\s+|T)/, "")
+    .replace(/\s*uhr$/i, "");
+  const half = /\s*([ap])\.?(?:m\.?)?$/i.exec(bare);
+  const clock = half ? bare.slice(0, half.index) : bare;
+  const match =
+    /^(\d{1,2})\s*[:.h]\s*(\d{1,2})(?:[:.](\d{1,2})(?:[.,]\d+)?)?$/i.exec(clock) ??
+    /^(\d{1,2})(\d{2})(\d{2})?$/.exec(clock) ??
+    // "2 pm" has no minutes; a bare number without am or pm is no time.
+    (half ? /^(\d{1,2})$/.exec(clock) : null);
+  if (!match) return null;
+  let hour = Number(match[1]);
+  const minute = Number(match[2] ?? 0);
+  const second = Number(match[3] ?? 0);
+  if (half) {
+    if (hour < 1 || hour > 12) return null;
+    hour = (hour % 12) + (half[1]!.toLowerCase() === "p" ? 12 : 0);
+  }
+  return hour > 23 || minute > 59 || second > 59 ? null : [hour, minute, second];
+}
 
 /** Resolves the day and the typed hour, minute and second fields of a picker
     (clamped to 23, 59, 59; the seconds count only with `withSeconds`). */
