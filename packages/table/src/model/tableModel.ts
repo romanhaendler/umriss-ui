@@ -188,11 +188,14 @@ export function orderColumns<Z, K extends string = string>(
 const absent = (value: string | number | null | undefined): value is null | undefined =>
   value === null || value === undefined || (typeof value === "number" && Number.isNaN(value));
 
-const defaultCompare = (a: string | number, b: string | number): number =>
-  typeof a === "number" && typeof b === "number"
-    ? /* Two infinities are equal, not NaN: the next level decides. */
-      a === b ? 0 : a - b
-    : DEFAULT_FORMATS.compareText(String(a), String(b));
+/* A number stands before every text: compared by size with numbers and as text with texts, the order
+   would depend on the order the rows came in. */
+const defaultCompare = (a: string | number, b: string | number): number => {
+  if (typeof a !== "number") return typeof b === "number" ? 1 : DEFAULT_FORMATS.compareText(a, String(b));
+  if (typeof b !== "number") return -1;
+  /* Two infinities are equal, not NaN: the next level decides. */
+  return a === b ? 0 : a - b;
+};
 
 /* The input's pre-filter; the old name `filter` still works and warns once. */
 function preFilterOf<Z>(input: Pick<TableInput<Z>, "preFilter" | "filter">) {
@@ -206,7 +209,8 @@ function matcherOf<Z, K extends string>(
   search: string | undefined,
   filter: ((row: Z) => boolean) | undefined,
 ) {
-  const term = (search ?? "").trim().toLowerCase();
+  /* One form of a letter that can be written two ways: a composed é finds e with a combining accent. */
+  const term = (search ?? "").trim().toLowerCase().normalize();
   const searchColumns = columns.filter((s) => s.searchable !== false && (s.searchValue || s.value));
   const matchesSearch = (row: Z) =>
     !term ||
@@ -214,7 +218,7 @@ function matcherOf<Z, K extends string>(
       const value = s.searchValue ? s.searchValue(row) : s.value!(row);
       /* Undeclared, a column is searched as the table's is: where its value is text. */
       if (s.searchable === undefined && typeof value !== "string") return false;
-      return !absent(value) && String(value).toLowerCase().includes(term);
+      return !absent(value) && String(value).toLowerCase().normalize().includes(term);
     });
   return { term, matches: (row: Z) => matchesSearch(row) && (filter ? filter(row) : true) };
 }
