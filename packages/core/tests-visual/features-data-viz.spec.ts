@@ -6,7 +6,6 @@ import { openExample } from "./navigation";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Geometry does not change with the theme: once (light)");
 
-const part = (of: Locator, name: string) => of.locator(`[class*="_${name}_"]`).first();
 const box = async (target: Locator) => (await target.boundingBox())!;
 const css = (target: Locator, property: string, pseudo?: string) =>
   target.evaluate((node, [property, pseudo]) => getComputedStyle(node, pseudo).getPropertyValue(property!), [property, pseudo] as const);
