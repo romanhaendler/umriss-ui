@@ -4,7 +4,7 @@
 import "../../src/styles/tokens.css";
 import { createRoot } from "react-dom/client";
 import {
-  Alert, Avatar, Badge, Button, Card, CardBody, CardHeader, Divider, EmptyState, Grid, Skeleton,
+  Alert, Avatar, Badge, Button, Card, CardBody, CardHeader, Divider, EmptyState, Grid, Heading, Link, Text, VisuallyHidden, Skeleton,
   Spinner, Stack, Tag, TagGroup,
 } from "../../src";
 
@@ -13,6 +13,31 @@ const PICTURE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' wi
 
 createRoot(document.getElementById("root")!).render(
   <div style={{ width: 420 }}>
+    <VisuallyHidden as="a" href="#marks" focusable id="skip">
+      Skip to the list of every shipment that is still open and has not been promised for this week or the next
+    </VisuallyHidden>
+
+    <div id="links">
+      <Text>Read the <Link href="#a">delivery terms</Link> before you order.</Text>
+      <Alert>See <Link href="#a">the report</Link>.</Alert>
+      <Link href="#a">Alone</Link>
+      <Stack>
+        <Heading>Order</Heading>
+        <Badge tone="success">Done</Badge>
+        <Tag>Berlin</Tag>
+        <Link href="#a">Open</Link>
+      </Stack>
+    </div>
+
+    <div id="nowrap" style={{ width: 200, whiteSpace: "nowrap" }}>
+      <Alert title="Line three runs below the plan of this week">The last shift lost forty minutes at the oven.</Alert>
+      <EmptyState title="No incidents in this shift so far" description="Incidents of this shift appear here." />
+      <Card>
+        <CardHeader title="Open orders of the week that wait" />
+        <CardBody>A sentence that is longer than the card is wide.</CardBody>
+      </Card>
+    </div>
+
     <div id="narrow" style={{ width: 160 }}>
       <Tag onRemove={() => {}}>{WORD}</Tag>
       <TagGroup aria-label="long"><Tag>{WORD}</Tag></TagGroup>

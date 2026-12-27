@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { useState } from "react";
-import { Alert, Avatar, Card, CardBody, CardHeader, Divider, Link, Tag } from "../src";
+import { useRef, useState } from "react";
+import { Alert, Avatar, Card, CardBody, CardHeader, Divider, Grid, Link, Skeleton, Tag, UmrissProvider } from "../src";
+import { Popover } from "../src/components/Popover";
+import { useUmriss } from "../src/lib/provider";
 
 afterEach(cleanup);
 
@@ -98,5 +100,103 @@ describe("Text components", () => {
       expect(screen.queryByRole("separator")).toBeNull();
       cleanup();
     }
+  });
+});
+
+describe("Links, grids, skeletons and nested providers", () => {
+  it("passes a blob address only to be downloaded, and draws a link without an address as text", () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <>
+        <Link href="blob:http://localhost/1" download="orders.csv">
+          file
+        </Link>
+        <Link href="blob:http://localhost/1">no download</Link>
+        <Link>nowhere</Link>
+      </>,
+    );
+    expect(screen.getByText("file").getAttribute("href")).toBe("blob:http://localhost/1");
+    expect(screen.getByText("file").getAttribute("download")).toBe("orders.csv");
+    for (const text of ["no download", "nowhere"]) {
+      expect(screen.getByText(text).hasAttribute("href")).toBe(false);
+      expect(screen.getByText(text).className).toBe("");
+    }
+  });
+
+  it("warns of a grid that would silently stand in one column", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(<Grid minItemWidth="200" />);
+    render(<Grid columns={1.5} />);
+    render(<Grid columns={[]} />);
+    render(<Grid minItemWidth="200px" />);
+    expect(warn.mock.calls.map(([message]) => String(message))).toEqual([
+      expect.stringContaining('say "200px"'),
+      expect.stringContaining("whole number"),
+    ]);
+    warn.mockRestore();
+  });
+
+  it("gives a circular skeleton both measures from one", () => {
+    const { container } = render(
+      <>
+        <Skeleton circle width={32} />
+        <Skeleton circle height="2rem" />
+      </>,
+    );
+    const [first, second] = [...container.children] as HTMLElement[];
+    expect([first!.style.width, first!.style.height]).toEqual(["32px", "32px"]);
+    expect([second!.style.width, second!.style.height]).toEqual(["2rem", "2rem"]);
+  });
+
+  it("a nested provider keeps what it does not name; null names no portal target", () => {
+    let seen: ReturnType<typeof useUmriss> | undefined;
+    function Read() {
+      seen = useUmriss();
+      return null;
+    }
+    const target = () => document.body;
+    render(
+      <UmrissProvider density="compact" portalTarget={target} toast={{ duration: 9, limit: 1 }}>
+        <UmrissProvider toast={{ limit: 2 }}>
+          <Read />
+        </UmrissProvider>
+      </UmrissProvider>,
+    );
+    expect(seen).toEqual({ density: "compact", portalTarget: target, toast: { duration: 9, limit: 2 } });
+    cleanup();
+    render(
+      <UmrissProvider portalTarget={target}>
+        <UmrissProvider portalTarget={null} density="regular">
+          <Read />
+        </UmrissProvider>
+      </UmrissProvider>,
+    );
+    expect(seen).toEqual({ density: "regular", portalTarget: null, toast: {} });
+  });
+
+  it("an overlay under a nested provider opens in the outer one's target", () => {
+    const target = document.body.appendChild(document.createElement("div"));
+    function Sample() {
+      const anchor = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={anchor} type="button">
+            anchor
+          </button>
+          <Popover open onOpenChange={() => {}} anchorRef={anchor} id="p">
+            <span data-content>Content</span>
+          </Popover>
+        </>
+      );
+    }
+    render(
+      <UmrissProvider portalTarget={target}>
+        <UmrissProvider language={{}}>
+          <Sample />
+        </UmrissProvider>
+      </UmrissProvider>,
+    );
+    expect(target.querySelector("[data-content]")).toBeTruthy();
+    target.remove();
   });
 });

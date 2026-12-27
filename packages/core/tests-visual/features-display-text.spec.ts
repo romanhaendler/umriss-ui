@@ -2,6 +2,7 @@
 
 import { test, expect, type Page } from "@playwright/test";
 import { fixture } from "./fixtures";
+import { openExample } from "./navigation";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Geometry does not change with the theme: once (light)");
 
@@ -133,4 +134,45 @@ test("An empty state in a stretched card stands in its middle", async ({ page })
     return box.top - card.top - (card.bottom - box.bottom);
   });
   expect(Math.abs(off)).toBeLessThanOrEqual(1);
+});
+
+test("A link in running text is underlined at rest, one standing alone is not", async ({ page }) => {
+  const lines = await page.locator("#links a").evaluateAll((all) => all.map((a) => getComputedStyle(a).textDecorationLine));
+  expect(lines).toEqual(["underline", "underline", "none", "none"]);
+});
+
+test("A badge, a tag and a link in a column are as wide as their words", async ({ page }) => {
+  const widths = await page.locator("#links [class*='_stack_'] > :not(h2)").evaluateAll((all) => all.map((n) => n.getBoundingClientRect().width));
+  expect(widths).toHaveLength(3);
+  for (const width of widths) expect(width).toBeLessThan(100);
+});
+
+test("A long skip link wraps inside a narrow window, a link's ring closes on each line", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.locator("#skip").focus();
+  const box = (await page.locator("#skip").boundingBox())!;
+  expect(box.x + box.width).toBeLessThanOrEqual(360);
+  await expect(page.locator("#links a").first()).toHaveCSS("box-decoration-break", "clone");
+});
+
+test("Under a nowrap ancestor the texts of alert, empty state and card stay inside", async ({ page }) => {
+  const over = await page.locator("#nowrap").evaluate((box) => {
+    const { left, right } = box.getBoundingClientRect();
+    return [...box.querySelectorAll("p, h2, [class*='_text_'], [class*='_body_']")].map((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const text = range.getBoundingClientRect();
+      return Math.round(Math.max(text.right - right, left - text.left));
+    });
+  });
+  expect(over.length).toBeGreaterThan(4);
+  expect(over.filter((px) => px > 0)).toEqual([]);
+});
+
+test("The skeleton demo's placeholders are as high as what they stand for", async ({ page }) => {
+  await openExample(page, "skeleton", "a-list-loading");
+  const stage = page.locator('[data-example="a-list-loading"] [aria-busy]');
+  const loading = (await stage.boundingBox())!.height;
+  await page.locator('[data-example="a-list-loading"] button', { hasText: "Show the loaded rows" }).click();
+  expect((await stage.boundingBox())!.height).toBeCloseTo(loading, 0);
 });
