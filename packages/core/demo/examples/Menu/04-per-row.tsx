@@ -27,7 +27,7 @@ export default function PerRow() {
   return (
     <Stack gap={2} style={{ maxWidth: 620 }}>
       {incidents.map((incident) => (
-        <Stack key={incident.id} direction="row" gap={3} align="center">
+        <Stack key={incident.id} direction="row" gap={3} align="center" wrap>
           <Badge tone={TONE[incident.severity]}>{incident.severity}</Badge>
           <Text size="sm" style={{ flex: 1 }}>
             <Text as="span" size="sm" mono style={{ whiteSpace: "nowrap" }}>

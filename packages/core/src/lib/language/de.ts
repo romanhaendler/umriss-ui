@@ -320,7 +320,7 @@ export const GERMAN_WORDING: Wording = {
   target: "Ziel",
   deviationAbove: (amount) => `${amount} über Ziel`,
   deviationBelow: (amount) => `${amount} unter Ziel`,
-  deviationOnTarget: "auf Ziel",
+  deviationOnTarget: "Im Ziel",
   freshnessFresh: "Aktuell",
   freshnessStale: "Veraltet",
   freshnessDisconnected: "Keine Verbindung",

@@ -150,22 +150,27 @@ export function Heading({
 
 /** The props of `Link`. */
 export interface LinkProps extends AnchorHTMLAttributes<HTMLAnchorElement>, RefProp<HTMLAnchorElement> {
-  /** Size from the token set – a link has to match its body text. */
+  /** Size from the token set, for a link that stands alone.
+      @default the size of the text around it */
   size?: TextSize;
   /** Opens in a new tab and sets the necessary protective attributes. */
   external?: boolean;
 }
 
-/** A link in the size of its text; `external` opens it in a new tab with the
-    protective attributes set. */
-export function Link({ ref, size = "md", external = false, className, children, href, ...rest }: LinkProps) {
+/** A link in the size of its text, underlined in running text; `external` opens
+    it in a new tab with the protective attributes set. Without an `href` that
+    may be followed it is drawn as text. A `blob:` address passes with
+    `download`. */
+export function Link({ ref, size, external = false, className, children, href, download, ...rest }: LinkProps) {
+  const target = safeTarget(href, "Link", download !== undefined && download !== false);
   return (
     <a
       ref={ref}
-      className={cx(styles.link, styles[`size-${size}`], className)}
+      className={cx(target !== undefined && styles.link, size && styles[`size-${size}`], className)}
       // `noreferrer` keeps the opened page from reaching this one through `window.opener`.
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      href={safeTarget(href, "Link")}
+      href={target}
+      download={download}
       {...rest}
     >
       {children}

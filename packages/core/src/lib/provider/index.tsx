@@ -146,11 +146,11 @@ const RENAMED_TOKENS = {
  *
  * It wraps the language provider, so that an application has to set only one
  * component; whoever needs only wording can still use `LanguageProvider` on its
- * own.
+ * own. A setting a nested provider does not name comes from the outer one.
  */
 export function UmrissProvider({
   density,
-  portalTarget = null,
+  portalTarget,
   toast,
   language,
   children,
@@ -160,15 +160,18 @@ export function UmrissProvider({
      subtree to English; the element stays the same, so the subtree is not
      remounted when `language` comes or goes. */
   const outer = useLanguage();
+  /* The other settings pass on the same way: what is not named comes from the
+     provider around this one. */
+  const above = useContext(UmrissContext);
   if (density === "comfortable") warnDeprecated('density="comfortable"', 'density="regular"');
   useEffect(() => warnDeprecatedTokens(RENAMED_TOKENS), []);
   const value = useMemo<UmrissContextValue>(
     () => ({
-      density: density === "comfortable" ? "regular" : density,
-      portalTarget,
-      toast: toast ?? {},
+      density: density === "comfortable" ? "regular" : (density ?? above?.density),
+      portalTarget: portalTarget === undefined ? (above?.portalTarget ?? null) : portalTarget,
+      toast: { ...above?.toast, ...toast },
     }),
-    [density, portalTarget, toast],
+    [above, density, portalTarget, toast],
   );
 
   return (
