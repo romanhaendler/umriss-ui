@@ -3,7 +3,8 @@
    over the scene. */
 
 import { DEV, warnOnce } from "./dev";
-import { computeLayout, type AxisInput, type AxisLayout } from "./layout";
+import { computeLayout, coversTick, sideOf, type AxisInput, type AxisLayout } from "./layout";
+import { limitLabels } from "./sceneColors";
 import { axisExtent, visibleExtent, type Extent } from "./materialize";
 import type { ChartScene } from "./scene";
 import { labelled, baselineOf, normalizes } from "./sceneConfig";
@@ -152,6 +153,19 @@ export function gapFor(s: ChartScene, axis: AxisConfig): ((v: number) => boolean
   return (v: number) => inRemovedTime(v, calendar);
 }
 
+/** An x axis' extent of the values alone, where bars or cells widened it by
+    half a Step; nothing where none did. */
+function valueExtentOf(s: ChartScene, config: AxisConfig): readonly [number, number] | undefined {
+  const shown = [...s.series.values()].filter((e) => e.config.xAxisId === config.id && !isHidden(s, e.config));
+  if (!shown.some((e) => (e.config.kind === "bar" || e.config.kind === "box" || e.config.kind === "matrix") && e.halfX !== undefined)) return undefined;
+  const bindings = shown.map((e) => {
+    const half = e.config.kind === "bar" || e.config.kind === "box" || e.config.kind === "matrix" ? (e.halfX ?? 0) : 0;
+    const extent = e.extent === null ? null : { ...e.extent, xMin: e.extent.xMin + half, xMax: e.extent.xMax - half };
+    return { xAxisId: e.config.xAxisId, yAxisId: e.config.yAxisId, extent };
+  });
+  return axisExtent("x", config.id, bindings, limitValues(s, "x", config.id));
+}
+
 export function extentFor(s: ChartScene, config: AxisConfig): readonly [number, number] {
   return axisExtentOf(s, config.orientation, config.id);
 }
@@ -208,6 +222,8 @@ export function updateLayout(s: ChartScene): void {
           ? c.orientation === "y" ? (c.tickFormat ?? yTickFormat(s, c.id)) : c.tickFormat
           : labelled(categories, c.categoryLabel),
       tickValues: categories?.ticks ?? c.ticks,
+      numeric: categories === undefined && c.ticks !== undefined ? true : undefined,
+      valueExtent: categories === undefined && c.orientation === "x" ? valueExtentOf(s, c) : undefined,
       time: categories === undefined && inTime(s, c) ? true : undefined,
       timeZone: categories === undefined && inTime(s, c) ? s.timeZone : undefined,
       calendar: categories === undefined ? c.calendar : undefined,
@@ -223,16 +239,33 @@ export function updateLayout(s: ChartScene): void {
           : undefined,
     });
   }
-  s.layout = computeLayout({
-    width: s.cssWidth,
-    height: s.cssHeight,
-    padding: s.padding,
-    axes: inputs,
-    measure: (text, className) =>
-      measurer === null ? { width: 0, height: 0 } : measurer.measure(text, className),
-    hysteresis: s.hysteresis,
-    locale: s.wording.locale,
-  });
+  const lay = (axes: readonly AxisInput[]) =>
+    computeLayout({
+      width: s.cssWidth,
+      height: s.cssHeight,
+      padding: s.padding,
+      axes,
+      measure: (text, className) =>
+        measurer === null ? { width: 0, height: 0 } : measurer.measure(text, className),
+      hysteresis: s.hysteresis,
+      locale: s.wording.locale,
+    });
+  s.layout = lay(inputs);
+  // A limit's label covers the tick labels it reaches over. Where that would
+  // leave an x axis fewer than two of them, its labels take a line of their
+  // own: without ticks no reading has a place.
+  const labels = limitLabels(s);
+  const crowded = new Set(
+    s.layout.axes
+      .filter((axis) => {
+        const own = labels.filter((l) => l.axisKey === axis.key);
+        if (sideOf(axis) !== "x" || own.length === 0) return false;
+        const left = axis.ticks.filter((t) => !own.some((l) => coversTick(l, t))).length;
+        return left < Math.min(2, axis.ticks.length);
+      })
+      .map((axis) => axis.key),
+  );
+  if (crowded.size > 0) s.layout = lay(inputs.map((a) => (crowded.has(a.key) ? { ...a, limitRow: true } : a)));
   // A span that is the axis' own domain is its default, no part of the view.
   for (const axis of s.layout.axes) {
     const span = s.heldSpans[axis.id];

@@ -31,8 +31,21 @@
     flex: none;
   }
 
-  /* The current page gives way when even the folded trail does not fit. */
-  .lastItem {
+  /* When even the folded trail does not fit, the first level gives way long
+     before the current page does, down to a few letters. The hidden copy keeps
+     every level's own width. */
+  .list:not(.measure) > .item:first-child {
+    flex: 0 100 auto;
+    min-width: 6ch;
+  }
+
+  .list:not(.measure) > .item:first-child > :first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .list:not(.measure) > .lastItem {
     flex: 0 1 auto;
     min-width: 0;
   }

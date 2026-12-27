@@ -71,6 +71,10 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
   const placeholder = useRef<HTMLDivElement>(null);
   const latest = useRef<{ update: () => void; finish: (keep: boolean) => void }>({ update: () => {}, finish: () => {} });
 
+  /* Screen pixels per CSS pixel: a wall display scales its dashboard by a transform or `zoom` on an
+     ancestor, and the pointer and the boxes are measured on the screen. */
+  const scaleOf = (el: HTMLElement) => el.getBoundingClientRect().width / el.offsetWidth || 1;
+
   /* The dragged card stays in its landing place and is moved from there by a
      transform to where it is held; the placeholder marks that place. */
   const follow = () => {
@@ -78,7 +82,8 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
     const card = g && cards.get(g.id);
     if (!g || !placeholder.current || !card) return;
     const box = placeholder.current.getBoundingClientRect();
-    card.style.transform = `translate(${g.x - g.dx - box.left}px, ${g.y - g.dy - box.top}px)`;
+    const scale = scaleOf(placeholder.current);
+    card.style.transform = `translate(${(g.x - g.dx - box.left) / scale}px, ${(g.y - g.dy - box.top) / scale}px)`;
   };
 
   useLayoutEffect(() => {
@@ -106,8 +111,9 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
     const tracks = style.gridTemplateColumns.split(" ").length;
     const rect = host.getBoundingClientRect();
     const span = shown[g.from]!.span;
-    const geometry = { cell: (rect.width - (tracks - 1) * gap) / tracks, gap, unit: (card.offsetHeight - (span.rows - 1) * gap) / span.rows };
-    const target = nearestPlace(shown.map((one) => one.span), tracks, g.from, g.x - g.dx - rect.left, g.y - g.dy - rect.top, geometry);
+    const scale = scaleOf(host);
+    const geometry = { cell: (rect.width / scale - (tracks - 1) * gap) / tracks, gap, unit: (card.offsetHeight - (span.rows - 1) * gap) / span.rows };
+    const target = nearestPlace(shown.map((one) => one.span), tracks, g.from, (g.x - g.dx - rect.left) / scale, (g.y - g.dy - rect.top) / scale, geometry);
     if (target === g.target) return follow();
     g.target = target;
     setDrag({ id: g.id, target });
@@ -160,7 +166,12 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
       if (Math.hypot(g.x - g.x0, g.y - g.y0) <= 4) return;
       g.started = true;
       setDrag({ id: g.id, target: g.from });
-      running.current.escape = (e) => e.key === "Escape" && latest.current.finish(false);
+      /* The key ends the drag and nothing around the dashboard, as a dialog would take the draft. */
+      running.current.escape = (e) => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        latest.current.finish(false);
+      };
       document.addEventListener("keydown", running.current.escape);
       /* Near the top or bottom edge of the box that scrolls, or of the window, it scrolls, faster the closer.
          The window takes over where the box is at its end. */

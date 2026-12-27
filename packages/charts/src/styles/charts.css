@@ -325,6 +325,11 @@
 
   .uc-axis-title {
     position: absolute;
+    /* No longer than its axis: the rest is in `title`, which needs the pointer
+       the axes' layer lets through. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
     white-space: pre;
     font-size: var(--uc-size-title);
     line-height: var(--uc-leading-label);
@@ -347,6 +352,7 @@
   /* Y titles stand rotated outside their axis. */
   .uc-axis-y > .uc-axis-title {
     top: 50%;
+    max-height: 100%;
     writing-mode: vertical-rl;
   }
   .uc-axis-left > .uc-axis-title {
@@ -367,6 +373,12 @@
     text-align: center;
     font-size: var(--uc-size-legend);
     color: var(--uc-color-text);
+  }
+
+  .uc-empty-ground {
+    padding: 2px 6px;
+    border-radius: var(--uc-radius-chip);
+    background: var(--uc-color-bg);
   }
 
   /* ---------------- Legend ---------------- */
@@ -441,9 +453,14 @@
     align-items: center;
     gap: 6px;
     cursor: default;
+    /* A name longer than the chart wraps under its own start, a word too. */
+    max-width: 100%;
+    text-align: left;
+    overflow-wrap: anywhere;
   }
 
   .uc-legend-chip {
+    flex: none;
     display: inline-block;
     width: 10px;
     height: 10px;
@@ -675,12 +692,33 @@
   .uc-data-table > thead th {
     position: sticky;
     top: 0;
+    z-index: 1;
     background: var(--uc-color-bg);
     border-bottom-color: var(--uc-color-axis);
+    /* A collapsed border stays behind with the table; this one comes along. */
+    box-shadow: inset 0 -1px var(--uc-color-axis);
   }
 
   .uc-data-table th:first-child {
     text-align: left;
+  }
+
+  /* The position stays while the table scrolls sideways; a long name wraps, so
+     that the column leaves room for the values. */
+  .uc-data-table th:first-child {
+    position: sticky;
+    left: 0;
+    max-width: 10rem;
+    white-space: normal;
+    background: var(--uc-color-bg);
+  }
+
+  /* The heading stays one line: wrapped, a long axis title would fill the panel. */
+  .uc-data-table > thead th:first-child {
+    z-index: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* Numbers and positions in mono, as the tooltip writes them. */
@@ -700,6 +738,10 @@
     opacity: 0;
     transition: opacity var(--uc-transition);
     min-width: 96px;
+    /* Never wider than the chart: names wrap inside. */
+    box-sizing: border-box;
+    max-width: min(20rem, 100%);
+    overflow-wrap: anywhere;
     padding: 7px 9px;
     border: 1px solid var(--uc-color-axis);
     border-radius: var(--uc-radius);
@@ -727,7 +769,7 @@
 
   .uc-tooltip-list {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 3px 8px;
     align-items: center;
   }
@@ -742,8 +784,13 @@
     border-radius: var(--uc-radius-chip);
   }
 
-  .uc-tooltip-name {
-    white-space: nowrap;
+  /* `display: contents` would outweigh the `hidden` attribute. */
+  .uc-tooltip-row[hidden] {
+    display: none;
+  }
+
+  .uc-tooltip-more {
+    grid-column: 1 / -1;
   }
 
   /* A stack's total has no chip: its name takes the chip's column as well. */
@@ -766,6 +813,12 @@
     font-family: var(--uc-font-mono);
     text-align: right;
     white-space: nowrap;
+  }
+
+  /* A box's list of outliers breaks between its numbers. */
+  .uc-tooltip-part + .uc-tooltip-value {
+    white-space: normal;
+    overflow-wrap: normal;
   }
 
   /* Under a finger no target is smaller than 24 x 24 px (WCAG 2.5.8). A legend
@@ -850,6 +903,9 @@
     font-size: var(--uc-size-tick);
     line-height: var(--uc-leading-label);
     white-space: nowrap;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
     /* A limit often lies exactly on a tick. Of the two statements the limit is the
        more important, so it covers the tick - instead of overlapping with it and

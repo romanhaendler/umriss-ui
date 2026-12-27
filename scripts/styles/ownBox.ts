@@ -75,8 +75,8 @@ ownBox.postcss = true;
 
 /* Squircle corners on the library's own elements (ADR-0021). This step gives
    `corner-shape: squircle` to every own rule that sets a radius, right after
-   the radius; a browser without `corner-shape` ignores the declaration and
-   keeps round corners. */
+   the radius - `round` after a full radius; a browser without `corner-shape`
+   ignores the declaration and keeps round corners. */
 export function ownCorners(): Plugin {
   return {
     postcssPlugin: "umriss-own-corners",
@@ -91,7 +91,11 @@ export function ownCorners(): Plugin {
           if (node.prop === "corner-shape") hasShape = true;
           if (/^border(-[a-z]+)*-radius$/.test(node.prop)) lastRadius = node;
         });
-        if (!hasShape && lastRadius) lastRadius.after({ prop: "corner-shape", value: "squircle", raws: { before: " ", between: ": " } });
+        if (hasShape || !lastRadius) return;
+        /* A full radius is a circle or a capsule and stays one; `round` is said
+           out loud, or a squircle from another rule of the element would hold. */
+        const value = (lastRadius as Declaration).value.includes("--u-radius-full") ? "round" : "squircle";
+        lastRadius.after({ prop: "corner-shape", value, raws: { before: " ", between: ": " } });
       });
     },
   };

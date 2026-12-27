@@ -4,9 +4,9 @@ export const title = "Tones";
 export const lead = "The `tone` is your verdict on the value, not its height; the figure beside it says the same for whoever cannot see colour.";
 
 const CENTRES = [
-  { name: "Sales", used: 0.62, tone: "neutral", note: "62 % of March's budget" },
-  { name: "IT", used: 0.91, tone: "warning", note: "91 % – with a third of March left" },
-  { name: "Marketing", used: 1.07, tone: "danger", note: "107 % – over budget" },
+  { name: "Sales", used: 0.62, tone: "neutral", note: "62% of March's budget" },
+  { name: "IT", used: 0.91, tone: "warning", note: "91% – with a third of March left" },
+  { name: "Marketing", used: 1.07, tone: "danger", note: "107% – over budget" },
 ] as const;
 
 export default function Tones() {

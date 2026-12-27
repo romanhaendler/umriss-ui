@@ -44,26 +44,14 @@
 .custom-tooltip { display: flex; flex-direction: column; gap: 2px; font-size: var(--u-text-xs); }
 .custom-tooltip strong { font-weight: 600; }
 
-/* The demo's own controls and the benchmark's measurements. They are markup of
-   the demo, not of the package - which ships no buttons - and they stand on the
-   example stage, which page.css puts on the browser's defaults. So they carry
-   their type and their focus ring here, as a component of the library would
-   (ADR-0021). */
+/* The rows of the demo's own controls and the benchmark's measurements. They
+   stand on the example stage, which page.css puts on the browser's defaults, so
+   their type is set here (ADR-0021). */
 .demo-actions { display: flex; gap: var(--u-space-2); margin-bottom: var(--u-space-2); flex-wrap: wrap; }
 
 /* The view an example keeps, written out (View). */
 .demo-kept { margin: var(--u-space-3) 0 var(--u-space-2); }
 .demo-view { display: block; font-family: var(--u-font-mono); font-size: var(--u-text-xs); color: var(--u-color-text); overflow-wrap: anywhere; }
-
-.demo-button {
-  font-family: var(--u-font-sans);
-  font-size: var(--u-text-sm);
-}
-
-.demo-button:focus-visible {
-  outline: none;
-  box-shadow: var(--u-focus-ring);
-}
 
 .metrics {
   font-family: var(--u-font-sans);

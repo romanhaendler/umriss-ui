@@ -14,6 +14,17 @@ describe("Avatar", () => {
     expect(render(<Avatar name="Ada Lovelace" initials="AK" />).container.textContent).toBe("AK");
   });
 
+  it("takes whole characters, skips punctuation and shows two at most", () => {
+    const shown = (name: string, initials?: string) => render(<Avatar name={name} initials={initials} />).container.textContent;
+    expect(shown("👩‍🚀 Astro")).toBe("👩‍🚀A");
+    expect(shown("🇩🇪 Team")).toBe("🇩🇪T");
+    expect(shown("ß ß")).toBe("SS");
+    expect(shown("(Team) Alpha")).toBe("TA");
+    expect(shown("Nina - Night shift")).toBe("NS");
+    expect(shown("Team -")).toBe("T");
+    expect(shown("x", "ABCD")).toBe("AB");
+  });
+
   it("shows the picture, and the initials when it fails", () => {
     const { container, getByRole } = render(<Avatar name="Ada Lovelace" src="/missing.png" />);
     const img = container.querySelector("img")!;

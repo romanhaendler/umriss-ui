@@ -24,6 +24,8 @@ export interface LargeTextSuite {
   demo: string;
   open: (page: Page, pageId: string) => Promise<void>;
   examples: readonly ExampleAddress[];
+  /** Waits until a page that draws itself anew has come to rest. */
+  rest?: (page: Page) => Promise<void>;
 }
 
 /** One finding, as the browser reports it. */
@@ -181,7 +183,7 @@ export function probe(edge = false): Raw[] {
 const key = (f: { example: string; element: string; text: string }) =>
   `${f.example}|${f.element}|${f.text}`;
 
-export function checkLargeText({ demo, open, examples }: LargeTextSuite): void {
+export function checkLargeText({ demo, open, examples, rest }: LargeTextSuite): void {
   test.skip(
     ({ colorScheme }) => colorScheme === "dark",
     "the larger font does not change with the theme: once (light)",
@@ -204,6 +206,7 @@ export function checkLargeText({ demo, open, examples }: LargeTextSuite): void {
             requestAnimationFrame(() => requestAnimationFrame(done)),
           ),
       );
+      await rest?.(page);
       const at200 = await page.evaluate(probe, false);
       const before = new Set(at100.map(key));
       const open_ = OPEN.filter((o) => o.demo === demo && o.page === pageId);

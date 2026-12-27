@@ -1,3 +1,4 @@
+import { Button } from "@umriss-ui/core";
 import { useState } from "react";
 import { Legend, Tooltip, useChart, type ChartView } from "../../../src";
 
@@ -136,9 +137,9 @@ export default function KeepAndRestore() {
         </code>
       </div>
       <div className="demo-actions">
-        <button
-          type="button"
-          className="demo-button"
+        <Button size="sm"
+         
+         
           onClick={() => {
             keep(view);
             setKept(view);
@@ -146,13 +147,13 @@ export default function KeepAndRestore() {
           data-keep
         >
           Keep this view
-        </button>
-        <button type="button" className="demo-button" disabled={kept === null} onClick={() => kept && setView(kept)} data-restore>
+        </Button>
+        <Button size="sm" disabled={kept === null} onClick={() => kept && setView(kept)} data-restore>
           Restore the kept view
-        </button>
-        <button type="button" className="demo-button" onClick={() => setView({})} data-start-over>
+        </Button>
+        <Button size="sm" onClick={() => setView({})} data-start-over>
           Start over
-        </button>
+        </Button>
       </div>
     </>
   );

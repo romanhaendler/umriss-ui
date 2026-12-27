@@ -45,6 +45,10 @@ interface CalculationViewProps extends Omit<CalculationProps, "children" | "metr
 /** What the label keeps at least beside the figures before they move to a
     line of their own. */
 const LABEL_MIN_REM = 10;
+/** Below this a folded line's formula is a smudge, and is not drawn. */
+const NAMES_MIN_REM = 4;
+/** The stylesheet's narrow form. */
+const NARROW_REM = 34;
 
 /* The grid lines of a metric's number and unit, as the stylesheet lays out
    the tracks: label, names, operator, then number and unit per metric, then
@@ -130,48 +134,80 @@ export function CalculationView({
     [ref],
   );
   const [twoLines, setTwoLines] = useState(false);
+  /* The formulas of folded lines have too little room to be read. */
+  const [cramped, setCramped] = useState(false);
   const count = metrics?.length ?? 0;
-  /* Two lines where the room the figures leave is less than the labels need -
-     their longest, from its indent - and less than 10 rem, below which a
-     label may no longer wrap. The resolved tracks give what the figures take:
-     the operator column and every metric's number and unit. A label's width is
-     measured over all its line boxes, so it is the same on one line or two,
-     and the answer does not flip once it is taken. */
+  /* Two lines where the room the figures and the assessment leave is less
+     than the labels need: their longest, from its indent, up to 10 rem,
+     beyond which a label may wrap - and never less than its longest word,
+     which would break. The resolved tracks give what the figures take: the
+     operator column and every number and unit. A label's width is measured
+     over all its line boxes, so it is the same on one line or two, and the
+     answer does not flip once it is taken. */
   const measure = useCallback(() => {
     const frame = frameRef.current;
-    const tracks = frame && count > 0 ? getComputedStyle(frame.firstElementChild!).gridTemplateColumns.split(" ").map(parseFloat) : [];
+    const tracks = frame ? getComputedStyle(frame.firstElementChild!).gridTemplateColumns.split(" ").map(parseFloat) : [];
     /* From the operator's track up to the assessment's; tracks count from 0,
        grid lines from 1. Unresolved tracks (no layout, as in a test) keep one
        line. */
-    const end = amountLine(count) - 1;
+    const end = amountLine(Math.max(count, 1)) - 1;
     if (!frame || tracks.length <= end || tracks.some((track) => !Number.isFinite(track))) {
       setTwoLines(false);
+      setCramped(false);
       return;
     }
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    setCramped(tracks[1]! < NAMES_MIN_REM * rem);
     const figures = tracks.slice(2, end).reduce((sum, track) => sum + track, 0);
+    /* Narrow, the stylesheet puts the assessment beneath the label; wider, it
+       takes its room beside the figures - measured from what it holds, which
+       is the same on one line and on two. */
+    let assessment = 0;
+    if (frame.clientWidth > NARROW_REM * rem) {
+      for (const cell of frame.querySelectorAll<HTMLElement>(`.${styles.assessment}:not(:empty)`)) {
+        const style = getComputedStyle(cell);
+        const held = [...cell.children].reduce((sum, child) => sum + (child as HTMLElement).offsetWidth, 0);
+        assessment = Math.max(assessment, held + (cell.children.length - 1) * parseFloat(style.columnGap) + parseFloat(style.paddingRight));
+      }
+    }
     let needed = 0;
     const range = document.createRange();
+    const width = () => [...range.getClientRects()].reduce((sum, box) => sum + box.width, 0);
     for (const label of frame.querySelectorAll<HTMLElement>(`.${styles.label}`)) {
       range.selectNodeContents(label);
-      const text = [...range.getClientRects()].reduce((sum, box) => sum + box.width, 0);
+      const text = width();
       if (text === 0) continue;
+      let word = 0;
+      for (const node of label.childNodes) {
+        for (const match of (node.textContent ?? "").matchAll(/\S+/g)) {
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          word = Math.max(word, width());
+        }
+      }
       const cell = label.parentElement!;
-      const from = label.getBoundingClientRect().left - cell.getBoundingClientRect().left;
-      needed = Math.max(needed, from + text + parseFloat(getComputedStyle(cell).paddingRight));
+      const around = label.getBoundingClientRect().left - cell.getBoundingClientRect().left + parseFloat(getComputedStyle(cell).paddingRight);
+      needed = Math.max(needed, around + word, Math.min(around + text, LABEL_MIN_REM * rem));
     }
-    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    setTwoLines(frame.clientWidth - figures < Math.min(needed, LABEL_MIN_REM * rem));
+    setTwoLines(frame.clientWidth - figures - assessment < needed);
   }, [count]);
   /* After every commit - other numbers, other widths - and on every change of
      the place; the state changes only when the answer does. */
   useLayoutEffect(() => measure());
   useEffect(() => {
     const frame = frameRef.current;
-    if (!frame || count === 0) return;
+    if (!frame) return;
     const observer = new ResizeObserver(() => measure());
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [measure, count]);
+  }, [measure]);
+
+  /* The widest unit of the whole tree, in characters of the figures' monospace,
+     per metric: the unit's column keeps it, so that opening a line moves no
+     figure sideways. */
+  const unitChars = byMetric.map(({ view }) =>
+    [...view.quantities.values()].reduce((most, q) => Math.max(most, q.format === "percent" ? 1 : [...(q.unit ?? "")].length), 0),
+  );
 
   const toggle = (key: string) =>
     setOpen((before) => {
@@ -218,7 +254,7 @@ export function CalculationView({
         key={`unit-${i}`}
         className={styles.unit}
         aria-hidden="true"
-        style={metrics ? ({ "--_calculation-column": unitLine(i) } as CSSProperties) : undefined}
+        style={{ "--_calculation-unit-ch": unitChars[i], ...(metrics && { "--_calculation-column": unitLine(i) }) } as CSSProperties}
         data-last={metrics && i === readings.length - 1 ? "" : undefined}
       >
         {metrics && !closes ? undefined : text.unit}
@@ -362,12 +398,12 @@ export function CalculationView({
             /* Short: which metric. The sentence carries the full reason. */
             metrics.map(
               (metric, i) =>
-                readings[i]!.own.absence && <Badge key={metric.id}>{wording.calculationMissing(metric.unit ?? metric.label)}</Badge>,
+                readings[i]!.own.absence && <Badge key={metric.id} data-plain="">{wording.calculationMissing(metric.unit ?? metric.label)}</Badge>,
             )
           ) : text.reason !== undefined ? (
-            <Badge>{text.reason}</Badge>
+            <Badge data-plain="">{text.reason}</Badge>
           ) : (
-            own.verdict !== undefined && <Badge tone={TONE[own.verdict]}>{verdictWord(own.verdict, wording)}</Badge>
+            own.verdict !== undefined && <Badge tone={TONE[own.verdict]} data-plain={TONE[own.verdict] === "neutral" ? "" : undefined}>{verdictWord(own.verdict, wording)}</Badge>
           )}
           {text.target !== undefined && <span className={styles.target}>{text.target}</span>}
           {text.quality !== undefined && (
@@ -458,6 +494,7 @@ export function CalculationView({
       data-still={folds ? undefined : ""}
       data-metrics={metrics ? count : undefined}
       data-two-lines={twoLines ? "" : undefined}
+      data-cramped={cramped ? "" : undefined}
       data-compact={compact ? "" : undefined}
     >
       <ul className={styles.calculation} aria-label={label} aria-labelledby={labelledBy} aria-describedby={describedBy}>

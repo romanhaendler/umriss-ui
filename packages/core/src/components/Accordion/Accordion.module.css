@@ -40,6 +40,13 @@
     transition: background-color var(--u-transition);
   }
 
+  /* Drawn inside: a header runs the full width, and whatever clips the
+     accordion - a flush card body, a pane - would cut a ring outside it. */
+  .accordion .header:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: inset var(--u-focus-ring);
+  }
+
   .header:hover:not(:disabled) {
     background: var(--u-color-surface-sunken);
   }

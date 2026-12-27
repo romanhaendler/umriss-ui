@@ -1,7 +1,7 @@
 /* A body row and its cells: the selection box, the expander, a grouped row's
    span, the value cells, the actions cell and the detail line beneath. */
 
-import { useContext } from "react";
+import { useContext, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { AngleGlyph, Button, Checkbox, Spinner } from "@umriss-ui/core";
 import type { FlatteningEntry, Formats, Wording } from "@umriss-ui/core";
@@ -13,6 +13,7 @@ import { sizeOf } from "./model/grouping";
 import type { Line } from "./model/grouping";
 import { SpanCell } from "./groupLines";
 import { Absent } from "./aggregateValue";
+import { watchViewWidth } from "./scrollArea";
 import { pinnedCell, withEdge } from "./pinned";
 import { groupEdges } from "./columnGroup";
 import type { PinnedCell } from "./pinned";
@@ -352,14 +353,17 @@ function DetailRow({
   entry: FlatteningEntry<unknown, RowKey> | undefined;
   children: ReactNode;
 }) {
+  const cell = useRef<HTMLTableCellElement>(null);
+  useLayoutEffect(() => watchViewWidth(cell.current?.closest("table")?.parentElement), []);
   return (
     <tr id={id} className={styles.detailRow} data-group={group} data-grid-line={gridLine} data-before-root={beforeRoot}>
       <td
+        ref={cell}
         colSpan={colSpan}
         className={cx(styles.detailCell, entry && styles.treeDetail)}
         style={entry ? ({ "--_table-tree-level": entry.level } as CSSProperties) : undefined}
       >
-        {entry ? <div className={styles.treeDetailRail}>{children}</div> : children}
+        <div className={styles.detailView}>{entry ? <div className={styles.treeDetailRail}>{children}</div> : children}</div>
       </td>
     </tr>
   );

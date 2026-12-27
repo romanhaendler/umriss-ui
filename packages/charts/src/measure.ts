@@ -41,6 +41,8 @@ export class TextMeasurer {
   private span: HTMLSpanElement | null = null;
   private readonly root: HTMLElement;
   private readonly cache = new Map<string, TextSize>();
+  private watcher: ResizeObserver | null = null;
+  private probe: HTMLSpanElement | null = null;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -75,11 +77,34 @@ export class TextMeasurer {
     return size;
   }
 
+  /** Calls `changed` when the labels' type grows or shrinks under a chart of an
+      unchanged size - a reader who changes the font size: nothing else says so. */
+  watch(changed: () => void): void {
+    if (typeof ResizeObserver !== "function") return;
+    const probe = document.createElement("span");
+    probe.className = "uc-measure uc-tick-label";
+    probe.setAttribute("aria-hidden", "true");
+    probe.textContent = "0";
+    this.root.appendChild(probe);
+    let height: number | undefined;
+    this.watcher = new ResizeObserver(([entry]) => {
+      const next = entry?.contentRect.height;
+      // Out of the layout (a hidden tab) it has no size, and nothing changed.
+      if (next === undefined || next === 0) return;
+      if (height !== undefined && next !== height) changed();
+      height = next;
+    });
+    this.watcher.observe(probe);
+    this.probe = probe;
+  }
+
   clear(): void {
     this.cache.clear();
   }
 
   remove(): void {
+    this.watcher?.disconnect();
+    this.probe?.remove();
     this.span?.remove();
     this.span = null;
     this.cache.clear();

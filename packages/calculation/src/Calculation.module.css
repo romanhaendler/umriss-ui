@@ -46,6 +46,14 @@
        width of its own content, so it takes the width it is given. */
     container-type: inline-size;
     width: 100%;
+    /* A parent that asks for the content's width - a flex item, an inline-block,
+       a table cell - would get none from a size container; this is the width it
+       gets then. */
+    contain-intrinsic-inline-size: min(20rem, 80vw);
+    /* Its own, whatever the host inherits: under `nowrap` a label would run
+       through its figures, under `center` the formulas would drift. */
+    white-space: normal;
+    text-align: start;
   }
 
   .calculation {
@@ -388,6 +396,13 @@
     color: var(--u-color-text-secondary);
   }
 
+  /* The column keeps the room of the tree's widest unit, shown or folded. */
+  .unit::after {
+    content: "";
+    display: block;
+    width: calc(var(--_calculation-unit-ch, 0) * 1ch);
+  }
+
   .assessment {
     grid-column: var(--_calculation-assessment-column, 6);
     display: flex;
@@ -407,6 +422,11 @@
   .quality {
     font-size: var(--u-text-xs);
     color: var(--u-color-text-secondary);
+  }
+
+  /* A neutral badge has the colour of the sunken rows: its edge keeps it a badge there. */
+  .assessment > [data-plain] {
+    box-shadow: inset 0 0 0 1px var(--u-hairline-strong);
   }
 
   .quality[data-quality="bad"] {
@@ -641,10 +661,21 @@
       --_calculation-indent: min(calc(var(--_calculation-depth, 0) * var(--u-space-5)), 15cqi);
     }
 
-    /* A long unit wraps rather than being cut by the frame's edge. */
+    /* A long unit wraps between its words rather than being cut by the frame's
+       edge; its column is at least its longest word, and keeps no more free. */
     .unit {
       white-space: normal;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
+    }
+
+    .unit::after {
+      display: none;
+    }
+
+    /* A level indented less than an arrow is wide draws no line: it would run
+       through the arrows and signs of the rows it holds. */
+    .derivation::before {
+      width: max(0px, min(2px, (15cqi - 10px - var(--_calculation-depth, 0) * var(--u-space-5)) * 100));
     }
 
     .assessment:not(:empty) {
@@ -688,6 +719,10 @@
 
   .frame[data-two-lines] .names {
     display: none;
+  }
+
+  .frame[data-cramped] .names {
+    visibility: hidden;
   }
 
   .frame[data-two-lines] .line > .operator,

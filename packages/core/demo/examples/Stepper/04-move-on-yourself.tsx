@@ -22,7 +22,8 @@ export default function MoveOnYourself() {
   const steps = LABELS.map((label, index) => ({
     label:
       index < current ? (
-        <Button size="sm" variant="plain" onClick={() => setCurrent(index)}>
+        /* Set in the label's own type, so that every step's word stands alike. */
+        <Button size="sm" variant="plain" style={{ font: "inherit", height: "auto", minHeight: 0, padding: 0 }} onClick={() => setCurrent(index)}>
           {label}
         </Button>
       ) : (

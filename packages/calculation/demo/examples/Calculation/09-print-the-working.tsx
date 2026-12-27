@@ -12,11 +12,11 @@ export default function PrintTheWorking() {
       </Button>
       <Calculation aria-label="Daily balance, hall 2">
         <Sum label="Cost of the day" unit="€" decimals={2}>
-          <Product label="Labour">
+          <Product label="Labour" unit="€" decimals={2}>
             <Given label="Hours" value={96} unit="h" />
             <Given label="Rate" value={38.5} unit="€/h" decimals={2} />
           </Product>
-          <Product label="Material">
+          <Product label="Material" unit="€" decimals={2}>
             <Given label="Pallets" value={412} unit="pcs" />
             <Given label="Price per pallet" value={6.2} unit="€/pc" decimals={2} />
           </Product>

@@ -66,7 +66,7 @@ export function tooltipRow(s: ChartScene, k: Candidate, headerXAxisId: string): 
   const x = [ownX, row].filter((part) => part !== "").join(", ");
   // A reading the box does not have is no row.
   const box = k.box === undefined ? null : boxParts(s, k.entry, { ...k.box, median: k.yValue }).filter((p) => p.value !== "");
-  return { value, x, chip: s.theme?.forced === true ? tooltipChip(s, k, s.theme) : null, box };
+  return { at: k.py, value, x, chip: s.theme?.forced === true ? tooltipChip(s, k, s.theme) : null, box };
 }
 
 /** A box's readings top to bottom as drawn: the five, then mean,
@@ -124,6 +124,23 @@ export function tooltipChip(s: ChartScene, k: Candidate, theme: ResolvedTheme): 
   return { color, mark: { ...mark, swatches: [{ color, hatch: paintHatch(s, k.entry, paintIndex) }] } };
 }
 
+/** Hides the rows of the built-in tooltip that do not fit into the chart, those
+    farthest from the pointer first, and counts them in its last line. */
+function fitRows(s: ChartScene, el: HTMLElement, pointer: number): void {
+  const more = el.querySelector<HTMLElement>(".uc-tooltip-more");
+  if (more === null) return; // a tooltip of the caller's own
+  const rows = [...el.querySelectorAll<HTMLElement>("[data-point]")];
+  for (const row of rows) row.hidden = false;
+  more.hidden = true;
+  const far = s.hoverRows.map((row, i) => [Math.abs(row.at - pointer), i] as const).sort((a, b) => b[0] - a[0]);
+  for (let n = 1; n < far.length && el.offsetHeight > s.cssHeight; n++) {
+    const point = String(far[n - 1]?.[1]);
+    for (const row of rows) if (row.dataset.point === point) row.hidden = true;
+    more.textContent = s.wording.moreRows(n);
+    more.hidden = false;
+  }
+}
+
 /** 12 px to the right of the crosshair, flipping at the right edge,
     clamped vertically. */
 export function positionTooltip(s: ChartScene): void {
@@ -134,6 +151,7 @@ export function positionTooltip(s: ChartScene): void {
     el.style.opacity = "0";
     return;
   }
+  fitRows(s, el, s.turned ? hover.mouseX : hover.mouseY);
   const width = el.offsetWidth;
   const height = el.offsetHeight;
   if (s.turned) {

@@ -91,20 +91,21 @@ export function PinPlacement({
   return null;
 }
 
-/* The width the scroll area shows, for the empty body's message: it spans
-   every column, and centred across a table wider than the screen it would
-   stand half out of view. */
+/* The width the scroll area shows, for what stays in view in a row spanning
+   every column - the empty body's message and an open detail: centred or laid
+   across a table wider than the screen it would stand half out of view. */
+export function watchViewWidth(scroller: HTMLElement | null | undefined): (() => void) | undefined {
+  if (!scroller) return;
+  const measure = () => scroller.style.setProperty("--_table-view", `${scroller.clientWidth}px`);
+  measure();
+  if (typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(measure);
+  observer.observe(scroller);
+  return () => observer.disconnect();
+}
+
 export function ViewWidth({ table: tableRef }: { table: RefObject<HTMLTableElement | null> }) {
-  useLayoutEffect(() => {
-    const scroller = tableRef.current?.parentElement;
-    if (!scroller) return;
-    const measure = () => scroller.style.setProperty("--_table-view", `${scroller.clientWidth}px`);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(scroller);
-    return () => observer.disconnect();
-  }, [tableRef]);
+  useLayoutEffect(() => watchViewWidth(tableRef.current?.parentElement), [tableRef]);
   return null;
 }
 

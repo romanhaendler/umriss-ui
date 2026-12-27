@@ -114,8 +114,9 @@ appears - and no focus style hangs on an animation.
 library's own elements is drawn as a superellipse ("squircle", as Apple does it)
 rather than as a circular arc – a progressive refinement with no risk for older
 browsers. The build adds it after every radius (`scripts/styles/ownBox.ts`); an
-application's own rounded elements stay as the application drew them. One
-exception, by rule: **a mark that shows a state is round, a key is not.** The
+application's own rounded elements stay as the application drew them. A full
+radius (`--u-radius-full`) is the exception the build makes itself: a circle and
+a capsule stay round. One more exception, by rule: **a mark that shows a state is round, a key is not.** The
 stepper's markers are circles (`corner-shape: round`): they say where a
 procedure stands and are pressed by nobody, and a squircle that small is a
 rounded square - ticked, it would read as a checkbox to press. The badge's dot

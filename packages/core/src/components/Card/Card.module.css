@@ -3,6 +3,9 @@
 @layer umriss.components {
   .card {
     composes: text from "#own-styles";
+    text-align: start;
+    min-width: 0;
+    min-height: 0;
     background: var(--u-color-surface);
     border: none;
     border-radius: var(--u-radius-lg);
@@ -123,10 +126,33 @@
     padding: 0;
   }
 
+  /* The focus ring of what stands at the card's edge - in a flush body, a
+     splitter pane - lies outside it: the card stops clipping while one is
+     shown. */
+  .card:has(:focus-visible),
+  .collapse:not(.collapsed):has(:focus-visible) > .collapseInner {
+    overflow: visible;
+  }
+
   .flush > :global(*) {
     border: none;
     border-radius: 0;
     box-shadow: none;
+  }
+
+  /* The content at the card's corners has their shape, also while the card does
+     not clip. It is not the library's own element: the build adds no
+     `corner-shape` here. */
+  .flush:last-child > :global(*):last-child {
+    border-end-start-radius: var(--u-radius-lg);
+    border-end-end-radius: var(--u-radius-lg);
+    corner-shape: squircle;
+  }
+
+  .card > .flush:first-child > :global(*):first-child {
+    border-start-start-radius: var(--u-radius-lg);
+    border-start-end-radius: var(--u-radius-lg);
+    corner-shape: squircle;
   }
 
   /* Under a finger the fold key is hit 2 px taller above and below, the 24 px square of WCAG 2.5.8. */

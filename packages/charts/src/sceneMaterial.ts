@@ -250,6 +250,7 @@ export function materialize(s: ChartScene): void {
       // Neighbouring categories lie one apart, a lone one too.
       const step = categories === undefined ? measureStep(material.series.x, material.series.length) : 1;
       entry.step = step;
+      entry.halfX = step / 2;
       // A bar is centred on its x value, so half the step belongs to the left
       // and to the right of the extent - otherwise the axis cuts into the first
       // and the last bar (ADR-0002).
@@ -272,6 +273,7 @@ export function materialize(s: ChartScene): void {
       const dx = categories === undefined ? measureSpacing(material.series.x, material.series.length) : 1;
       const dy = named === undefined ? measureSpacing(material.series.y, material.series.length) : 1;
       entry.step = dx;
+      entry.halfX = dx / 2;
       entry.cellHeight = dy;
       entry.extent = {
         xMin: material.extent.xMin - dx / 2,

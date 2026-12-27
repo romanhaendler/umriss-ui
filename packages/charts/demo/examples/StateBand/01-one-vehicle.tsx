@@ -155,7 +155,7 @@ function vehicleDay(vehicleId: string): StatePoint[] {
 }
 
 export const title = "One vehicle through the day";
-export const lead = "`value` gives a state's place in `states`; each segment runs to the next reading, and a `null` leaves a hole.";
+export const lead = "`state` gives a state's place in `states`; each segment runs to the next reading, and a `null` leaves a hole.";
 
 const DAY = vehicleDay("v1");
 

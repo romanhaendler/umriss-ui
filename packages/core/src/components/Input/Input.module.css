@@ -73,6 +73,21 @@
     user-select: none;
   }
 
+  /* Nothing but text: too long for the field it ends in an ellipsis, and the
+     value keeps room for two characters. */
+  .slot:not(:has(*)) {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .wrapper:has(> .slot) > .inner {
+    min-width: calc(2ch + var(--u-space-3));
+  }
+
   .slotStart {
     padding-left: var(--u-space-3);
     padding-right: var(--u-space-1);

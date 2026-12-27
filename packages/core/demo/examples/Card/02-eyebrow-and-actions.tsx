@@ -20,7 +20,7 @@ export default function EyebrowAndActions() {
       />
       <CardBody>
         <Text size="sm" tone="secondary">
-          Facilities, CC-4400 · received 16 March, due 15 April · 2,321.98 € gross.
+          Facilities, CC-4400 · received 16 March, due 15 April · €2,321.98 gross.
         </Text>
       </CardBody>
     </Card>
