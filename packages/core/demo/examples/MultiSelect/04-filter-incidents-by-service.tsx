@@ -71,7 +71,7 @@ export default function FilterIncidentsByService() {
       </FormField>
       <Stack gap={2}>
         {shown.map((incident) => (
-          <Stack key={incident.id} direction="row" gap={3} align="center">
+          <Stack key={incident.id} direction="row" gap={3} align="center" wrap>
             <Badge tone={incident.severity === "SEV1" ? "danger" : "warning"}>{incident.severity}</Badge>
             <Text size="sm" mono style={{ flex: "none" }}>
               {incident.id}
