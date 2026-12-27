@@ -7,7 +7,6 @@
 
 @layer umriss.components {
   .group {
-    --_group-edge: var(--u-edge-strong);
     display: inline-flex;
     align-items: stretch;
     /* Never wider than its place: the labels end in an ellipsis. */
@@ -30,27 +29,37 @@
     border-bottom-right-radius: var(--u-radius-md);
   }
 
-  /* Every button draws its own edge (`box-shadow`) on all four sides. Inside
-     the group the two edges that face one another land where the seam is. The
-     clip cuts those two away and keeps the ones above and below, which form
-     the group's outline; the outer sides of the first and last button keep
-     theirs. A clip and not a different edge, because it removes the edge a
-     button has without giving one to `primary`, `ghost` and `plain`. */
+  /* The group's outline is drawn by the buttons' edges, moved up and down -
+     and outwards at the two ends - instead of spread all round: an edge that
+     faces a neighbour would lie where the seam is. Nothing is clipped away: at
+     a fractional place a clip leaves a faint line. */
   .group > * {
-    clip-path: inset(-1px 0);
+    --_start: 0px;
+    --_end: 0px;
+    --_color: var(--u-edge-color-strong);
+    --_group-edge:
+      var(--_start) 0 0 var(--_color),
+      var(--_end) 0 0 var(--_color),
+      0 -1px 0 var(--_color),
+      0 1px 0 var(--_color);
+  }
+
+  .group > *:hover {
+    --_color: var(--u-color-edge-hover);
   }
 
   .group > *:first-child {
-    clip-path: inset(-1px 0 -1px -1px);
+    --_start: -1px;
   }
 
   .group > *:last-child {
-    clip-path: inset(-1px -1px -1px 0);
+    --_end: 1px;
   }
 
-  /* A group of one has no seam and therefore nothing to cut away. */
-  .group > *:only-child {
-    clip-path: none;
+  /* With nothing in it to press, the group has no edge either, as a disabled
+     button has none. */
+  .group:not(:has(> :not(:disabled))) > * {
+    --_group-edge: none;
   }
 
   /* The seam: a line on the left of every button but the first. It lies in the
@@ -66,6 +75,13 @@
     pointer-events: none;
   }
 
+  /* Forced colours repaint a ground with the page's: the seam is a border. */
+  @media (forced-colors: active) {
+    .group > * + *::before {
+      border-left: 1px solid CanvasText;
+    }
+  }
+
   /* The press point of the single button would tear the group apart. */
   .group > *:active:not(:disabled) {
     transform: none;
@@ -76,13 +92,6 @@
   .group > *:hover,
   .group > *:focus-visible {
     z-index: 1;
-  }
-
-  /* The focus ring stands four pixels out, and the clip would shear it off on
-     the sides facing into the group, so focus lifts the clip. Hover does not:
-     its one-pixel edge would stand where the seam is. */
-  .group > *:focus-visible {
-    clip-path: none;
   }
 
   /* ------------------------------------------------------------------ */
@@ -100,8 +109,8 @@
   /* The arrow keeps its own flat box: the button sets an icon square, and the
      arrow is the trigger's mark rather than an icon. */
   .split .arrow {
-    width: 9px;
-    height: 6px;
+    width: 0.5625rem;
+    height: 0.375rem;
     transition: transform var(--u-transition-path);
   }
 
