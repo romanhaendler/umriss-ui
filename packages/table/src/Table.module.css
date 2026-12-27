@@ -2185,7 +2185,7 @@
     z-index: 4;
     padding: 0;
     background: var(--u-color-surface);
-    border-bottom: 1px solid var(--u-color-border);
+    border-bottom: 1px solid var(--u-hairline);
   }
 
   .draftLine > td > div {
