@@ -266,6 +266,8 @@ interface Markers {
   path: Path2D;
   color: string;
   alpha: number;
+  /** Rings: stroked, not filled. */
+  ring?: boolean;
 }
 
 /** Is the centre inside the plot? Half a pixel of slack for float noise at
@@ -562,7 +564,7 @@ const FAR_OUT = 3;
     does not lie on the other's; dropped where a box is too narrow for it. */
 const BOX_GAP = 3;
 
-function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect): void {
+function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect, late: Markers[]): void {
   const n = item.length;
   const xm = item.xScale.m;
   const xb = item.xScale.b;
@@ -651,6 +653,7 @@ function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect)
         const v = outliers[k] as number;
         const path = v > upper + reach || v < lower - reach ? rings : dots;
         const oy = v * ym + yb;
+        if (!inPlot(plot, mid, oy)) continue;
         path.moveTo(mid + OUTLIER_RADIUS, oy);
         path.arc(mid, oy, OUTLIER_RADIUS, 0, Math.PI * 2);
       }
@@ -670,15 +673,13 @@ function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect)
   ctx.lineWidth = 1;
   ctx.stroke(boxes);
   ctx.stroke(whiskers);
-  ctx.stroke(rings);
   ctx.lineWidth = MEAN_STROKE;
   ctx.stroke(means);
-  ctx.lineWidth = 1;
-  ctx.fillStyle = item.color;
-  ctx.fill(dots);
   ctx.lineWidth = BOX_MEDIAN;
   ctx.stroke(medians);
   ctx.lineCap = cap;
+  // Outliers are dots like any: whole on the plot's edge.
+  late.push({ path: dots, color: item.color, alpha: item.alpha }, { path: rings, color: item.color, alpha: item.alpha, ring: true });
 }
 
 /* ---------------- Scatter ----------------
@@ -952,7 +953,7 @@ export function drawSeriesLayer(
         (item.turned === true ? drawBarsAcross : drawBars)(ctx, item, plot, input.theme.colorBg);
         break;
       case "box":
-        drawBoxes(ctx, item, plot);
+        drawBoxes(ctx, item, plot, late);
         break;
       case "scatter":
         drawScatter(item, plot, late);
@@ -974,8 +975,14 @@ export function drawSeriesLayer(
 
   for (const markers of late) {
     ctx.globalAlpha = markers.alpha;
-    ctx.fillStyle = markers.color;
-    ctx.fill(markers.path);
+    if (markers.ring === true) {
+      ctx.strokeStyle = markers.color;
+      ctx.lineWidth = 1;
+      ctx.stroke(markers.path);
+    } else {
+      ctx.fillStyle = markers.color;
+      ctx.fill(markers.path);
+    }
   }
   ctx.globalAlpha = 1;
 }
