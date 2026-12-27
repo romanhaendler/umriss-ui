@@ -2,7 +2,11 @@
    The role follows the tone, not the caller: warning and danger interrupt the
    screen reader, the others do not. */
 
+import { useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
+import { activeIn } from "../../lib/activeIn";
+import { focusNearest, stopsAfter, stopsBefore } from "../../lib/firstTabStop";
+import { givingBack } from "../../lib/focusReturn";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
 import styles from "./Alert.module.css";
@@ -39,23 +43,49 @@ export interface AlertProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"
 export function Alert({ ref, tone = "neutral", title, actions, onDismiss, dismissLabel, className, children, ...rest }: AlertProps) {
   const wording = useWording();
   const { role, live } = roleFromTone[tone];
+  const hasTitle = title !== undefined && title !== null && title !== false && title !== "";
+
+  /* The alert whose cross was used. When it leaves, the focus it held goes on
+     instead of falling to the start of the page. */
+  const dismissed = useRef<HTMLElement | null>(null);
+  useLayoutEffect(
+    () => () => {
+      const alert = dismissed.current;
+      if (!alert || !alert.contains(activeIn(alert))) return;
+      const stops = [...stopsBefore(alert), ...stopsAfter(alert)];
+      // After the commit has taken the alert out of the document.
+      queueMicrotask(() => {
+        const active = activeIn(stops[0]);
+        if (!alert.isConnected && (!active || active === document.body)) givingBack(() => focusNearest(stops));
+      });
+    },
+    [],
+  );
 
   return (
     <div
       ref={ref}
       role={role}
       aria-live={live}
-      className={cx(styles.alert, styles[tone], className)}
+      className={cx(styles.alert, styles[tone], hasTitle && styles.titled, className)}
       {...rest}
     >
       <ToneGlyph tone={tone} className={styles.glyph} />
       <div className={styles.content}>
-        {title && <p className={styles.title}>{title}</p>}
+        {hasTitle && <p className={styles.title}>{title}</p>}
         {children && <div className={styles.text}>{children}</div>}
         {actions && <div className={styles.actions}>{actions}</div>}
       </div>
       {onDismiss && (
-        <button type="button" aria-label={dismissLabel ?? wording.closeToast} className={styles.close} onClick={onDismiss}>
+        <button
+          type="button"
+          aria-label={dismissLabel ?? wording.closeToast}
+          className={styles.close}
+          onClick={(event) => {
+            dismissed.current = event.currentTarget.parentElement;
+            onDismiss();
+          }}
+        >
           <CrossGlyph />
         </button>
       )}

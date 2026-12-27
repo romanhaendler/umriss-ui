@@ -21,6 +21,12 @@
     border-bottom-left-radius: var(--u-radius-xs);
     outline: 1px solid transparent;
     box-shadow: var(--u-edge);
+    /* The first line of text: glyph and cross stand on its middle. */
+    --_line: calc(var(--u-text-sm) * var(--u-leading-normal));
+  }
+
+  .titled {
+    --_line: calc(var(--u-text-sm) * var(--u-leading-tight));
   }
 
   /* The tone's glyph, in the tone's colour, on the line of the first text:
@@ -28,8 +34,8 @@
   .glyph {
     flex: none;
     box-sizing: border-box;
-    width: 16px;
-    height: calc(var(--u-text-sm) * var(--u-leading-tight));
+    width: 1rem;
+    height: var(--_line);
     color: var(--_tone);
   }
 
@@ -55,8 +61,13 @@
     color: var(--u-color-text-secondary);
   }
 
-  .text > p {
-    margin: 0;
+  /* Paragraphs and lists stand apart by one step, without the browser's margins. */
+  .text > :where(p, ul, ol, pre) {
+    margin-block: 0;
+  }
+
+  .text > :is(p, ul, ol, pre):not(:first-child) {
+    margin-top: var(--u-space-2);
   }
 
   .actions {
@@ -120,9 +131,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
-    margin-top: -1px;
+    width: 1.25rem;
+    height: 1.25rem;
+    /* Takes no more height than the line: the alert is as high with it as without. */
+    margin-block: calc((var(--_line) - 1.25rem) / 2);
     padding: 0;
     border: none;
     border-radius: var(--u-radius-xs);
@@ -163,7 +175,17 @@
   }
 
   .close svg {
+    width: 0.5625rem;
+    height: 0.5625rem;
     transition: transform var(--u-transition-press);
+  }
+
+  /* An svg keeps its own colour under forced colours: the light theme's grey
+     would stand on a black ground. */
+  @media (forced-colors: active) {
+    .glyph {
+      color: CanvasText;
+    }
   }
 
   /* Under a finger the cross is hit in a 24 px square (WCAG 2.5.8); 20 px is too small a target. */
