@@ -26,6 +26,8 @@
      dot keeps its place; text-overflow needs one run of text, not the flex
      container's anonymous item. */
   .badge {
+    /* In a column it is as wide as its word. */
+    width: fit-content;
     max-width: 100%;
   }
 

@@ -9,6 +9,8 @@
     gap: var(--u-space-1);
     padding: var(--u-space-8) var(--u-space-5);
     text-align: center;
+    /* Its texts wrap, also under a `nowrap` table cell or toolbar. */
+    white-space: normal;
     /* In a stretched card or grid cell it stands in the middle. */
     margin-block: auto;
   }

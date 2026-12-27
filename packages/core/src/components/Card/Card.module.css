@@ -4,6 +4,8 @@
   .card {
     composes: text from "#own-styles";
     text-align: start;
+    /* Its texts wrap, also under a `nowrap` table cell or toolbar. */
+    white-space: normal;
     min-width: 0;
     min-height: 0;
     background: var(--u-color-surface);

@@ -18,6 +18,7 @@
     display: inline-flex;
     box-sizing: border-box;
     /* No wider than its place: the text ends in an ellipsis there. */
+    width: fit-content;
     max-width: 100%;
     align-items: center;
     gap: var(--u-space-1);

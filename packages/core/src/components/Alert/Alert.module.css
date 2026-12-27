@@ -13,6 +13,8 @@
     /* Its words start beside the glyph, also where the alert stands in a
        centred place (a table's empty state). */
     text-align: start;
+    /* Its texts wrap, also under a `nowrap` table cell or toolbar. */
+    white-space: normal;
     padding: var(--u-space-3) var(--u-space-4);
     border-radius: var(--u-radius-md);
     /* The tone edge sits on the left margin; the full radius would cut into
