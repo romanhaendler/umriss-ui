@@ -18,31 +18,40 @@ type TableRef = RefObject<HTMLTableElement | null>;
 /* Sticky group headers stand below the head and below one another; how high those
    are only the layout knows. Measured after every render - a density or a
    font changes them. */
+function measureStickyHeights(table: HTMLTableElement | null, stickyHeader: boolean) {
+  /* The same for a footer that stands at the bottom edge, with a sticky head or in a filled frame. */
+  const foot = table?.tFoot?.rows[0]?.cells[0];
+  if (foot && getComputedStyle(foot).position === "sticky") {
+    table!.parentElement?.style.setProperty("scroll-padding-bottom", `${layoutHeight(table!.tFoot!)}px`);
+  } else table?.parentElement?.style.removeProperty("scroll-padding-bottom");
+  if (table?.parentElement && !stickyHeader) table.parentElement.style.removeProperty("scroll-padding-top");
+  if (!table || !stickyHeader) return;
+  const head = table.tHead ? layoutHeight(table.tHead) : 0;
+  const header = table.querySelector<HTMLElement>("tr[data-line='header']");
+  const headerHeight = header ? layoutHeight(header) : 0;
+  table.style.setProperty("--_table-head", `${head}px`);
+  /* The column row sticks under the row of a group's cells. */
+  const grouped = table.tHead && table.tHead.rows.length > 1 ? layoutHeight(table.tHead.rows[0]!) : 0;
+  table.style.setProperty("--_table-head-group-row", `${grouped}px`);
+  table.style.setProperty("--_table-group-header", `${headerHeight}px`);
+  /* The browser's own scroll into view - a focused cell, a walked one -
+     keeps what it brings in clear of the head. */
+  table.parentElement?.style.setProperty("scroll-padding-top", `${head}px`);
+  /* A virtual window draws its group headers anew as it scrolls: marked again after
+     every render, not only on the scroll. */
+  if (table.parentElement) markStuck(table.parentElement);
+}
+
 export function useStickyHeaderHeights(tableRef: TableRef, stickyHeader: boolean) {
-  useLayoutEffect(() => {
+  useLayoutEffect(() => measureStickyHeights(tableRef.current, stickyHeader));
+  /* A table shown after being mounted hidden, or hidden and shown again, renders nothing: the head's size says it. */
+  useEffect(() => {
     const table = tableRef.current;
-    /* The same for a footer that stands at the bottom edge, with a sticky head or in a filled frame. */
-    const foot = table?.tFoot?.rows[0]?.cells[0];
-    if (foot && getComputedStyle(foot).position === "sticky") {
-      table!.parentElement?.style.setProperty("scroll-padding-bottom", `${layoutHeight(table!.tFoot!)}px`);
-    } else table?.parentElement?.style.removeProperty("scroll-padding-bottom");
-    if (table?.parentElement && !stickyHeader) table.parentElement.style.removeProperty("scroll-padding-top");
-    if (!table || !stickyHeader) return;
-    const head = table.tHead ? layoutHeight(table.tHead) : 0;
-    const header = table.querySelector<HTMLElement>("tr[data-line='header']");
-    const headerHeight = header ? layoutHeight(header) : 0;
-    table.style.setProperty("--_table-head", `${head}px`);
-    /* The column row sticks under the row of a group's cells. */
-    const grouped = table.tHead && table.tHead.rows.length > 1 ? layoutHeight(table.tHead.rows[0]!) : 0;
-    table.style.setProperty("--_table-head-group-row", `${grouped}px`);
-    table.style.setProperty("--_table-group-header", `${headerHeight}px`);
-    /* The browser's own scroll into view - a focused cell, a walked one -
-       keeps what it brings in clear of the head. */
-    table.parentElement?.style.setProperty("scroll-padding-top", `${head}px`);
-    /* A virtual window draws its group headers anew as it scrolls: marked again after
-       every render, not only on the scroll. */
-    if (table.parentElement) markStuck(table.parentElement);
-  });
+    if (!table?.tHead || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => measureStickyHeights(table, stickyHeader));
+    observer.observe(table.tHead);
+    return () => observer.disconnect();
+  }, [tableRef, stickyHeader]);
 }
 
 /* WebKit, unlike the others, now and then takes a control half behind the sticky head or footer for one in view and

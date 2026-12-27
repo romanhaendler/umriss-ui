@@ -38,7 +38,7 @@ import { NEW_LINE, useGridState } from "./gridState";
 import type { Active, Editing, GridHandle, GridState } from "./gridState";
 import { editingActions, same } from "./gridEditing";
 import type { GridInput } from "./gridEditing";
-import { FOCUSABLE, GROUP_LINE, cellsOf, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
+import { FOCUSABLE, GROUP_LINE, cellsOf, focusCell, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
 import { cx } from "./cx";
 import styles from "./Table.module.css";
 
@@ -259,7 +259,7 @@ export function GridFocus({
           /* Not in every browser: the select stays focused, one more click opens it. */
         }
       } else if (wish === "open" && (field instanceof HTMLButtonElement || (field instanceof HTMLInputElement && field.type === "checkbox"))) field.click();
-    } else if (wish === "cell") (stop as HTMLTableCellElement | null)?.focus();
+    } else if (wish === "cell") focusCell(stop);
     /* The cell the focus stood in left the document - its row scrolled out of
        a virtual window, or was removed: the focus goes to the cell now at its
        place, in view, not to the body. */

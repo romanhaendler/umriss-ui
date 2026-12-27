@@ -2,7 +2,7 @@
    in a modal and a popover, under CSS zoom and scale - one per `?case`. */
 
 import "@umriss-ui/core/styles.css";
-import { useRef, useState } from "react";
+import { StrictMode, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, Modal, Popover } from "@umriss-ui/core";
@@ -63,7 +63,43 @@ function Pins() {
   );
 }
 
-const CASES: Record<string, () => React.ReactNode> = { overlay: Overlays, pins: Pins };
+function Walk() {
+  const { Table, Column } = useTable(ROWS, { rowKey: (r) => r.id });
+  return (
+    <div style={{ width: 360 }}>
+      <Table aria-label="Walk" grid maxHeight="320px">
+        <Column value="name" label="Order" rowHeader pin="start" width={120} />
+        {[1, 2, 3, 4].map((i) => (
+          <Column key={i} id={`n${i}`} value={(r) => `k number ${i} ${r.qty}`} label={`Column ${i}`} width={110} />
+        ))}
+      </Table>
+    </div>
+  );
+}
+
+function Hidden() {
+  const [, setRender] = useState(0);
+  const { Table, Column } = useTable(ROWS, { rowKey: (r) => r.id, defaultGrouping: ["note"] });
+  return (
+    <>
+      <Button onClick={() => setRender((n) => n + 1)}>Render</Button>
+      {/* Shown and hidden through the DOM, as a tab of the application's does it: no render of the table. */}
+      <div id="panel" style={{ display: "none" }}>
+        <Table aria-label="Hidden" stickyHeader maxHeight="220px">
+          <Column value="name" label="Order" rowHeader />
+          <Column value="note" label="Note" />
+          <Column value="qty" label="Quantity" />
+        </Table>
+      </div>
+    </>
+  );
+}
+
+const CASES: Record<string, () => React.ReactNode> = { overlay: Overlays, pins: Pins, walk: Walk, hidden: Hidden };
 const Case = CASES[query.get("case") ?? "overlay"]!;
 
-createRoot(document.getElementById("root")!).render(<Case />);
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <Case />
+  </StrictMode>,
+);

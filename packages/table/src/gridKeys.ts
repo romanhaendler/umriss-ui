@@ -49,6 +49,13 @@ function groupCell(row: HTMLTableRowElement, column: number): HTMLTableCellEleme
   return cells.reduce<(typeof cells)[number] | undefined>((best, c) => (!best || distance(c) < distance(best) ? c : best), undefined)?.cell;
 }
 
+/** Focuses a cell and brings it into view whole: `focus` alone leaves a cell
+    that shows in part where it is - half under a pinned column. */
+export function focusCell(cell: HTMLElement | null | undefined) {
+  cell?.focus();
+  cell?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+}
+
 /** Focuses a cell of the head, brought into view sideways only: the head
     sticks, and scrolled to in height it sat in the scroll padding kept for
     it, and the body jumped up beneath it. */
@@ -117,7 +124,7 @@ function moveTo({ grid, lines, ids, virtual }: GridInput, table: HTMLTableElemen
     else if (table.parentElement) table.parentElement.scrollTop = 0;
   }
   if (cell && line.key === "head") focusHead(table, cell);
-  else if (cell) cell.focus();
+  else if (cell) focusCell(cell);
   else {
     grid.focus.want("cell");
     if (virtual && line.at >= 0) virtual.showRow(line.at);
@@ -189,7 +196,7 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     if (event.key === "Escape" || event.key === "F2") {
       event.preventDefault();
       grid.setState((s) => ({ ...s, widget: false }));
-      place.cell.focus();
+      focusCell(place.cell);
     }
     return;
   }

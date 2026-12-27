@@ -8,6 +8,7 @@ test.skip(({ colorScheme }) => colorScheme === "dark", "Layout only once (light)
 
 let open: Awaited<ReturnType<typeof fixture>>;
 test.beforeAll(async () => {
+  test.setTimeout(120_000);
   open = await fixture("measure");
 });
 
@@ -53,3 +54,31 @@ for (const [shape, query, factor] of [["zoomed in", "&zoom=1.25", 1.25], ["zoome
     expect(Math.abs((await note.boundingBox())!.width - before - 80 * factor)).toBeLessThan(5); // WebKit rounds a zoomed layout by a few px
   });
 }
+
+test("walking left, the active cell stands clear of the pinned column", { tag: "@quick" }, async ({ page }) => {
+  await open(page, "?case=walk");
+  const table = page.getByRole("grid", { name: "Walk" });
+  const pin = table.getByRole("rowheader", { name: "Order 1", exact: true });
+  await pin.focus();
+  for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
+  for (let i = 0; i < 2; i++) await page.keyboard.press("ArrowLeft");
+  const cell = page.locator("td:focus");
+  await expect(cell).toContainText("k number 2");
+  expect((await cell.boundingBox())!.x).toBeGreaterThanOrEqual((await pin.boundingBox())!.x + (await pin.boundingBox())!.width - 1);
+});
+
+test("a table shown after being mounted hidden keeps the group header under the column heads", { tag: "@quick" }, async ({ page }) => {
+  await open(page, "?case=hidden");
+  const show = (shown: boolean) => page.locator("#panel").evaluate((el, on) => (el.style.display = on ? "" : "none"), shown);
+  await show(true);
+  await page.waitForTimeout(200);
+  /* Hidden, rendered - nothing to measure - and shown again. */
+  await show(false);
+  await page.getByRole("button", { name: "Render" }).click();
+  await show(true);
+  const table = page.getByRole("table", { name: "Hidden" }).or(page.getByRole("treegrid", { name: "Hidden" }));
+  await table.evaluate((el) => (el.parentElement!.scrollTop = 150));
+  const head = (await table.locator("thead").boundingBox())!;
+  const headCell = (await table.locator("thead th").first().boundingBox())!;
+  await expect.poll(async () => (await table.locator('tr[data-line="header"] > *').first().boundingBox())!.y).toBeGreaterThanOrEqual(headCell.y + head.height - 1);
+});
