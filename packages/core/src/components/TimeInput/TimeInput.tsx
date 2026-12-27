@@ -25,9 +25,9 @@ export interface TimeInputProps
   /** Uncontrolled: the time to start at.
       @default null */
   defaultValue?: string | null;
-  /** Reports every change as `HH:mm` (`HH:mm:ss` with `withSeconds`). An erased part reports nothing: leaving the field
-      with every part empty reports `null`, with only some empty it brings the old time back. A form's reset that
-      empties the field reports `null` too. */
+  /** Reports every change as `HH:mm` (`HH:mm:ss` with `withSeconds`), and `null` when the field is left with every part
+      erased or a form's reset empties it. An erased part reports nothing; leaving with only some empty brings the old
+      time back. */
   onValueChange?: (value: string | null) => void;
   /** Adds a field for the seconds. */
   withSeconds?: boolean;

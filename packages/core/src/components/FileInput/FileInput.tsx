@@ -24,9 +24,9 @@ export interface FileInputProps
       @default [] */
   defaultValue?: readonly File[];
   /** Reports the files after a choice, a drop or a removal - only those
-      `accept` takes. With `multiple`, a further choice or drop adds to the
-      files already there, the same file (name, size, date) once; without it,
-      the new file replaces the old one. */
+      `accept` takes, added to the files already there with `multiple`, else
+      the one file that replaces the old. The same file (name, size, date)
+      stands once. */
   onValueChange?: (files: File[]) => void;
   /** Marks the input as invalid. `FormField` sets it itself as soon as it
       carries an `error` - by hand only necessary without `FormField`. */
