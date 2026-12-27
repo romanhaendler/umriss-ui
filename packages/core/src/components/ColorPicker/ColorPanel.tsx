@@ -151,7 +151,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
             <span className={styles.label} aria-hidden>
               {letter}
             </span>
-            <NumberInput size="sm" aria-label={name} min={0} max={255} decimals={0} value={rgb[index]!} onValueChange={(value) => channel(index, value)} />
+            <NumberInput size="sm" className={styles.channel} aria-label={name} min={0} max={255} decimals={0} value={rgb[index]!} onValueChange={(value) => channel(index, value)} />
           </div>
         ))}
       </div>

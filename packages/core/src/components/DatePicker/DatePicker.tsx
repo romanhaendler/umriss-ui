@@ -4,7 +4,6 @@ import { useId, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { Button } from "../Button";
 import { Input } from "../Input";
-import { VisuallyHidden } from "../VisuallyHidden";
 import { readTypedDate, sampleDate } from "./typed";
 import { Popover } from "../Popover";
 import { useFormField } from "../FormField";
@@ -128,7 +127,7 @@ export function DatePicker(props: DatePickerProps) {
 
   const closePanel = (refocus = true) => {
     setOpen(false);
-    if (refocus) triggerRef.current?.focus();
+    if (refocus) triggerRef.current?.focus({ preventScroll: true });
   };
 
   const type = (text: string) => {
@@ -223,16 +222,14 @@ export function DatePicker(props: DatePickerProps) {
                 }}
               />
               {notADate && (
-                <VisuallyHidden>
-                  <span role="alert">
-                    {typedDate
-                      ? wording.dateOutOfRange(
-                          bounds.min && formats.date(dayShown(bounds.min, timeZone)),
-                          bounds.max && formats.date(dayShown(bounds.max, timeZone)),
-                        )
-                      : wording.notADate}
-                  </span>
-                </VisuallyHidden>
+                <p role="alert" className={styles.typedError}>
+                  {typedDate
+                    ? wording.dateOutOfRange(
+                        bounds.min && formats.date(dayShown(bounds.min, timeZone)),
+                        bounds.max && formats.date(dayShown(bounds.max, timeZone)),
+                      )
+                    : wording.notADate}
+                </p>
               )}
               <Button size="sm" variant="ghost" disabled={outside(today, bounds)} onClick={() => choose(today)}>
                 {wording.today}

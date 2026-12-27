@@ -248,7 +248,6 @@ export function NumberInput(props: NumberInputProps) {
         styles.wrapper,
         size === "sm" && styles.sm,
         isInvalid && styles.invalid,
-        disabled && styles.disabled,
         className,
       )}
       style={{ ...extentStyle(chars, { extra: textChars(prefix) + textChars(suffix) }), ...style }}
@@ -325,7 +324,13 @@ export function NumberInput(props: NumberInputProps) {
             setUnreadable(true);
             return;
           }
-          commit(read(shown));
+          const next = read(shown);
+          // What was last reported is only written out, not reported again.
+          if ((next === null ? null : clampNumber(next, constraints)) === emitted.current) {
+            setText(emitted.current === null ? "" : write(emitted.current));
+            return;
+          }
+          commit(next);
         }}
       />
       {suffix && <span className={styles.adornment} id={`${unitId}-suffix`}>{suffix}</span>}
