@@ -48,9 +48,9 @@ export type { Editing, GridHandle, GridInput, GridState };
 /** The frame's handlers for a table in grid mode. Not a hook: they close over
     this render's lines, and the frame calls them after its early return. */
 export function gridHandlers(input: GridInput) {
-  const { grid, rowKey, onRowDelete } = input;
+  const { grid, rowKey, hasRow, onRowDelete } = input;
   const actions = editingActions(input);
-  const { save, discard, commit, setDraft, editable, addRow, gone } = actions;
+  const { save, discard, commit, setDraft, editable, addRow, away, drop } = actions;
 
   const context: Omit<GridContextValue, "hook" | "wording"> = {
     editing: grid.state.editing,
@@ -66,6 +66,10 @@ export function gridHandlers(input: GridInput) {
      open: it is saved on purpose, not by a click elsewhere on the page. */
   const editing = grid.state.editing;
   const outside = editing && !editing.row ? () => void save({}, false) : undefined;
+  /* The edited row left the lines. Removed, its draft goes with it, unreported. Moved off the page, a
+     cell's edit ends as on leaving the cell; a Row draft stays with its row until it is seen again. */
+  const removed = editing !== null && away() && !hasRow(editing.line);
+  const settle = removed ? drop : editing && !editing.row && away() ? () => void save({}, false) : undefined;
 
   return {
     onKeyDown: (event: Parameters<typeof onKeyDown>[2]) => onKeyDown(input, actions, event),
@@ -76,8 +80,7 @@ export function gridHandlers(input: GridInput) {
     editable,
     addRow,
     outside,
-    /* The edited row left the lines: its draft is reported or ended now. */
-    settle: gone() ? () => void save() : undefined,
+    settle,
     /* A Row draft is left only by saving or discarding it, by paging too. */
     hold: editing?.row ? actions.refuse : undefined,
   };
@@ -155,7 +158,7 @@ export function GridFocus({
   editable?: (p: GridPosition) => boolean;
   /** While a cell's edit is open: what a click outside the grid does. */
   outside?: () => void;
-  /** While the row of an edit is gone: ends the edit. */
+  /** Where the row of an edit left the lines: ends the edit. */
   settle?: () => void;
 }) {
   /* A click outside the grid - not in it, and not in a panel one of its
@@ -268,7 +271,10 @@ export function GridFocus({
       const now = active ? indexOf.get(active.line) : undefined;
       const moved = now !== undefined && now !== active!.lineIndex ? lines[now]!.row : undefined;
       if (moved !== undefined && registry.hook && scrollToRow(registry, registry.hook.rowKey(moved), active!.column)) return;
-      target?.focus({ preventScroll: true });
+      if (target) {
+        grid.focus.resting = target;
+        target.focus({ preventScroll: true });
+      }
     }
   });
   return null;

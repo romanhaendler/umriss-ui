@@ -7,6 +7,7 @@ import { lineIndex, nextCell, stepGrid } from "./model/gridWalk";
 import type { GridMove, GridPosition } from "./model/gridWalk";
 import { NEW_LINE } from "./gridState";
 import type { Active } from "./gridState";
+import { settled } from "./gridEditing";
 import type { EditingActions, GridInput } from "./gridEditing";
 
 /** The key of the column groups' row: reached by ArrowUp from the head, but
@@ -132,6 +133,14 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
   if (event.defaultPrevented) return;
   const place = placeOfCell(table, event.target);
   if (!place) return;
+  /* The focus stands in for a cell that is gone: what was being typed there goes nowhere. */
+  if (grid.focus.resting === place.cell) {
+    if (event.key in MOVES) grid.focus.resting = null;
+    else if (event.key !== "Tab" && event.key !== "Escape") {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() === "a") event.preventDefault();
+      return;
+    }
+  }
   if (place.line === GROUP_LINE) {
     if (event.target === place.cell && !event.ctrlKey && !event.metaKey && !event.altKey) onGroupKey(input, table, place, event);
     return;
@@ -258,8 +267,11 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
    the cell itself, not on a control a presentation put into it. The focus
    the click brought has already run: an edit it could not end is still
    open, and this click opens nothing. */
-export function onClick({ grid, lines }: GridInput, { editable, startEdit }: EditingActions, event: ReactMouseEvent<HTMLTableElement>) {
-  if (event.button !== 0 || grid.state.editing) return;
+export function onClick({ grid, lines }: GridInput, { editable, startEdit, away, refuse }: EditingActions, event: ReactMouseEvent<HTMLTableElement>) {
+  grid.focus.resting = null;
+  const editing = grid.state.editing;
+  /* A Row draft that is off the page says why no other cell opens. */
+  if (event.button !== 0 || (editing && !(editing.row && away()))) return;
   const place = placeOfCell(event.currentTarget, event.target);
   if (!place || (event.target as Element).closest(FOCUSABLE) !== place.cell) return;
   const here: GridPosition = { line: lines.findIndex((l) => l.key === place.line), column: place.column };
@@ -272,17 +284,22 @@ export function onClick({ grid, lines }: GridInput, { editable, startEdit }: Edi
    that does not keeps the editor, and the focus goes back to it with its
    message - a draft is never dropped without a word. A Row draft is not
    left by a focus at all. */
-export function onFocus({ grid, lines, ids }: GridInput, { save, refuse }: EditingActions, event: ReactFocusEvent<HTMLTableElement>) {
+export function onFocus({ grid, lines, ids }: GridInput, { save, refuse, away }: EditingActions, event: ReactFocusEvent<HTMLTableElement>) {
   const editing = grid.state.editing;
+  /* An edit that is over is neither refused nor reported again. */
+  const over = editing !== null && settled.has(editing);
   const place = placeOfCell(event.currentTarget, event.target);
   if (!place) return;
   const line = lines.findIndex((l) => l.key === place.line);
   const column = ids[place.column] ?? "";
   /* Also where the focus is sent back below: until it is, this is the cell that may leave with it. */
   grid.focus.hold(place.cell);
-  if (editing?.row) {
-    if (editing.line !== place.line) return refuse();
-    if (column in editing.drafts && column !== editing.column) grid.setState((s) => ({ ...s, editing: s.editing && { ...s.editing, column } }));
+  if (grid.focus.resting !== place.cell) grid.focus.resting = null;
+  if (editing?.row && !over) {
+    /* Nobody left the draft where the focus was only put here, or its row is off the page. */
+    if (editing.line !== place.line) {
+      if (grid.focus.resting === null && !away()) return refuse();
+    } else if (column in editing.drafts && column !== editing.column) grid.setState((s) => ({ ...s, editing: s.editing && { ...s.editing, column } }));
   } else if (editing && (editing.line !== place.line || editing.column !== column) && !save()) {
     grid.focus.want("editor");
     return;

@@ -9,7 +9,7 @@ import { lineIndex, rowLine } from "./model/gridWalk";
 import type { GridLine, GridPosition } from "./model/gridWalk";
 import type { CellEdit, RowAdd, RowDelete, RowKey, RowSave } from "./types";
 import { NEW_LINE } from "./gridState";
-import type { GridHandle } from "./gridState";
+import type { Editing, GridHandle } from "./gridState";
 
 export interface GridInput {
   grid: GridHandle;
@@ -41,6 +41,8 @@ export interface GridInput {
   /** Reports the row as the current one - in a table with `onCurrentRowChange`;
       Enter asks for it on a cell with nothing to edit or enter. */
   report: ((row: unknown) => void) | undefined;
+  /** Says a message to a screen reader. */
+  say: (message: string) => void;
 }
 
 /** Does this column edit? */
@@ -53,6 +55,10 @@ export function same(a: unknown, b: unknown): boolean {
   return Object.is(plain(a), plain(b));
 }
 
+/** Edits that are over. The handlers of one render all hold the same edit: the
+    focus that moves on before the next render must not report it again. */
+export const settled = /* @__PURE__ */ new WeakSet<Editing>();
+
 export type EditingActions = ReturnType<typeof editingActions>;
 
 export function editingActions(input: GridInput) {
@@ -61,8 +67,13 @@ export function editingActions(input: GridInput) {
   const editing = grid.state.editing;
 
   const lineRow = (key: string) => (key === NEW_LINE ? editing?.fresh : (lines.find((l) => l.key === key)?.row ?? editing?.source));
-  /** A live update removed the edited row from the hook's rows. A row on another page, in a hidden group or while the table loads is not gone. */
-  const gone = () => editing !== null && editing.line !== NEW_LINE && !input.loading && !input.hasRow(editing.line);
+  /** The edited row has no line: removed, on another page, filtered out or in a folded group. While the table loads there are no lines and nothing is missing. */
+  const away = () => editing !== null && editing.line !== NEW_LINE && !input.loading && !lineIndex(lines).has(editing.line);
+  /** Ends the edit without a report. */
+  const drop = () => {
+    if (editing) settled.add(editing);
+    setState((s) => ({ ...s, widget: false, editing: null }));
+  };
   /** The row of a row line - not of its detail, nor of a group line. */
   const rowAt = (p: GridPosition) => {
     const line = lines[p.line];
@@ -77,6 +88,8 @@ export function editingActions(input: GridInput) {
       typed; `open` asks the select or the day to show its choices. */
   const startEdit = (p: GridPosition, initial?: unknown, open = false) => {
     const line = lines[p.line]!;
+    /* A Row draft whose row is off the page is not replaced by another. */
+    if (editing?.row && editing.line !== line.key && !settled.has(editing)) return refuse();
     const entry = columnById(ids[p.column] ?? "")!;
     const drafts: Record<string, unknown> = rowMode ? Object.fromEntries(editingColumns().map((e) => [e.spec.id, e.read(line.row)])) : {};
     drafts[entry.spec.id] = initial === undefined ? entry.read(line.row) : initial;
@@ -94,11 +107,11 @@ export function editingActions(input: GridInput) {
       edit stays open with its messages and the focus in the first of them.
       True when the edit is over. `focus` false leaves the focus where it is. */
   const save = (patch: Readonly<Record<string, unknown>> = {}, focus = true): boolean => {
-    if (!editing) return true;
+    if (!editing || settled.has(editing)) return true;
     const drafts = { ...editing.drafts, ...patch };
     const row = lineRow(editing.line);
     if (row === undefined) {
-      setState((s) => ({ ...s, editing: null }));
+      drop();
       return true;
     }
     const errors: Record<string, string> = {};
@@ -107,11 +120,11 @@ export function editingActions(input: GridInput) {
       if (message) errors[id] = message;
     }
     const invalid = Object.keys(drafts).find((id) => errors[id] !== undefined);
-    /* A row that is gone has no editor to show the message in: the draft is
-       reported when it is right, and ends with the row when it is not. */
-    if (invalid !== undefined && gone()) {
-      grid.focus.want("cell");
-      setState((s) => ({ ...s, editing: null }));
+    /* A cell's draft whose row left the page has no editor to show the message
+       in: it is not reported, and the message is said. */
+    if (invalid !== undefined && !editing.row && away()) {
+      input.say(errors[invalid]!);
+      drop();
       return true;
     }
     if (invalid !== undefined) {
@@ -132,6 +145,7 @@ export function editingActions(input: GridInput) {
     });
     /* The drafts are what the editors hand in, typed apart from their column; the report names them. */
     const reported = drafts as RowAdd["values"];
+    settled.add(editing);
     if (editing.line === NEW_LINE) onRowAdd?.({ values: reported });
     else if (editing.row) {
       if (changed.length > 0) onRowSave?.({ rowKey: rowKey(row), changes: Object.fromEntries(changed.map((id) => [id, reported[id] as CellEdit<never>["value"]])), row });
@@ -152,7 +166,8 @@ export function editingActions(input: GridInput) {
   /** A Row draft stays: someone tried to leave it. It says so beside its
       buttons, and the focus goes back into it. */
   const refuse = () => {
-    grid.focus.want("editor");
+    /* Off the page there is no editor to go back to, and the focus must not jump there later. */
+    if (!away()) grid.focus.want("editor");
     setState((s) => (s.editing ? { ...s, editing: { ...s.editing, refused: true } } : s));
   };
 
@@ -196,5 +211,5 @@ export function editingActions(input: GridInput) {
     }));
   };
 
-  return { rowAt, editable, startEdit, save, commit, discard, refuse, setDraft, addRow, gone };
+  return { rowAt, editable, startEdit, save, commit, discard, refuse, setDraft, addRow, away, drop };
 }
