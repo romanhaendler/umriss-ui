@@ -184,14 +184,17 @@ function paintText(ctx: CanvasRenderingContext2D, node: Text, el: HTMLElement, f
   const style = getComputedStyle(el);
   const range = document.createRange();
   range.selectNodeContents(node);
-  const boxes = Array.from(range.getClientRects());
+  // A line break inside the text has a rectangle of its own, of no width.
+  const boxes = Array.from(range.getClientRects()).filter((r) => r.width > 0);
   if (boxes.length === 0) return;
   const own = lineTexts(node, boxes);
   // A computed 2D transform is "matrix(a, b, c, d, e, f)".
   const [a = 1, b = 0] = (/^matrix\(([^)]*)\)/.exec(style.transform)?.[1] ?? "").split(",").map(Number);
   const turn = (style.writingMode.startsWith("vertical") ? Math.PI / 2 : 0) + Math.atan2(b, a);
 
-  ctx.font = style.font;
+  // Not `style.font`: the shorthand computes to "" where a font setting it
+  // cannot hold is set, as the chart's tabular numerals are.
+  ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
   ctx.fillStyle = style.color;
   ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
   ctx.textBaseline = "middle";

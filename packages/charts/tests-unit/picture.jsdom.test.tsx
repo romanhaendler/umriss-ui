@@ -115,6 +115,22 @@ describe("toPng", () => {
     expect(lineTexts(node, [boxes[0] as DOMRect])).toEqual(["Mean time between faults"]);
   });
 
+  it("paints a name of two lines once per line: a line break's rectangle is no line", async () => {
+    const view = await renderChart(<Probe />);
+    unmount = view.unmount;
+    const name = [...view.host.querySelectorAll(".uc-legend-item")].flatMap((e) => [...e.childNodes]).find((n) => n.textContent === "Torque") as Text;
+    name.data = "Return\nflow";
+    // As a browser answers for "a\nb": two lines, and a rectangle of no width for the break between them.
+    const line = { left: 0, right: 40, top: 0, bottom: 10, width: 40, height: 10 };
+    (Range.prototype as { getClientRects: unknown }).getClientRects = () => [line, { ...line, left: 40, width: 0 }, { ...line, top: 10, bottom: 20 }];
+    await act(async () => {
+      await parts!.toPng();
+    });
+    expect(texts).toContain("Return");
+    expect(texts).toContain("flow");
+    expect(texts).not.toContain("Return\nflow");
+  });
+
   it("rejects on a chart that is not mounted", async () => {
     const view = await renderChart(<Probe />);
     const held = parts!;
