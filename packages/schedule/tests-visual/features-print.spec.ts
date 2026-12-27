@@ -62,3 +62,17 @@ test("printed from the dark theme, the canvas takes the light colours", async ({
   expect((await print(page)).bar).toBe(light);
   await expect.poll(() => page.evaluate(read)).toEqual(dark);
 });
+
+test("paper shows no table button, and an open table all the same", async ({ page }) => {
+  await openExample(page, "tooltip", "read-the-plan-as-a-table");
+  const example = page.locator('[data-example="read-the-plan-as-a-table"]');
+  const key = example.getByRole("button", { name: "Show data" });
+  await expect(key).toBeVisible();
+  await page.emulateMedia({ media: "print" });
+  await expect(key).toBeHidden();
+  await page.emulateMedia({ media: "screen" });
+  await key.click();
+  await page.emulateMedia({ media: "print" });
+  await expect(example.getByRole("table")).toBeVisible();
+  await expect(example.getByRole("button", { name: /data/ })).toHaveCount(0);
+});

@@ -606,15 +606,16 @@
   }
 
   /* On paper the schedule is its lanes and bars: the lane chevrons, the resize
-     grips, the tooltip, the ghost of a drag and the focus ring answer a
-     pointer or a key and are left off; the plot is not broken across two
+     grips, the tooltip, the ghost of a drag, the focus ring and the data
+     table's key answer a pointer or a key and are left off; the plot is not broken across two
      sheets. */
   @media print {
     .chevron,
     .grip,
     .tooltip,
     .ghostLabel,
-    .focusRing {
+    .focusRing,
+    .dataKey {
       display: none;
     }
 
