@@ -804,7 +804,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 visibility: ghostAt.at === ghostKey ? undefined : "hidden",
               }}
             >
-              {formats.date(new Date(ghost.from)) === formats.date(new Date(ghost.to))
+              {/* The times alone only where the view and the ghost are one day. */}
+              {[ghost.to, summary.from, summary.to - 1].every((at) => formats.date(new Date(at)) === formats.date(new Date(ghost.from)))
                 ? wording.scheduleGhostTimes(timeText(formats, ghost.from), timeText(formats, ghost.to))
                 : spanText(ghost.from, ghost.to, date)}
               {ghost.refused && <span className={styles.refusal}>{wording.scheduleLaneRefused}</span>}
