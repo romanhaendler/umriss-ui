@@ -95,7 +95,7 @@ export function ColorPicker(props: ColorPickerProps) {
   };
   const close = () => {
     setOpen(false);
-    triggerRef.current?.focus();
+    triggerRef.current?.focus({ preventScroll: true });
   };
   /* The cross and the panel's Clear: a field committing on its way out must not paint over the `null`. */
   const clear = () => {

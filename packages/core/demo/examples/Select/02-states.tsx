@@ -1,7 +1,7 @@
 import { FormField, Grid, Select } from "../../../src";
 
 export const title = "States";
-export const lead = "`size=\"sm\"` suits dense forms; errors come from the `FormField`, and a long option is cut at the field's edge.";
+export const lead = "`size=\"sm\"` suits dense forms; errors come from the `FormField`, and a long option ends in an ellipsis.";
 
 export default function States() {
   return (

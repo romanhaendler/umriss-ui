@@ -16,8 +16,8 @@ export const remainingChars = (value: string, maxLength: number | undefined): nu
 
 /**
  * The height the field is allowed to take on. Without an upper bound it
- * grows with its content; with one, up to that many rows and then no
- * further.
+ * grows with its content; with one, up to that many rows of text and then no
+ * further. The padding stands on top of the rows.
  *
  * A line height of 0 is treated as "not measurable yet" (the font has not
  * been loaded), so the field does not collapse while loading.
@@ -26,5 +26,6 @@ export const clampedHeight = (
   measured: number,
   lineHeight: number,
   maxRows: number | undefined,
+  padding = 0,
 ): number =>
-  !maxRows || !lineHeight ? measured : Math.min(measured, lineHeight * maxRows);
+  !maxRows || !lineHeight ? measured : Math.min(measured, lineHeight * maxRows + padding);

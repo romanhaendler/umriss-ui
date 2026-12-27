@@ -7,6 +7,7 @@ import { mergeRefs } from "../../lib/mergeRefs";
 import type { RefProp } from "../../lib/refProp";
 import { useFieldValue, withoutFieldProps } from "../../lib/useFieldValue";
 import { useShapeWarning } from "../../lib/useShapeWarning";
+import { useControlSize } from "../../lib/controlSize";
 import { useFormField } from "../FormField";
 import { decimalsOf, keyed, snap } from "../Slider/Slider";
 import styles from "./RangeSlider.module.css";
@@ -85,6 +86,7 @@ export function RangeSlider(props: RangeSliderProps) {
   const formats = useFormats();
   const wording = useWording();
   const field = useFormField();
+  const size = useControlSize(undefined);
   const [given, report, controlled, formRef] = useFieldValue<RangeSliderValue, readonly [number, number]>("RangeSlider", props, [min, max]);
   useShapeWarning("RangeSlider", "value", props.value != null && !isPair(props.value), "a pair [from, to] of numbers");
   const pair = isPair(given) ? given : ([min, max] as const);
@@ -156,7 +158,7 @@ export function RangeSlider(props: RangeSliderProps) {
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : field?.labelId)}
       aria-describedby={ariaDescribedBy ?? field?.describedBy}
-      className={cx(styles.rangeSlider, className)}
+      className={cx(styles.rangeSlider, field && styles.field, field && size === "sm" && styles.sm, className)}
       style={style}
     >
       <div className={styles.control} onPointerDown={handleTrackPointer}>

@@ -22,7 +22,7 @@
     transition: box-shadow var(--u-transition);
   }
 
-  .wrapper:hover:not(.disabled):not(:focus-within) {
+  .wrapper:hover:not(:has(> .input:disabled)):not(:focus-within) {
     box-shadow: 0 0 0 1px var(--u-color-edge-hover);
   }
 
@@ -39,7 +39,7 @@
   }
 
   .invalid,
-  .invalid:hover:not(.disabled):not(:focus-within) {
+  .invalid:hover:not(:has(> .input:disabled)):not(:focus-within) {
     box-shadow: 0 0 0 1px var(--u-color-danger);
   }
 
@@ -48,7 +48,8 @@
     box-shadow: var(--u-focus-ring-danger);
   }
 
-  .disabled {
+  /* Asked of the input, so that a disabled fieldset dims the field too. */
+  .wrapper:has(> .input:disabled) {
     opacity: 0.5;
   }
 
@@ -65,6 +66,8 @@
     letter-spacing: var(--u-tracking-figures);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text);
+    /* A number that does not fit says so: cut mid-digit it reads as another. */
+    text-overflow: ellipsis;
   }
 
   .input:focus-visible {
@@ -89,6 +92,10 @@
     color: var(--u-color-text-muted);
     -webkit-user-select: none;
     user-select: none;
+  }
+
+  .sm .adornment {
+    font-size: var(--u-text-xs);
   }
 
   /* Quiet steppers: two ghost buttons −/+ without dividing lines. Damped at

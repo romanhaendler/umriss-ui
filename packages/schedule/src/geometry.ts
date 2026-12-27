@@ -136,9 +136,12 @@ export function partAt(box: SubtaskBox, x: number, y: number): "leadIn" | "main"
   return "main";
 }
 
-/** Which edge of the main time a point is on, within `reach` pixels. */
-export function edgeAt(box: SubtaskBox, x: number, y: number, reach = 5): "from" | "to" | null {
+/** Which edge of the main time a point is on, within `reach` pixels. With
+    `movable`, a press on the bar itself reaches no further than a third of it,
+    so that a short bar keeps its middle for the move. */
+export function edgeAt(box: SubtaskBox, x: number, y: number, movable = false, reach = 5): "from" | "to" | null {
   if (y < box.y || y > box.y + box.height) return null;
+  if (movable && x > box.mainFrom && x < box.mainTo) reach = Math.min(reach, (box.mainTo - box.mainFrom) / 3);
   const toFrom = Math.abs(x - box.mainFrom);
   const toTo = Math.abs(x - box.mainTo);
   if (Math.min(toFrom, toTo) > reach) return null;
@@ -181,6 +184,17 @@ export function pathInView(path: DependencyPath, plotWidth: number, plotHeight: 
     answers instead. */
 export const MIN_LABEL_WIDTH = 64;
 
+/** How high the line of a bar's label is, in pixels at the default font size. */
+export const LABEL_LINE = 12;
+
+/** How far the progress rail sits in from the bar's bottom edge, in pixels. */
+export const RAIL_INSET = 2;
+
+/** How high the progress rail of a bar is. */
+export function railHeight(barHeight: number): number {
+  return Math.min(4, Math.max(2, Math.round(barHeight / 6)));
+}
+
 /** Where a bar's label lies, or null where there is no room for one.
 
     The label belongs to the main time - the lead-in is not the work - and to the
@@ -196,11 +210,15 @@ export function barLabelBox(
   plotWidth: number,
   marks: readonly { readonly x: number; readonly half: number }[] = [],
   above: readonly SubtaskBox[] = [],
+  line = LABEL_LINE,
 ): { x: number; width: number; y: number; height: number } | null {
   /* A strip of a miniature carries no word at all: three pixels of height
      hold no text, and a label floating over a folded group would name work
      the reader cannot see the shape of. */
   if (box.miniature) return null;
+  /* A label stands above the rail, whole or not at all. */
+  const height = box.height - (box.subtask.progress === undefined ? 0 : railHeight(box.height) + RAIL_INSET);
+  if (height < line) return null;
   /* Fixed work is capped at both ends, and a word must not lie on a mark - the
      hatch across a bar's face was taken away for exactly that reason. So the
      label of a capped bar begins after its cap and stops before the other
@@ -223,9 +241,8 @@ export function barLabelBox(
   }
   const width = end - x;
   if (width < MIN_LABEL_WIDTH) return null;
-  /* The whole height, always: no appearance changes what a bar MEASURES. Muted work says it in saturation, not in
-     height, so every bar keeps its label at its full size. */
-  return { x, width, y: box.y, height: box.height };
+  /* No appearance takes from the height: muted work says it in saturation. */
+  return { x, width, y: box.y, height };
 }
 
 /** How the dependencies of a schedule are drawn, where a dependency does not say

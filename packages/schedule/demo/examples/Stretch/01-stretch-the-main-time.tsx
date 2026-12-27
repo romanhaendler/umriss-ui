@@ -21,7 +21,7 @@ export default function StretchTheMainTime() {
   return (
     <Schedule
       aria-label="Two estimates to adjust"
-      height={140}
+      height={144}
       intents={["stretch"]}
       onIntent={(intent) => setWork((current) => current.map((item) => applyIntent(item, intent)))}
     >
