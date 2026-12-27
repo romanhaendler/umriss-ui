@@ -38,6 +38,10 @@ export interface DatePickerProps
       on clearing (`null`). Every one of these ways hands out
       midnight in the formats' zone; there is none that delivers a time along with it. */
   onValueChange?: (date: Date | null) => void;
+  /** Runs on every change of the typed date before Enter takes it: the day it
+      reads as, `null` where it is none the field offers. Escape hands back the
+      value the panel opened with. For a caller that keeps a draft. */
+  onDraftChange?: (date: Date | null) => void;
   /** What stands in the empty field. */
   placeholder?: string;
   /** Locks the field and the panel. */
@@ -80,6 +84,7 @@ export function DatePicker(props: DatePickerProps) {
     className,
     name,
     formValue,
+    onDraftChange,
     ...fieldRest
   } = props;
   // The field's own props are read from `props` by `useFieldValue`; none of them reaches the element.
@@ -116,7 +121,11 @@ export function DatePicker(props: DatePickerProps) {
   const panelId = useId();
   const typedDate = readTypedDate(typed, formats, today);
 
+  /* The value the panel opened with: what Escape hands back after typing. */
+  const openedWith = useRef(value);
+
   const openPanel = () => {
+    openedWith.current = value;
     const start = clampDay(day ?? today, bounds);
     setView(startOfMonth(start));
     setActive(start);
@@ -134,7 +143,9 @@ export function DatePicker(props: DatePickerProps) {
     setTyped(text);
     setNotADate(false);
     const date = readTypedDate(text, formats, today);
-    if (date && !outside(date, bounds)) {
+    const offered = date && !outside(date, bounds) ? date : null;
+    onDraftChange?.(offered && dayStart(offered, timeZone));
+    if (date && offered) {
       setView(startOfMonth(date));
       setActive(date);
     }
@@ -176,8 +187,10 @@ export function DatePicker(props: DatePickerProps) {
       <Popover
         onBlur={(event) => fieldBlur(event, rest.onBlur, wrapRef)}
         open={open}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setOpen(false);
+        onOpenChange={(isOpen, reason) => {
+          if (isOpen) return;
+          if (reason === "escape" && typed !== "") onDraftChange?.(openedWith.current);
+          setOpen(false);
         }}
         anchorRef={triggerRef}
         insideRefs={[wrapRef]}

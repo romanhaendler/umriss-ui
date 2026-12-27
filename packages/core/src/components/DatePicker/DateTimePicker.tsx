@@ -1,6 +1,6 @@
 import { fieldBlur } from "../../lib/fieldBlur";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { Button } from "../Button";
 import { Popover } from "../Popover";
@@ -46,6 +46,10 @@ export interface DateTimePickerProps
       the click on a day: a day without a time would be a half-set value here,
       and a half value is no value. */
   onValueChange?: (date: Date | null) => void;
+  /** Runs on every complete change made in the open panel before it is applied -
+      a day picked, a time typed - with `null` where there is none. Escape hands
+      back what the panel opened with. For a caller that keeps a draft. */
+  onDraftChange?: (date: Date | null) => void;
   /** Show the seconds field. */
   withSeconds?: boolean;
   /** What stands in the empty field. */
@@ -93,6 +97,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
     className,
     name,
     formValue,
+    onDraftChange,
     ...fieldRest
   } = props;
   // The field's own props are read from `props` by `useFieldValue`; none of them reaches the element.
@@ -130,7 +135,13 @@ export function DateTimePicker(props: DateTimePickerProps) {
   const secondRef = useRef<HTMLInputElement>(null);
   const panelId = useId();
 
+  /* Whether the panel's day or time was changed, and the value it opened with. */
+  const changed = useRef(false);
+  const openedWith = useRef(value);
+
   const openPanel = () => {
+    changed.current = false;
+    openedWith.current = value;
     const start = value ? gridDay(value, timeZone) : zoneToday(timeZone);
     const shownDay = clampDay(start, bounds);
     const clock = value ? zoneFields(value, timeZone) : null;
@@ -162,6 +173,14 @@ export function DateTimePicker(props: DateTimePickerProps) {
     if (status.kind === "ambiguous") return dstChoice === "earlier" ? status.earlier : status.later;
     return status.date;
   }, [status, dstChoice]);
+
+  const draft = useRef(onDraftChange);
+  useLayoutEffect(() => {
+    draft.current = onDraftChange;
+  });
+  useLayoutEffect(() => {
+    if (changed.current) draft.current?.(result);
+  }, [result]);
 
   const apply = () => {
     if (!result) return;
@@ -208,8 +227,10 @@ export function DateTimePicker(props: DateTimePickerProps) {
       <Popover
         onBlur={(event) => fieldBlur(event, rest.onBlur, wrapRef)}
         open={open}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setOpen(false);
+        onOpenChange={(isOpen, reason) => {
+          if (isOpen) return;
+          if (reason === "escape" && changed.current) onDraftChange?.(openedWith.current);
+          setOpen(false);
         }}
         anchorRef={triggerRef}
         insideRefs={[wrapRef]}
@@ -230,6 +251,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
               value={day}
               bounds={bounds}
               onPick={(chosen) => {
+                changed.current = true;
                 setDay(chosen);
                 setActive(chosen);
                 // The choice between two identical wall-clock times holds for
@@ -253,13 +275,13 @@ export function DateTimePicker(props: DateTimePickerProps) {
             >
               <span className={styles.timeLabel}>{wording.timeOfDay}</span>
               <div className={styles.timeGroup}>
-                <TimeField own={hourRef} value={hour} onValue={setHour} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
+                <TimeField own={hourRef} value={hour} onValue={(next) => { changed.current = true; setHour(next); }} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
                 <span className={styles.timeSeparator}>:</span>
-                <TimeField own={minuteRef} value={minute} onValue={setMinute} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
+                <TimeField own={minuteRef} value={minute} onValue={(next) => { changed.current = true; setMinute(next); }} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
                 {withSeconds && (
                   <>
                     <span className={styles.timeSeparator}>:</span>
-                    <TimeField own={secondRef} value={second} onValue={setSecond} max={59} label={wording.second} />
+                    <TimeField own={secondRef} value={second} onValue={(next) => { changed.current = true; setSecond(next); }} max={59} label={wording.second} />
                   </>
                 )}
               </div>
@@ -278,14 +300,14 @@ export function DateTimePicker(props: DateTimePickerProps) {
                   <Button
                     size="sm"
                     variant={dstChoice === "earlier" ? "primary" : "secondary"}
-                    onClick={() => setDstChoice("earlier")}
+                    onClick={() => { changed.current = true; setDstChoice("earlier"); }}
                   >
                     {wording.timeEarlier(formats.offset(status.earlier))}
                   </Button>
                   <Button
                     size="sm"
                     variant={dstChoice === "later" ? "primary" : "secondary"}
-                    onClick={() => setDstChoice("later")}
+                    onClick={() => { changed.current = true; setDstChoice("later"); }}
                   >
                     {wording.timeLater(formats.offset(status.later))}
                   </Button>
