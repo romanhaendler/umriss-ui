@@ -10,7 +10,7 @@ export default function SkipLink() {
         Skip to the shipment list
       </VisuallyHidden>
       <Text size="sm" tone="secondary">
-        Tab into this example: the link appears above this line.
+        Tab into this example: the link appears in the window's top corner.
       </Text>
     </Stack>
   );

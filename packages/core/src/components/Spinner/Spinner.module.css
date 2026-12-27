@@ -3,6 +3,9 @@
 @layer umriss.components {
   .spinner {
     vertical-align: middle;
+    flex: none;
+    width: var(--_edge);
+    height: var(--_edge);
     animation: rotate var(--u-duration-spin) var(--u-ease-steady) infinite;
   }
 

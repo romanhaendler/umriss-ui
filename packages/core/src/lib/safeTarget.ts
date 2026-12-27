@@ -6,18 +6,20 @@ import { warnOnce } from "./dev";
    document (a server) they resolve against a placeholder `http:` origin. */
 const SAFE_PROTOCOLS = ["http:", "https:", "mailto:", "tel:"];
 
-/** Whether an address may be followed or written into an `href`. */
-export function isSafeTarget(href: string): boolean {
+/** Whether an address may be followed or written into an `href`. A `blob:`
+    address, a file made in the page, passes only to be downloaded. */
+export function isSafeTarget(href: string, download = false): boolean {
   try {
-    return SAFE_PROTOCOLS.includes(new URL(href, typeof document === "undefined" ? "http://localhost/" : document.baseURI).protocol);
+    const { protocol } = new URL(href, typeof document === "undefined" ? "http://localhost/" : document.baseURI);
+    return SAFE_PROTOCOLS.includes(protocol) || (download && protocol === "blob:");
   } catch {
     return false;
   }
 }
 
 /** The address when it is safe; otherwise `undefined`, with one DEV warning. */
-export function safeTarget(href: string | undefined, component: string): string | undefined {
-  if (href === undefined || isSafeTarget(href)) return href;
+export function safeTarget(href: string | undefined, component: string, download = false): string | undefined {
+  if (href === undefined || isSafeTarget(href, download)) return href;
   warnOnce("@umriss-ui/core", `target:${component}`, `${component} refused an href with an unsafe scheme; only http, https, mailto, tel and relative targets pass.`);
   return undefined;
 }

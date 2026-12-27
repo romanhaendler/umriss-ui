@@ -29,6 +29,7 @@ function Row({ shipment, active, onOpen }: { shipment: (typeof SHIPMENTS)[number
       style={{
         ...trigger.style,
         display: "flex",
+        flexWrap: "wrap",
         gap: "var(--u-space-3)",
         padding: "var(--u-space-2) var(--u-space-3)",
         borderBottom: "1px solid var(--u-edge-color)",
