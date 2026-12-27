@@ -16,7 +16,7 @@ export default function Limits() {
   return (
     <Chart height={260} aria-label="Checkout's latency against its objective and its warning band">
       <XAxis value="x" tickFormat={(v) => LATENCY[Math.round(v)]?.time ?? ""} />
-      <YAxis label="ms" tickFormat={(v) => `${v} ms`} />
+      <YAxis tickFormat={(v) => `${v} ms`} />
       <LimitBand from={250} to={300} severity="warning" label="Warning band" />
       <LimitLine value={300} severity="alarm" label="Objective" />
       <Line value="p95" name="p95" />

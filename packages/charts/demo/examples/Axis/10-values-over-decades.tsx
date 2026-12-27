@@ -30,7 +30,7 @@ export default function Decades() {
   return (
     <Chart height={280} aria-label="Log lines per minute over two days, on a scale in decades">
       <XAxis value="hour" label="Hours" />
-      <YAxis domain={[0, 6]} ticks={TICKS} tickFormat={(v) => (isDecade(v) ? `10^${Math.round(v)}` : "")} label="Lines per minute" />
+      <YAxis domain={[0, 6]} ticks={TICKS} tickFormat={(v) => (isDecade(v) ? `10${"⁰¹²³⁴⁵⁶"[Math.round(v)]}` : "")} label="Lines per minute" />
       <Line value="v" name="Lines per minute" format={(v) => Math.round(10 ** v).toLocaleString("en")} />
       <Tooltip mode="x" />
     </Chart>

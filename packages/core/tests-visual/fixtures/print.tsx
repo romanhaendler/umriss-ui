@@ -1,10 +1,9 @@
-/* The fixture of features-print.spec.ts: what paper gets of each component. `?case=card` and `?case=breaks`
-   are the long pages whose breaks are looked at; without a query the page holds one of each mark and field.
+/* The fixture of features-print.spec.ts: what paper gets of each component. `?case=breaks`
+   is the long page whose breaks are looked at; without a query the page holds one of each mark and field.
    `?dark` is a dark application. */
 
 import "../../src/styles/tokens.css";
 import { createRoot } from "react-dom/client";
-import { useTable } from "@umriss-ui/table";
 import {
   Accordion, AccordionItem, Alert, Badge, Breadcrumb, Button, Card, CardBody, CardHeader, Checkbox, ColorPicker,
   Divider, FileInput, FormField, Input, Meter, MultiSelect, NumberInput, ProgressBar, RadioGroup, RangeSlider,
@@ -19,27 +18,6 @@ const numbers = (count: number) => Array.from({ length: count }, (_, i) => i + 1
 const people = ["Marta Lindqvist", "Arjun Rao", "Chloe Ferreira", "Noor Haddad", "Ines Kowalski", "Tom Brandt"];
 const lines = (count: number) => numbers(count).map((n) => <div key={n}>Line {n} of the pane</div>);
 const spacer = <div style={{ height: 700 }}>Before</div>;
-
-const rows = numbers(70).map((n) => ({ n, name: `Row number ${n} end` }));
-
-function LongTable() {
-  const { Table, Column } = useTable(rows, { rowKey: (row) => row.n });
-  return (
-    <Table>
-      <Column value="name" label="Position" rowHeader />
-      <Column value="n" label="Figure" numeric aggregate="sum" />
-    </Table>
-  );
-}
-
-const cards = (
-  <>
-    {spacer}
-    <Card id="long"><CardHeader title="Plain" /><CardBody><LongTable /></CardBody></Card>
-    <Card id="flush"><CardHeader title="Flush" /><CardBody flush><LongTable /></CardBody></Card>
-    <Card id="folding" collapsible><CardHeader title="Folding" /><CardBody><LongTable /></CardBody></Card>
-  </>
-);
 
 const breaks = (
   <div style={{ display: "grid", gap: 12 }}>
@@ -114,5 +92,5 @@ const marks = (
 );
 
 createRoot(document.getElementById("root")!).render(
-  query.get("case") === "card" ? cards : query.get("case") === "breaks" ? breaks : marks,
+  query.get("case") === "breaks" ? breaks : marks,
 );

@@ -84,6 +84,9 @@ export const GERMAN_WORDING: Wording = {
   datePanel: "Datum wählen",
   dateClear: "Datum leeren",
   typeDate: "Datum eingeben",
+  notATime: "Keine gültige Uhrzeit",
+  requiredHint: "Pflichtfeld",
+  notAColor: "Keine gültige Farbe",
   notADate: "Kein gültiges Datum",
   dateOutOfRange: (min, max) =>
     min && max ? `Nicht zwischen ${min} und ${max}` : min ? `Nicht vor ${min}` : `Nicht nach ${max}`,

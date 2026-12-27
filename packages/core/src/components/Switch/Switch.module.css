@@ -7,9 +7,9 @@
 @layer umriss.components {
   .wrapper {
     composes: text from "#own-styles";
-    --_track-width: 28px;
-    --_track-height: 16px;
-    --_thumb: 12px;
+    --_track-width: 1.75rem;
+    --_track-height: 1rem;
+    --_thumb: 0.75rem;
     --_label: var(--u-text-sm);
     /* The frame of the hidden input, as the checkbox's: in a scrolling
        panel a click otherwise scrolled the panel away. */
@@ -25,9 +25,9 @@
   }
 
   .sm {
-    --_track-width: 22px;
-    --_track-height: 12px;
-    --_thumb: 8px;
+    --_track-width: 1.375rem;
+    --_track-height: 0.75rem;
+    --_thumb: 0.5rem;
     --_label: var(--u-text-xs);
   }
 

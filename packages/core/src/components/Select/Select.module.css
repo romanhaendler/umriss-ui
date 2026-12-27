@@ -18,7 +18,7 @@
   }
 
   .wrapperClearable {
-    --_chrome: calc(var(--u-space-3) + var(--u-space-7) + 20px);
+    --_chrome: calc(var(--u-space-3) + var(--u-space-7) + 1.25rem);
   }
 
   .select {
@@ -104,20 +104,20 @@
 
   /* Reserves room for the clearing × to the left of the chevron. */
   .selectClearable {
-    padding-right: calc(var(--u-space-7) + 20px);
+    padding-right: calc(var(--u-space-7) + 1.25rem);
   }
 
   /* Clearing ×: invisible at rest, fades in on hover/focus. */
   .clear {
     position: absolute;
     top: 50%;
-    right: calc(var(--u-space-3) + 7px + var(--u-space-2));
+    right: calc(var(--u-space-3) + 0.4375rem + var(--u-space-2));
     transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
+    width: 1.125rem;
+    height: 1.125rem;
     padding: 0;
     border: none;
     border-radius: var(--u-radius-full);
@@ -169,6 +169,18 @@
          asks: a tap at the value's end places the caret. */
       inset: -8px -8px -8px -3px;
     }
+  }
+
+
+  /* The glyphs grow with the type, as the box around them does. */
+  .chevron {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .clear svg {
+    width: 0.5625rem;
+    height: 0.5625rem;
   }
 
   /* Paper has nothing to press. */

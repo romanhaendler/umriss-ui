@@ -18,7 +18,7 @@
   }
 
   .wrapperClearable {
-    --_chrome: calc(var(--u-space-3) + 52px);
+    --_chrome: calc(var(--u-space-3) + 3.25rem);
   }
 
   .input {
@@ -99,7 +99,7 @@
     position: absolute;
     inset-block: 0;
     right: 0;
-    width: calc(var(--u-space-3) + 16px);
+    width: calc(var(--u-space-3) + 1rem);
     cursor: pointer;
   }
 
@@ -109,19 +109,19 @@
 
   /* Clearable: the cross sits left of the chevron and fades in gently. */
   .inputClearable {
-    padding-right: 52px;
+    padding-right: 3.25rem;
   }
 
   .clear {
     position: absolute;
-    right: calc(var(--u-space-3) + 16px);
+    right: calc(var(--u-space-3) + 1rem);
     top: 50%;
     transform: translateY(-50%);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 18px;
-    height: 18px;
+    width: 1.125rem;
+    height: 1.125rem;
     padding: 0;
     border: none;
     background: none;
@@ -154,6 +154,18 @@
     .clear {
       animation: none;
     }
+  }
+
+
+  /* The glyphs grow with the type, as the box around them does. */
+  .chevron {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .clear svg {
+    width: 0.5625rem;
+    height: 0.5625rem;
   }
 
   /* Paper has nothing to press. */

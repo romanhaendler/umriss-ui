@@ -19,7 +19,7 @@ export const sampleDate = (formats: Formats) => formats.date(sampleIn(formats));
 
 /* The digits of Arabic-Indic (ar-EG) and Persian (fa) writing as ASCII digits, so that a
    date is read from what the formats write and from what a keyboard of those languages types. */
-const asciiDigits = (text: string) =>
+export const asciiDigits = (text: string) =>
   text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - (c.charCodeAt(0) >= 0x06f0 ? 0x06f0 : 0x0660)));
 
 /* The order the formats write day, month and year in. */
@@ -59,8 +59,9 @@ export function readTypedDate(text: string, formats: Formats, today: Date = new 
   const day = Number(value.d);
   const month = Number(value.m);
   const year = value.y.length === 2 ? nearestYear(Number(value.y), today.getFullYear()) : Number(value.y);
+  // "0026" is a slip, not the year 26, which no instant of the value's zone would hold as such.
+  if (year < 100) return null;
   const date = new Date(year, month - 1, day);
-  date.setFullYear(year); // years below 100 are not 19xx
   if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
   return date;
 }

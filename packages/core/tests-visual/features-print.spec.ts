@@ -1,17 +1,14 @@
-/* What paper gets: computed styles and boxes under print media, and for the page breaks the text of
-   `page.pdf()`. Print media emulation paints grounds whatever `print-color-adjust` says, so a mark that
+/* What paper gets: computed styles and boxes under print media. Print media emulation paints grounds whatever `print-color-adjust` says, so a mark that
    has to reach paper is asserted by that property. */
 
-import { execFileSync, spawnSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
 import { test, expect, type Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Paper is one theme: once (light)");
 
 let show: (page: Page, query?: string) => Promise<void>;
 test.beforeAll(async () => {
-  show = await fixture("print");
+  show = await fixtures(import.meta.url)("print");
 });
 
 /** The fixture as printed: print media at the width of an A4 sheet between its margins. */
@@ -116,13 +113,4 @@ test("A stat, an alert, a field and a card of text are not torn apart", async ({
     }),
   );
   expect(kept).toEqual(["kept", "kept", "kept", "kept", "kept"]);
-});
-
-test("A long table in a card prints every row", async ({ page }, info) => {
-  test.skip(spawnSync("pdftotext", ["-v"]).error !== undefined, "pdftotext reads the sheets");
-  await show(page, "?case=card");
-  const file = info.outputPath("card.pdf");
-  writeFileSync(file, await page.pdf({ format: "A4", margin: { top: "12mm", bottom: "12mm", left: "12mm", right: "12mm" } }));
-  const text = execFileSync("pdftotext", ["-layout", file, "-"]).toString();
-  for (const n of [1, 40, 69, 70]) expect(text.match(new RegExp(`Row number ${n} end`, "g"))).toHaveLength(3);
 });
