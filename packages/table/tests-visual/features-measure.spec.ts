@@ -2,14 +2,14 @@
    under CSS zoom and scale. */
 
 import { test, expect } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Layout only once (light)");
 
 let open: Awaited<ReturnType<typeof fixture>>;
 test.beforeAll(async () => {
   test.setTimeout(120_000);
-  open = await fixture("measure");
+  open = await fixtures(import.meta.url)("measure");
 });
 
 for (const [shape, query] of [["plain", ""], ["at a width that left a remainder", "&free&w=301"], ["scaled", "&scale=0.9"], ["zoomed", "&zoom=1.25"]] as const) {
