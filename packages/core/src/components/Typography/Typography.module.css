@@ -127,6 +127,19 @@
     text-decoration-thickness: 1px;
     border-radius: var(--u-radius-xs);
     transition: color var(--u-transition);
+    /* In a column it is as wide as its word, so a click beside it follows nothing. */
+    width: fit-content;
+    max-width: 100%;
+    /* Over two lines the ring closes around each. */
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  /* In running text colour alone does not tell a link from the words around it
+     (WCAG 1.4.1). `data-prose` is how another component marks its running text. */
+  .link:is(:global(p) *, .text *, :global([data-prose]) *) {
+    text-decoration-line: underline;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
   }
 
   .link:hover {

@@ -73,7 +73,9 @@ export function Alert({ ref, tone = "neutral", title, actions, onDismiss, dismis
       <ToneGlyph tone={tone} className={styles.glyph} />
       <div className={styles.content}>
         {hasTitle && <p className={styles.title}>{title}</p>}
-        {children && <div className={styles.text}>{children}</div>}
+        {children && <div className={styles.text} data-prose="">
+            {children}
+          </div>}
         {actions && <div className={styles.actions}>{actions}</div>}
       </div>
       {onDismiss && (
