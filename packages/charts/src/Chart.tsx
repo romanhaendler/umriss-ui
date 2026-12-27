@@ -32,6 +32,7 @@ import {
   type RefObject,
 } from "react";
 import { flushSync } from "react-dom";
+import { invalidateTheme } from "./theme";
 import { ChartContext } from "./context";
 import { useLayoutPart } from "./useLayoutPart";
 import { ChartsWordingContext } from "./WordingProvider";
@@ -234,8 +235,28 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
     // here and in `flushSync`, so that the HTML axes are in the DOM before
     // the page is printed. The same change on the way back restores the screen.
     const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
+    /* A legend at the side scrolls; paper cannot, so the chart grows until
+       every name stands. The height before it, for the way back. */
+    let screenHeight: string | null = null;
+    const growForLegend = (paper: boolean): void => {
+      if (!paper) {
+        if (screenHeight !== null) root.style.height = screenHeight;
+        screenHeight = null;
+        return;
+      }
+      const legend = root.querySelector<HTMLElement>(":scope > :is(.uc-legend-left, .uc-legend-right)");
+      const cut = legend === null ? 0 : legend.scrollHeight - legend.clientHeight;
+      if (cut <= 0) return;
+      screenHeight = root.style.height;
+      root.style.height = `${root.offsetHeight + cut}px`;
+    };
     const onPrint = (): void => {
-      scene.setPaper(printMedia?.matches === true);
+      const paper = printMedia?.matches === true;
+      scene.setPaper(paper);
+      // A canvas holds the colours it was drawn with: read them anew, for
+      // paper (light, charts.css) and again for the screen.
+      invalidateTheme();
+      growForLegend(paper);
       resizeToPlot();
       flushSync(() => scene.frameNow());
       // The page may still be settling here (the way back from print can

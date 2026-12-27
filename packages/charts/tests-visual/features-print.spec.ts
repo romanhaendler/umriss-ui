@@ -1,0 +1,71 @@
+/* What stands on the sheets of a printed chart (Chromium only: `page.pdf()` is). */
+
+import { test, expect, type Page } from "@playwright/test";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
+import { overprinted, sheets } from "@umriss-ui/demo/checks/sheets";
+
+let open: Awaited<ReturnType<ReturnType<typeof fixtures>>>;
+test.beforeAll(async () => {
+  open = await fixtures(import.meta.url)("print");
+});
+
+test.beforeEach(({ browserName }) => {
+  test.skip(test.info().project.name.endsWith("dark"), "a behaviour test runs once (light)");
+  test.skip(browserName !== "chromium", "page.pdf() is Chromium's");
+});
+
+test("an open data table prints every row, without the plot and the key", async ({ page }) => {
+  await open(page, "?case=table");
+  const plot = page.locator(".uc-plot");
+  const screen = await plot.boundingBox();
+  await page.getByRole("button", { name: "Show data" }).click();
+  const printed = await sheets(page);
+  const all = printed.text.join("\n");
+  expect(all.match(/^\s*\d+\s+1\d\d\s*$/gm)).toHaveLength(60);
+  expect(all).not.toContain("Hide data");
+  expect(all).toContain("After the chart.");
+  expect(overprinted(printed)).toEqual([]);
+  await page.getByRole("button", { name: "Hide data" }).click();
+  await expect.poll(() => plot.boundingBox()).toEqual(screen);
+});
+
+test("a legend at the side prints every name, and what follows after it", async ({ page }) => {
+  await open(page, "?case=legend");
+  const root = page.locator(".uc-root");
+  const screen = await root.boundingBox();
+  const printed = await sheets(page);
+  const all = printed.text.join("\n");
+  expect(new Set(all.match(/Line \d+ of eighteen/g)).size).toBe(18);
+  expect(overprinted(printed)).toEqual([]);
+  await expect.poll(() => root.boundingBox()).toEqual(screen);
+});
+
+/** The canvases and the labels' colour as the chart's own print listener left them. */
+async function printedPicture(page: Page) {
+  await page.evaluate(() => {
+    matchMedia("print").addEventListener("change", (event) => {
+      if (!event.matches) return;
+      const canvases = [...document.querySelectorAll("canvas")].map((canvas) => canvas.toDataURL());
+      (window as unknown as { printed: string[] }).printed = [...canvases, getComputedStyle(document.querySelector(".uc-tick-label")!).color];
+    });
+  });
+  await page.pdf({ format: "A4" });
+  return page.evaluate(() => (window as unknown as { printed: string[] }).printed);
+}
+
+test("printed from a dark page, a chart is the one printed from a light page", async ({ page }) => {
+  await open(page, "?case=limit");
+  const light = await printedPicture(page);
+  await open(page, "?case=limit");
+  await page.addStyleTag({ content: ":root { color-scheme: dark }" });
+  await page.waitForTimeout(100);
+  expect(await printedPicture(page)).toEqual(light);
+});
+
+test("axis lines and ticks are printed without background graphics", async ({ page }) => {
+  await open(page, "?case=limit");
+  await page.emulateMedia({ media: "print" });
+  for (const part of [".uc-axis-line", ".uc-tick-mark"]) {
+    await expect(page.locator(part).first()).toHaveCSS("print-color-adjust", "exact");
+  }
+});
