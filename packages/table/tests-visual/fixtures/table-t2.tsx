@@ -5,7 +5,7 @@ import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";
 import { Badge, Tag } from "@umriss-ui/core";
 import type { LimitSet } from "@umriss-ui/core";
-import { Search, Toolbar, useTable } from "../../src";
+import { ColumnGroup, ColumnMenu, Search, Toolbar, useTable } from "../../src";
 
 const ROWS = [
   { id: "FP-1000", name: "North", load: 512.5, gain: -12 },
@@ -79,6 +79,25 @@ function Marks() {
   );
 }
 
+const MANY = Array.from({ length: 30 }, (_, i) => ({ id: `FP-${i}`, team: `Team ${i}` }));
+
+function Panels() {
+  const { Table, Column } = useTable(MANY, { rowKey: (r) => r.id, pageSize: 3 });
+  return (
+    <div style={{ width: 500 }} data-testid="panels">
+      <Table aria-label="Panels">
+        <Toolbar>
+          <ColumnMenu />
+        </Toolbar>
+        <ColumnGroup label="Place">
+          <Column value="id" label="Shipment" rowHeader />
+          <Column value="team" label="Team" filter="list" groupable />
+        </ColumnGroup>
+      </Table>
+    </div>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <>
     <Widths name="Given" widths={[100, 160, 100]} />
@@ -87,5 +106,6 @@ createRoot(document.getElementById("root")!).render(
     <Verdicts name="Open" />
     <Phone />
     <Marks />
+    <Panels />
   </>,
 );

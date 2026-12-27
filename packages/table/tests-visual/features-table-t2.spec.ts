@@ -180,3 +180,43 @@ test("the format demo tells three availabilities apart", async ({ page }) => {
   await openExample(page, "formats", "format");
   await expect(page.getByRole("cell", { name: "99.92%" })).toBeVisible();
 });
+
+test("the column menu's parts start on one line", async ({ page }) => {
+  await page.getByTestId("panels").getByRole("button", { name: "Columns" }).click();
+  const panel = page.getByRole("dialog");
+  const starts = await panel.evaluate((root) => {
+    const left = (el: Element) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return Math.round(range.getBoundingClientRect().left - root.getBoundingClientRect().left);
+    };
+    const own = (selector: string) => root.querySelector(selector)!;
+    return [
+      left(own('[class*="columnGrip"]')),
+      left(own('[class*="columnsGroup"]')),
+      left(own("h3")),
+      Math.round(own('[class*="fitAll"]').getBoundingClientRect().left - root.getBoundingClientRect().left),
+    ];
+  });
+  expect(new Set(starts).size).toBe(1);
+});
+
+test("a filter with nothing set offers no reset, keeps the focus after one, and its list shows that it goes on", async ({ page }) => {
+  await page.getByTestId("panels").locator('button[aria-haspopup="dialog"]').last().click();
+  const panel = page.getByRole("dialog");
+  const reset = panel.getByRole("button", { name: "Reset" });
+  await expect(reset).toHaveAttribute("aria-disabled", "true");
+  await panel.getByRole("checkbox").first().check();
+  await expect(reset).not.toHaveAttribute("aria-disabled", "true");
+  const edges = await reset.evaluate((el) => {
+    const text = document.createRange();
+    text.selectNodeContents(el);
+    const box = el.closest('[role="dialog"]')!.querySelector('input[type="checkbox"]')!;
+    return [text.getBoundingClientRect().left, box.getBoundingClientRect().left];
+  });
+  expect(Math.abs(edges[0]! - edges[1]!)).toBeLessThan(1);
+  await reset.click();
+  await expect(reset).toBeFocused();
+  const list = panel.locator('[class*="filterContent"]');
+  expect(await list.evaluate((el) => [el.scrollHeight > el.clientHeight, getComputedStyle(el).backgroundImage.includes("gradient")])).toEqual([true, true]);
+});
