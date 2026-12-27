@@ -5,7 +5,7 @@
 
 import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { Tooltip, useChart } from "../src";
+import { Tooltip, useChart, type TooltipHit } from "../src";
 import { frame, plotOf, renderChart, sizePlot } from "./renderChart";
 
 const ROWS = [0, 1, 2, 3, 4].map((t) => ({ t: t * 10, a: t, b: t * 10 }));
@@ -26,6 +26,18 @@ function Course({ domain, names = ["A", "B"] }: { domain?: [number, number]; nam
       <YAxis />
       <Line value="a" name={names[0]} />
       <Line value="b" name={names[1]} />
+      <Tooltip />
+    </Chart>
+  );
+}
+
+function Steps({ onSelect }: { onSelect: (hit: TooltipHit) => void }) {
+  const { Chart, XAxis, YAxis, Line } = useChart(ROWS, { onSelect });
+  return (
+    <Chart aria-label="Steps">
+      <XAxis value="t" domain={[12, 18]} />
+      <YAxis />
+      <Line value="a" name="A" step />
       <Tooltip />
     </Chart>
   );
@@ -58,6 +70,27 @@ describe("the hovered points", () => {
     expect(head(view.host)).toBe("20");
     await hover(view.host, 390);
     expect(head(view.host)).toBe("20");
+  });
+
+  it("include a step line's value held from left of the span, with no sample in view", async () => {
+    // Every point a mark or a crosshair is drawn at.
+    const marked: number[] = [];
+    const ctx: unknown = new Proxy({}, { get: (_, key) => (key === "arc" ? (x: number) => marked.push(x) : key === "moveTo" ? (x: number) => marked.push(x) : () => ({ width: 0 })), set: () => true });
+    vi.stubGlobal("Path2D", class { moveTo() {} lineTo() {} arc() {} rect() {} closePath() {} });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as never);
+    const onSelect = vi.fn();
+    const view = await renderChart(<Steps onSelect={onSelect} />);
+    unmount = view.unmount;
+    marked.length = 0;
+    await hover(view.host, 200);
+    expect(head(view.host)).toBe("10");
+    expect(values(view.host)).toEqual(["1"]);
+    // The crosshair stands at the pointer; nothing is marked left of the plot.
+    expect(Math.min(...marked)).toBeGreaterThan(0);
+    expect(marked.some((x) => Math.abs(x - 200) <= 1)).toBe(true);
+    await act(async () => void plotOf(view.host).dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
+    expect((onSelect.mock.calls[0]?.[0] as TooltipHit).points[0]?.datum).toBe(ROWS[1]);
+    vi.unstubAllGlobals();
   });
 
   it("are one row per series, also where two series share a name", async () => {

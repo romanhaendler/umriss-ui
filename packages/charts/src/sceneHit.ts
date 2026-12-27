@@ -371,7 +371,11 @@ export function hitIn(
         : nearestIndex(shown, to - from, targetX));
   // Its hold ends at a gap, as it is drawn: past the gap's own instant nothing behind it is read.
   const index = stepLine && targetX - (mat.x[found] as number) > nudge ? found : valuedAt(mat.x, mat.y, n, found);
-  if (index < 0 || index >= n || (mat.x[index] as number) < low || (mat.x[index] as number) > high) return null;
+  if (index < 0 || index >= n || (mat.x[index] as number) > high) return null;
+  // A step's hold that began left of the span is drawn across the plot up to the next reading, so it is read
+  // there; its own reading is off screen, so the crosshair stays with the pointer, as on a band.
+  const held = (mat.x[index] as number) < low;
+  if (held && !(stepLine && index + 1 < n)) return null;
   const top = mat.y[index] as number;
   if (Number.isNaN(top)) return null; // gaps are no hits
   const xValue = mat.x[index] as number;
@@ -392,7 +396,7 @@ export function hitIn(
     xValue,
     yValue: entry.stacked === null ? top : (entry.stacked.value[index] as number),
     marked: true,
-    areal: false,
+    areal: held,
     covers: targetY >= Math.min(foot, top) && targetY <= Math.max(foot, top),
     baseline: own && !Number.isNaN(lower) ? lower : undefined,
     box: mat.box === null ? undefined : boxAt(mat.box, index),
