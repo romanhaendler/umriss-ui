@@ -101,7 +101,7 @@
        --u-color-accent-text. Dark: the surface value reached only 4.40:1 on the
        subtle danger surface; this one is lighter and holds 4.5:1 there and on
        every ground (tone-contrast). Light: the surface value already passes. */
-    --u-color-danger-text: light-dark(#b13636, #d86f66);
+    --u-color-danger-text: light-dark(#b13636, #dc7870);
 
     /* ---- Alarm priority: red, amber, yellow, blue ----
        One fill per level, for the alarm package's priority mark; the shape
