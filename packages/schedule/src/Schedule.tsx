@@ -702,7 +702,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 <HeaderName>{header.label}</HeaderName>
                 {header.kind !== "lane" && (
                   <span className={styles.headerCount} data-schedule-overlay="lane count" data-lane-count={header.lanes}>
-                    {wording.scheduleLaneCount(header.lanes)}
+                    {wording.scheduleLaneCount(header.lanes, formats.count(header.lanes))}
                   </span>
                 )}
               </div>
@@ -868,7 +868,15 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           {snapshot === scene.getServerSnapshot()
             ? wording.scheduleKeyHelp
             : [
-                `${wording.scheduleSummary({ ...summary, from: instant(summary.from), to: instant(summary.to) })}${zoneLabel === null ? "" : ` ${zoneLabel}.`}`,
+                `${wording.scheduleSummary({ ...summary, from: instant(summary.from), to: instant(summary.to) }, {
+                  lanes: formats.count(summary.lanes),
+                  subtasks: formats.count(summary.subtasks),
+                  overlaps: formats.count(summary.overlaps),
+                  violated: formats.count(summary.violated),
+                  blocked: formats.count(summary.blocked),
+                  milestones: formats.count(summary.milestones),
+                  blockedTimes: formats.count(summary.blockedTimes),
+                })}${zoneLabel === null ? "" : ` ${zoneLabel}.`}`,
                 ...(nowAt === null ? [] : [presentText(formats, wording, nowAt, scene.data.extent, [summary.from, summary.to])]),
                 wording.scheduleKeyHelp,
               ].join(" ")}

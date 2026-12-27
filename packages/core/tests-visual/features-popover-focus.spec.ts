@@ -28,3 +28,18 @@ for (const how of ["pointer", "keyboard"] as const) {
     await expect(page.getByText("Density: spacious")).toBeVisible();
   });
 }
+
+test("an anchor that leaves the page hands the panel's focus to the tab stop before it @quick", async ({ page }) => {
+  await openExample(page, "popover", "a-setting-in-a-panel");
+  const trigger = page.getByRole("button", { name: "Density", exact: true });
+  /* A tab stop in front of the anchor, as a page would have one. */
+  await trigger.evaluate((node) => {
+    const stop = document.createElement("button");
+    stop.textContent = "Before";
+    node.before(stop);
+  });
+  await trigger.click();
+  await expect(page.getByRole("dialog", { name: "Density" }).getByRole("radio", { name: "Spacious" })).toBeFocused();
+  await trigger.evaluate((node) => node.remove());
+  await expect(page.getByRole("button", { name: "Before" })).toBeFocused();
+});

@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { fireEvent, render, within } from "@testing-library/react";
 import { useSchedule } from "../src";
+import { ScheduleTooltipContent } from "../src/ScheduleTooltip";
 import type { Subtask } from "../src";
 
 const at = (hour: number) => new Date(2026, 2, 17, hour).getTime();
@@ -37,5 +38,28 @@ it("renders them without a key warning", () => {
   const { container } = render(<Plan />);
   expect(container.querySelectorAll("[data-bar-label]")).toHaveLength(2);
   fireEvent.click(within(container).getByRole("button", { name: /show data/i }));
+  expect(error).not.toHaveBeenCalled();
+});
+
+it("names two dependencies, or two blocked times, with one id without a key warning", () => {
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  render(
+    <ScheduleTooltipContent
+      target={{
+        kind: "subtask",
+        subtask: TWICE[0]!,
+        task: undefined,
+        overlapping: [],
+        violatedDependencies: [
+          { dependency: "d", shortBy: 60_000, departure: at(8), arrival: at(9) },
+          { dependency: "d", shortBy: 120_000, departure: at(9), arrival: at(10) },
+        ],
+        blocked: [
+          { id: "b", lane: "l", from: at(8), to: at(9) },
+          { id: "b", lane: "l", from: at(9), to: at(10) },
+        ],
+      }}
+    />,
+  );
   expect(error).not.toHaveBeenCalled();
 });
