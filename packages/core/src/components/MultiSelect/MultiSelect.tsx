@@ -52,6 +52,11 @@ export function fitChips(widths: number[], total: number, counter: number, gap: 
   return fitting;
 }
 
+/* The border box's width in fractions of a pixel, unscaled: offsetWidth rounds, which cuts a chip that
+   seems to fit, and a rectangle would be scaled by an ancestor's transform. A DOM without layout has
+   no computed width. */
+const widthOf = (element: HTMLElement) => parseFloat(getComputedStyle(element).width) || element.offsetWidth;
+
 /** The props of `MultiSelect`. */
 export interface MultiSelectProps<T extends string | number = string>
   extends Omit<HTMLAttributes<HTMLButtonElement>, "onChange" | "defaultValue">, RefProp<HTMLButtonElement>, FormPostProps<T> {
@@ -71,7 +76,8 @@ export interface MultiSelectProps<T extends string | number = string>
   placeholder?: string;
   /** What stands in the panel's search field. */
   searchPlaceholder?: string;
-  /** Text when the search finds nothing. */
+  /** Text shown for a list without rows. Without it the wording says which: nothing found,
+      or no options at all. */
   emptyText?: string;
   /** `sm` for a toolbar and dense forms, `md` otherwise.
       @default the size of a `ControlSizeProvider` around it, else `"md"` */
@@ -146,7 +152,8 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   const wording = useWording();
   const placeholderText = placeholder ?? wording.multiSelectPlaceholder;
   const searchPlaceholderText = searchPlaceholder ?? wording.multiSelectSearchPlaceholder;
-  const emptyMessage = emptyText ?? wording.noMatches;
+  // A caller's own text stands for every empty list, as it always has.
+  const emptyFor = (term: string) => emptyText ?? (term === "" && options.length === 0 ? wording.noOptions : wording.noMatches);
   const isInvalid = invalid ?? field?.invalid ?? false;
 
   const [open, setOpen] = useState(false);
@@ -188,7 +195,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
         ? wording.optionCount(count)
         : targetScope === "selected" && inScope.length === 0
           ? wording.nothingSelected
-          : emptyMessage,
+          : emptyFor(term),
       fieldRef.current,
     );
   };
@@ -255,7 +262,11 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
     );
   };
 
+  /* A disabled option means "do not change": its chosen value leaves by no click and no key. */
+  const locked = useMemo(() => new Set(options.filter((option) => option.disabled).map((option) => option.value)), [options]);
+
   const remove = (optionValue: T) => {
+    if (locked.has(optionValue)) return;
     onChange(value.filter((v) => v !== optionValue));
     sayRemoved(optionValue);
   };
@@ -370,10 +381,11 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
       if (event.key === "ArrowLeft" && navs.length > 0) {
         event.preventDefault();
         navs[navs.length - 1]?.focus();
-      } else if (event.key === "Backspace" && value.length > 0) {
+      } else if (event.key === "Backspace") {
+        const last = [...value].reverse().find((each) => !locked.has(each));
+        if (last === undefined) return;
         event.preventDefault();
-        onChange(value.slice(0, -1));
-        sayRemoved(value[value.length - 1]!);
+        remove(last);
       }
       return;
     }
@@ -396,6 +408,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
 
   /* A focused chip goes with its value: the chip that takes its place, or the field, gets the focus. */
   const removeChip = (optionValue: T, chip: HTMLElement) => {
+    if (locked.has(optionValue)) return;
     const index = navElements().indexOf(chip);
     const focused = activeIn(chip) === chip;
     remove(optionValue);
@@ -424,10 +437,12 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
       setVisibleChips(1);
       return;
     }
-    const counterWidth = children[children.length - 1]?.offsetWidth ?? 0;
-    const chipWidths = children.slice(0, -1).map((child) => child.offsetWidth);
+    const counterWidth = widthOf(children[children.length - 1]!);
+    const chipWidths = children.slice(0, -1).map(widthOf);
     const total = selectedOptions.length;
-    const available = container.clientWidth;
+    /* The room inside the padding the row keeps for the focus ring. */
+    const { paddingLeft, paddingRight } = getComputedStyle(container);
+    const available = widthOf(container) - (parseFloat(paddingLeft) || 0) - (parseFloat(paddingRight) || 0);
     /* The gap from the stylesheet, not a number kept in step with it. */
     const GAP = Number.parseFloat(getComputedStyle(measureRow).columnGap) || 0;
     const fitting = fitChips(chipWidths, total, counterWidth, GAP, available);
@@ -472,7 +487,8 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
         /* The width in characters, and the caller's own style over it. */
         style={{ ...extentStyle(chars), ...style }}
         onClick={() => {
-          if (disabled) return;
+          // A fieldset disables the buttons, not this element.
+          if (mainRef.current?.matches(":disabled")) return;
           if (open) {
             setOpen(false);
           } else {
@@ -499,14 +515,15 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   tabIndex={-1}
                   disabled={disabled}
                   className={styles.chip}
-                  aria-label={wording.removeSelectedValue(option.label)}
+                  aria-label={option.disabled ? option.label : wording.removeSelectedValue(option.label)}
+                  aria-disabled={option.disabled || undefined}
                   onClick={(event) => {
                     event.stopPropagation();
                     removeChip(option.value, event.currentTarget);
                   }}
                 >
                   <span className={styles.chipLabel}>{option.label}</span>
-                  <span className={styles.chipX}>{chipRemoveX}</span>
+                  {!option.disabled && <span className={styles.chipX}>{chipRemoveX}</span>}
                 </button>
               ))}
               {overflowCount > 0 && (
@@ -530,7 +547,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
               {selectedOptions.slice(0, MEASURED_CHIPS).map((option) => (
                 <span key={option.value} className={styles.chip}>
                   <span className={styles.chipLabel}>{option.label}</span>
-                  <span className={styles.chipX}>{chipRemoveX}</span>
+                  {!option.disabled && <span className={styles.chipX}>{chipRemoveX}</span>}
                 </span>
               ))}
               <span className={styles.counter}>+{value.length}</span>
@@ -656,7 +673,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
               {filtered.length === 0 ? (
                 <div ref={listRef} className={styles.list} role="group" aria-label={wording.options}>
                   <div className={styles.empty}>
-                    {scope === "selected" && base.length === 0 ? wording.nothingSelected : emptyMessage}
+                    {scope === "selected" && base.length === 0 ? wording.nothingSelected : emptyFor(search)}
                   </div>
                 </div>
               ) : windowed ? (

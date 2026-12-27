@@ -1,4 +1,4 @@
-import { Children, Fragment, isValidElement, useEffect, useId, useRef, useState } from "react";
+import { Children, Fragment, isValidElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode, SelectHTMLAttributes } from "react";
 import { chorded } from "../../lib/chorded";
 import { activeIn } from "../../lib/activeIn";
@@ -26,7 +26,10 @@ import type { ListboxItem } from "../../lib/listbox";
     the control's height. */
 export interface SelectProps<T extends string | number = string> extends Omit<SelectHTMLAttributes<HTMLSelectElement>, "size" | "value" | "defaultValue" | "multiple">, RefProp<HTMLSelectElement> {
   /** The chosen option's value; `null` and `undefined` mean the empty option.
-      With it the field is controlled; `defaultValue` starts an uncontrolled one. */
+      With it the field is controlled; `defaultValue` starts an uncontrolled one.
+      A value that matches no option - `null` without an empty option included -
+      leaves the field empty until such an option arrives: nothing is posted,
+      and `required` holds the form back. */
   value?: T | null;
   /** Uncontrolled: the value to start at. */
   defaultValue?: T | null;
@@ -101,7 +104,36 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
   /* A disabled select opens nothing: it stays the system's. */
   const ownList = !disabled;
   const selectRef = useRef<HTMLSelectElement>(null);
-  useFormReset(selectRef, () => setPicked(String(defaultValue ?? "")));
+  /* A native select shows its first option for a value none of them has; this field stays empty.
+     Uncontrolled, the `defaultValue` waits for its option until a choice is made. */
+  const awaited = useRef(defaultValue === undefined ? null : String(defaultValue ?? ""));
+  const waited = useRef(false);
+  const sync = () => {
+    const element = selectRef.current;
+    const wanted = controlled ? String(value ?? "") : awaited.current;
+    if (!element || wanted === null) return;
+    const index = Array.from(element.options).findIndex((option) => option.value === wanted);
+    if (index === -1) {
+      element.selectedIndex = -1;
+      waited.current = true;
+      return;
+    }
+    // Found at once, React has selected it and a form library may have written over it since.
+    if (controlled || waited.current) element.selectedIndex = index;
+    if (!controlled) awaited.current = null;
+  };
+  const latestSync = useRef(sync);
+  useLayoutEffect(() => {
+    latestSync.current = sync;
+    sync();
+  });
+  useFormReset(selectRef, () => {
+    setPicked(String(defaultValue ?? ""));
+    awaited.current = defaultValue === undefined ? null : String(defaultValue ?? "");
+    waited.current = false;
+    // The browser restores the options after the event.
+    setTimeout(() => latestSync.current());
+  });
   const listboxId = useId();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<ListboxItem[]>([]);
@@ -122,7 +154,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     setListName(rest["aria-label"] ?? element.labels?.[0]?.textContent ?? wording.options);
     setActiveIndex(Math.max(0, element.selectedIndex));
     setOpen(true);
-    announce(next.length === 0 ? wording.noMatches : wording.optionCount(next.length), element);
+    announce(next.length === 0 ? wording.noOptions : wording.optionCount(next.length), element);
   };
 
   const closeList = () => {
@@ -247,11 +279,16 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
         {...valueProps}
         {...rest}
         onChange={
-          onChange || onValueChange || (clearable && !controlled)
+          onChange || onValueChange || !controlled
             ? (event) => {
-                if (!controlled) setPicked(event.target.value);
+                if (!controlled) {
+                  awaited.current = null;
+                  setPicked(event.target.value);
+                }
                 onChange?.(event);
                 onValueChange?.(event.target.value === "" ? null : ((numberOptions(children).get(event.target.value) ?? event.target.value) as T));
+                // React puts a refused choice back after this handler, on the first option where the value is none.
+                if (controlled) queueMicrotask(() => latestSync.current());
               }
             : undefined
         }
@@ -306,7 +343,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
           activeIndex={activeIndex}
           onActivate={setActiveIndex}
           onChoose={choose}
-          emptyText={wording.noMatches}
+          emptyText={wording.noOptions}
           /* As wide as the field, and wider where an option with its check
              does not fit, as the system's list is. */
           grows

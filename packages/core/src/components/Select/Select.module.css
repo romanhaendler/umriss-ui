@@ -37,6 +37,7 @@
     cursor: pointer;
     transition: box-shadow var(--u-transition);
     width: 100%;
+    text-overflow: ellipsis;
   }
 
   .select:hover:not(:disabled):not(:focus-visible) {
