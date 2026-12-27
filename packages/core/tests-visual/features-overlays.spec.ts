@@ -147,6 +147,9 @@ test("the front toast keeps its width when the deck opens @quick", async ({ page
   expect((await box(text)).width).toBe(closed);
 });
 
+/* Time the gesture itself takes: nothing on the page says when it has passed. */
+const pass = (page: Page, ms: number) => page.evaluate((time) => new Promise((done) => setTimeout(done, time)), ms);
+
 test.describe("a long press from the browser's own gestures", () => {
   test.use({ hasTouch: true });
 
@@ -165,12 +168,12 @@ test.describe("a long press from the browser's own gestures", () => {
           await session.send("Input.synthesizeTapGesture", { x, y, duration, gestureSourceType: "touch" });
         } else {
           await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
-          await page.waitForTimeout(duration);
+          await pass(page, duration);
           await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + roll, y: y + roll }] });
           await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
         }
         /* What the lift derives comes after it: give it the time to arrive. */
-        await page.waitForTimeout(400);
+        await pass(page, 400);
         await expect(page.getByRole("menu")).toBeVisible();
         await expect(rootOf(page, "at-the-pointer").getByText("Last: -")).toBeVisible();
       });
