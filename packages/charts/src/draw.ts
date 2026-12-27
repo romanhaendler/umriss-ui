@@ -167,6 +167,8 @@ export interface SeriesLayerInput {
       an area series. */
   limitBands: readonly LimitDrawItem[];
   limitLines: readonly LimitDrawItem[];
+  /** The page is being printed. */
+  paper?: boolean;
 }
 
 /** Align 1-px lines to half pixels. */
@@ -264,6 +266,8 @@ interface Markers {
   path: Path2D;
   color: string;
   alpha: number;
+  /** Rings: stroked, not filled. */
+  ring?: boolean;
 }
 
 /** Is the centre inside the plot? Half a pixel of slack for float noise at
@@ -560,7 +564,7 @@ const FAR_OUT = 3;
     does not lie on the other's; dropped where a box is too narrow for it. */
 const BOX_GAP = 3;
 
-function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect): void {
+function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect, late: Markers[]): void {
   const n = item.length;
   const xm = item.xScale.m;
   const xb = item.xScale.b;
@@ -649,6 +653,7 @@ function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect)
         const v = outliers[k] as number;
         const path = v > upper + reach || v < lower - reach ? rings : dots;
         const oy = v * ym + yb;
+        if (!inPlot(plot, mid, oy)) continue;
         path.moveTo(mid + OUTLIER_RADIUS, oy);
         path.arc(mid, oy, OUTLIER_RADIUS, 0, Math.PI * 2);
       }
@@ -668,15 +673,13 @@ function drawBoxes(ctx: CanvasRenderingContext2D, item: BoxDrawItem, plot: Rect)
   ctx.lineWidth = 1;
   ctx.stroke(boxes);
   ctx.stroke(whiskers);
-  ctx.stroke(rings);
   ctx.lineWidth = MEAN_STROKE;
   ctx.stroke(means);
-  ctx.lineWidth = 1;
-  ctx.fillStyle = item.color;
-  ctx.fill(dots);
   ctx.lineWidth = BOX_MEDIAN;
   ctx.stroke(medians);
   ctx.lineCap = cap;
+  // Outliers are dots like any: whole on the plot's edge.
+  late.push({ path: dots, color: item.color, alpha: item.alpha }, { path: rings, color: item.color, alpha: item.alpha, ring: true });
 }
 
 /* ---------------- Scatter ----------------
@@ -896,12 +899,27 @@ function drawLimits(
   }
 }
 
+/** Empties a layer. On paper, neither by `clearRect` nor by assigning the size
+    it has: a canvas drawn while the page prints is recorded call by call, either
+    of those is recorded as a clear, and on the sheet a clear wipes whatever lies
+    below - the other canvas, the page. A change of size is not recorded, so the
+    width goes one pixel up and back. That resets the context, the transform with
+    it. */
+function wipe(ctx: CanvasRenderingContext2D, width: number, height: number, paper: boolean | undefined): void {
+  if (paper !== true) return ctx.clearRect(0, 0, width, height);
+  const transform = ctx.getTransform();
+  const pixels = ctx.canvas.width;
+  ctx.canvas.width = pixels + 1;
+  ctx.canvas.width = pixels;
+  ctx.setTransform(transform);
+}
+
 export function drawSeriesLayer(
   ctx: CanvasRenderingContext2D,
   input: SeriesLayerInput,
 ): void {
   const { width, height, plot, series } = input;
-  ctx.clearRect(0, 0, width, height);
+  wipe(ctx, width, height, input.paper);
   if (plot.width <= 0 || plot.height <= 0) return;
 
   drawGrid(ctx, input);
@@ -935,7 +953,7 @@ export function drawSeriesLayer(
         (item.turned === true ? drawBarsAcross : drawBars)(ctx, item, plot, input.theme.colorBg);
         break;
       case "box":
-        drawBoxes(ctx, item, plot);
+        drawBoxes(ctx, item, plot, late);
         break;
       case "scatter":
         drawScatter(item, plot, late);
@@ -957,8 +975,14 @@ export function drawSeriesLayer(
 
   for (const markers of late) {
     ctx.globalAlpha = markers.alpha;
-    ctx.fillStyle = markers.color;
-    ctx.fill(markers.path);
+    if (markers.ring === true) {
+      ctx.strokeStyle = markers.color;
+      ctx.lineWidth = 1;
+      ctx.stroke(markers.path);
+    } else {
+      ctx.fillStyle = markers.color;
+      ctx.fill(markers.path);
+    }
   }
   ctx.globalAlpha = 1;
 }
@@ -977,6 +1001,8 @@ export interface OverlayLayerInput {
   /** The stretch a reader is marking, in pixels - drawn while the pointer is
       down and never kept (ADR-0074). */
   band?: readonly [number, number] | null;
+  /** The page is being printed. */
+  paper?: boolean;
 }
 
 export function drawOverlayLayer(
@@ -984,7 +1010,7 @@ export function drawOverlayLayer(
   input: OverlayLayerInput,
 ): void {
   const { width, height, plot, theme, hover } = input;
-  ctx.clearRect(0, 0, width, height);
+  wipe(ctx, width, height, input.paper);
   if (input.band != null && plot.width > 0 && plot.height > 0) {
     // The first series colour: the theme's emphasis. In forced colours that is
     // the text colour, so the band is an outline and no fill.

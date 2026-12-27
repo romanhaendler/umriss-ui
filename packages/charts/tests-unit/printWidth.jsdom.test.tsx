@@ -62,6 +62,37 @@ describe("Printing", () => {
     expect(listeners.get("print")?.size).toBe(0);
   });
 
+  it("clears no canvas while the page is printed: a clear on paper wipes what lies below", async () => {
+    const print = { matches: false };
+    vi.stubGlobal("matchMedia", (query: string) => ({ ...fakeMatchMedia(query), get matches() { return query === "print" && print.matches; } }));
+    const clears: number[] = [];
+    const context = (canvas: HTMLCanvasElement): unknown =>
+      new Proxy({}, { get: (_, key) => (key === "canvas" ? canvas : key === "clearRect" ? () => clears.push(1) : () => ({ width: 0 })), set: () => true });
+    vi.stubGlobal("Path2D", function () { return context(document.createElement("canvas")); });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (this: HTMLCanvasElement) {
+      return context(this) as never;
+    });
+    sizePlot(400, 200);
+    const { unmount } = await renderChart(<Plain />);
+    const change = () => act(() => listeners.get("print")?.forEach((fn) => fn()));
+    expect(clears.length).toBeGreaterThan(0);
+
+    // Without a new size too: a chart of fixed width is redrawn for paper all the same.
+    clears.length = 0;
+    const widths = vi.spyOn(HTMLCanvasElement.prototype, "width", "set");
+    print.matches = true;
+    change();
+    // Emptied by a change of width, never by assigning the one it has: that is a recorded clear too.
+    expect(widths.mock.calls).toEqual([[401], [400], [401], [400]]);
+    expect(clears).toHaveLength(0);
+
+    // The screen clears again.
+    print.matches = false;
+    change();
+    expect(clears).toHaveLength(2);
+    unmount();
+  });
+
   it("mounts and unmounts against a media query that only has addListener", async () => {
     vi.stubGlobal("matchMedia", () => ({ matches: false, media: "print", addListener: () => undefined, removeListener: () => undefined }));
     const ctx = new Proxy({}, { get: () => () => ({ width: 0 }), set: () => true });

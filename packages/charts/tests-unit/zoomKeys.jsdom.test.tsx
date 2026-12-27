@@ -88,15 +88,44 @@ describe("Zoom by key", () => {
   it("pans by a tenth with Shift and the arrows", async () => {
     const views: ChartView[] = [];
     const host = await chart({ onViewChange: (v) => views.push(v) });
+    await press(host, "+");
     await press(host, "ArrowLeft", true);
-    expect(lastSpan(views)?.[0]).toBeCloseTo(-10);
-    expect(lastSpan(views)?.[1]).toBeCloseTo(90);
+    // [20, 100] zoomed in, then a tenth of that span earlier.
+    expect(lastSpan(views)?.[0]).toBeCloseTo(12);
+    expect(lastSpan(views)?.[1]).toBeCloseTo(92);
+  });
+
+  it("stops panning at either end of the axis", async () => {
+    const views: ChartView[] = [];
+    const host = await chart({ onViewChange: (v) => views.push(v) });
+    // At its own domain there is nowhere to go.
+    await press(host, "ArrowLeft", true);
+    await press(host, "ArrowRight", true);
+    expect(views).toEqual([]);
+    await press(host, "+");
+    for (let i = 0; i < 5; i++) await press(host, "ArrowLeft", true);
+    expect(lastSpan(views)).toEqual([0, 80]);
+    for (let i = 0; i < 5; i++) await press(host, "ArrowRight", true);
+    expect(lastSpan(views)).toEqual([20, 100]);
+  });
+
+  it("leaves a span set beyond the axis where it is, and pans it back but no further out", async () => {
+    let parts: (ChartParts<Row> & { view: ChartView }) | null = null;
+    const host = await chart({ seen: (p) => (parts = p) });
+    await act(async () => parts?.setView({ domains: { x: [90, 130] } }));
+    await frame();
+    await press(host, "ArrowRight", true);
+    expect(parts!.domains).toEqual({ x: [90, 130] });
+    await press(host, "ArrowLeft", true);
+    expect(parts!.domains).toEqual({ x: [86, 126] });
   });
 
   it("goes back to the axis' own domain with 0", async () => {
     const views: ChartView[] = [];
     const host = await chart({ onViewChange: (v) => views.push(v) });
+    await press(host, "+");
     await press(host, "ArrowLeft", true);
+    expect(lastSpan(views)).toBeDefined();
     await press(host, "0");
     expect(views.at(-1)).toEqual({});
   });
@@ -142,6 +171,15 @@ describe("Zoom limits", () => {
     for (let i = 0; i < 6; i++) await press(host, "+");
     const [from, to] = lastSpan(views) ?? [0, 0];
     expect(to - from).toBeCloseTo(50);
+  });
+
+  it("shows the whole again when zoomed out, wherever the span was panned to", async () => {
+    const views: ChartView[] = [];
+    const host = await chart({ onViewChange: (v) => views.push(v) });
+    await press(host, "+");
+    for (let i = 0; i < 4; i++) await press(host, "ArrowLeft", true);
+    for (let i = 0; i < 12; i++) await press(host, "-");
+    expect(views.at(-1)).toEqual({});
   });
 
   it("stops at three data steps and the data's extent without limits", async () => {
@@ -218,10 +256,11 @@ describe("Two charts in step", () => {
     const [a, b] = [...r.host.querySelectorAll<HTMLElement>(".uc-root")];
     await act(async () => plotOf(a!).focus());
     await frame();
+    await pressOn(a!, "+");
     await pressOn(a!, "ArrowLeft", { shiftKey: true });
     await pressOn(a!, "ArrowLeft", { shiftKey: true });
     await frame();
-    expect(log.a.map((v) => v.domains?.x?.[0])).toEqual([-10, -20]);
+    expect(log.a.map((v) => v.domains?.x?.[0])).toEqual([20, 12, 4]);
     // B stands where A stands, and A is not answered.
     expect(log.b).toEqual([]);
     await act(async () => plotOf(b!).focus());

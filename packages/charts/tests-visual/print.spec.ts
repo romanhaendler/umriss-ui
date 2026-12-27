@@ -4,6 +4,7 @@
    registers one of its own after the chart's, so that it sees the DOM the
    chart's listener left: inside the print layout, before the page is printed. */
 
+import { inflateSync } from "node:zlib";
 import { test, expect } from "@playwright/test";
 import { openExample } from "./navigation";
 
@@ -54,3 +55,33 @@ test("a full-width chart is drawn at the printed page's width, its axes where it
     .poll(() => example.locator("canvas.uc-layer-series").first().evaluate((el) => parseFloat((el as HTMLCanvasElement).style.width)))
     .toBeCloseTo(onScreen, 0);
 });
+
+/* What paper gets of a canvas is a recording of its calls, and a `clearRect`
+   in it is written as a mask that wipes everything below. Nothing here can
+   rasterise a PDF, so its drawing content is read: the series' colour is in it,
+   and no such mask. */
+test("the printed page draws the marks and wipes nothing", async ({ page }) => {
+  await openExample(page, "line", "multi-series");
+  const colour = await page.locator('[data-example="multi-series"] .uc-root').first().evaluate((el) => {
+    const g = document.createElement("canvas").getContext("2d")!;
+    g.fillStyle = getComputedStyle(el).getPropertyValue("--uc-series-1");
+    return [1, 3, 5].map((i) => Number.parseInt(g.fillStyle.toString().slice(i, i + 2), 16) / 255);
+  });
+
+  const pdf = await page.pdf({ format: "A4" });
+
+  // The mask: a soft mask by alpha, inverted through a transfer function.
+  expect(pdf.toString("latin1").match(/\/S \/Alpha\s*\/G \d+ 0 R\s*\/TR/g)).toBeNull();
+  const stroked = streams(pdf).flatMap((s) => [...s.matchAll(/([\d.]+) ([\d.]+) ([\d.]+) RG/g)]);
+  expect(stroked.some((m) => colour.every((c, i) => Math.abs(c - Number(m[i + 1])) < 0.01))).toBe(true);
+});
+
+function streams(pdf: Buffer): string[] {
+  return [...pdf.toString("latin1").matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g)].map((m) => {
+    try {
+      return inflateSync(Buffer.from(m[1]!, "latin1")).toString("latin1");
+    } catch {
+      return "";
+    }
+  });
+}

@@ -78,10 +78,10 @@ export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all:
   );
   // Readings less than a minute apart carry their seconds, as the tooltip's
   // header does - otherwise rows would share one heading.
-  let seconds = false;
-  for (let r = 1; r < rows.x.length && !seconds; r++) {
+  let seconds: boolean | "ms" = false;
+  for (let r = 1; r < rows.x.length && seconds !== "ms"; r++) {
     const d = (rows.x[r] as number) - (rows.x[r - 1] as number);
-    seconds = d > 0 && d < MINUTE;
+    if (d > 0 && d < MINUTE) seconds = d < 1000 ? "ms" : true;
   }
   // A stack's total column follows its last member.
   const closes = (e: SeriesEntry): SeriesEntry[] | null => {

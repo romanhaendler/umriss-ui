@@ -21,6 +21,8 @@ export function edgeValues(steps: number, min: number, max: number): number[] {
 /** The values written under the bar: both ends always, the inner edges at every k-th edge with the smallest k at
     which no two written values touch. */
 export function barEdges(steps: number, min: number, max: number, format: (v: number) => string): BarEdge[] {
+  // One value only: written once, not under every edge.
+  if (min === max) return [{ at: 0.5, text: format(min) }];
   const all = edgeValues(steps, min, max).map((v, k) => ({ at: k / steps, text: format(v) }));
   const reach = (k: number): [number, number] => {
     const e = all[k] as BarEdge;
