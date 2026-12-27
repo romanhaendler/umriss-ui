@@ -182,8 +182,12 @@ export function Popover({
 
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
+      /* A panel closed by scrolling takes the focus it holds with it: that goes back to the trigger. */
+      const panel = panelRef.current;
+      const orphaned = (reason === "scroll" || reason === "clipped") && !!panel && panel.contains(activeIn(panel));
       onOpenChange(false, reason);
-      if (returnFocus && restoreFocus) givingBack(() => (focusRef ?? anchorRef).current?.focus());
+      // Never scrolling: the page may have been scrolled away from the trigger on purpose.
+      if ((returnFocus || orphaned) && restoreFocus) givingBack(() => (focusRef ?? anchorRef).current?.focus({ preventScroll: true }));
     },
     [onOpenChange, restoreFocus, anchorRef, focusRef],
   );
@@ -394,16 +398,17 @@ export function Popover({
     };
     let seen = geometry();
     let requested = 0;
+    /* At most one look a frame: reading the geometry forces a layout, and live
+       data mutates many times a second. */
     const look = () => {
       if (!anchorRef.current?.isConnected) {
         mutations.disconnect();
         closeRef.current(false, "clipped");
         return;
       }
-      if (requested || geometry() === seen) return;
-      requested = requestAnimationFrame(() => {
+      requested ||= requestAnimationFrame(() => {
         requested = 0;
-        if (!anchorRef.current?.isConnected) return;
+        if (!anchorRef.current?.isConnected || geometry() === seen) return;
         measure();
         seen = geometry();
       });

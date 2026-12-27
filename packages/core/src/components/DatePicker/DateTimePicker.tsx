@@ -149,7 +149,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
 
   const closePanel = (refocus = true) => {
     setOpen(false);
-    if (refocus) triggerRef.current?.focus();
+    if (refocus) triggerRef.current?.focus({ preventScroll: true });
   };
 
   const status: DstStatus | null = useMemo(() => {

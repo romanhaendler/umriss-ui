@@ -110,7 +110,6 @@ export function Input(props: InputProps) {
         hasStart && styles.wrapperStart,
         hasEnd && styles.wrapperEnd,
         isInvalid && styles.wrapperInvalid,
-        disabled && styles.wrapperDisabled,
         className,
       )}
       style={{ ...extentStyle(chars, { extra: textChars(start) + textChars(end) }), ...style }}
