@@ -18,8 +18,8 @@ export function edgeValues(steps: number, min: number, max: number): number[] {
   return Array.from({ length: steps + 1 }, (_, k) => min + (k * (max - min)) / steps);
 }
 
-/** The values written under the bar: both ends always, the inner edges at every k-th edge with the smallest k at
-    which no two written values touch. */
+/** The values written under the bar: both ends always, the inner edges at every k-th edge with the smallest k
+    that parts the steps evenly and at which no two written values touch. Where no k does, the ends alone. */
 export function barEdges(steps: number, min: number, max: number, format: (v: number) => string): BarEdge[] {
   // One value only: written once, not under every edge.
   if (min === max) return [{ at: 0.5, text: format(min) }];
@@ -32,7 +32,8 @@ export function barEdges(steps: number, min: number, max: number, format: (v: nu
     return k === 0 ? [0, w] : k === steps ? [BAR_WIDTH - w, BAR_WIDTH] : [x - w / 2, x + w / 2];
   };
   for (let every = 1; every < steps; every++) {
-    const kept = all.map((_, k) => k).filter((k) => k % every === 0 || k === steps);
+    if (steps % every !== 0) continue;
+    const kept = all.map((_, k) => k).filter((k) => k % every === 0);
     if (kept.every((k, i) => i === 0 || reach(k)[0] - reach(kept[i - 1] as number)[1] >= GAP)) return kept.map((k) => all[k] as BarEdge);
   }
   return [all[0] as BarEdge, all[steps] as BarEdge];

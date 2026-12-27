@@ -35,6 +35,22 @@ function build(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFo
   return f;
 }
 
+const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+
+/** A number told by its power of ten: "5·10⁻⁹", not "5E-9"; zero is "0". */
+function scientificText(v: number, locale: string): string {
+  if (v === 0) return "0";
+  return build(locale, { notation: "scientific", maximumFractionDigits: 3 })
+    .formatToParts(v)
+    .map(({ type, value }) => {
+      if (type === "exponentSeparator") return "·10";
+      if (type === "exponentMinusSign") return "⁻";
+      if (type === "exponentInteger") return Array.from(value, (d) => SUPERSCRIPT[Number(d)] ?? d).join("");
+      return value;
+    })
+    .join("");
+}
+
 const DIGITS = ["minimumFractionDigits", "maximumFractionDigits", "minimumSignificantDigits", "maximumSignificantDigits"] as const;
 
 /** Intl's options of a `NumberOptions`. `places` are an axis' default: the
@@ -63,6 +79,8 @@ export function tickFn(format: ValueFormat, locale: string, step: number): (valu
   const places = decimalsForStep(step);
   // Past six places a tick would read "0.000000": the step is told in scientific notation instead.
   const scientific = places > 6 && format.notation === undefined && !DIGITS.some((k) => format[k] !== undefined);
+  // With a style, a unit or a sign of the caller's own, Intl writes the number whole.
+  if (scientific && Object.keys(format).every((k) => k === "useGrouping")) return (v) => scientificText(v, locale);
   const f = build(locale, scientific ? { ...format, notation: "scientific", maximumFractionDigits: 3 } : intl(format, places));
   return (v) => f.format(v);
 }
@@ -78,5 +96,5 @@ export function formatTick(v: number, step: number, locale: string): string {
 export function formatValue(v: number, locale: string, places = 3): string {
   if (!Number.isFinite(v)) return "–";
   const small = v !== 0 && Math.abs(v) < 1e-3;
-  return build(locale, small ? { notation: "scientific", maximumFractionDigits: 3 } : { maximumFractionDigits: places, useGrouping: true }).format(v);
+  return small ? scientificText(v, locale) : build(locale, { maximumFractionDigits: places, useGrouping: true }).format(v);
 }
