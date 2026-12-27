@@ -29,7 +29,7 @@ import type { Wording } from "@umriss-ui/core";
 import { allDays } from "./model/day";
 import type { ColumnEntry, Registry } from "./registry";
 import { occurringValues } from "./columnFilter";
-import { isAbsent } from "./values";
+import { isAbsent, isBlank } from "./values";
 import { warnOnce } from "./dev";
 import { scrollToRow } from "./reach";
 import { lineIndex, placeOf } from "./model/gridWalk";
@@ -402,7 +402,7 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
         {index < 0 && <option value="" />}
         {options.map((option, i) => (
           <option key={i} value={i}>
-            {option instanceof Date ? formats.date(option) : String(option)}
+            {option instanceof Date ? formats.date(option) : isBlank(option) ? grid.wording.blankValue : String(option)}
           </option>
         ))}
       </Select>
