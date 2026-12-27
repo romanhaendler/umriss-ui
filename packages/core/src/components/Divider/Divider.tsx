@@ -28,7 +28,7 @@ export function Divider({ ref, orientation = "horizontal", strong = false, label
     className,
   );
 
-  if (label === undefined) {
+  if (label === undefined || label === null || label === false || label === "") {
     return (
       /* Without a label the line carries no statement: then it is decorative
          and *not* a separator. To claim both at once - `role="separator"` and

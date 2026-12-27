@@ -11,7 +11,16 @@
     text-align: start;
     container-type: inline-size;
     padding: var(--u-space-4);
-    border: 1px solid var(--u-edge-color);
+    /* The edge lies outside the box, as a Card's does: in one column the edges
+       and the texts of both stand on one line. The outline is the edge under
+       forced colours, which drop shadows. */
+    border: none;
+    outline: 1px solid transparent;
+    box-shadow: var(--u-edge);
+    /* A column, so that the history of a stretched tile stands at its foot and
+       a row of tiles shares one line. */
+    display: flex;
+    flex-direction: column;
     border-radius: var(--u-radius-md);
     background: var(--u-color-surface);
     min-width: 0;
@@ -20,7 +29,8 @@
   /* A tile that is the content of a dashboard widget stands in the widget's card: no second frame. */
   [data-widget-body] > .stat {
     padding: 0;
-    border: 0;
+    outline: none;
+    box-shadow: none;
     border-radius: 0;
     background: none;
   }
@@ -28,6 +38,7 @@
   /* There the verdict has no edge and no ground of its own: the figure takes
      its colour. The attribute outweighs the tile's own verdict rules below. */
   [data-widget-body] > .stat[data-verdict] {
+    box-shadow: none;
     background: none;
   }
 
@@ -42,6 +53,7 @@
   /* Narrow: the figures, and the history beneath them across the tile. */
   .body {
     display: flex;
+    flex: 1 0 auto;
     flex-direction: column;
     gap: var(--u-space-2);
     min-width: 0;
@@ -91,6 +103,7 @@
     white-space: nowrap;
     font-family: var(--u-font-mono);
     font-variant-numeric: tabular-nums;
+    text-transform: none;
     font-feature-settings: "tnum" 1;
     font-size: var(--u-text-2xl);
     font-weight: var(--u-weight-medium);
@@ -100,6 +113,7 @@
 
   .unit {
     max-width: 100%;
+    text-transform: none;
     font-size: var(--u-text-sm);
     color: var(--u-color-text-secondary);
   }
@@ -108,7 +122,6 @@
      carries no meaning, and the accessibility check says so too. */
   .verdict {
     font-size: var(--u-text-xs);
-    line-height: var(--u-leading-tight);
   }
 
   .verdict[data-verdict="ok"] {
@@ -131,11 +144,11 @@
   /* The edge carries the verdict along: it stands out at a glance without the
      tile itself becoming loud. */
   .stat[data-verdict="warning"] {
-    border-color: var(--u-color-warning);
+    box-shadow: 0 0 0 1px var(--u-color-warning);
   }
 
   .stat[data-verdict="alarm"] {
-    border-color: var(--u-color-danger);
+    box-shadow: 0 0 0 1px var(--u-color-danger);
     background: var(--u-color-danger-subtle);
   }
 
@@ -148,7 +161,19 @@
     color: var(--u-color-text-secondary);
   }
 
-  .history {
+  /* The lines under the figure are one size and one height, and so evenly apart. */
+  .verdict,
+  .deviation,
+  .asOf,
+  .quality {
+    line-height: var(--u-leading-tight);
+    /* Its own weight: under a bold ancestor the lines that are medium still stand out. */
+    font-weight: var(--u-weight-regular);
+  }
+
+  .body > .history {
+    flex: none;
+    margin-top: auto;
     height: 32px;
   }
 
@@ -160,14 +185,19 @@
       gap: var(--u-space-5);
     }
 
+    /* The figures give way before the history is squeezed out: a long one
+       ends in its ellipsis. */
     .figures {
-      flex: none;
-      max-width: 100%;
+      flex: 0 1 auto;
     }
 
-    .history {
+    .body > .history {
+      flex: 1 1 0;
+      width: auto;
+      min-width: 96px;
       height: auto;
       min-height: 48px;
+      margin-top: 0;
       align-self: stretch;
     }
   }
@@ -175,9 +205,9 @@
   .asOf {
     display: flex;
     flex-wrap: wrap;
-    /* The freshness word stands as bare text, which no `min-width` reaches. */
+    gap: var(--u-space-1);
+    /* A word longer than the tile breaks. */
     overflow-wrap: anywhere;
-    gap: var(--u-space-2);
     font-size: var(--u-text-xs);
     color: var(--u-color-text-secondary);
   }
@@ -197,7 +227,7 @@
   .statusLine {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--u-space-2);
+    gap: var(--u-space-1);
   }
 
   .quality {
@@ -224,9 +254,20 @@
   .value[data-quality="bad"] {
     text-decoration: underline wavy;
     text-underline-offset: 0.2em;
+    /* The wave reaches further down than a line. */
+    margin-bottom: 0.3em;
   }
 
   .age {
     color: var(--u-color-text-secondary);
+  }
+
+  /* Quality, word and age are statements of their own: without the dot "No
+     connection yesterday" reads as one. The dot stays with what stands before
+     it where the line breaks. */
+  .statusLine > .quality::after,
+  .word:not(:last-child)::after {
+    content: "·";
+    margin-inline-start: var(--u-space-1);
   }
 }

@@ -1,4 +1,4 @@
-import type { SVGAttributes } from "react";
+import type { CSSProperties, SVGAttributes } from "react";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
 import styles from "./Spinner.module.css";
@@ -11,7 +11,7 @@ export interface SpinnerProps extends SVGAttributes<SVGSVGElement>, RefProp<SVGS
 }
 
 /** Restrained loading indicator; inherits the text colour of its context. */
-export function Spinner({ ref, size = 14, className, ...rest }: SpinnerProps) {
+export function Spinner({ ref, size = 14, className, style, ...rest }: SpinnerProps) {
   const wording = useWording();
   return (
     <svg
@@ -19,6 +19,8 @@ export function Spinner({ ref, size = 14, className, ...rest }: SpinnerProps) {
       className={cx(styles.spinner, className)}
       width={size}
       height={size}
+      // In rem, so that it grows with the type.
+      style={{ "--_edge": `${size / 16}rem`, ...style } as CSSProperties}
       viewBox="0 0 16 16"
       fill="none"
       /* The name is a default a caller may say better; the role is what the
