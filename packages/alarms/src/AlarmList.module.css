@@ -209,6 +209,18 @@
      unshelve) answer a pointer and are left off; the table prints its rows
      (the table's own print rules). */
   @media print {
+    /* Flex boxes keep the height they had before the sheet broke them, and
+       what follows the list was printed over its last alarms. */
+    .list,
+    .tableBox {
+      display: block;
+      height: auto;
+    }
+
+    .bar {
+      margin-bottom: var(--u-space-3);
+    }
+
     .bar button {
       display: none;
     }

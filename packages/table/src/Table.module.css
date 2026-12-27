@@ -34,10 +34,14 @@
     height: auto;
   }
 
-  /* A printout is as tall as its page, not as the frame. */
+  /* A printout is as tall as its page, not as the frame - and no flex box: the
+     head a sheet repeats makes the table longer than a flex box allows for,
+     and what follows would be printed over the last rows. */
   @media print {
     .frame {
+      display: block;
       height: auto;
+      max-height: none;
     }
   }
 

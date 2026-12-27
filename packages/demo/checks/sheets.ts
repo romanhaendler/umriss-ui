@@ -38,13 +38,14 @@ export async function sheets(page: Page, options: Parameters<Page["pdf"]>[0] = {
   return { text, words };
 }
 
-/** Pairs of words printed over each other. */
+/** Pairs of words printed over each other. A word's box is taller than the line it
+    stands on, so two lines of a paragraph overlap by less than half of it. */
 export function overprinted({ words }: Sheets): string[] {
   return words.flatMap((sheet, n) =>
     sheet.flatMap((a, i) =>
       sheet
         .slice(i + 1)
-        .filter((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > (a.bottom - a.top) / 3)
+        .filter((b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > (a.bottom - a.top) / 2)
         .map((b) => `sheet ${n + 1}: "${a.text}" over "${b.text}"`),
     ),
   );

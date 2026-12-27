@@ -1,0 +1,29 @@
+/* What stands on the sheets of a printed alarm list (Chromium only: `page.pdf()` is). */
+
+import { test, expect } from "@playwright/test";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
+import { overprinted, sheets } from "@umriss-ui/demo/checks/sheets";
+
+let open: Awaited<ReturnType<ReturnType<typeof fixtures>>>;
+test.beforeAll(async () => {
+  open = await fixtures(import.meta.url)("print");
+});
+
+test.beforeEach(({ browserName }) => {
+  test.skip(test.info().project.name.endsWith("dark"), "a behaviour test runs once (light)");
+  test.skip(browserName !== "chromium", "page.pdf() is Chromium's");
+});
+
+for (const gap of [0, 500]) {
+  test(`a list longer than a sheet prints every alarm, and what follows after it (${gap} px before)`, async ({ page }) => {
+    await open(page, `?gap=${gap}`);
+    const printed = await sheets(page);
+    const all = printed.text.join("\n");
+    expect(new Set(all.match(/number \d+ of/g)).size).toBe(30);
+    expect(overprinted(printed)).toEqual([]);
+    /* The paragraph stands below the last alarm, on its sheet or a later one. */
+    const last = printed.words.at(-1)!;
+    const after = last.find((word) => word.text === "After")!;
+    expect(last.filter((word) => word !== after && word.top > after.top + 2 && !["the", "list."].includes(word.text))).toEqual([]);
+  });
+}
