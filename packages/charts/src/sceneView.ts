@@ -216,8 +216,10 @@ export function zoomAt(s: ChartScene, px: number, factor: number): void {
 export function panBy(s: ChartScene, dx: number): void {
   const width = s.layout.plot.width;
   if (width <= 0 || dx === 0) return;
-  move(s, ([from, to]) => {
-    const delta = (-dx / width) * (to - from);
+  move(s, ([from, to], config) => {
+    const [low, high] = wholeOf(s, config);
+    // Never further outside than it already is - a `setView` may have gone there.
+    const delta = Math.min(Math.max(high, to) - to, Math.max(Math.min(low, from) - from, (-dx / width) * (to - from)));
     return [from + delta, to + delta];
   });
 }
