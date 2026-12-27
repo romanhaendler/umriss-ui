@@ -15,6 +15,7 @@ import { elementRef } from "../../lib/elementRef";
 import { mergeRefs } from "../../lib/mergeRefs";
 import { warnDeprecated } from "../../lib/dev";
 import { typeaheadIndex } from "../../lib/typeahead";
+import { givingBack } from "../../lib/focusReturn";
 import type { RefProp } from "../../lib/refProp";
 import { Popover } from "../Popover";
 import styles from "./Menu.module.css";
@@ -75,6 +76,31 @@ export function handleMenuKeyDown(
   }
 }
 
+/* An entry that leaves while it holds the focus - live data, a permission -
+   would drop it to the body, and no key would reach the menu again: the one now
+   in its place takes it. Returns what stops the watching. */
+export function keepMenuFocus(panel: HTMLElement): () => void {
+  const entries = () => Array.from(panel.querySelectorAll<HTMLElement>(MENU_ITEMS));
+  let held: { entry: Element; index: number } | null = null;
+  const note = (event: Event) => {
+    const entry = event.target as HTMLElement;
+    held = { entry, index: entries().indexOf(entry) };
+  };
+  panel.addEventListener("focusin", note);
+  const observer = new MutationObserver(() => {
+    if (!held || held.entry.isConnected) return;
+    const active = activeIn(panel);
+    if (active && active !== panel.ownerDocument.body) return;
+    const items = entries();
+    items[Math.min(held.index, items.length - 1)]?.focus();
+  });
+  observer.observe(panel, { childList: true, subtree: true });
+  return () => {
+    observer.disconnect();
+    panel.removeEventListener("focusin", note);
+  };
+}
+
 /* The letters typed within half a second form one prefix (APG menu button). */
 const TYPEAHEAD_PAUSE = 500;
 let typed = { text: "", at: 0 };
@@ -114,7 +140,7 @@ export function Menu({ trigger, children, align = "start" }: MenuProps) {
 
   const closeMenu = () => {
     setOpen(false);
-    triggerRef.current?.focus();
+    givingBack(() => triggerRef.current?.focus());
   };
 
   /* On opening, focus goes to the first selectable entry (the last, after ArrowUp) as soon as the panel
@@ -122,8 +148,11 @@ export function Menu({ trigger, children, align = "start" }: MenuProps) {
      has found its portal target. */
   const attachPanel = useCallback((node: HTMLDivElement | null) => {
     panelRef.current = node;
-    const items = node?.querySelectorAll<HTMLButtonElement>(MENU_ITEMS) ?? [];
+    if (!node) return;
+    const stop = keepMenuFocus(node);
+    const items = node.querySelectorAll<HTMLButtonElement>(MENU_ITEMS);
     (enterAtLast ? items[items.length - 1] : items[0])?.focus();
+    return stop;
   }, [enterAtLast]);
 
   const handlePanelKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) =>

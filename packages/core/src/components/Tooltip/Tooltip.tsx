@@ -1,6 +1,7 @@
 import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref } from "react";
 import { useLongPress } from "../../lib/longPress";
+import { isFocusReturn } from "../../lib/focusReturn";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "../../lib/provider";
 import { fixedOrigin, portalTargetFor, topLayerPopover, useShownInTopLayer } from "../../lib/portalTarget";
@@ -17,8 +18,8 @@ const GRACE = 150;
 
 /** The props of `Tooltip`. */
 export interface TooltipProps {
-  /** Short help text; no interaction, no long content. With `null` there is
-      no tip, and the trigger stays the element it is. */
+  /** Short help text; no interaction, no long content. With `null`, `""` or
+      `false` there is no tip, and the trigger stays the element it is. */
   content: ReactNode;
   /** Exactly one element that triggers the tooltip (must accept refs). Its
       own ref keeps its element: the tooltip holds the same one beside it. */
@@ -27,6 +28,9 @@ export interface TooltipProps {
   delay?: number;
 }
 
+/* What React draws nothing for is no tip: `""`, `false` from `cond && "…"`. */
+const isEmpty = (content: ReactNode) => content == null || content === "" || typeof content === "boolean";
+
 /** Appears on hover and keyboard focus and can itself be hovered; purely
     descriptive (role="tooltip"). */
 export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
@@ -34,7 +38,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
   /* A trigger whose own panel is open says so with `aria-expanded`: the tip
      would stand over that panel, so it gives way for as long as it is open. */
   const expanded = children.props["aria-expanded"] === true;
-  const open = wanted && !expanded && content != null;
+  const open = wanted && !expanded && !isEmpty(content);
   const [position, setPosition] = useState<CSSProperties | null>(null);
   // Portal target, set in an effect as in the popover: it reads the trigger's DOM.
   const [target, setTarget] = useState<PortalTarget | null>(null);
@@ -149,7 +153,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
            arms the long press, which shows it. */
         onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
           (childProps.onPointerDown as ((e: ReactPointerEvent<HTMLElement>) => void) | undefined)?.(event);
-          if (content != null) press.handlers.onPointerDown(event);
+          if (!isEmpty(content)) press.handlers.onPointerDown(event);
           if (event.pointerType !== "touch") hide();
           else if (timer.current) clearTimeout(timer.current);
         },
@@ -180,10 +184,11 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
           if (event.pointerType !== "touch") leave();
         },
         /* Only a focus the keyboard gave: the one a click hands over follows
-           the press, and the press has just hidden the tip. */
+           the press, and the press has just hidden the tip. Nor one a closing
+           overlay gives back. */
         onFocus: (event: FocusEvent) => {
           (childProps.onFocus as ((e: FocusEvent) => void) | undefined)?.(event);
-          if ((event.currentTarget as Element).matches(":focus-visible")) show();
+          if (!isFocusReturn() && (event.currentTarget as Element).matches(":focus-visible")) show();
         },
         onBlur: (event: FocusEvent) => {
           (childProps.onBlur as ((e: FocusEvent) => void) | undefined)?.(event);
@@ -191,7 +196,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
         },
       })}
       {present &&
-        content != null &&
+        !isEmpty(content) &&
         target &&
         createPortal(
           <div

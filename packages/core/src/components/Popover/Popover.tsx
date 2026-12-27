@@ -13,21 +13,37 @@ import { FOREIGN_MODAL, absoluteOrigin, fixedOrigin, isShadowRoot, portalTargetF
 import type { PortalTarget } from "../../lib/portalTarget";
 import { usePresence } from "../../lib/motion";
 import { firstTabStop, lastTabStop } from "../../lib/firstTabStop";
+import { givingBack, noteOpener } from "../../lib/focusReturn";
+import { isCovered, isTopSurface, openSurface } from "../../lib/openStack";
 
 /* A surface opened from inside a panel belongs to it: the panel portals
    elsewhere, so the DOM cannot tell, and the React tree does. Each open
    popover registers its "contains" with the popover around it, at any depth. */
 const ParentPanel = createContext<((contains: (node: Node) => boolean) => () => void) | null>(null);
 
-/* The open popovers, outermost first: Escape belongs to the last one. The list
-   hangs on the global object, so that a second copy of the library on the same
-   page (two bundles, a microfrontend) shares it and one Escape closes one
-   layer, not one per copy. */
-const STACK_KEY = Symbol.for("umriss.openPopovers");
-const openStack: object[] = ((globalThis as { [STACK_KEY]?: object[] })[STACK_KEY] ??= []);
+/* Whether the window holds the anchor in place while the page scrolls: it or an
+   ancestor is fixed, or sticky and stuck to the window just now. A sticky box
+   stuck to a scroller of its own still moves with the page. */
+function heldByWindow(anchor: Element): boolean {
+  const view = anchor.ownerDocument.defaultView;
+  if (!view) return false;
+  let stuck = false;
+  for (let node: Element | null = anchor; node && node !== anchor.ownerDocument.body; node = node.parentElement) {
+    const style = view.getComputedStyle(node);
+    if (style.position === "fixed") return true;
+    if (stuck && /auto|scroll|hidden/.test(style.overflowY)) stuck = false;
+    if (style.position === "sticky") {
+      const rect = node.getBoundingClientRect();
+      // "auto" reads as NaN, which compares as false.
+      stuck ||= rect.top <= parseFloat(style.top) + 0.5 || rect.bottom >= view.innerHeight - parseFloat(style.bottom) - 0.5;
+    }
+  }
+  return stuck;
+}
 
 /** Why a popover asks to close: Escape, a click outside, a scroll
-    (`hideOnScroll`), the anchor clipped away by a scrolling container, a Tab
+    (`hideOnScroll`), the anchor clipped away by a scrolling container or gone
+    from the page, a Tab
     out of the panel (`closeOnTabOut`). */
 export type PopoverCloseReason = "escape" | "outside" | "scroll" | "clipped" | "tab";
 
@@ -141,13 +157,14 @@ export function Popover({
   useEffect(() => {
     insideRefsRef.current = insideRefs;
   });
-  const [position, setPosition] = useState<PopoverPosition | null>(null);
+  const [position, setPosition] = useState<(PopoverPosition & { glued: boolean }) | null>(null);
   /* Portal target, set in an effect: no ref may be read during the render. */
   const [target, setTarget] = useState<PortalTarget | null>(null);
   const portalTarget = usePortalTarget();
   /* In the body the panel is absolute: the browser scrolls it with the page
-     and it never trails. Every other target keeps the fixed box. */
-  const glued = !!target && !isShadowRoot(target) && target === target.ownerDocument.body;
+     and it never trails - unless the anchor stands still under the scroll.
+     Every other target keeps the fixed box. */
+  const inBody = !!target && !isShadowRoot(target) && target === target.ownerDocument.body;
   /* The side the panel stands on is its preferred side for the next measure:
      it switches only when that side runs out, not when the first has room again. */
   const sideRef = useRef<Side>("bottom");
@@ -166,12 +183,12 @@ export function Popover({
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
       onOpenChange(false, reason);
-      if (returnFocus && restoreFocus) (focusRef ?? anchorRef).current?.focus();
+      if (returnFocus && restoreFocus) givingBack(() => (focusRef ?? anchorRef).current?.focus());
     },
     [onOpenChange, restoreFocus, anchorRef, focusRef],
   );
   /* Read through a ref: a fresh `onOpenChange` per render must not rebuild the
-     listeners, which would move this panel above a nested one in `openStack`. */
+     listeners, which would move this panel above a nested one in the open stack. */
   const closeRef = useRef(close);
   useEffect(() => {
     closeRef.current = close;
@@ -180,9 +197,12 @@ export function Popover({
   /* Measure and set before painting, so the clamping holds from the first
      opening: before the panel is in the document its size would measure zero. */
   const measure = useCallback(() => {
-    const anchorRect = anchorRef.current?.getBoundingClientRect();
+    const anchor = anchorRef.current;
+    const anchorRect = anchor?.getBoundingClientRect();
     const panel = panelRef.current;
-    if (!anchorRect || !panel) return;
+    if (!anchor || !anchorRect || !panel) return;
+    /* Lifting the previous cut below would drop how far the panel is scrolled. */
+    const scrolled = panel.scrollTop;
 
     /* Width first and immediately: it influences the wrapping and thereby the
        height that is measured next. */
@@ -196,7 +216,7 @@ export function Popover({
     /* Never wider than the visible part of the window: on a pinch-zoomed
        page that is narrower than the 100vw the stylesheet limits it to. */
     const viewport = visibleViewport();
-    panel.style.maxWidth = `${viewport.width - 16}px`;
+    panel.style.setProperty("--_room", `${viewport.width - 16}px`);
     /* For a stylesheet that grows its panel from the anchor's width on; capped
        as well, because a minimum wins over the maximum. */
     panel.style.setProperty("--_anchor", `${Math.min(anchorRect.width, viewport.width - 16)}px`);
@@ -220,22 +240,24 @@ export function Popover({
       { align, offset, side: sideRef.current },
     );
     if (next.maxHeight !== undefined) panel.style.maxHeight = `${next.maxHeight}px`;
+    panel.scrollTop = scrolled;
     sideRef.current = next.side;
     /* A fixed box counts from an ancestor that transforms (a foreign dialog
        centred by a translate), not from the window; an absolute one from the
        body's containing block, scroll included. */
     // shortcut: an anchor in a nested scrolling container still trails that container's scroll, fix by following it per frame.
+    const glued = inBody && !heldByWindow(anchor);
     const origin = glued ? absoluteOrigin(target as HTMLElement) : fixedOrigin(target);
     /* Whole pixels: text in a panel at a fractional place blurs and wavers. */
     const top = Math.round(next.top - origin.y);
     const left = Math.round(next.left - origin.x);
     /* The same place keeps the same state: nothing re-renders, nothing moves. */
     setPosition((prev) =>
-      prev && prev.top === top && prev.left === left && prev.side === next.side && prev.align === next.align && prev.maxHeight === next.maxHeight
+      prev && prev.top === top && prev.left === left && prev.side === next.side && prev.align === next.align && prev.maxHeight === next.maxHeight && prev.glued === glued
         ? prev
-        : { ...next, top, left },
+        : { ...next, top, left, glued },
     );
-  }, [anchorRef, align, offset, width, minWidth, target, glued]);
+  }, [anchorRef, align, offset, width, minWidth, target, inBody]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -254,8 +276,8 @@ export function Popover({
   useEffect(() => {
     if (!open) return;
 
-    const self = {};
-    openStack.push(self);
+    const self = { element: () => panelRef.current };
+    const leaveStack = openSurface(self);
     const isInside = (node: Node): boolean =>
       /* Any tip counts as inside: it stands outside the panel it belongs to, and one
          that only repeats its trigger's name is not tied to it by anything. */
@@ -270,13 +292,13 @@ export function Popover({
     const handlePointerDown = (event: MouseEvent) => {
       /* The first node of the composed path: inside a shadow root `target` is
          retargeted to the host, which no ref contains. */
-      if (isInside(event.composedPath()[0] as Node)) return;
+      if (isInside(event.composedPath()[0] as Node) || isCovered(self)) return;
       const panel = panelRef.current;
       closeRef.current(event.defaultPrevented && !!panel && panel.contains(activeIn(panel)), "outside");
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       // While an input method composes, Escape drops its candidate.
-      if (event.key !== "Escape" || event.isComposing || openStack.at(-1) !== self) return;
+      if (event.key !== "Escape" || event.isComposing || !isTopSurface(self)) return;
       /* Escape closes the panel and nothing more: the same key is a dialog's
          close request. */
       event.preventDefault();
@@ -286,7 +308,7 @@ export function Popover({
        document and would close with the panel. The window's capture comes
        first: the key is taken there, before anything else sees it. */
     const claimKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || openStack.at(-1) !== self) return;
+      if (event.key !== "Escape" || !isTopSurface(self)) return;
       event.stopPropagation();
       handleKeyDown(event);
     };
@@ -332,7 +354,7 @@ export function Popover({
       visualViewport?.removeEventListener("resize", reposition);
       visualViewport?.removeEventListener("scroll", reposition);
       unregister?.();
-      openStack.splice(openStack.indexOf(self), 1);
+      leaveStack();
       doc.removeEventListener("mousedown", handlePointerDown);
       doc.removeEventListener("keydown", handleKeyDown);
       win.removeEventListener("keydown", claimKeyDown, true);
@@ -344,10 +366,54 @@ export function Popover({
     // so that a fresh array per render does not rebind the listeners.
   }, [open, anchorRef, measure, hideOnScroll, registerInParent]);
 
+  const standing = present && !!target;
+
+  /* What moves or resizes without a scroll: the panel's content arriving, the
+     page changing around the anchor, the anchor leaving it. */
+  useEffect(() => {
+    const panel = panelRef.current;
+    const anchor = anchorRef.current;
+    if (!open || !standing || !panel || !anchor) return;
+    const geometry = () => {
+      const rect = anchorRef.current!.getBoundingClientRect();
+      return `${rect.top} ${rect.left} ${rect.width} ${rect.height} ${panel.offsetWidth} ${panel.offsetHeight}`;
+    };
+    let seen = geometry();
+    let requested = 0;
+    const look = () => {
+      if (!anchorRef.current?.isConnected) {
+        mutations.disconnect();
+        closeRef.current(false, "clipped");
+        return;
+      }
+      if (requested || geometry() === seen) return;
+      requested = requestAnimationFrame(() => {
+        requested = 0;
+        if (!anchorRef.current?.isConnected) return;
+        measure();
+        seen = geometry();
+      });
+    };
+    const mutations = new MutationObserver(look);
+    mutations.observe(anchor.getRootNode(), { subtree: true, childList: true, attributes: true, characterData: true });
+    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(look);
+    for (const element of [panel, anchor, anchor.ownerDocument.body]) sizes?.observe(element);
+    return () => {
+      mutations.disconnect();
+      sizes?.disconnect();
+      if (requested) cancelAnimationFrame(requested);
+    };
+  }, [open, standing, anchorRef, measure]);
+
+  /* For a dialog opened from inside this panel: where its focus goes once the
+     panel is gone. */
+  useEffect(() => {
+    if (standing && panelRef.current) noteOpener(panelRef.current, (focusRef ?? anchorRef).current);
+  });
+
   /* A dialog takes the focus in: the first tab stop, else the panel
      itself - unless its content placed the focus already. Children's effects
      run before this one, so their own focusing has happened. */
-  const standing = present && !!target;
   useEffect(() => {
     const panel = panelRef.current;
     if (!standing || !open || role !== "dialog" || !panel) return;
@@ -419,7 +485,7 @@ export function Popover({
       style={{
         /* Fixed until the first measurement: unplaced at 0,0 of the page, a field
            focused inside it would scroll the page to its top. */
-        position: glued && position ? "absolute" : undefined,
+        position: position?.glued ? "absolute" : undefined,
         top: position?.top ?? 0,
         left: position?.left ?? 0,
         /* The motion origin, computed here and drawn by the stylesheet. */

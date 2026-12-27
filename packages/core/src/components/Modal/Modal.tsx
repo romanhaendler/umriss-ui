@@ -132,14 +132,14 @@ function DialogFrame({
   /* Exit after `--u-duration-exit`, read from the token the stylesheet uses.
      The name belongs to the Modal; the palette uses the same routine without
      an exit. */
-  const { dialogRef, mounted, closing, onDialogClose: handleDialogClose, onDialogCancel: handleDialogCancel, onDialogKeyDown } =
+  const { dialogRef, isTop, mounted, closing, onDialogClose: handleDialogClose, onDialogCancel: handleDialogCancel, onDialogKeyDown } =
     useDialogChoreography(open, "--u-duration-exit", onClose);
 
   useVisualViewportBox(dialogRef, true);
 
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
     onMouseDown?.(event);
-    if (event.defaultPrevented) return;
+    if (event.defaultPrevented || !isTop()) return;
     // The dialog is an invisible full-screen container; only a press that
     // lands on it or on one of its two spacers is backdrop. Panels portal
     // into the dialog beside the sheet, so "outside the sheet" would count
