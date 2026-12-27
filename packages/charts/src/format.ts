@@ -73,10 +73,10 @@ export function formatTick(v: number, step: number, locale: string): string {
   return tickFn({ useGrouping: true }, locale, step)(v);
 }
 
-/** Tooltip values: up to 3 places, without padded zeros; a value under a thousandth, which three places
+/** Tooltip values: up to `places` places (3, more on an axis that steps finer), without padded zeros; a value under a thousandth, which three places
     would round to zero, in scientific notation. */
-export function formatValue(v: number, locale: string): string {
+export function formatValue(v: number, locale: string, places = 3): string {
   if (!Number.isFinite(v)) return "–";
   const small = v !== 0 && Math.abs(v) < 1e-3;
-  return build(locale, small ? { notation: "scientific", maximumFractionDigits: 3 } : { maximumFractionDigits: 3, useGrouping: true }).format(v);
+  return build(locale, small ? { notation: "scientific", maximumFractionDigits: 3 } : { maximumFractionDigits: places, useGrouping: true }).format(v);
 }
