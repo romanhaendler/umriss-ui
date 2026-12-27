@@ -112,3 +112,21 @@ test("an editor shows its whole value, inside the frame, and the row does not mo
     await page.keyboard.press("Escape");
   }
 });
+
+for (const mode of ["cell", "row"] as const) {
+  for (const update of ["moveRow", "removeRow"] as const) {
+    test(`${mode} mode, ${update} while typing: no other row is typed into`, { tag: "@quick" }, async ({ page }) => {
+      await open(page, `?case=live${mode === "row" ? "&row" : ""}`);
+      const grid = page.getByRole("grid", { name: "Live" });
+      await grid.getByRole("rowheader", { name: "R3" }).click();
+      await page.keyboard.type("half");
+      await page.evaluate((name) => (window as unknown as Record<string, () => void>)[name]!(), update);
+      await expect(grid.getByRole("rowheader", { name: "R3" })).toHaveCount(0);
+      expect(await grid.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+      await page.keyboard.type(" done x");
+      await page.keyboard.press("Enter");
+      await expect(grid.getByRole("textbox")).toHaveCount(0);
+      await expect(page.locator("output")).toHaveText(mode === "cell" && update === "moveRow" ? "R3 half" : "");
+    });
+  }
+}

@@ -6,7 +6,7 @@ import { StrictMode, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import { Button, Modal, Popover } from "@umriss-ui/core";
-import { useTable } from "../../src";
+import { Pagination, useTable } from "../../src";
 
 const ROWS = Array.from({ length: 12 }, (_, i) => ({ id: `r${i + 1}`, name: `Order ${i + 1}`, qty: (i + 1) * 10, note: "Waiting at the north gate" }));
 
@@ -112,7 +112,37 @@ function Editors() {
   );
 }
 
-const CASES: Record<string, () => React.ReactNode> = { overlay: Overlays, pins: Pins, walk: Walk, hidden: Hidden, editors: Editors };
+const ORDERS = [1, 2, 3, 4, 5, 6].map((i) => ({ id: `R${i}`, name: `R${i}`, qty: i * 10 }));
+
+/* A live update on demand: "R3 sorts away" or "R3 is removed". What is reported stands under the table. */
+function Live() {
+  const [rows, setRows] = useState(ORDERS);
+  const [reports, setReports] = useState<string[]>([]);
+  const t = useTable(rows, { rowKey: (o) => o.id, pageSize: 4, defaultSort: { column: "qty", direction: "asc" } });
+  const { Table, Column } = t;
+  Object.assign(window, {
+    moveRow: () => setRows(ORDERS.map((o) => (o.id === "R3" ? { ...o, qty: 100 } : o))),
+    removeRow: () => setRows(ORDERS.filter((o) => o.id !== "R3")),
+  });
+  return (
+    <>
+      <Table
+        aria-label="Live"
+        grid
+        editMode={query.has("row") ? "row" : undefined}
+        onCellEdit={(e) => setReports((r) => [...r, `${String(e.rowKey)} ${String(e.value)}`])}
+        onRowSave={(e) => setReports((r) => [...r, `${String(e.rowKey)} saved`])}
+      >
+        <Pagination />
+        <Column value="name" label="Name" rowHeader edit="text" />
+        <Column value="qty" label="Quantity" />
+      </Table>
+      <output>{reports.join(", ")}</output>
+    </>
+  );
+}
+
+const CASES: Record<string, () => React.ReactNode> = { live: Live, overlay: Overlays, pins: Pins, walk: Walk, hidden: Hidden, editors: Editors };
 const Case = CASES[query.get("case") ?? "overlay"]!;
 
 createRoot(document.getElementById("root")!).render(
