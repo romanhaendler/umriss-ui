@@ -79,10 +79,10 @@
     min-width: 0;
   }
 
-  /* Tabular figures: a value that changes in place must not shift its
-     neighbours. */
   /* A figure wider than its tile ends in an ellipsis; the tile's name says it
-     whole. `clip`, and sideways only: the quality line below stays. */
+     whole. `clip`, and sideways only: the quality line below stays.
+     Tabular figures: a value that changes in place must not shift its
+     neighbours. */
   .value {
     min-width: 0;
     max-width: 100%;
@@ -210,8 +210,8 @@
   }
 
   /* The mark on the figure: a line style in the figure's own colour, never a
-     hue of its own, so that it stays in forced colours. */
-  /* Room for that line, which lies below the figure's own box. */
+     hue of its own, so that it stays in forced colours. The margin is the room of that
+     line, which lies below the figure's own box. */
   .value[data-quality] {
     margin-bottom: 0.15em;
   }
