@@ -52,6 +52,33 @@ for (const [where, block, hours, lane] of [["top", "start", 13, "van-455"], ["bo
   });
 }
 
+for (const [content, id] of [["built-in", "default-tooltip"], ["application's own", "own-tooltip"]] as const) {
+  test(`a long line and a long word wrap inside the ${content} tooltip`, async ({ page }) => {
+    await openExample(page, "tooltip", id);
+    const example = page.locator(`[data-example="${id}"]`);
+    await example.locator("[data-schedule-plot]").scrollIntoViewIfNeeded();
+    const plot = await plotOf(page, example, DAY_OF_PLAN);
+    await page.mouse.move(plot.x(13), plot.y("van-455"));
+    const tooltip = example.locator("[data-schedule-tooltip]");
+    await expect(tooltip).toBeVisible();
+    for (const text of ["Replace the bearing and align the shaft of conveyor 12", "conveyor_12_".repeat(8)]) {
+      const { line, box, lines } = await tooltip.evaluate((element, text) => {
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const node = walker.nextNode()!;
+        node.nodeValue = text;
+        const range = document.createRange();
+        range.selectNodeContents(node);
+        const { left, right } = element.getBoundingClientRect();
+        const line = range.getBoundingClientRect();
+        return { line: { left: line.left, right: line.right }, box: { left, right }, lines: range.getClientRects().length };
+      }, text);
+      expect(lines, text).toBeGreaterThan(1);
+      expect(line.left, text).toBeGreaterThanOrEqual(box.left);
+      expect(line.right, text).toBeLessThanOrEqual(box.right);
+    }
+  });
+}
+
 test("a bar at the window's left and right edge keeps its tooltip in the window", async ({ page }) => {
   await page.setViewportSize({ width: 420, height: 700 });
   const { plot, tooltip } = await low(page, "end");

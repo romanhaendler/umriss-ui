@@ -507,7 +507,8 @@
     font-size: var(--u-text-xs);
     line-height: var(--u-leading-tight);
     pointer-events: none;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .tooltipHead {
