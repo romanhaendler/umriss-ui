@@ -130,6 +130,16 @@ describe("a long press on a bar", () => {
     expect(interactions).toEqual([]);
   });
 
+  it("has its lift cancelled, so that no mouse event comes of it", () => {
+    const { scene } = sceneWith();
+    const plot = document.createElement("div");
+    plot.addEventListener("pointerdown", (event) => scene.pointerDown(event as PointerEvent));
+    plot.dispatchEvent(pointer("pointerdown", 1, 300, 20));
+    vi.advanceTimersByTime(500);
+    up(scene, 300, 20);
+    expect(plot.dispatchEvent(new Event("touchend", { cancelable: true }))).toBe(false);
+  });
+
   it("leaves the context menu of a press on an empty part as it was", () => {
     const { scene, interactions } = sceneWith();
     down(scene, 600, 150);

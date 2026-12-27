@@ -146,3 +146,34 @@ test("the front toast keeps its width when the deck opens @quick", async ({ page
   await standstill(page);
   expect((await box(text)).width).toBe(closed);
 });
+
+test.describe("a long press from the browser's own gestures", () => {
+  test.use({ hasTouch: true });
+
+  for (const duration of [520, 560, 640, 720]) {
+    for (const roll of [0, 8]) {
+      test(`held ${duration} ms, rolled ${roll} px, leaves the context menu open @quick`, async ({ page, browserName }) => {
+        test.skip(browserName !== "chromium", "the gestures are sent over Chromium's protocol");
+        await openExample(page, "contextmenu", "at-the-pointer");
+        const target = rootOf(page, "at-the-pointer").getByText("Right-click or hold");
+        await target.scrollIntoViewIfNeeded();
+        const at = await box(target);
+        const x = at.x + at.width / 2;
+        const y = at.y + at.height / 2;
+        const session = await page.context().newCDPSession(page);
+        if (roll === 0) {
+          await session.send("Input.synthesizeTapGesture", { x, y, duration, gestureSourceType: "touch" });
+        } else {
+          await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+          await page.waitForTimeout(duration);
+          await session.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x + roll, y: y + roll }] });
+          await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        }
+        /* What the lift derives comes after it: give it the time to arrive. */
+        await page.waitForTimeout(400);
+        await expect(page.getByRole("menu")).toBeVisible();
+        await expect(rootOf(page, "at-the-pointer").getByText("Last: -")).toBeVisible();
+      });
+    }
+  }
+});
