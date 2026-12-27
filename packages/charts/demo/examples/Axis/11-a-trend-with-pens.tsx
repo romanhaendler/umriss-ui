@@ -80,7 +80,7 @@ export default function Pens() {
               if (pen.key === "temperature") toggleSeries(YESTERDAY_NAME);
             }}
             label={
-              <span style={{ display: "flex", gap: 8, minWidth: 380, justifyContent: "space-between" }}>
+              <span style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
                 <Text as="span">{pen.name}, {pen.unit}</Text>
                 <Text as="span" mono>{last[pen.key].toFixed(pen.digits)}</Text>
               </span>

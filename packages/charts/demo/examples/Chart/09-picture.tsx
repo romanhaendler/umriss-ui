@@ -1,3 +1,4 @@
+import { Button } from "@umriss-ui/core";
 import { useEffect, useState } from "react";
 import { Legend, LimitLine, Tooltip, useChart } from "../../../src";
 
@@ -28,12 +29,12 @@ export default function Picture() {
   return (
     <>
       <div className="demo-actions">
-        <button type="button" className="demo-button" data-encoding aria-pressed={marks} onClick={() => setMarks(!marks)}>
+        <Button size="sm" data-encoding aria-pressed={marks} onClick={() => setMarks(!marks)}>
           Marks
-        </button>
-        <button
-          type="button"
-          className="demo-button"
+        </Button>
+        <Button size="sm"
+         
+         
           data-picture
           onClick={() =>
             toPng().then(
@@ -46,7 +47,7 @@ export default function Picture() {
           }
         >
           Picture
-        </button>
+        </Button>
       </div>
       <div className="pair">
         <div>

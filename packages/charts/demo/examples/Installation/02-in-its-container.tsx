@@ -1,3 +1,4 @@
+import { Button } from "@umriss-ui/core";
 import { useState } from "react";
 import { useChart } from "../../../src";
 
@@ -108,9 +109,9 @@ export default function InItsContainer() {
       <div className="resizable">
         <Requests height={200} />
       </div>
-      <button className="demo-button" onClick={() => setCollapsed((v) => !v)}>
+      <Button size="sm" onClick={() => setCollapsed((v) => !v)}>
         {collapsed ? "Expand" : "Collapse"}
-      </button>
+      </Button>
       {!collapsed && (
         <div className="side-by-side">
           <Requests width={420} height={180} />

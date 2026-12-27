@@ -56,7 +56,10 @@ export default function BesideThePlot() {
       </div>
       <div>
         <p className="pair-caption">placement="right", 400 px wide - above the plot</p>
-        <Shift placement="right" width={400} />
+        {/* A width of its own: on a phone it scrolls instead of being cut. */}
+        <div style={{ overflowX: "auto", paddingBlock: 4 }}>
+          <Shift placement="right" width={400} />
+        </div>
       </div>
     </div>
   );

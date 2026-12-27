@@ -4,6 +4,7 @@
    calm through its hysteresis. Not photographed: it measures the
    moment it runs. */
 
+import { Button } from "@umriss-ui/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Legend, Tooltip, useChart } from "../../../src";
 import type { ChartPerf } from "../../../src";
@@ -169,22 +170,22 @@ export default function Benchmark() {
     <>
       <div className="demo-actions">
         {SIZES.map((n) => (
-          <button key={n} className="demo-button" data-role={`points-${n}`} onClick={() => loadPoints(n)}>
+          <Button size="sm" key={n} data-role={`points-${n}`} onClick={() => loadPoints(n)}>
             {n.toLocaleString("en-US")} points
-          </button>
+          </Button>
         ))}
-        <button className="demo-button" onClick={() => setLive((v) => !v)}>{live ? "Stop live" : "Live"}</button>
+        <Button size="sm" onClick={() => setLive((v) => !v)}>{live ? "Stop live" : "Live"}</Button>
         {MODES.map((m) => (
-          <button key={m} className="demo-button" data-role={`kind-${m}`} aria-pressed={mode === m} onClick={() => pick(m)}>
+          <Button size="sm" key={m} data-role={`kind-${m}`} aria-pressed={mode === m} onClick={() => pick(m)}>
             {m}
-          </button>
+          </Button>
         ))}
-        <button className="demo-button" data-role="zoom" onClick={zoom}>
+        <Button size="sm" data-role="zoom" onClick={zoom}>
           Zoom in
-        </button>
-        <button className="demo-button" data-role="unzoom" onClick={() => setDomain("x", null)}>
+        </Button>
+        <Button size="sm" data-role="unzoom" onClick={() => setDomain("x", null)}>
           Whole
-        </button>
+        </Button>
       </div>
       <dl className="metrics">
         <div>

@@ -1,3 +1,4 @@
+import { Button } from "@umriss-ui/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useChart } from "../../../src";
 
@@ -59,9 +60,9 @@ export default function Loading() {
         <p className="pair-caption">loading over a course - the answer takes 1.5 s</p>
         <Latency rows={rows} loading={loading} label="Latency of Refunds" />
         <div className="demo-actions">
-          <button className="demo-button" onClick={reload} disabled={loading}>
+          <Button size="sm" onClick={reload} disabled={loading}>
             Reload
-          </button>
+          </Button>
         </div>
       </div>
     </div>
