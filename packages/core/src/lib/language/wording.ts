@@ -36,8 +36,10 @@ export interface Wording {
 
   /* -------- Combobox and multi-select ----------------------------- */
   comboboxPlaceholder: string;
-  /** Empty state of both lists. */
+  /** What a list says when a search finds nothing. */
   noMatches: string;
+  /** What a list without options says: nobody has searched. */
+  noOptions: string;
   multiSelectPlaceholder: string;
   multiSelectSearchPlaceholder: string;
   searchOptions: string;
@@ -863,6 +865,7 @@ export const DEFAULT_WORDING: Wording = {
 
   comboboxPlaceholder: "Search or select",
   noMatches: "No matches",
+  noOptions: "No options",
   multiSelectPlaceholder: "Select",
   multiSelectSearchPlaceholder: "Search",
   searchOptions: "Search options",

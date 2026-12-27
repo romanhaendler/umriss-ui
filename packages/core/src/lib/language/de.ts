@@ -45,6 +45,7 @@ export const GERMAN_WORDING: Wording = {
 
   comboboxPlaceholder: "Suchen oder wählen",
   noMatches: "Keine Treffer",
+  noOptions: "Keine Optionen",
   multiSelectPlaceholder: "Auswählen",
   multiSelectSearchPlaceholder: "Suchen",
   searchOptions: "Optionen durchsuchen",
