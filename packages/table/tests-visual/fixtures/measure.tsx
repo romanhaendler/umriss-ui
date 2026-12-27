@@ -95,7 +95,24 @@ function Hidden() {
   );
 }
 
-const CASES: Record<string, () => React.ReactNode> = { overlay: Overlays, pins: Pins, walk: Walk, hidden: Hidden };
+const DUE = Array.from({ length: 4 }, (_, i) => ({ id: `d${i}`, due: new Date(2026, 1, 3 + i, 14, 30), state: "Waiting for release", task: "Task number 3", hours: 1234567 }));
+
+function Editors() {
+  const { Table, Column } = useTable(DUE, { rowKey: (r) => r.id });
+  return (
+    <div style={{ width: Number(query.get("width") ?? 640) }}>
+      <Table aria-label="Editors" grid editMode={query.has("row") ? "row" : undefined} onCellEdit={() => {}} onRowSave={() => {}}>
+        <Column value="due" label="Due" format="date" edit="date" width={90} />
+        <Column value="state" label="State" edit="select" editOptions={["Waiting for release", "Done"]} width={90} />
+        <Column value="task" label="Task" edit="text" width={70} />
+        <Column value="hours" label="Hours" edit="number" width={64} />
+        <Column id="at" value={(r) => r.due} label="At" format="date-time" edit="dateTime" width={100} />
+      </Table>
+    </div>
+  );
+}
+
+const CASES: Record<string, () => React.ReactNode> = { overlay: Overlays, pins: Pins, walk: Walk, hidden: Hidden, editors: Editors };
 const Case = CASES[query.get("case") ?? "overlay"]!;
 
 createRoot(document.getElementById("root")!).render(

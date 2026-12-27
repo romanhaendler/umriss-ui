@@ -242,6 +242,8 @@ export function GridFocus({
     const wish = grid.focus.take(stop !== null);
     if (wish === "editor" || wish === "open") {
       const field = (stop as HTMLTableCellElement | null)?.querySelector<HTMLElement>("input, select, textarea, button");
+      /* The cell first, whole: the editor picks its side by the room beside a cell in view. */
+      stop?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
       field?.focus();
       /* A click that opens the editor selects the value, so that typing
          replaces it; a key that opens it leaves the caret at the end. */
@@ -292,6 +294,43 @@ function resolve(active: Active | null, lines: readonly GridLine[], ids: readonl
 
 /* --- The editor ------------------------------------------------------------------- */
 
+/** Where the value does not fit the cell, the editor grows over its neighbour
+    to the width the value needs - towards the end, or towards the start where
+    the frame or a pinned block ends there. The row does not move. `grow` false
+    gives the editor the cell's width back. */
+function widen(editor: HTMLElement, grow: boolean) {
+  const { style } = editor;
+  style.width = style.left = style.right = "";
+  editor.removeAttribute("data-wide");
+  const control = editor.querySelector<HTMLElement>("input:not([type='checkbox']), select, button[aria-haspopup]");
+  const scroller = editor.closest("table")?.parentElement;
+  if (!grow || !control || !scroller) return;
+  const cell = editor.offsetWidth;
+  let need = cell + control.scrollWidth - control.clientWidth;
+  /* A field squeezed to nothing says only part of what it misses: asked again at the width it asked for. */
+  for (let i = 0; i < 2 && control instanceof HTMLInputElement && need > cell; i++) {
+    style.width = `${need}px`;
+    need += control.scrollWidth - control.clientWidth;
+    style.width = "";
+  }
+  if (!(control instanceof HTMLInputElement)) {
+    /* A select and a day's button say their width as content. */
+    style.width = "max-content";
+    need = editor.offsetWidth;
+    style.width = "";
+  }
+  if (need <= cell) return;
+  /* One px more: the widths are whole, the text is not. */
+  style.width = `${need + 1}px`;
+  style.right = "auto";
+  editor.setAttribute("data-wide", "");
+  const end = scroller.getBoundingClientRect().right - (parseFloat(scroller.style.scrollPaddingRight) || 0);
+  if (editor.getBoundingClientRect().right > end) {
+    style.left = "auto";
+    style.right = "0";
+  }
+}
+
 /** The editor in a cell: the core field for its kind, or the column's own,
     inside a `FormField` whose error is the message of a draft that did not
     validate. Its name says what is edited, for which row.
@@ -315,6 +354,14 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
   useEffect(() => {
     if (errors[id] !== undefined) announce(errors[id], anchor.current);
   }, [errors, id]);
+  /* A new draft is a new width; a column's own editor keeps the cell's. Asked again on focus, which may
+     have scrolled the cell: the side with room is another then. */
+  /* In a Row draft the field with the focus alone grows: all of them at once would cover one another. */
+  const fit = (focused = anchor.current!.contains(document.activeElement)) => {
+    if (typeof spec.edit !== "function") widen(anchor.current!, !editing.row || focused);
+  };
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `fit` reads what the list names
+  useLayoutEffect(() => fit(), [spec.edit, draft]);
   let field: ReactNode;
   if (typeof spec.edit === "function") {
     field = (spec.edit as (editor: unknown) => ReactNode)({
@@ -364,7 +411,11 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
     field = <Input size="sm" value={isAbsent(draft) ? "" : String(draft)} onChange={(event) => setDraft(event.target.value)} />;
   }
   return (
-    <div ref={anchor} className={cx(styles.editor, typeof spec.edit !== "function" && styles.sidedEditor)}>
+    <div
+      ref={anchor}
+      onFocus={() => fit(true)}
+      onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && fit(false)}
+      className={cx(styles.editor, typeof spec.edit !== "function" && styles.sidedEditor)}>
       <FormField className={styles.editorField} label={<VisuallyHidden>{label}</VisuallyHidden>} error={error ?? undefined}>
         {field}
       </FormField>

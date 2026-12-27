@@ -82,3 +82,33 @@ test("a table shown after being mounted hidden keeps the group header under the 
   const headCell = (await table.locator("thead th").first().boundingBox())!;
   await expect.poll(async () => (await table.locator('tr[data-line="header"] > *').first().boundingBox())!.y).toBeGreaterThanOrEqual(headCell.y + head.height - 1);
 });
+
+test("an editor shows its whole value, inside the frame, and the row does not move", { tag: "@quick" }, async ({ page }) => {
+  await open(page, "?case=editors");
+  const grid = page.getByRole("grid", { name: "Editors" });
+  const row = grid.locator("tbody tr").first();
+  const height = (await row.boundingBox())!.height;
+  const frame = (await grid.locator("..").boundingBox())!;
+  for (let i = 0; i < 5; i++) {
+    await row.locator("td").nth(i).click();
+    const control = row.locator("td").nth(i).locator("input, select, button[aria-haspopup]").first();
+    await expect(control).toBeVisible();
+    /* A select's text reports no overflow: its own width, laid out with no other, is what it needs. */
+    const cut = await control.evaluate((el: HTMLElement) => {
+      if (el instanceof HTMLInputElement) return el.scrollWidth - el.clientWidth;
+      const copy = el.cloneNode(true) as HTMLElement;
+      copy.style.cssText = "position:absolute;width:max-content;visibility:hidden";
+      el.parentElement!.append(copy);
+      const need = copy.offsetWidth - el.offsetWidth;
+      copy.remove();
+      return need;
+    });
+    expect(cut, `column ${i}`).toBeLessThanOrEqual(1);
+    const box = (await control.boundingBox())!;
+    expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width + 1);
+    expect(box.x).toBeGreaterThanOrEqual(frame.x - 1);
+    expect((await row.boundingBox())!.height).toBe(height);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+  }
+});
