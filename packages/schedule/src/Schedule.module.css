@@ -592,13 +592,14 @@
     color: var(--u-color-text);
   }
 
-  /* Where neither of the two reads on the fill (`labelInk`). */
+  /* Where neither of the two reads on the caller's colour (`labelInk`): the
+     ends of the scale, which no theme's token stands for. */
   .barLabel[data-on="white"] {
-    color: #fff;
+    color: white;
   }
 
   .barLabel[data-on="black"] {
-    color: #000;
+    color: black;
   }
 
   /* A plot with nothing in it says so, as a chart does. */
