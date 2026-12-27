@@ -10,6 +10,13 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-03-17T10:30:00"));
 });
 
+/** Lets the page draw `count` frames: the auto-pan moves once in each. */
+const frames = (page: import("@playwright/test").Page, count: number) =>
+  page.evaluate(
+    (n) => new Promise<void>((done) => { let left = n; const next = () => (--left < 0 ? done() : requestAnimationFrame(next)); next(); }),
+    count,
+  );
+
 async function open(page: import("@playwright/test").Page) {
   await openExample(page, "move-and-lane", "move-to-another-lane");
   const example = page.locator('[data-example="move-to-another-lane"]');
@@ -45,13 +52,13 @@ test("a bar taken at the edge stays until the hand heads for the edge", async ({
   await page.keyboard.down("Shift");
   await page.mouse.wheel(plot.x(13) - plot.box.x - 8, 0);
   await page.keyboard.up("Shift");
-  await page.waitForTimeout(100);
+  await frames(page, 6);
   const still = (await tick.boundingBox())!.x;
   await page.mouse.move(plot.box.x + 14, plot.y("van-402"));
   await page.mouse.down();
   await page.mouse.move(plot.box.x + 20, plot.y("van-402"));
   await expect(example.locator("[data-ghost]")).toBeVisible();
-  await page.waitForTimeout(500);
+  await frames(page, 30);
   expect((await tick.boundingBox())!.x).toBeCloseTo(still, 0);
   await page.mouse.move(plot.box.x + 4, plot.y("van-402"));
   await expect.poll(async () => (await tick.boundingBox())?.x ?? Infinity).toBeGreaterThan(still + 40);
