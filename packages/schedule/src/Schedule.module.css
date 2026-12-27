@@ -608,6 +608,12 @@
       color-scheme: light;
     }
 
+    /* The overlay draws what answers a pointer - and Chromium prints it, empty
+       and drawn anew for the page, as a white sheet over the plan. */
+    .layer + .layer {
+      display: none;
+    }
+
     /* Without it the browser darkens light text on paper. */
     .barLabel {
       -webkit-print-color-adjust: exact;

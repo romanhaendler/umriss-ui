@@ -24,6 +24,8 @@ const read = () => {
     canvas: canvas.width / devicePixelRatio,
     bar: [...canvas.getContext("2d")!.getImageData((bar.offsetLeft + 2) * devicePixelRatio, (bar.offsetTop + bar.offsetHeight / 2) * devicePixelRatio, 1, 1).data].join(),
     adjust: getComputedStyle(bar).printColorAdjust,
+    /* The canvas over the data one, which holds what answers a pointer. */
+    overlay: getComputedStyle(plot.querySelectorAll("canvas")[1]!).display,
   };
 };
 
@@ -45,6 +47,8 @@ test("the canvas is drawn at the printed width, the labels in their colour", asy
   expect(printed.plot).toBeLessThan(screen.plot);
   expect(printed.canvas).toBeCloseTo(printed.plot, 0);
   expect(printed.adjust).toBe("exact");
+  /* Chromium prints the empty overlay as an opaque white sheet over the plan. */
+  expect(printed.overlay).toBe("none");
   /* The way back: the screen as it was. */
   await expect.poll(() => page.evaluate(read)).toEqual(screen);
 });
