@@ -47,7 +47,7 @@ describe("TimeInput", () => {
     const onValueChange = vi.fn();
     render(<TimeInput aria-label="Start" defaultValue="00:00" onValueChange={onValueChange} />);
     fireEvent.paste(hour(), { clipboardData: { getData: () => "14:30" } });
-    expect(onValueChange).toHaveBeenLastCalledWith("14:00");
+    expect(onValueChange).toHaveBeenLastCalledWith("14:30");
   });
 
   it("posts HH:mm, empty as nothing, and goes back on reset", () => {

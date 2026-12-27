@@ -1397,7 +1397,7 @@ test("Stepper takes a column on a phone and a row on the desktop, and no label o
 for (const colorScheme of ["light", "dark"] as const) test(`Text inside a tooltip reads on its ground in every tone (${colorScheme})`, async ({ page }) => {
   await page.emulateMedia({ colorScheme });
   await openExample(page, "tooltip", "a-calculation");
-  await page.getByText("37.50 €", { exact: true }).hover();
+  await page.getByText("€37.50", { exact: true }).hover();
   const tooltip = page.getByRole("tooltip");
   await expect(tooltip).toBeVisible();
   const ratios = await tooltip.evaluate((tip) => {

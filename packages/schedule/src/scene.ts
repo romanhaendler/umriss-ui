@@ -221,6 +221,7 @@ export class ScheduleScene {
       select: (task, subtask) => this.select(task, subtask),
       viewChanged: () => this.viewChanged(),
       viewMoved: (time) => this.viewMoved(time),
+      subtaskGone: () => this.keys.sayGone(),
       interactionChanged: () => this.interactionChanged(),
       hoverChanged: () => this.hoverChanged(),
     });
@@ -231,6 +232,12 @@ export class ScheduleScene {
       handlers: () => this.handlersNow,
       visibleDomain: () => this.visibleDomain(),
       select: (task, subtask) => this.select(task, subtask),
+      selection: () => ({
+        task: this.selectedTask,
+        subtask: this.selectedSubtask,
+        /* A selection the caller holds and hears nothing about cannot be cleared from here. */
+        clearable: this.selectedTask !== null && (this.controlledTask === undefined || this.handlersNow.onSelectedTaskChange !== undefined),
+      }),
       viewMoved: (time) => this.viewMoved(time),
       zoomBy: (x, factor) => {
         if (this.view.zoomAt(x, factor)) this.viewMoved(true);
@@ -543,12 +550,14 @@ export class ScheduleScene {
 
   private viewChanged(): void {
     this.view.collapsed = new Set(this.folded);
-    if (this.data.rebuild()) {
+    const rebuilt = this.data.rebuild();
+    if (rebuilt) {
       this.coloursStale = true;
       if (this.selected !== null && !this.data.subtaskById.has(this.selected)) this.selected = null;
     }
     if (this.domainInView === null && !this.fitted) this.fit();
     this.view.layout();
+    if (rebuilt) this.gestures.dataChanged();
     /* The browser decides `touch-action` when a touch begins, so a gesture
        cannot be handed to the page halfway: the plot leaves the vertical swipe
        to the page only while it has no lanes to scroll. */
@@ -630,7 +639,8 @@ export class ScheduleScene {
       depth: row.depth,
       within: row.within,
       lanes: row.lanes,
-      collapsed: row.group === undefined ? undefined : collapsed.has(row.group),
+      /* As the rows are drawn: a drag may hold a folded group open. */
+      collapsed: row.group === undefined ? undefined : collapsed.has(row.group) && !this.view.openForGesture.has(row.group),
       top: row.top,
       height: row.height,
     }));
@@ -671,8 +681,11 @@ export class ScheduleScene {
          the surface and takes the text colour, a muted one is the mix and not
          the task colour. One answer, so the label and the caps beside it can
          never disagree (`barFace`). */
+      /* Faded under a drag, a bar is nearly the surface and takes the text colour. */
       const dark =
-        colours === null
+        box.subtask.id === this.gestures.heldId
+          ? false
+          : colours === null
           ? true
           : barFace(
               resolveAppearance(box.subtask.appearance),
@@ -703,9 +716,15 @@ export class ScheduleScene {
 
   private tooltip(): ScheduleSnapshot["tooltip"] {
     if (!this.gestures.idle || this.gestures.tooltipDropped) return null;
-    const target = this.data.tooltipTargetFor(this.gestures.hover);
+    let target = this.data.tooltipTargetFor(this.gestures.hover);
     if (target === null) return null;
     const { x, y } = this.gestures.hoverPoint;
+    /* Marks cover each other: the pointer gets every one it is on, the keys walk each by itself. */
+    if (target.kind === "milestone" && !this.gestures.byKeyboard) {
+      const { milestone } = target;
+      const also = this.view.milestonesAt(x, y).filter((m) => m !== milestone);
+      if (also.length > 0) target = { ...target, also };
+    }
     /* A dependency joins two bars that may lie far apart: its tooltip stays at the point. */
     const at = this.keys.active();
     const bar = at === null || at.kind === "dependency" ? null : this.keys.bounds(at);

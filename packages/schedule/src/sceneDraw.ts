@@ -177,6 +177,8 @@ export function prepareCanvas(canvas: HTMLCanvasElement | null, width: number, h
 /** A drag in flight, as drawing needs it. */
 export interface GhostDrawing {
   readonly ghost: Subtask;
+  /** The subtask the drag holds; null for work dragged in. */
+  readonly held: string | null;
   readonly overlaps: readonly Overlap[];
   readonly violated: readonly ViolatedDependency[];
   /** The lanes this work may not go to, for the whole run of the gesture. */
@@ -200,6 +202,16 @@ export interface DrawInput extends SelectionColouring {
   readonly ghost: GhostDrawing | null;
 }
 
+/** How much of the held bar stays while its ghost is out. */
+const HELD_ALPHA = 0.35;
+
+function outlineHeld(ctx: CanvasRenderingContext2D, input: DrawInput, box: SubtaskBox): void {
+  if (box.miniature || !inView(box, input.view.width, input.view.height)) return;
+  ctx.strokeStyle = workColour(input.colours, input, box.subtask.task, box.subtask.id);
+  ctx.lineWidth = 1;
+  ctx.strokeRect(box.outerFrom + 0.5, box.y + 0.5, Math.max(1, box.outerTo - box.outerFrom - 1), box.height - 1);
+}
+
 export function drawData(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   const { data, view } = input;
   const viewport = view.viewport();
@@ -214,7 +226,13 @@ export function drawData(ctx: CanvasRenderingContext2D, input: DrawInput): void 
     if (layer.kind === "dependencies") {
       for (const path of view.paths) if (own.has(path.dependency) && pathInView(path, view.width, view.height)) drawDependency(ctx, input, path, false);
     } else {
-      for (const box of view.boxes) if (own.has(box.subtask)) drawSubtask(ctx, input, box, 1, ends.has(`${box.outerFrom} ${box.subtask.lane}`));
+      for (const box of view.boxes) {
+        if (!own.has(box.subtask)) continue;
+        const held = box.subtask.id === input.ghost?.held;
+        drawSubtask(ctx, input, box, held ? HELD_ALPHA : 1, ends.has(`${box.outerFrom} ${box.subtask.lane}`));
+        /* Faded it answers "where is it now" with the ghost; its outline still says where it was. */
+        if (held) outlineHeld(ctx, input, box);
+      }
     }
   }
   for (const overlap of data.overlaps) drawOverlap(ctx, input, viewport, overlap);
