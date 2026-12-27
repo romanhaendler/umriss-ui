@@ -46,6 +46,8 @@ export interface GestureHost {
   /** The planner panned or zoomed. As `viewChanged`; where the span through
       time changed, it is reported as well. */
   viewMoved(time: boolean): void;
+  /** A drag ended because the data no longer have its subtask: say so. */
+  subtaskGone(): void;
   /** Only interaction state changed: publish and draw. */
   interactionChanged(): void;
   /** Only what the overlay draws changed - the tooltip, the cursor, the ghost
@@ -84,9 +86,10 @@ export type Gesture =
   | { kind: "pending"; pointerId: number; x0: number; y0: number; mode: EditMode | "pan"; subtask: Subtask | null }
   | { kind: "pan"; pointerId: number; lastX: number; lastY: number }
   /* `t0` is the working time the drag took hold at - not a pixel, because
-     auto-pan moves the scale under a drag in flight. */
-  | { kind: "edit"; pointerId: number; mode: EditMode; subtask: Subtask; t0: number; ghost: Subtask; refused: ReadonlySet<string> }
-  | { kind: "pinch"; distance: number };
+     auto-pan moves the scale under a drag in flight. `subtask` is read anew
+     from the data while the drag runs; `lane0` is where it was taken from. */
+  | { kind: "edit"; pointerId: number; mode: EditMode; subtask: Subtask; lane0: string; t0: number; ghost: Subtask; refused: ReadonlySet<string> }
+  | { kind: "pinch"; distance: number; centre: number };
 
 /** No lane refused - the answer for every gesture that cannot change a lane at
     all, and the value a gesture starts from. */
