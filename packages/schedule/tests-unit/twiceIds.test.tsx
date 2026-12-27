@@ -51,8 +51,8 @@ it("names two dependencies, or two blocked times, with one id without a key warn
         task: undefined,
         overlapping: [],
         violatedDependencies: [
-          { dependency: "d", shortBy: 60_000 },
-          { dependency: "d", shortBy: 120_000 },
+          { dependency: "d", shortBy: 60_000, departure: at(8), arrival: at(9) },
+          { dependency: "d", shortBy: 120_000, departure: at(9), arrival: at(10) },
         ],
         blocked: [
           { id: "b", lane: "l", from: at(8), to: at(9) },
