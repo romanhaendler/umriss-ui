@@ -324,6 +324,10 @@ export class SceneView {
   nowX(): number | null {
     const now = this.options.now;
     if (now === null || this.width <= 0) return null;
+    /* Removed time within the calendar lies on a seam; before and after the
+       calendar there is no place for the present. */
+    const { intervals } = calendarFrom(this.options.calendar);
+    if (intervals.length > 0 && (now < intervals[0]!.from || now > intervals.at(-1)!.to)) return null;
     const x = Math.round(this.viewport().scale.toPx(toWorkingTimeClamped(now, this.options.calendar)));
     return x >= 0 && x <= this.width ? x : null;
   }
