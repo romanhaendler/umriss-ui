@@ -3,6 +3,7 @@
    span. The scene holds the state; these are functions over it. */
 
 import { measureStep } from "./bars";
+import { pointerAt } from "./measure";
 import { type AxisLayout } from "./layout";
 import type { ChartScene } from "./scene";
 import { stackOf } from "./sceneConfig";
@@ -221,7 +222,7 @@ export function wheel(s: ChartScene, event: WheelEvent): void {
     event.preventDefault();
     // A pinch sends small deltas in pixels, a mouse wheel large ones or lines.
     const pinch = event.deltaMode === 0 && Math.abs(dy) < 50;
-    zoomAt(s, event.offsetX, Math.exp(dy * (pinch ? 0.01 : 0.0015)));
+    zoomAt(s, pointerAt(event).x, Math.exp(dy * (pinch ? 0.01 : 0.0015)));
   } else if (Math.abs(dx) > Math.abs(dy) || event.shiftKey) {
     event.preventDefault();
     panBy(s, -(event.shiftKey && dx === 0 ? dy : dx));
@@ -296,10 +297,10 @@ function reportRange(s: ChartScene, a: number, b: number): void {
 }
 
 export function pointerDown(s: ChartScene, event: PointerEvent): void {
-  s.downAt = event.offsetX;
+  s.downAt = pointerAt(event).x;
   s.travelled = false;
   if (rangeWanted(s, event)) {
-    s.range = { from: clampToPlot(s, event.offsetX), to: clampToPlot(s, event.offsetX), live: false, pointerId: event.pointerId };
+    s.range = { from: clampToPlot(s, pointerAt(event).x), to: clampToPlot(s, pointerAt(event).x), live: false, pointerId: event.pointerId };
     ranging = s;
     document.addEventListener("keydown", cancelOnEscape);
     s.container?.setPointerCapture?.(event.pointerId);
@@ -307,17 +308,17 @@ export function pointerDown(s: ChartScene, event: PointerEvent): void {
   }
   if (!hasZoom(s)) return;
   if (event.pointerType !== "touch" && event.button !== 0) return;
-  s.pointers.set(event.pointerId, event.offsetX);
+  s.pointers.set(event.pointerId, pointerAt(event).x);
   s.container?.setPointerCapture?.(event.pointerId);
   if (s.pointers.size === 2) s.pinch = pinchWidth(s);
 }
 
 /** A drag pans, two fingers pinch. */
 export function drag(s: ChartScene, event: PointerEvent): void {
-  if (s.downAt !== null && Math.abs(event.offsetX - s.downAt) > 4 && event.buttons !== 0) s.travelled = true;
+  if (s.downAt !== null && Math.abs(pointerAt(event).x - s.downAt) > 4 && event.buttons !== 0) s.travelled = true;
   const range = s.range;
   if (range !== null && range.pointerId === event.pointerId) {
-    range.to = clampToPlot(s, event.offsetX);
+    range.to = clampToPlot(s, pointerAt(event).x);
     // Under 4 px it may still be a click: the tooltip and its hit stay until it is not.
     if (s.travelled && !range.live) {
       range.live = true;
@@ -328,9 +329,9 @@ export function drag(s: ChartScene, event: PointerEvent): void {
   }
   const last = s.pointers.get(event.pointerId);
   if (last === undefined) return;
-  s.pointers.set(event.pointerId, event.offsetX);
+  s.pointers.set(event.pointerId, pointerAt(event).x);
   if (s.pointers.size === 1) {
-    panBy(s, event.offsetX - last);
+    panBy(s, pointerAt(event).x - last);
     return;
   }
   const width = pinchWidth(s);
@@ -344,8 +345,8 @@ export function drag(s: ChartScene, event: PointerEvent): void {
 export function pointerUp(s: ChartScene, event: PointerEvent): void {
   const range = s.range;
   if (range !== null && range.pointerId === event.pointerId) {
-    const end = clampToPlot(s, event.offsetX);
-    const made = event.type !== "pointercancel" && Math.abs(event.offsetX - (s.downAt ?? event.offsetX)) > 4;
+    const end = clampToPlot(s, pointerAt(event).x);
+    const made = event.type !== "pointercancel" && Math.abs(pointerAt(event).x - (s.downAt ?? pointerAt(event).x)) > 4;
     endRange(s);
     if (made) {
       s.travelled = true; // the click that follows is the end of a drag
