@@ -446,7 +446,12 @@
     color: var(--u-color-text-muted);
   }
 
-  .striped tbody tr:nth-child(even) .td {
+  /* `:where` keeps the stripe below hover, selection and an open draft, and
+     above a pinned cell's own surface. A detail's line is not counted, so no
+     row changes its shade when one opens. A virtual window says itself which
+     of its rows are even. */
+  .striped :where(tbody:not(.virtualBody) tr:nth-child(even of :not(.detailRow))) .td,
+  .striped :where(.virtualBody tr[data-even]) .td {
     background-color: color-mix(in srgb, var(--u-color-surface-sunken) 55%, var(--u-color-surface));
   }
 
@@ -1902,14 +1907,6 @@
   }
 
   /* ---- Virtualisation -------------------------------------------------- */
-
-  .striped .virtualBody tr:nth-child(even) .td {
-    background-color: transparent;
-  }
-
-  .striped .virtualBody tr[data-even] .td {
-    background-color: color-mix(in srgb, var(--u-color-surface-sunken) 55%, var(--u-color-surface));
-  }
 
   /* The ring's colour and width, drawn inside as an outline - against the
      canon's token, for a reason: the row fills its scroll area, which cuts an
