@@ -156,8 +156,8 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
         <span>{duration(subtask.to - subtask.from)}</span>
         {(subtask.leadIn ?? 0) > 0 && <span>{`${wording.scheduleLeadIn} ${duration(subtask.leadIn!)}`}</span>}
         {(subtask.leadOut ?? 0) > 0 && <span>{`${wording.scheduleLeadOut} ${duration(subtask.leadOut!)}`}</span>}
-        {target.overlapping.map((other) => (
-          <span key={other.id} className={styles.finding}>
+        {target.overlapping.map((other, index) => (
+          <span key={index} className={styles.finding}>
             {wording.scheduleOverlapWith(other.name ?? other.id)}
           </span>
         ))}

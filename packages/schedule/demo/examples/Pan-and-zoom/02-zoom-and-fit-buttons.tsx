@@ -39,7 +39,7 @@ export default function ZoomAndFit() {
         <Button size="sm" onClick={() => zoom(2)}>Zoom out</Button>
         <Button size="sm" onClick={() => setDomain(null)}>Fit</Button>
       </Stack>
-      <Schedule aria-label="The release, with zoom and fit buttons" height={160} zoomLimits={LIMITS}>
+      <Schedule aria-label="The release, with zoom and fit buttons" height={188} zoomLimits={LIMITS}>
         <Lane id="priya" label="Priya Raman" />
         <Lane id="jonas" label="Jonas Keller" />
         <Lane id="ada" label="Ada Mwangi" />

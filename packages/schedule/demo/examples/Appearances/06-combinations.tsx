@@ -54,7 +54,7 @@ export default function Combinations() {
   return (
     <Schedule
       aria-label="Bars carrying several appearances at once"
-      height={230}
+      height={232}
       barLabel={(leg) => NAMES[leg.id] ?? leg.id}
     >
       {LANES.map((lane) => (

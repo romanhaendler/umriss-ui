@@ -62,7 +62,8 @@ export interface ComboboxProps<T extends string | number = string>
   /** Marks the field as invalid. `FormField` sets it itself as soon as it
       carries an `error` - by hand only necessary without `FormField`. */
   invalid?: boolean;
-  /** Text shown for an empty search result. */
+  /** Text shown for a list without rows. Without it the wording says which: nothing found,
+      or no options at all. */
   emptyText?: string;
   /** Shows a cross on selection or input that clears field and selection. */
   clearable?: boolean;
@@ -131,7 +132,8 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   const field = useFormField();
   const wording = useWording();
   const placeholderText = placeholder ?? wording.comboboxPlaceholder;
-  const emptyLabel = emptyText ?? wording.noMatches;
+  // A caller's own text stands for every empty list, as it always has.
+  const emptyFor = (text: string) => emptyText ?? (text === "" && options.length === 0 ? wording.noOptions : wording.noMatches);
   const isInvalid = invalid ?? field?.invalid ?? false;
 
   const [open, setOpen] = useState(false);
@@ -170,8 +172,8 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   /* What VoiceOver does not read of an active descendant - how many options
      stand, and an option's state - the field says itself. The count on every
      opening, the pointer's too; the option moved onto only for the keys. */
-  const sayCount = (count: number) =>
-    announce(count === 0 ? emptyLabel : wording.optionCount(count), inputRef.current);
+  const sayCount = (count: number, text = query ?? "") =>
+    announce(count === 0 ? emptyFor(text) : wording.optionCount(count), inputRef.current);
 
   // The count of the rows the text would show, the Add row too.
   const countFor = (text: string) => {
@@ -326,7 +328,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
             // After the opening, which puts the cursor on the chosen row of the old list.
             setActiveIndex(0);
             // After the opening's count, which is the old query's: the later wins.
-            if (filter || creatable) sayCount(countFor(event.target.value));
+            if (filter || creatable) sayCount(countFor(event.target.value), event.target.value);
           }}
           onFocus={(event) => {
             onFocus?.(event);
@@ -397,7 +399,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
         activeIndex={activeIndex}
         onActivate={setActiveIndex}
         onChoose={chooseRow}
-        emptyText={emptyLabel}
+        emptyText={emptyFor(query ?? "")}
         busyText={loading ? wording.loading : undefined}
       />
     </>

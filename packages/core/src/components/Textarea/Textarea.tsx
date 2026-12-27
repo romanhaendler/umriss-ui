@@ -49,7 +49,7 @@ export interface TextareaProps extends Omit<TextareaHTMLAttributes<HTMLTextAreaE
   invalid?: boolean;
   /** Grows with its content instead of scrolling. */
   autoGrow?: boolean;
-  /** Upper bound for `autoGrow` in rows; beyond it the field scrolls. */
+  /** Upper bound for `autoGrow` in rows of text, the padding on top; beyond it the field scrolls. */
   maxRows?: number;
   /** Shows at the bottom right how many characters still fit.
       Needs `maxLength`. */
@@ -77,7 +77,7 @@ export function Textarea(props: TextareaProps) {
     style,
     id,
     disabled,
-    rows = 3,
+    rows: rowsGiven,
     onInput,
     onChange,
     onValueChange,
@@ -100,8 +100,9 @@ export function Textarea(props: TextareaProps) {
     const el = innerRef.current;
     if (!el || !autoGrow) return;
     el.style.height = "auto";
-    const lineHeight = Number.parseFloat(getComputedStyle(el).lineHeight) || 0;
-    el.style.height = `${clampedHeight(el.scrollHeight, lineHeight, maxRows)}px`;
+    const { lineHeight, paddingTop, paddingBottom } = getComputedStyle(el);
+    const padding = (parseFloat(paddingTop) || 0) + (parseFloat(paddingBottom) || 0);
+    el.style.height = `${clampedHeight(el.scrollHeight, parseFloat(lineHeight) || 0, maxRows, padding)}px`;
     el.style.overflowY = maxRows && el.scrollHeight > el.clientHeight ? "auto" : "hidden";
   }, [autoGrow, maxRows]);
 
@@ -168,13 +169,14 @@ export function Textarea(props: TextareaProps) {
       <textarea
         ref={innerRef}
         id={id ?? field?.id}
-        rows={rows}
+        rows={rowsGiven ?? 3}
         disabled={disabled}
         aria-describedby={rest["aria-describedby"] ?? field?.describedBy}
         aria-required={field?.required || undefined}
         aria-invalid={isInvalid || undefined}
         className={cx(styles.textarea, size === "sm" && styles.sm, isInvalid && styles.invalid)}
-        style={{ resize: resize ?? (autoGrow ? "none" : "vertical") }}
+        /* Rows asked for are rows shown: the stylesheet's least height would make one row two and a half. */
+        style={{ resize: resize ?? (autoGrow ? "none" : "vertical"), minHeight: rowsGiven === undefined && !maxRows ? undefined : 0 }}
         /* Composed, not overridden by `...rest`: first the caller, then the
            count and the measuring. */
         onInput={(event) => {

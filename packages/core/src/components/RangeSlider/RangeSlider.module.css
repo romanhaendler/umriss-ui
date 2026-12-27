@@ -11,9 +11,17 @@
     composes: slider from "../Slider/Slider.module.css";
   }
 
+  .field {
+    composes: field from "../Slider/Slider.module.css";
+  }
+
+  .sm {
+    composes: sm from "../Slider/Slider.module.css";
+  }
+
   .control {
     position: relative;
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
     height: 20px;
     cursor: pointer;
