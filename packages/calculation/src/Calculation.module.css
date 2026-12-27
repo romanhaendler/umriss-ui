@@ -258,6 +258,7 @@
   /* The sentence is for assistive technology: a copied row is what the eye
      sees. */
   .sentence {
+    -webkit-user-select: none;
     user-select: none;
   }
 

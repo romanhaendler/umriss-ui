@@ -1166,6 +1166,7 @@
     color: var(--u-color-text-secondary);
     cursor: grab;
     touch-action: none;
+    -webkit-user-select: none;
     user-select: none;
   }
 
@@ -1829,6 +1830,7 @@
     z-index: 1;
     cursor: col-resize;
     touch-action: none;
+    -webkit-user-select: none;
     user-select: none;
   }
 

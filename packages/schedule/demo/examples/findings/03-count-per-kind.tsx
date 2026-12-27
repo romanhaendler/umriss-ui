@@ -41,7 +41,7 @@ export default function CountPerKind() {
     <Stack gap={3}>
       <Stack direction="row" gap={2}>
         <Badge tone={doubleBooked > 0 ? "warning" : "success"}>{doubleBooked} double-booked</Badge>
-        <Badge tone={late > 0 ? "warning" : "success"}>{late} transfers too short</Badge>
+        <Badge tone={late > 0 ? "warning" : "success"}>{late} {late === 1 ? "transfer" : "transfers"} too short</Badge>
       </Stack>
       <Schedule aria-label="The day's legs with their findings counted" height={196}>
         {VEHICLES.map((vehicle) => (
