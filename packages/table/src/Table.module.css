@@ -482,6 +482,23 @@
     background-color: var(--u-color-surface);
   }
 
+  /* A positioned cell's ground is painted over the collapsed table's lines
+     unless it keeps to the inside of them. After the grounds above: a
+     `background` shorthand would reset it, so those set the colour only. */
+  .td.pinned,
+  .th.pinned,
+  .td.groupEdge,
+  .td.editing {
+    background-clip: padding-box;
+  }
+
+  /* Chromium paints the line of a pinned cell over the frame's surface, not
+     over the row's ground: on a selected row it takes the colour the line has
+     on that ground, or it reads as a gap. */
+  .table tbody tr[data-selected] > .td.pinned {
+    border-bottom-color: color-mix(in srgb, var(--u-color-text) 6%, var(--u-color-accent-subtle));
+  }
+
   .sticky .th.pinned {
     z-index: 3;
   }
@@ -1439,7 +1456,7 @@
      header's cells that scroll under it. */
   .table tbody tr.groupHeader > .pinned,
   .table tbody tr.groupHeader:hover > .pinned {
-    background: var(--u-color-surface-sunken);
+    background-color: var(--u-color-surface-sunken);
   }
 
   /* One above the pinned cells of the rows it passes: they come later in the
@@ -2088,7 +2105,7 @@
   /* A Row draft: the row being worked on stands out of the rows around it
      while it is open - its ground is the one a hovered row has, held. */
   .table tbody tr[data-draft] > .td {
-    background: var(--u-color-surface-sunken);
+    background-color: var(--u-color-surface-sunken);
   }
 
   /* A Row draft's buttons lie over their cell as its editors do: the row
