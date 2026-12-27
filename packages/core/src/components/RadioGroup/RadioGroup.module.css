@@ -52,7 +52,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    width: 16px;
+    width: 1rem;
     height: 100%;
     margin: 0;
     opacity: 0;
@@ -66,9 +66,9 @@
   .dot {
     position: relative;
     flex: none;
-    width: 16px;
-    height: 16px;
-    margin-top: calc((var(--u-text-sm) * var(--u-leading-tight) - 16px) / 2);
+    width: 1rem;
+    height: 1rem;
+    margin-top: calc((var(--u-text-sm) * var(--u-leading-tight) - 1rem) / 2);
     border-radius: var(--u-radius-full);
     corner-shape: round;
     background: var(--u-color-surface);
@@ -86,8 +86,8 @@
     position: absolute;
     inset: 0;
     margin: auto;
-    width: 6px;
-    height: 6px;
+    width: 0.375rem;
+    height: 0.375rem;
     border-radius: var(--u-radius-full);
     corner-shape: round;
     background: var(--u-color-primary-fg);
@@ -167,18 +167,18 @@
   }
 
   .sm .input {
-    width: 14px;
+    width: 0.875rem;
   }
 
   .sm .dot {
-    width: 14px;
-    height: 14px;
-    margin-top: calc((var(--u-text-xs) * var(--u-leading-tight) - 14px) / 2);
+    width: 0.875rem;
+    height: 0.875rem;
+    margin-top: calc((var(--u-text-xs) * var(--u-leading-tight) - 0.875rem) / 2);
   }
 
   .sm .dot::after {
-    width: 5px;
-    height: 5px;
+    width: 0.3125rem;
+    height: 0.3125rem;
   }
 
   .sm .label {

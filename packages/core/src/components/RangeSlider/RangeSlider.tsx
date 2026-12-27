@@ -138,7 +138,7 @@ export function RangeSlider(props: RangeSliderProps) {
   const handleTrackPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled || event.button !== 0 || event.target !== event.currentTarget) return;
     const box = event.currentTarget.getBoundingClientRect();
-    const thumb = 14;
+    const thumb = 0.875 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
     const along = Math.min(1, Math.max(0, (event.clientX - box.left - thumb / 2) / Math.max(1, box.width - thumb)));
     const at = snap(min + along * (max - min), min, max, step);
     const end = at <= from ? 0 : at >= to ? 1 : at - from < to - at ? 0 : 1;

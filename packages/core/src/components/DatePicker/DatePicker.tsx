@@ -1,3 +1,4 @@
+import { announce } from "../../lib/announce";
 import { fieldBlur } from "../../lib/fieldBlur";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
 import { useId, useRef, useState } from "react";
@@ -115,9 +116,25 @@ export function DatePicker(props: DatePickerProps) {
   const wrapRef = useRef<HTMLSpanElement>(null);
   const panelId = useId();
   const typedDate = readTypedDate(typed, formats, today);
+  /* The allowed date in the typed field that nothing has taken yet: leaving takes it, Escape drops it. */
+  const pending = useRef<Date | null>(null);
+  /* Whether typing has moved the calendar, which a text that turns out wrong then puts back. */
+  const followed = useRef(false);
+
+  /* What the typed text is refused with, and whether it is one no date can be taken from. */
+  const refusal = typedDate
+    ? wording.dateOutOfRange(
+        bounds.min && formats.date(dayShown(bounds.min, timeZone)),
+        bounds.max && formats.date(dayShown(bounds.max, timeZone)),
+      )
+    : wording.notADate;
+  const unreadable = typed.trim() !== "" && (!typedDate || outside(typedDate, bounds));
 
   const openPanel = () => {
-    const start = clampDay(day ?? today, bounds);
+    pending.current = null;
+    followed.current = false;
+    // Asked now: the field may have stood since yesterday.
+    const start = clampDay(day ?? zoneToday(timeZone), bounds);
     setView(startOfMonth(start));
     setActive(start);
     setTyped("");
@@ -133,14 +150,26 @@ export function DatePicker(props: DatePickerProps) {
   const type = (text: string) => {
     setTyped(text);
     setNotADate(false);
-    const date = readTypedDate(text, formats, today);
-    if (date && !outside(date, bounds)) {
-      setView(startOfMonth(date));
-      setActive(date);
-    }
+    const date = readTypedDate(text, formats, zoneToday(timeZone));
+    const allowed = date && !outside(date, bounds) ? date : null;
+    pending.current = allowed;
+    // The calendar follows a year of four digits only: "20" on the way to "2027" is not the year 2020.
+    const shown = allowed && /\d{4}(\D|$)|^\d{8}$/.test(text.trim()) ? allowed : null;
+    if (!shown && !followed.current) return;
+    followed.current = !!shown;
+    const target = shown ?? clampDay(day ?? zoneToday(timeZone), bounds);
+    setView(startOfMonth(target));
+    setActive(target);
+  };
+
+  const take = () => {
+    const date = pending.current;
+    pending.current = null;
+    if (date) onChange(dayStart(date, timeZone));
   };
 
   const choose = (picked: Date) => {
+    pending.current = null;
     onChange(dayStart(picked, timeZone));
     closePanel();
   };
@@ -166,6 +195,7 @@ export function DatePicker(props: DatePickerProps) {
         }
         placeholder={placeholderText}
         onClear={() => {
+          pending.current = null;
           onChange(null);
           if (open) closePanel(false);
         }}
@@ -176,8 +206,15 @@ export function DatePicker(props: DatePickerProps) {
       <Popover
         onBlur={(event) => fieldBlur(event, rest.onBlur, wrapRef)}
         open={open}
-        onOpenChange={(isOpen) => {
-          if (!isOpen) setOpen(false);
+        onOpenChange={(isOpen, reason) => {
+          if (isOpen) return;
+          if (reason === "escape") pending.current = null;
+          else {
+            take();
+            // The panel takes the text with it: said, since nothing is left to mark.
+            if (unreadable) announce(refusal, triggerRef.current);
+          }
+          setOpen(false);
         }}
         anchorRef={triggerRef}
         insideRefs={[wrapRef]}
@@ -213,30 +250,36 @@ export function DatePicker(props: DatePickerProps) {
                 autoComplete="off"
                 invalid={notADate}
                 value={typed}
+                onBlur={take}
                 onChange={(event) => type(event.target.value)}
                 onKeyDown={(event) => {
+                  // Marked when the focus goes on, not on every blur: a click on a day must not move the day.
+                  if (event.key === "Tab" && unreadable) setNotADate(true);
                   if (event.key !== "Enter") return;
                   event.preventDefault();
-                  if (typedDate && !outside(typedDate, bounds)) choose(typedDate);
+                  const date = readTypedDate(typed, formats, zoneToday(timeZone));
+                  if (date && !outside(date, bounds)) choose(date);
                   else setNotADate(true);
                 }}
               />
               {notADate && (
                 <p role="alert" className={styles.typedError}>
-                  {typedDate
-                    ? wording.dateOutOfRange(
-                        bounds.min && formats.date(dayShown(bounds.min, timeZone)),
-                        bounds.max && formats.date(dayShown(bounds.max, timeZone)),
-                      )
-                    : wording.notADate}
+                  {refusal}
                 </p>
               )}
-              <Button size="sm" variant="ghost" disabled={outside(today, bounds)} onClick={() => choose(today)}>
+              <Button
+                size="sm"
+                variant="ghost"
+                // Last in the foot, it ends on the inset, as Clear does.
+                className={clearable && value ? undefined : styles.hangEnd}
+                disabled={outside(today, bounds)}
+                onClick={() => choose(zoneToday(timeZone))}
+              >
                 {wording.today}
               </Button>
               <ZoneNote />
               {clearable && value && (
-                <Button size="sm" variant="ghost" className={styles.hangEnd} onClick={() => { onChange(null); closePanel(); }}>
+                <Button size="sm" variant="ghost" className={styles.hangEnd} onClick={() => { pending.current = null; onChange(null); closePanel(); }}>
                   {wording.clear}
                 </Button>
               )}
