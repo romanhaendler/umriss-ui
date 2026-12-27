@@ -49,8 +49,17 @@ export function lastTabStop(container: HTMLElement): HTMLElement | null {
 /* The way back from an element that goes or cannot take the focus: the tab stops before it in
    its document, read while it still stands, and tried nearest first - a hidden one refuses. */
 export function stopsBefore(element: HTMLElement): HTMLElement[] {
+  return stopsOutside(element, Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
+/* The tab stops after it, the last first: `focusNearest` tries the nearest first here too. */
+export function stopsAfter(element: HTMLElement): HTMLElement[] {
+  return stopsOutside(element, Node.DOCUMENT_POSITION_PRECEDING).reverse();
+}
+
+function stopsOutside(element: HTMLElement, side: number): HTMLElement[] {
   return [...(element.getRootNode() as Document).querySelectorAll<HTMLElement>(FOCUSABLE)].filter(
-    (el) => el.tabIndex >= 0 && !element.contains(el) && el.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+    (el) => el.tabIndex >= 0 && !element.contains(el) && el.compareDocumentPosition(element) & side,
   );
 }
 

@@ -9,7 +9,7 @@ export default function Gaps() {
   return (
     <Stack gap={4}>
       {([1, 3, 6] as const).map((gap) => (
-        <Stack key={gap} direction="row" gap={gap} align="center">
+        <Stack key={gap} direction="row" gap={3} align="center">
           <Text size="xs" tone="muted" style={{ width: 48, flex: "none", whiteSpace: "nowrap" }}>
             gap {gap}
           </Text>
