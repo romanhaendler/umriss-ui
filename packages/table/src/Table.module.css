@@ -982,6 +982,15 @@
       justify-content: center;
     }
 
+    .pagination > :first-child {
+      flex-basis: 100%;
+      text-align: center;
+    }
+
+    .pageSize {
+      margin-right: 0;
+    }
+
     .pageSteps {
       flex-wrap: wrap;
     }
