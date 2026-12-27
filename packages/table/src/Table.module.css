@@ -1118,8 +1118,7 @@
   }
 
   .filterFooter > .filterReset[aria-disabled="true"] {
-    background: transparent;
-    color: var(--u-color-text-muted);
+    opacity: 0.5;
     cursor: default;
   }
 
