@@ -369,6 +369,15 @@ export class SceneView {
     return this.shown;
   }
 
+  /** The milestones whose mark a point is on, in the order they are drawn. */
+  milestonesAt(x: number, y: number): Milestone[] {
+    const viewport = this.viewport();
+    return this.data.milestones.filter((milestone) => {
+      const mark = milestoneMark(viewport, milestone);
+      return mark !== null && Math.abs(x - mark.x) + Math.abs(y - mark.y) <= mark.half + 2;
+    });
+  }
+
   /** Where a blocked time lies on the plot, across its lane; null without one. */
   blockedRect(blocked: BlockedTime): { x0: number; x1: number; y0: number; y1: number } | null {
     const viewport = this.viewport();
@@ -378,12 +387,8 @@ export class SceneView {
 
   hitAt(x: number, y: number): ScheduleHit {
     /* A milestone is drawn above the work, so it is hit before it. */
-    const viewport = this.viewport();
-    for (let i = this.data.milestones.length - 1; i >= 0; i--) {
-      const milestone = this.data.milestones[i]!;
-      const mark = milestoneMark(viewport, milestone);
-      if (mark !== null && Math.abs(x - mark.x) + Math.abs(y - mark.y) <= mark.half + 2) return { kind: "milestone", milestone };
-    }
+    const mark = this.milestonesAt(x, y).at(-1);
+    if (mark !== undefined) return { kind: "milestone", milestone: mark };
     for (let i = this.boxes.length - 1; i >= 0; i--) {
       const box = this.boxes[i]!;
       const part = partAt(box, x, y);

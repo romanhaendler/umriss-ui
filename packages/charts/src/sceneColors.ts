@@ -9,7 +9,7 @@ import { type LimitDrawItem } from "./draw";
 import { CLASS_TICK, clearAlong, insideContainer, sideOf, spread } from "./layout";
 import { stands } from "./roles";
 import { assess } from "./limit";
-import { hatchFor } from "./marks";
+import { densityHatch, hatchFor, type Hatch } from "./marks";
 import type { ChartScene } from "./scene";
 import { takesPalette } from "./sceneConfig";
 import { type SeriesEntry, type LegendBar, type LegendItem, type LegendMark, type LimitLabel } from "./sceneModel";
@@ -47,6 +47,12 @@ export function matrixColors(coloring: MatrixColoring, theme: ResolvedTheme): re
     return [theme.colorOk, theme.colorWarning, theme.colorAlarm];
   }
   return coloring.stops;
+}
+
+/** The hatch of bucket k of a colouring: the three verdicts by their kinds,
+    the steps of a gradient by their density. */
+export function matrixHatch(coloring: MatrixColoring, k: number): Hatch {
+  return coloring.kind === "gradient" ? densityHatch(k, coloring.stops.length) : hatchFor(k);
 }
 
 /** A legend chip for a colouring: its colours side by side, as hard stops. The
@@ -267,7 +273,7 @@ export function legendMark(s: ChartScene, entry: SeriesEntry, theme: ResolvedThe
   if (!s.marked()) return null;
   const config = entry.config;
   if (config.kind === "matrix") {
-    const swatches = matrixColors(config.coloring, theme).map((c, k) => ({ color: paint(s, c), hatch: hatchFor(k) }));
+    const swatches = matrixColors(config.coloring, theme).map((c, k) => ({ color: paint(s, c), hatch: matrixHatch(config.coloring, k) }));
     return { dash: null, marker: null, swatches, ground: theme.colorBg };
   }
   const marks = s.marksOf(entry);
@@ -339,6 +345,8 @@ export function limitItems(s: ChartScene, band: boolean): LimitDrawItem[] {
         color,
         band: false,
         dash,
+        // Not under a zone line: it is a gridline's neighbour, and would notch the course.
+        halo: config.role !== "zone",
       });
     }
   }

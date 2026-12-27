@@ -26,3 +26,25 @@ export function foldedCount(widths: readonly number[], moreWidth: number, gap: n
   }
   return n - 2;
 }
+
+/**
+ * Whether the first level folds into the menu as well: the place is so narrow
+ * that the fully folded trail would leave the current page less than `room`.
+ *
+ * @param first the width the first level keeps at its narrowest, separator included
+ * @param room what the current page wants at least; never more than its width
+ */
+export function foldsFirst(
+  widths: readonly number[],
+  moreWidth: number,
+  gap: number,
+  available: number,
+  first: number,
+  room: number,
+): boolean {
+  const n = widths.length;
+  if (n < 2 || widths.reduce((total, w) => total + w, 0) + (n - 1) * gap <= available) return false;
+  const gaps = n === 2 ? 1 : 2;
+  const before = Math.min(first, widths[0]!) + (n === 2 ? 0 : moreWidth);
+  return available - before - gaps * gap < Math.min(room, widths[n - 1]!);
+}

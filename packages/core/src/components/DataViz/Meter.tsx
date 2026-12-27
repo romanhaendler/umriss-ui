@@ -11,7 +11,8 @@ export type MeterTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 /** The props of `Meter`. */
 export interface MeterProps extends HTMLAttributes<HTMLSpanElement>, RefProp<HTMLSpanElement> {
-  /** Fill level from 0 to 1. */
+  /** Fill level from 0 to 1. Not finite, there is no measurement: the track is
+      empty and the meter says "No value". */
   value: number;
   /** The colour of the bar. It comes from an assessment and not from taste:
       beside the bar there is always the number or a word, so that the colour
@@ -41,7 +42,8 @@ export function Meter({ ref, value, tone = "accent", showValue, showLabel, label
   const shown = showValue ?? showLabel ?? true;
   const formats = useFormats();
   const wording = useWording();
-  const fraction = clampFraction(value);
+  const measured = Number.isFinite(value);
+  const fraction = measured ? clampFraction(value) : 0;
 
   return (
     <span
@@ -54,12 +56,13 @@ export function Meter({ ref, value, tone = "accent", showValue, showLabel, label
       role="meter"
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-valuenow={percentDisplay(value)}
+      aria-valuenow={percentDisplay(fraction)}
+      aria-valuetext={measured ? rest["aria-valuetext"] : wording.verdictUnknown}
     >
       <span className={styles.track}>
         <span className={cx(styles.fill, styles[tone])} style={{ width: `${fraction * 100}%` }} />
       </span>
-      {shown && <span className={styles.meterLabel}>{formats.percent(fraction)}</span>}
+      {shown && <span className={styles.meterLabel}>{measured ? formats.percent(fraction) : wording.statAbsentValue}</span>}
     </span>
   );
 }

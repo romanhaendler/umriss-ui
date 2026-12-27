@@ -1,5 +1,6 @@
-import { createContext, useContext, useId, useState } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import { activeIn } from "../../lib/activeIn";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
 import { AngleGlyph } from "../../lib/glyphs";
@@ -119,10 +120,20 @@ export function AccordionItem({ ref, value, title, disabled = false, className, 
   const isOpen = accordion?.open.includes(value) ?? false;
   const Heading = `h${accordion?.headingLevel ?? 3}` as const;
 
+  /* Folded from outside while the focus is inside: the content turns inert
+     and would drop it to the page. The header takes it. */
+  const header = useRef<HTMLButtonElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const content = inner.current;
+    if (!isOpen && content?.contains(activeIn(content))) header.current?.focus({ preventScroll: true });
+  }, [isOpen]);
+
   return (
     <div ref={ref} className={cx(styles.item, className)} {...rest}>
       <Heading className={styles.heading}>
         <button
+          ref={header}
           type="button"
           id={headerId}
           className={styles.header}
@@ -138,7 +149,7 @@ export function AccordionItem({ ref, value, title, disabled = false, className, 
       </Heading>
       {/* The height animates through the 0fr/1fr grid; a folded panel stays in the DOM, inert. */}
       <div className={cx(styles.collapse, !isOpen && styles.collapsed)}>
-        <div className={styles.collapseInner} inert={!isOpen}>
+        <div ref={inner} className={styles.collapseInner} inert={!isOpen}>
           <div id={panelId} role="region" aria-labelledby={headerId} className={styles.panel}>
             {children}
           </div>

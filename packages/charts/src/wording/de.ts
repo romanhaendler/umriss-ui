@@ -42,6 +42,7 @@ export const GERMAN_CHARTS_WORDING: ChartsWording = {
   median: "Median",
   lowerQuartile: "Unteres Quartil",
   lowerWhisker: "Unterer Whisker",
+  violations: "Außerhalb der Grenzen",
   outliers: "Ausreißer",
   mean: "Mittelwert",
   // As "Whisker": the term of the trade, not "Kerbe" (CONTEXT.md: Notch).

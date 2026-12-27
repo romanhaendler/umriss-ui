@@ -1,3 +1,4 @@
+import { Children, isValidElement } from "react";
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
@@ -25,6 +26,28 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Re
   size?: ButtonSize;
   /** Shows a loading indicator and locks the button. */
   loading?: boolean;
+}
+
+/* An ellipsis needs one run of text in one box: beside an element, text and
+   numbers that lie together go into a span. */
+function inRuns(children: ReactNode): ReactNode {
+  const parts = Children.toArray(children);
+  if (!parts.some(isValidElement)) return children;
+  const out: ReactNode[] = [];
+  let text = "";
+  const flush = () => {
+    if (text.trim()) out.push(<span key={`run-${out.length}`} className={styles.run}>{text}</span>);
+    text = "";
+  };
+  for (const part of parts) {
+    if (typeof part === "string" || typeof part === "number") text += part;
+    else {
+      flush();
+      out.push(part);
+    }
+  }
+  flush();
+  return out;
 }
 
 /** A button with a label. `primary` once per surface; `loading` shows a
@@ -55,7 +78,7 @@ export function Button({
       onClick={loading ? (event) => event.preventDefault() : onClick}
     >
       {loading && <Spinner className={styles.spinner} />}
-      <span className={styles.label}>{children}</span>
+      <span className={styles.label}>{inRuns(children)}</span>
     </button>
   );
 }
