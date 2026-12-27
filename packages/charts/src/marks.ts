@@ -21,7 +21,7 @@ export type MarkerShape = "circle" | "square" | "triangle" | "diamond" | "triang
 
 /** Lines across a fill: none, rising (/), falling (\), horizontal, vertical,
     crossed (x). */
-export type Hatch = "none" | "rising" | "falling" | "horizontal" | "vertical" | "crossed";
+export type Hatch = "none" | "rising" | "falling" | "horizontal" | "vertical" | "crossed" | `dense-${number}`;
 
 /** In the order of the palette places. A dash of length 1 with the round cap
     the lines are drawn with is a dot. */
@@ -44,6 +44,16 @@ export function marksFor(slot: number): SeriesMarks {
 /** The hatch of a state or a matrix bucket by its index - the first plain. */
 export function hatchFor(index: number): Hatch {
   return HATCHES[place(index, HATCHES.length)] as Hatch;
+}
+
+/** The hatch of step k of n of an ordered gradient: one scale of density in
+    place of the six kinds, which would begin again and give the least and the
+    greatest the same look. Rising lines, closest on the lowest step and ever
+    further apart; the highest step is plain. */
+export function densityHatch(k: number, n: number): Hatch {
+  if (k >= n - 1) return "none";
+  const spacing = 3 * (14 / 3) ** (n > 2 ? Math.max(0, k) / (n - 2) : 0);
+  return `dense-${Math.round(spacing * 10) / 10}`;
 }
 
 /** The hatch of each state by its name: the place
@@ -69,8 +79,11 @@ export function hatchLines(box: Rect, hatch: Hatch, spacing: number): number[] {
   const out: number[] = [];
   if (hatch === "none" || !(spacing > 0) || !(box.width > 0) || !(box.height > 0)) return out;
   const { x, y, width: w, height: h } = box;
+  // A step of density has a spacing of its own, the same on canvas and chip.
+  const dense = hatch.startsWith("dense-");
+  if (dense) spacing = Number(hatch.slice("dense-".length));
   const first = (v: number) => Math.ceil(v / spacing) * spacing;
-  if (hatch === "rising" || hatch === "crossed") {
+  if (dense || hatch === "rising" || hatch === "crossed") {
     // u + v = c: through the box from its lower left to its upper right.
     for (let c = first(x + y); c <= x + w + y + h; c += spacing) out.push(c - y - h, y + h, c - y, y);
   }

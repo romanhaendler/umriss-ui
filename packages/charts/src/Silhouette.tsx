@@ -37,7 +37,7 @@ const SWEEP = 0.8;
 /** Air between the shapes and the frame. */
 const AIR = 6;
 
-type Shape = "columns" | "wave" | "filled" | "strips";
+type Shape = "columns" | "wave" | "filled" | "strips" | "cells";
 
 function shapeOf(kind: SilhouetteKind): Shape {
   switch (kind) {
@@ -49,6 +49,8 @@ function shapeOf(kind: SilhouetteKind): Shape {
       return "wave";
     case "area":
       return "filled";
+    case "matrix":
+      return "cells";
     default:
       return "strips";
   }
@@ -62,8 +64,20 @@ function columns(w: number, h: number): ReactNode {
   const width = Math.min(step * 0.6, 36);
   return HEIGHTS.slice(0, n).map((f, i) => {
     const top = h - f * h * 0.86;
-    return <rect key={i} x={i * step + (step - width) / 2} y={top} width={width} height={h - top} rx={4} fill="white" />;
+    // Rounded at the head only: the foot runs out below the frame and stands on the base line.
+    return <rect key={i} x={i * step + (step - width) / 2} y={top} width={width} height={h - top + 4} rx={4} fill="white" />;
   });
+}
+
+/** A field of cells, as a matrix lays them. */
+function cells(w: number, h: number): ReactNode {
+  const columns = Math.max(4, Math.min(24, Math.round(w / 34)));
+  const rows = Math.max(2, Math.min(8, Math.round(h / 28)));
+  const width = w / columns;
+  const height = h / rows;
+  return Array.from({ length: columns * rows }, (_, i) => (
+    <rect key={i} x={(i % columns) * width + 1} y={Math.floor(i / columns) * height + 1} width={Math.max(1, width - 2)} height={Math.max(1, height - 2)} rx={2} fill="white" />
+  ));
 }
 
 function wave(w: number, h: number): string {
@@ -78,6 +92,7 @@ function wave(w: number, h: number): string {
 
 function shapes(shape: Shape, w: number, h: number): ReactNode {
   if (shape === "columns") return columns(w, h);
+  if (shape === "cells") return cells(w, h);
   if (shape === "strips") {
     return [0.25, 0.5, 0.75, 1].map((f) => <rect key={f} y={Math.min(h * f, h - 2)} width={w} height={2} rx={1} fill="white" />);
   }
@@ -119,7 +134,8 @@ export function Silhouette({ kind, plot, leaving }: SilhouetteState & { plot: Re
   const id = useId();
   const shape = shapeOf(kind);
   const w = Math.max(0, plot.width - AIR * 2);
-  const h = Math.max(0, plot.height - AIR * 2);
+  // Columns stand on the base line; every other shape keeps its air there too.
+  const h = Math.max(0, plot.height - AIR * (shape === "columns" ? 1 : 2));
   const travel = w + BAND;
   return (
     <div
