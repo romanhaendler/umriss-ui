@@ -109,6 +109,20 @@ export function naturalChars(length: (sample: Date) => number, placeholder: stri
   return Math.max(length(LONGEST), placeholder.length);
 }
 
+/** Both ends of a range. Where they do not fit side by side the second takes a line of its own: cut off, it would be
+    the end that is missing. */
+export function RangeText({ from, to }: { from: string; to: string }) {
+  return (
+    <>
+      <span className={styles.rangeEnd}>
+        {from}
+        <span className={styles.rangeDash}>–</span>
+      </span>
+      <span className={styles.rangeEnd}>{to}</span>
+    </>
+  );
+}
+
 export function RangeTrigger({
   wrapRef,
   rootRef,

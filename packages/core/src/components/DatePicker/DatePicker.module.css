@@ -598,6 +598,30 @@
      DateRangePicker: the two-month panel, the presets, the range band
      ------------------------------------------------------------------ */
 
+  .trigger:has(.rangeEnd) {
+    height: auto;
+    min-height: var(--u-control-height);
+    padding-block: 2px;
+  }
+
+  .sm:has(.rangeEnd) {
+    min-height: var(--u-control-height-sm);
+  }
+
+  .value:has(> .rangeEnd) {
+    white-space: normal;
+    text-align: start;
+  }
+
+  .rangeEnd {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+
   .rangeDash {
     margin: 0 0.4em;
     color: var(--u-color-text-muted);
