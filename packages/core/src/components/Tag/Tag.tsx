@@ -12,7 +12,7 @@
    to the neighbour - otherwise it falls back to the start of the page. */
 
 import { activeIn } from "../../lib/activeIn";
-import { createContext, useCallback, useContext, useEffect, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
@@ -149,6 +149,9 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
   const inGroup = useContext(TagGroupContext);
   const wording = useWording();
   const removable = Boolean(onRemove) && !disabled;
+  const textId = useId();
+  /* The focus stop is named by the label, unless the caller names it. */
+  const named = rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
 
   /* A label can only be derived from text. With anything else the key is
      named after its function alone; `removeLabel` is more precise. */
@@ -194,7 +197,10 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
     <span
       ref={ref}
       data-tag={removable ? "" : undefined}
-      role={inGroup ? "listitem" : undefined}
+      // Standing alone, a focus stop needs a role to carry its name.
+      role={inGroup ? "listitem" : removable ? "group" : undefined}
+      aria-labelledby={removable && !named ? textId : undefined}
+      aria-keyshortcuts={removable ? "Delete" : undefined}
       // Being switched off is more than a class: the accessibility tree needs the statement.
       aria-disabled={disabled || undefined}
       /* Inside the group, the group manages the tab stop – here stands only
@@ -210,7 +216,9 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
       {...rest}
       onKeyDown={handleKeyDown}
     >
-      <span className={styles.text}>{children}</span>
+      <span id={textId} className={styles.text}>
+        {children}
+      </span>
       {removable && (
         <button
           type="button"
@@ -221,6 +229,9 @@ export function Tag({ ref, tone = "neutral", children, onRemove, removeLabel, di
           className={styles.remove}
           onClick={(event) => {
             event.stopPropagation();
+            /* The second click of a double click lands on the next tag's cross,
+               which has slid under the pointer. */
+            if (event.detail > 1) return;
             removeWithFocus(event.currentTarget.closest("[data-tag]") as HTMLElement | null);
           }}
         >

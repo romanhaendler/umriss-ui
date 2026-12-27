@@ -16,6 +16,9 @@
   .tag {
     composes: text from "#own-styles";
     display: inline-flex;
+    box-sizing: border-box;
+    /* No wider than its place: the text ends in an ellipsis there. */
+    max-width: 100%;
     align-items: center;
     gap: var(--u-space-1);
     /* A floor, not a size: the text line below grows with the type. */
@@ -86,8 +89,9 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
     padding: 0;
     border: none;
     border-radius: var(--u-radius-xs);
@@ -125,6 +129,8 @@
   }
 
   .remove svg {
+    width: 0.5rem;
+    height: 0.5rem;
     transition: transform var(--u-transition-press);
   }
 
