@@ -3,7 +3,7 @@
    Every word from the wording and every number from the formats of
    @umriss-ui/core, so one provider switches it with everything else. */
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { DAY, HOUR, MINUTE } from "@umriss-ui/charts";
 import { formatDuration, useFormats, useWording } from "@umriss-ui/core";
 import { timeText } from "./timeAxis";
@@ -89,7 +89,7 @@ function dependencyHead(wording: { scheduleRoute: (from: string, to: string) => 
     by its name - the findings are spoken, never only coloured. The lane's
     label is the header's own node, so an application's label is read as it
     is shown. */
-export function ScheduleReadout({ target, lane, lead, date }: { target: ScheduleTooltipTarget; lane: ReactNode; lead?: { side: "leadIn" | "leadOut"; length: number } | undefined; date: (date: Date) => string }): ReactNode {
+export function ScheduleReadout({ target, lane, lead, selected, date }: { target: ScheduleTooltipTarget; lane: ReactNode; selected?: boolean | undefined; lead?: { side: "leadIn" | "leadOut"; length: number } | undefined; date: (date: Date) => string }): ReactNode {
   const formats = useFormats();
   const wording = useWording();
   const duration = useDuration();
@@ -104,6 +104,7 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
       spanText(subtask.from, subtask.to, date),
       ...stateText(subtask),
       ...findingsText(target),
+      ...(selected === undefined ? [] : [selected ? wording.scheduleSelected : wording.scheduleNotSelected]),
       ...(lead === undefined ? [] : [`${lead.side === "leadIn" ? wording.scheduleLeadIn : wording.scheduleLeadOut} ${duration(lead.length)}`]),
     ];
     return (
@@ -138,6 +139,7 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
     lagText(wording, duration, dependency.lag),
     wording.scheduleRoute(from?.name ?? predecessorOf(dependency), to?.name ?? successorOf(dependency)),
     ...(violated === undefined ? [] : [wording.scheduleViolatedBy(duration(violated.shortBy))]),
+    ...(selected === undefined ? [] : [selected ? wording.scheduleSelected : wording.scheduleNotSelected]),
   ].join(", ");
 }
 
@@ -177,13 +179,12 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
   }
 
   if (target.kind === "milestone") {
-    const { milestone } = target;
-    return (
-      <>
+    return [target.milestone, ...(target.also ?? [])].map((milestone) => (
+      <Fragment key={milestone.id}>
         <span className={styles.tooltipHead}>{wording.scheduleMilestone(milestone.label ?? milestone.id)}</span>
         <span className={styles.tooltipTimes}>{`${formats.date(new Date(milestone.at))} ${timeText(formats, milestone.at)}`}</span>
-      </>
-    );
+      </Fragment>
+    ));
   }
 
   if (target.kind === "blocked") {

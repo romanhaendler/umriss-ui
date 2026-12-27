@@ -42,21 +42,30 @@ export async function toPicture(s: ChartScene): Promise<Blob> {
   const theme = s.theme ?? FALLBACK_THEME;
 
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-  // The series layer clears what it draws on, so the ground goes in behind it.
-  const plotRect = plotEl.getBoundingClientRect();
-  ctx.save();
-  ctx.translate((plotRect.left - frame.left) / frame.scale, (plotRect.top - frame.top) / frame.scale);
-  drawSeriesLayer(ctx, seriesInput(s, theme));
-  ctx.restore();
-  ctx.globalCompositeOperation = "destination-over";
-  ctx.fillStyle = theme.colorBg;
-  ctx.fillRect(0, 0, width, height);
-  ctx.globalCompositeOperation = "source-over";
+  // While it is painted the canvas stands in the root, unseen: only there does
+  // its text have the chart's tabular figures and measure as on the screen -
+  // which decides, among others, which cells of a matrix write their number.
+  canvas.style.cssText = "position:absolute;left:0;top:0;width:0;height:0;visibility:hidden";
+  root.appendChild(canvas);
+  try {
+    // The series layer clears what it draws on, so the ground goes in behind it.
+    const plotRect = plotEl.getBoundingClientRect();
+    ctx.save();
+    ctx.translate((plotRect.left - frame.left) / frame.scale, (plotRect.top - frame.top) / frame.scale);
+    drawSeriesLayer(ctx, seriesInput(s, theme, ratio));
+    ctx.restore();
+    ctx.globalCompositeOperation = "destination-over";
+    ctx.fillStyle = theme.colorBg;
+    ctx.fillRect(0, 0, width, height);
+    ctx.globalCompositeOperation = "source-over";
 
-  const images: Array<() => Promise<void>> = [];
-  paintParts(ctx, root, frame, 1, images);
-  // The chips come last: they lie on nothing the painter draws.
-  for (const draw of images) await draw();
+    const images: Array<() => Promise<void>> = [];
+    paintParts(ctx, root, frame, 1, images);
+    // The chips come last: they lie on nothing the painter draws.
+    for (const draw of images) await draw();
+  } finally {
+    canvas.remove();
+  }
   return new Promise((resolve, reject) => {
     canvas.toBlob((blob) => (blob === null ? reject(new Error("The picture could not be encoded.")) : resolve(blob)), "image/png");
   });
@@ -187,7 +196,8 @@ function paintText(ctx: CanvasRenderingContext2D, node: Text, el: HTMLElement, f
   // A line break inside the text has a rectangle of its own, of no width.
   const boxes = Array.from(range.getClientRects()).filter((r) => r.width > 0);
   if (boxes.length === 0) return;
-  const own = lineTexts(node, boxes);
+  const cut = style.textOverflow === "ellipsis" && (el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+  const own = cut ? [] : lineTexts(node, boxes);
   // A computed 2D transform is "matrix(a, b, c, d, e, f)".
   const [a = 1, b = 0] = (/^matrix\(([^)]*)\)/.exec(style.transform)?.[1] ?? "").split(",").map(Number);
   const turn = (style.writingMode.startsWith("vertical") ? Math.PI / 2 : 0) + Math.atan2(b, a);
@@ -199,6 +209,11 @@ function paintText(ctx: CanvasRenderingContext2D, node: Text, el: HTMLElement, f
   ctx.letterSpacing = style.letterSpacing === "normal" ? "0px" : style.letterSpacing;
   ctx.textBaseline = "middle";
   ctx.globalAlpha = alpha;
+  if (cut) {
+    paintCut(ctx, text, el, boxes[0] as DOMRect, frame, turn, style);
+    ctx.globalAlpha = 1;
+    return;
+  }
   boxes.forEach((box, i) => {
     const line = own[i] ?? (own[0] as string);
     const cx = (box.left + box.width / 2 - frame.left) / frame.scale;
@@ -219,4 +234,27 @@ function paintText(ctx: CanvasRenderingContext2D, node: Text, el: HTMLElement, f
     ctx.restore();
   });
   ctx.globalAlpha = 1;
+}
+
+/** A text the screen cuts with "\u2026": one line, cut to the room its element
+    has. The browser's own rectangles are of the whole text, or of it twice. */
+function paintCut(ctx: CanvasRenderingContext2D, text: string, el: HTMLElement, box: DOMRect, frame: Frame, turn: number, style: CSSStyleDeclaration): void {
+  const r = el.getBoundingClientRect();
+  const upright = !style.writingMode.startsWith("vertical");
+  const room = upright ? (r.right - box.left) / frame.scale - (parseFloat(style.paddingRight) || 0) : r.height / frame.scale;
+  const signs = Array.from(text);
+  let line = text;
+  while (signs.length > 0 && ctx.measureText(line).width > room) {
+    signs.pop();
+    line = `${signs.join("").trimEnd()}\u2026`;
+  }
+  ctx.save();
+  ctx.translate(
+    ((upright ? box.left : r.left + r.width / 2) - frame.left) / frame.scale,
+    ((upright ? box.top + box.height / 2 : r.top + r.height / 2) - frame.top) / frame.scale,
+  );
+  ctx.rotate(turn);
+  ctx.textAlign = upright ? "left" : "center";
+  ctx.fillText(line, 0, 0);
+  ctx.restore();
 }
