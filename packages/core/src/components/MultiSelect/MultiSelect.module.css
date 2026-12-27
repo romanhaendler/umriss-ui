@@ -144,13 +144,13 @@
       color var(--u-transition);
   }
 
-  /* The focused chip carries the ring; the danger surface is the pointer's
-     alone, so focus and hover stay distinct. */
   /* A locked value's chip only says what is chosen. */
   .chip[aria-disabled] {
     cursor: default;
   }
 
+  /* The focused chip carries the ring; the danger surface is the pointer's
+     alone, so focus and hover stay distinct. */
   .chip:hover:not(:disabled):not([aria-disabled]) {
     background: var(--u-color-danger-subtle);
     color: var(--u-color-danger-text);
