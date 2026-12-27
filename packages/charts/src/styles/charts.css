@@ -42,7 +42,8 @@
     --uc-series-2: var(--u-chart-2, #db2777);
     --uc-series-3: var(--u-chart-3, #059669);
     --uc-series-4: var(--u-chart-4, #d97706);
-    --uc-series-5: var(--u-chart-5, #7c3aed);
+    /* Lighter on a dark ground, where the light violet falls short of 3:1. */
+    --uc-series-5: var(--u-chart-5, light-dark(#7c3aed, #8b5cf6));
     --uc-series-6: var(--u-chart-6, #0891b2);
 
     --uc-size-tick: 0.71875rem;
@@ -296,6 +297,17 @@
   }
   .uc-axis-top > .uc-tick > .uc-tick-mark {
     bottom: 0;
+  }
+
+  /* Lines drawn as backgrounds, which forced colours repaint as the page's
+     ground: they keep the text colour. */
+  @media (forced-colors: active) {
+    .uc-axis-line,
+    .uc-tick-mark,
+    .uc-break > i {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
   }
 
   .uc-tick-label {

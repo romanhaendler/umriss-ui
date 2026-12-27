@@ -18,7 +18,7 @@
    twice. */
 
 import { activeIn } from "../../lib/activeIn";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { chorded } from "../../lib/chorded";
 import { cx } from "../../lib/cx";
@@ -29,6 +29,7 @@ import { Checkbox } from "../Checkbox";
 import { Spinner } from "../Spinner";
 import { useWording } from "../../lib/language";
 import { idPart } from "../../lib/idPart";
+import { keepFocus } from "../../lib/keepFocus";
 import type { FlatteningEntry, TreeKey } from "./treeModel";
 import type { Tree } from "./useTree";
 import styles from "./TreeView.module.css";
@@ -143,6 +144,20 @@ export function TreeView<K, S extends TreeKey = string>({
     },
     [],
   );
+
+  /* A focused node that leaves the data hands the focus to the one now in its
+     place. */
+  const flattening = useRef(tree.flattening);
+  useLayoutEffect(() => {
+    flattening.current = tree.flattening;
+  }, [tree.flattening]);
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    return keepFocus(root, '[role="treeitem"]', (row) =>
+      flattening.current.every((entry) => String(entry.key) !== (row as HTMLElement).dataset.key),
+    );
+  }, [rootRef]);
 
   const onKey = (e: ReactKeyboardEvent<HTMLDivElement>): void => {
     onKeyDown?.(e);

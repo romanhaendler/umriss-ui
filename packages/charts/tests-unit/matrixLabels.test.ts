@@ -75,12 +75,11 @@ describe("matrix cell labels", () => {
     expect(fills).toEqual(["a1", "a2", "a3", "b1", "b3", "c1", "c2", "c3"]);
   });
 
-  it("strokes each text in the ground colour before filling it in the text colour", () => {
+  it("writes dark or white by the cell, with no halo", () => {
+    // No pixel to read back here: the dark ink.
     const { calls } = draw(grid(40), 40);
-    expect(calls.slice(0, 2)).toMatchObject([
-      { op: "strokeText", text: "a1", style: "#eee", width: 3 },
-      { op: "fillText", text: "a1", style: "#111" },
-    ]);
+    expect(calls.map((c) => c.op)).not.toContain("strokeText");
+    expect(calls[0]).toMatchObject({ op: "fillText", text: "a1", style: "#18181b" });
   });
 
   it("leaves a cell without text where the text and its margin do not fit", () => {

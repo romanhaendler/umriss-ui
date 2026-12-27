@@ -1,6 +1,6 @@
 # umriss – factual inventory for a library comparison
 
-All sources are files in the repo `/Users/romanhaendler/cc/kontur` (paths relative to it). State: 2026-09-24, commit `693be78`.
+All sources are files in this repository (paths relative to its root). State: 2026-09-24, commit `693be78`.
 
 ## 1. Exported components and hooks per package
 

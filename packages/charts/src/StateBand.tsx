@@ -64,7 +64,9 @@ export type OneLane = { lane: string; laneFrom?: undefined; laneTo?: undefined }
     last x of any visible series on the same x axis - and where the band itself
     reports last, one median step of its own x values past its last point;
     never beyond the x domain. A state is claimed for as long as it was
-    reported, not until the axis' rounded end. */
+    reported, not until the axis' rounded end. Where several states share a
+    device pixel, it shows one: the gravest - a state coloured in the alarm or
+    warning token - and among equals the one with the longest time. */
 export function StateBand<T>(props: StateBandProps<T> & OneLane): null {
   const {
     states,
