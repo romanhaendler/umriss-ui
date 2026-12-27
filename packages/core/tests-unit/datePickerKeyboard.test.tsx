@@ -51,7 +51,7 @@ describe("the time fields", () => {
     expect(minute.getAttribute("aria-valuemax")).toBe("59");
   });
 
-  it("take a pasted number, clamped, each its own part of a pasted time", () => {
+  it("take a pasted number or a whole pasted time, and refuse what is neither", () => {
     render(<DateTimePicker defaultValue={new Date(2026, 5, 10, 9, 5)} />);
     open("10/06/2026, 09:05");
     const { hour, minute } = fields();
@@ -65,7 +65,8 @@ describe("the time fields", () => {
     paste(minute, "17:45");
     expect(minute.value).toBe("45");
     paste(minute, "99");
-    expect(minute.value).toBe("59");
+    expect(minute.value).toBe("45");
+    expect(minute.getAttribute("aria-invalid")).toBe("true");
   });
 });
 

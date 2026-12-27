@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { Button, IconButton } from "../Button";
 import { Input } from "../Input";
 import { NumberInput } from "../NumberInput";
 import { DropperGlyph } from "../../lib/glyphs";
 import { useFormats, useWording } from "../../lib/language";
-import { contrast, hexToHsv, hexToRgb, hsvToHex, luminance, normalizeHex, rgbToHex } from "./color";
+import { contrast, hexToHsv, hexToRgb, hsvToHex, luminance, normalizeHex, readColor, rgbToHex } from "./color";
 import { ColorSquare, HueStrip } from "./ColorSurfaces";
 import type { Hsv } from "./color";
 import type { ColorSwatch } from "./ColorPicker";
@@ -19,7 +19,7 @@ function readSurfaces(): [string, string] {
   const read = (scheme: "light" | "dark", fallback: string) => {
     if (typeof document === "undefined") return fallback;
     const probe = document.createElement("div");
-    probe.style.cssText = `position:fixed;visibility:hidden;color-scheme:${scheme};background:var(--u-color-surface)`;
+    probe.style.cssText = `position:fixed;visibility:hidden;forced-color-adjust:none;color-scheme:${scheme};background:var(--u-color-surface)`;
     document.body.append(probe);
     const parts = /^rgb\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)\s*\)/.exec(getComputedStyle(probe).backgroundColor);
     probe.remove();
@@ -27,6 +27,9 @@ function readSurfaces(): [string, string] {
   };
   return [read("light", "#ffffff"), read("dark", "#1e1e20")];
 }
+
+/* The panel may scroll: the message is shown with its field, clear of the foot. */
+const bringIntoView = (node: HTMLElement | null) => node?.scrollIntoView?.({ block: "nearest" });
 
 export interface ColorPanelProps {
   /** The colour the panel opened with; `null` for none. */
@@ -94,16 +97,33 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
     give(hsvToHex(next));
   };
 
-  /* While typing only a whole six-digit value applies: `#256` on the way to
-     `#2563eb` is also a colour. A shorthand applies when the field commits. */
+  /* What was entered is no colour: it stays in the field, marked and said, until it is edited. */
+  const [notAColor, setNotAColor] = useState(false);
+  const errorId = useId();
+  // The colour the field had before the typing: six digits of eight apply on the way and are taken back.
+  const beforeTyping = useRef<string | null>(null);
+
+  /* While typing only a whole colour applies: `#256` on the way to `#2563eb` is also one. A shorthand applies when
+     the field commits. */
   const type = (text: string) => {
+    if (hexDraft === null) beforeTyping.current = current;
     setHexDraft(text);
-    if (/^#?[0-9a-f]{6}$/i.test(text.trim())) apply(normalizeHex(text)!);
+    setNotAColor(false);
+    if (/^(#?([0-9a-f]{6}|[0-9a-f]{8})|rgb\(.*\))$/i.test(text.trim())) {
+      const hex = readColor(text);
+      if (hex) apply(hex);
+    }
   };
   const commit = () => {
-    const typed = hexDraft && normalizeHex(hexDraft);
-    if (typed) apply(typed);
-    setHexDraft(null);
+    if (hexDraft === null || notAColor) return;
+    const typed = readColor(hexDraft);
+    if (typed || hexDraft.trim() === "") {
+      if (typed) apply(typed);
+      setHexDraft(null);
+      return;
+    }
+    if (beforeTyping.current && beforeTyping.current !== current) apply(beforeTyping.current);
+    setNotAColor(true);
   };
 
   return (
@@ -121,6 +141,8 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
             aria-label={wording.colorHex}
             autoComplete="off"
             spellCheck={false}
+            invalid={notAColor}
+            aria-describedby={notAColor ? errorId : undefined}
             value={hexDraft ?? current ?? ""}
             onChange={(event) => type(event.target.value)}
             onBlur={commit}
@@ -145,6 +167,11 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
           </IconButton>
         )}
       </div>
+      {notAColor && (
+        <p ref={bringIntoView} id={errorId} role="alert" className={styles.error}>
+          {wording.notAColor}
+        </p>
+      )}
       <div className={styles.channels}>
         {([["R", wording.colorRed], ["G", wording.colorGreen], ["B", wording.colorBlue]] as const).map(([letter, name], index) => (
           <div key={letter} className={styles.labelled}>

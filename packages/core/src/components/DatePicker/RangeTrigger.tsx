@@ -54,6 +54,7 @@ export function usePicked<V>(value: V, report: (next: V) => void): [picked: Trig
 export interface TriggerField {
   id?: string;
   describedBy?: string;
+  required?: boolean;
 }
 
 export interface TriggerState {
@@ -132,6 +133,7 @@ export function RangeTrigger({
   const zone = useTimeZoneLabel();
   const zoneId = useId();
   const valueId = useId();
+  const requiredId = useId();
   const wording = useWording();
   /* A field named from outside (its label, `aria-label`) no longer carries the
      value in its name, which is the button's content: the value is then its description. */
@@ -140,6 +142,7 @@ export function RangeTrigger({
     rest["aria-describedby"] ?? field?.describedBy,
     named && hasValue ? valueId : undefined,
     zone ? zoneId : undefined,
+    field?.required ? requiredId : undefined,
   ]
     .filter(Boolean)
     .join(" ");
@@ -198,6 +201,12 @@ export function RangeTrigger({
       {named && hasValue && (
         <VisuallyHidden>
           <span id={valueId}>{display}</span>
+        </VisuallyHidden>
+      )}
+      {/* A button may not carry `aria-required`, and the label's star is silent. */}
+      {field?.required && (
+        <VisuallyHidden>
+          <span id={requiredId}>{wording.requiredHint}</span>
         </VisuallyHidden>
       )}
       {zone && (
