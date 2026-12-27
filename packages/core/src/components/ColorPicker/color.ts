@@ -18,6 +18,16 @@ export function normalizeHex(text: unknown): string | null {
   return `#${digits.length === 3 ? [...digits].map((digit) => digit + digit).join("") : digits}`;
 }
 
+/** A colour as it is typed into the hex field: the hex forms, eight digits whose alpha is full, and `rgb(r, g, b)`;
+    `null` for anything else - a colour with transparency is none the value could hold. */
+export function readColor(text: string): string | null {
+  const bare = text.trim().replace(/^(#?[0-9a-f]{6})ff$/i, "$1");
+  const rgb = /^rgb\(\s*(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})(?:\s*,\s*|\s+)(\d{1,3})\s*\)$/i.exec(bare);
+  if (!rgb) return normalizeHex(bare);
+  const parts = [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])] as const;
+  return parts.every((part) => part <= 255) ? rgbToHex(parts) : null;
+}
+
 export function hexToRgb(hex: string): Rgb {
   const n = parseInt((normalizeHex(hex) ?? "#000000").slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
