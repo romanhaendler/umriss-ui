@@ -122,7 +122,7 @@ function Body({
             <span>{worst.type.label}</span>
             <span className={styles.time}>{raisedText(worst, formats)}</span>
           </span>
-          {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1, formats.count)}</span>}
+          {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1, formats.count(rows.length - 1))}</span>}
           <span className={styles.counts}>
             {PRIORITIES.filter((p) => view.unacknowledgedByPriority[p] > 0).map((p) => (
               <span key={p} role="group" className={styles.count} aria-label={`${wording.alarmPriorityName(PRIORITIES.indexOf(p) + 1, priorityWord(p, wording))}: ${formats.count(view.unacknowledgedByPriority[p])}`}>

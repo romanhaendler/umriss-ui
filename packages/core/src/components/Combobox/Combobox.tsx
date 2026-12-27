@@ -174,7 +174,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
      stand, and an option's state - the field says itself. The count on every
      opening, the pointer's too; the option moved onto only for the keys. */
   const sayCount = (count: number, text = query ?? "") =>
-    announce(count === 0 ? emptyFor(text) : wording.optionCount(count, formats.count), inputRef.current);
+    announce(count === 0 ? emptyFor(text) : wording.optionCount(count, formats.count(count)), inputRef.current);
 
   // The count of the rows the text would show, the Add row too.
   const countFor = (text: string) => {

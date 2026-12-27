@@ -192,7 +192,7 @@ export function CommandPalette({
       return;
     }
     if (!searching && count === 0) return;
-    announce(count === 0 ? wording.paletteNoFinds : wording.paletteFindCount(count, formats.count), fieldRef.current);
+    announce(count === 0 ? wording.paletteNoFinds : wording.paletteFindCount(count, formats.count(count)), fieldRef.current);
     /* Without `wording`: a caller's inline wording is a new object on every
        render of its parent, and each would count again over the find the
        arrow keys just named. A wording that changes while the palette
@@ -324,7 +324,7 @@ export function CommandPalette({
               </div>
             )}
 
-            {moreFinds > 0 && <p className={styles.moreFinds}>{wording.paletteMoreFinds(moreFinds, formats.count)}</p>}
+            {moreFinds > 0 && <p className={styles.moreFinds}>{wording.paletteMoreFinds(moreFinds, formats.count(moreFinds))}</p>}
 
             {searching && order.length === 0 && (
               <p className={styles.noFinds}>{wording.paletteNoFinds}</p>

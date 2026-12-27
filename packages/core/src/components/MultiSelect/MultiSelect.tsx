@@ -193,7 +193,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
     const count = Options.filterOptions(inScope, term).length;
     announce(
       count > 0
-        ? wording.optionCount(count, formats.count)
+        ? wording.optionCount(count, formats.count(count))
         : targetScope === "selected" && inScope.length === 0
           ? wording.nothingSelected
           : emptyFor(term),
@@ -277,7 +277,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   /* A bulk action says how many are chosen now; its button keeps the focus. */
   const bulk = (next: T[]) => {
     onChange(next);
-    announce(wording.selectionCount(next.length, formats.count), fieldRef.current);
+    announce(wording.selectionCount(next.length, formats.count(next.length)), fieldRef.current);
   };
   const selectAllOf = () => bulk(Options.selectAllOf(value, filteredValues));
   const selectNoneOf = () => bulk(Options.selectNoneOf(value, filteredValues));
@@ -534,7 +534,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   tabIndex={-1}
                   disabled={disabled}
                   className={styles.counter}
-                  aria-label={wording.manageMoreSelected(value.length, formats.count)}
+                  aria-label={wording.manageMoreSelected(value.length, formats.count(value.length))}
                   onClick={(event) => {
                     event.stopPropagation();
                     openPanel("selected");
@@ -652,7 +652,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   onMouseDown={keepFocus}
                   onClick={() => switchScope("selected")}
                 >
-                  {wording.optionScopeSelected(value.length, formats.count)}
+                  {wording.optionScopeSelected(value.length, formats.count(value.length))}
                 </button>
               </div>
               <div className={styles.qol}>
@@ -668,7 +668,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   </Button>
                 </div>
                 <span className={styles.count}>
-                  {wording.multiSelectSummary(value.length, options.length, formats.count)}
+                  {wording.multiSelectSummary(value.length, options.length, { selected: formats.count(value.length), total: formats.count(options.length) })}
                 </span>
               </div>
               {filtered.length === 0 ? (

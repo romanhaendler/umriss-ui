@@ -1,5 +1,5 @@
 /* A count in a sentence carries the group separator of the language in use:
-   the component hands the formats' writer to the wording. */
+   the component hands the written number to the wording. */
 
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FORMATS, DEFAULT_WORDING } from "../src";
@@ -11,19 +11,21 @@ const N = 3332;
 type Entry = (...args: unknown[]) => string;
 
 const sentences = (w: Wording, write: Formats["count"]): Record<string, string> => {
-  const call = (name: keyof Wording, ...args: unknown[]) => [name, (w[name] as unknown as Entry)(...args, write)] as const;
+  const call = (name: keyof Wording, ...args: unknown[]) => [name, (w[name] as unknown as Entry)(...args)] as const;
+  const one = (name: keyof Wording, ...args: unknown[]) => call(name, ...args, write(N));
+  const two = (name: keyof Wording, keys: string[], ...args: unknown[]) => call(name, ...args, Object.fromEntries(keys.map((key) => [key, write(N)])));
   const summary = { lanes: N, subtasks: N, from: "a", to: "b", overlaps: N, violated: N, blocked: N, milestones: N, blockedTimes: N };
   return Object.fromEntries([
-    ...(["optionScopeSelected", "manageMoreSelected", "optionCount", "selectionCount", "paletteFindCount", "paletteMoreFinds", "days", "daysSelected", "daysAllDay", "hoursShort", "minutesShort", "tableSelectedCount", "toastDeckCount", "scheduleLaneCount", "calculationOperandCount", "alarmActiveBehindFilter", "alarmNoneInViewHint", "alarmAcknowledgeMany", "alarmAcknowledgeInView", "alarmAcknowledgeSelected", "alarmSnoozeMany", "alarmUnsnoozeMany", "alarmChatterHint", "alarmActiveUnacknowledged", "alarmBannerMore", "alarmHidden"] as const).map((name) => call(name, N)),
-    call("multiSelectSummary", N, N),
-    call("rangePreview", "a", "b", N),
-    call("alarmFloodHint", N, 10),
-    call("dashboardPlace", N, N),
-    call("dashboardHead", "T", N, N),
-    call("dashboardHeadLocked", "T", N, N),
-    call("dashboardMoved", "T", N, N, N),
-    call("dashboardAdded", "T", N, N),
-    call("scheduleSummary", summary),
+    ...(["optionScopeSelected", "manageMoreSelected", "optionCount", "selectionCount", "paletteFindCount", "paletteMoreFinds", "days", "daysSelected", "daysAllDay", "hoursShort", "minutesShort", "tableSelectedCount", "toastDeckCount", "scheduleLaneCount", "calculationOperandCount", "alarmActiveBehindFilter", "alarmNoneInViewHint", "alarmAcknowledgeMany", "alarmAcknowledgeInView", "alarmAcknowledgeSelected", "alarmSnoozeMany", "alarmUnsnoozeMany", "alarmChatterHint", "alarmActiveUnacknowledged", "alarmBannerMore", "alarmHidden"] as const).map((name) => one(name, N)),
+    two("multiSelectSummary", ["selected", "total"], N, N),
+    one("rangePreview", "a", "b", N),
+    two("alarmFloodHint", ["count", "minutes"], N, 10),
+    two("dashboardPlace", ["place", "of"], N, N),
+    two("dashboardHead", ["place", "of"], "T", N, N),
+    two("dashboardHeadLocked", ["place", "of"], "T", N, N),
+    two("dashboardMoved", ["from", "to", "of"], "T", N, N, N),
+    two("dashboardAdded", ["place", "of"], "T", N, N),
+    two("scheduleSummary", Object.keys(summary), summary),
   ]);
 };
 

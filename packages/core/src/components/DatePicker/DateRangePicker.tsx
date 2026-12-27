@@ -198,10 +198,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
       const [a, b] =
         dayOnly(hoverDay).getTime() < dayOnly(draftFrom).getTime() ? [hoverDay, draftFrom] : [draftFrom, hoverDay];
       const date = spanDate(formats, a, b);
-      return wording.rangePreview(date(dayShown(a, timeZone)), date(dayShown(b, timeZone)), rangeDays(a, b), formats.count);
+      return wording.rangePreview(date(dayShown(a, timeZone)), date(dayShown(b, timeZone)), rangeDays(a, b), formats.count(rangeDays(a, b)));
     }
     if (draftFrom) return wording.chooseEndDate;
-    if (days) return wording.daysSelected(rangeDays(days.from, days.to), formats.count);
+    if (days) return wording.daysSelected(rangeDays(days.from, days.to), formats.count(rangeDays(days.from, days.to)));
     return wording.chooseStartDate;
   })();
 

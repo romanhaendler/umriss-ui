@@ -52,29 +52,29 @@ export const GERMAN_WORDING: Wording = {
   options: "Optionen",
   optionScope: "Ansicht",
   optionScopeAll: "Alle anzeigen",
-  optionScopeSelected: (count, write = String) => `Gewählte (${write(count)})`,
+  optionScopeSelected: (count, formatted) => `Gewählte (${formatted ?? count})`,
   selectAll: "Alle",
   selectNone: "Keine",
   invertSelection: "Umkehren",
   nothingSelected: "Nichts ausgewählt",
   removeSelectedValue: (label) => `${label} entfernen`,
-  manageMoreSelected: (count, write = String) => `Alle ${write(count)} Gewählten verwalten`,
-  multiSelectSummary: (selected, total, write = String) => `${write(selected)} / ${write(total)}`,
-  optionCount: (count, write = String) => (count === 1 ? "1 Option" : `${write(count)} Optionen`),
+  manageMoreSelected: (count, formatted) => `Alle ${formatted ?? count} Gewählten verwalten`,
+  multiSelectSummary: (selected, total, formatted) => `${formatted?.selected ?? selected} / ${formatted?.total ?? total}`,
+  optionCount: (count, formatted) => (count === 1 ? "1 Option" : `${formatted ?? count} Optionen`),
   optionActive: (label, { selected, disabled, group }) =>
     [label, group, selected && "ausgewählt", disabled && "nicht verfügbar"].filter(Boolean).join(", "),
   optionAdded: (label) => `${label} hinzugefügt`,
   createOption: (text) => `„${text}“ hinzufügen`,
   optionRemoved: (label) => `${label} entfernt`,
-  selectionCount: (count, write = String) => `${write(count)} ausgewählt`,
+  selectionCount: (count, formatted) => `${formatted ?? count} ausgewählt`,
 
   palettePlaceholder: "Suchen …",
   paletteField: "Suchen",
   palettePanel: "Befehlspalette",
   paletteList: "Funde",
   paletteNoFinds: "Nichts gefunden",
-  paletteFindCount: (count, write = String) => (count === 1 ? "1 Fund" : `${write(count)} Funde`),
-  paletteMoreFinds: (count, write = String) => (count === 1 ? "1 weiterer Fund" : `${write(count)} weitere Funde`),
+  paletteFindCount: (count, formatted) => (count === 1 ? "1 Fund" : `${formatted ?? count} Funde`),
+  paletteMoreFinds: (count, formatted) => (count === 1 ? "1 weiterer Fund" : `${formatted ?? count} weitere Funde`),
   paletteHintMove: "wählen",
   paletteHintChoose: "öffnen",
   paletteHintClose: "schließen",
@@ -148,17 +148,17 @@ export const GERMAN_WORDING: Wording = {
   pickerPicked: (value) => `Gewählt: ${value}`,
   chooseStartDate: "Startdatum wählen",
   chooseEndDate: "Enddatum wählen – rückwärts ist erlaubt",
-  days: (count, write = String) => `${write(count)} ${count === 1 ? "Tag" : "Tage"}`,
-  daysSelected: (count, write = String) => `${write(count)} ${count === 1 ? "Tag" : "Tage"} gewählt`,
+  days: (count, formatted) => `${formatted ?? count} ${count === 1 ? "Tag" : "Tage"}`,
+  daysSelected: (count, formatted) => `${formatted ?? count} ${count === 1 ? "Tag" : "Tage"} gewählt`,
   /* A thin space around the middle dot (U+2009), as in the rest of the
      library: the separator should touch the two halves without pushing them
      together. */
-  rangePreview: (from, to, count, write = String) =>
-    `${from} – ${to}\u2009·\u2009${write(count)} ${count === 1 ? "Tag" : "Tage"}`,
-  daysAllDay: (count, write = String) => `${write(count)} ${count === 1 ? "Tag" : "Tage"} (ganztägig)`,
+  rangePreview: (from, to, count, formatted) =>
+    `${from} – ${to}\u2009·\u2009${formatted ?? count} ${count === 1 ? "Tag" : "Tage"}`,
+  daysAllDay: (count, formatted) => `${formatted ?? count} ${count === 1 ? "Tag" : "Tage"} (ganztägig)`,
   duration: (parts) => `Dauer: ${parts.join(" ")}`,
-  hoursShort: (count, write = String) => `${write(count)} Std.`,
-  minutesShort: (count, write = String) => `${write(count)} Min.`,
+  hoursShort: (count, formatted) => `${formatted ?? count} Std.`,
+  minutesShort: (count, formatted) => `${formatted ?? count} Min.`,
   timeMissingHint: (timeOfDay) =>
     `Diese Uhrzeit existiert an diesem Tag nicht (Beginn der Sommerzeit). Es wird ${timeOfDay} Uhr verwendet.`,
   timeMissingHintSide: (side, timeOfDay) =>
@@ -217,7 +217,7 @@ export const GERMAN_WORDING: Wording = {
   filterColumn: (column) => `${column} filtern`,
   filterHint: "Filtern",
   selectRow: (row) => `${row} auswählen`,
-  tableSelectedCount: (count, write = String) => `${write(count)} ausgewählt`,
+  tableSelectedCount: (count, formatted) => `${formatted ?? count} ausgewählt`,
   sortedAscending: (column) => `Sortiert nach ${column}, aufsteigend`,
   sortedDescending: (column) => `Sortiert nach ${column}, absteigend`,
   sortRemoved: (column) => `Sortierung nach ${column} aufgehoben`,
@@ -329,7 +329,7 @@ export const GERMAN_WORDING: Wording = {
 
   close: "Schließen",
   closeToast: "Meldung schließen",
-  toastDeckCount: (count, write = String) => `1 / ${write(count)}, alle Meldungen zeigen`,
+  toastDeckCount: (count, formatted) => `1 / ${formatted ?? count}, alle Meldungen zeigen`,
   toastShortcutHint: "Alt+T: zu den Meldungen springen",
   toastRegion: "Meldungen (Alt+T)",
   confirm: "Bestätigen",
@@ -370,15 +370,15 @@ export const GERMAN_WORDING: Wording = {
   scheduleMilestone: (name) => `Meilenstein: ${name}`,
   scheduleFoldGroup: "Gruppe zuklappen",
   scheduleUnfoldGroup: "Gruppe aufklappen",
-  scheduleLaneCount: (count, write = String) => (count === 1 ? "1 Bahn" : `${write(count)} Bahnen`),
+  scheduleLaneCount: (count, formatted) => (count === 1 ? "1 Bahn" : `${formatted ?? count} Bahnen`),
   scheduleRoleDescription: "Belegungsplan",
   schedulePlotName: (label) => `${label}, Diagramm`,
-  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones, blockedTimes }, write = String) =>
-    `${lanes === 1 ? "1 Bahn" : `${write(lanes)} Bahnen`}, ${subtasks === 1 ? "1 Teilaufgabe" : `${write(subtasks)} Teilaufgaben`} im Blick von ${from} bis ${to}. ` +
-    `${overlaps === 1 ? "1 Überschneidung" : `${write(overlaps)} Überschneidungen`}, ${violated === 1 ? "1 verletzte Abhängigkeit" : `${write(violated)} verletzte Abhängigkeiten`}` +
-    (blocked === 0 ? "." : `, ${blocked === 1 ? "1 Teilaufgabe in einer Sperrzeit" : `${write(blocked)} Teilaufgaben in Sperrzeiten`}.`) +
-    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 Meilenstein" : `${write(milestones)} Meilensteine`}.`) +
-    (blockedTimes === 0 ? "" : ` ${blockedTimes === 1 ? "1 Sperrzeit" : `${write(blockedTimes)} Sperrzeiten`}.`),
+  scheduleSummary: ({ lanes, subtasks, from, to, overlaps, violated, blocked, milestones, blockedTimes }, formatted) =>
+    `${lanes === 1 ? "1 Bahn" : `${formatted?.lanes ?? lanes} Bahnen`}, ${subtasks === 1 ? "1 Teilaufgabe" : `${formatted?.subtasks ?? subtasks} Teilaufgaben`} im Blick von ${from} bis ${to}. ` +
+    `${overlaps === 1 ? "1 Überschneidung" : `${formatted?.overlaps ?? overlaps} Überschneidungen`}, ${violated === 1 ? "1 verletzte Abhängigkeit" : `${formatted?.violated ?? violated} verletzte Abhängigkeiten`}` +
+    (blocked === 0 ? "." : `, ${blocked === 1 ? "1 Teilaufgabe in einer Sperrzeit" : `${formatted?.blocked ?? blocked} Teilaufgaben in Sperrzeiten`}.`) +
+    (milestones === 0 ? "" : ` ${milestones === 1 ? "1 Meilenstein" : `${formatted?.milestones ?? milestones} Meilensteine`}.`) +
+    (blockedTimes === 0 ? "" : ` ${blockedTimes === 1 ? "1 Sperrzeit" : `${formatted?.blockedTimes ?? blockedTimes} Sperrzeiten`}.`),
   scheduleNow: (at) => `Jetzt: ${at}.`,
   scheduleVisibleRange: (from, to) => `Von ${from} bis ${to}.`,
   scheduleKeyHelp:
@@ -411,10 +411,10 @@ export const GERMAN_WORDING: Wording = {
   dashboardRedo: "Wiederholen",
   dashboardReset: "Zurücksetzen",
   dashboardMenu: (title) => `Aktionen für ${title}`,
-  dashboardPlace: (place, of, write = String) => `Platz ${write(place)} von ${write(of)}`,
-  dashboardHead: (title, place, of, write = String) => `${title}, Platz ${write(place)} von ${write(of)}`,
+  dashboardPlace: (place, of, formatted) => `Platz ${formatted?.place ?? place} von ${formatted?.of ?? of}`,
+  dashboardHead: (title, place, of, formatted) => `${title}, Platz ${formatted?.place ?? place} von ${formatted?.of ?? of}`,
   dashboardHeadHint: "Pfeil links und rechts verschieben um einen Platz, auf und ab um eine Zeile",
-  dashboardHeadLocked: (title, place, of, write = String) => `${title}, Platz ${write(place)} von ${write(of)}, gesperrt`,
+  dashboardHeadLocked: (title, place, of, formatted) => `${title}, Platz ${formatted?.place ?? place} von ${formatted?.of ?? of}, gesperrt`,
   dashboardLocked: "Gesperrt",
   dashboardLockedLine: "Gesperrt: behält Größe und Optionen",
   dashboardMoveStart: "An den Anfang",
@@ -429,7 +429,7 @@ export const GERMAN_WORDING: Wording = {
   dashboardHeadingText: "Neuer Abschnitt",
   dashboardHeadingField: "Text",
   dashboardLeft: "Bearbeiten beendet",
-  dashboardMoved: (title, from, to, of, write = String) => `${title}: von Platz ${write(from)} auf Platz ${write(to)} von ${write(of)} verschoben`,
+  dashboardMoved: (title, from, to, of, formatted) => `${title}: von Platz ${formatted?.from ?? from} auf Platz ${formatted?.to ?? to} von ${formatted?.of ?? of} verschoben`,
   dashboardDragCancelled: (title) => `${title}: Verschieben abgebrochen`,
   dashboardResized: (title, size) => `${title}: Größe ${size}`,
   dashboardRemoved: (title) => `${title} entfernt. „Rückgängig“ holt es zurück.`,
@@ -441,7 +441,7 @@ export const GERMAN_WORDING: Wording = {
   dashboardAdd: "Hinzufügen",
   dashboardAddType: (label) => `${label} hinzufügen`,
   dashboardFootprint: (columns, rows) => `${columns} von 12 Spalten, ${rows} Zeilen`,
-  dashboardAdded: (title, place, of, write = String) => `${title} hinzugefügt, Platz ${write(place)} von ${write(of)}`,
+  dashboardAdded: (title, place, of, formatted) => `${title} hinzugefügt, Platz ${formatted?.place ?? place} von ${formatted?.of ?? of}`,
   dashboardOptions: "Optionen",
   dashboardOptionsChanged: (title) => `${title}: Optionen geändert`,
   dashboardEmpty: "Dieses Dashboard ist leer.",
@@ -472,38 +472,38 @@ export const GERMAN_WORDING: Wording = {
   calculationSource: (source) => `Quelle: ${source}`,
   calculationShowDerivation: (label) => `Herleitung von ${label} zeigen`,
   calculationHideDerivation: (label) => `Herleitung von ${label} verbergen`,
-  calculationOperandCount: (count, write = String) => `${write(count)} Operanden`,
+  calculationOperandCount: (count, formatted) => `${formatted ?? count} Operanden`,
   calculationNoOperands: "keine Einträge",
 
   alarmList: "Alarme",
   alarmNone: "Keine Alarme",
   alarmNoneDisconnected: "Keine Alarme – die Verbindung steht nicht",
-  alarmActiveBehindFilter: (count, write = String) =>
-    count === 1 ? "Gefiltert – insgesamt 1 aktiver Alarm, unquittiert" : `Gefiltert – insgesamt ${write(count)} aktive Alarme, unquittiert`,
+  alarmActiveBehindFilter: (count, formatted) =>
+    count === 1 ? "Gefiltert – insgesamt 1 aktiver Alarm, unquittiert" : `Gefiltert – insgesamt ${formatted ?? count} aktive Alarme, unquittiert`,
   alarmNoneHidden: "Keine unterdrückten oder zurückgestellten Alarme",
   alarmNoneFiltered: "Keine Alarme passen zum Filter",
   alarmNoneInView: "Kein unquittierter Alarm im Sichtbereich",
-  alarmNoneInViewHint: (count, write = String) =>
+  alarmNoneInViewHint: (count, formatted) =>
     count === 1
       ? "1 unquittierter Alarm steht weiter in der Liste. Dorthin scrollen oder ihn auswählen."
-      : `${write(count)} unquittierte Alarme stehen weiter in der Liste. Dorthin scrollen oder sie auswählen.`,
+      : `${formatted ?? count} unquittierte Alarme stehen weiter in der Liste. Dorthin scrollen oder sie auswählen.`,
   alarmAcknowledge: "Quittieren",
-  alarmAcknowledgeMany: (count, write = String) =>
-    count === 1 ? "1 Alarm quittieren" : `${write(count)} Alarme quittieren`,
-  alarmAcknowledgeInView: (count, write = String) =>
-    count === 1 ? "1 Alarm in der Ansicht quittieren" : `${write(count)} Alarme in der Ansicht quittieren`,
-  alarmAcknowledgeSelected: (count, write = String) =>
-    count === 1 ? "1 ausgewählten Alarm quittieren" : `${write(count)} ausgewählte Alarme quittieren`,
+  alarmAcknowledgeMany: (count, formatted) =>
+    count === 1 ? "1 Alarm quittieren" : `${formatted ?? count} Alarme quittieren`,
+  alarmAcknowledgeInView: (count, formatted) =>
+    count === 1 ? "1 Alarm in der Ansicht quittieren" : `${formatted ?? count} Alarme in der Ansicht quittieren`,
+  alarmAcknowledgeSelected: (count, formatted) =>
+    count === 1 ? "1 ausgewählten Alarm quittieren" : `${formatted ?? count} ausgewählte Alarme quittieren`,
   alarmAcknowledgeConfirm: "Quittieren",
   alarmAcknowledgeCancel: "Abbrechen",
   alarmSnooze: "Zurückstellen",
-  alarmSnoozeMany: (count, write = String) => (count === 1 ? "1 Alarm zurückstellen" : `${write(count)} Alarme zurückstellen`),
+  alarmSnoozeMany: (count, formatted) => (count === 1 ? "1 Alarm zurückstellen" : `${formatted ?? count} Alarme zurückstellen`),
   alarmSnoozeDuration: "Dauer",
   alarmSnoozeReason: "Grund",
   alarmSnoozeOtherReason: "Anderer Grund",
   alarmUnsnooze: "Zurückstellung aufheben",
-  alarmUnsnoozeMany: (count, write = String) =>
-    count === 1 ? "Zurückstellung von 1 Alarm aufheben" : `Zurückstellung von ${write(count)} Alarmen aufheben`,
+  alarmUnsnoozeMany: (count, formatted) =>
+    count === 1 ? "Zurückstellung von 1 Alarm aufheben" : `Zurückstellung von ${formatted ?? count} Alarmen aufheben`,
   alarmPriorityCritical: "Kritisch",
   alarmPriorityHigh: "Hoch",
   alarmPriorityMedium: "Mittel",
@@ -513,18 +513,18 @@ export const GERMAN_WORDING: Wording = {
   alarmLifecycleActiveAcknowledged: "Gekommen, quittiert",
   alarmLifecycleResolvedUnacknowledged: "Gegangen, unquittiert",
   alarmLifecycleResolvedAcknowledged: "Gegangen, quittiert",
-  alarmFloodHint: (count, minutes, write = String) => `Alarmflut: ${write(count)} in ${write(minutes)} min`,
+  alarmFloodHint: (count, minutes, formatted) => `Alarmflut: ${formatted?.count ?? count} in ${formatted?.minutes ?? minutes} min`,
   alarmFirstOut: "Erstalarm",
   alarmFirstInFlood: "Erster der Alarmflut",
-  alarmChatterHint: (count, write = String) => `${write(count)}×`,
-  alarmActiveUnacknowledged: (count, write = String) =>
+  alarmChatterHint: (count, formatted) => `${formatted ?? count}×`,
+  alarmActiveUnacknowledged: (count, formatted) =>
     count === 1
       ? "1 aktiver Alarm, unquittiert"
-      : `${write(count)} aktive Alarme, unquittiert`,
+      : `${formatted ?? count} aktive Alarme, unquittiert`,
   alarmBanner: "Alarme",
   alarmBannerNone: "Keine unquittierten Alarme",
   alarmBannerDisconnected: "Keine Verbindung – die Alarme sind nicht zu sehen",
-  alarmBannerMore: (count, write = String) => `${write(count)} weitere`,
+  alarmBannerMore: (count, formatted) => `${formatted ?? count} weitere`,
   alarmBannerOpen: "Liste öffnen",
   alarmBannerAlert: (priority, label) => `Neuer Alarm, ${priority}: ${label}`,
   alarmColumnAlarm: "Alarm",
@@ -540,6 +540,6 @@ export const GERMAN_WORDING: Wording = {
   alarmAvailabilitySnoozedUntil: (until) => `Zurückgestellt bis ${until}`,
   alarmAvailabilitySuppressed: "Durch Auslegung unterdrückt",
   alarmAvailabilityDisabled: "Außer Betrieb",
-  alarmHidden: (count, write = String) => `Unterdrückt oder zurückgestellt: ${write(count)}`,
+  alarmHidden: (count, formatted) => `Unterdrückt oder zurückgestellt: ${formatted ?? count}`,
   alarmColumnAvailability: "Verfügbarkeit",
 };

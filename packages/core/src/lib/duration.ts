@@ -13,8 +13,8 @@ export function formatDuration(ms: number, wording: Wording, options: { days?: b
   const hours = Math.floor((total - days * 1440) / 60);
   const minutes = total % 60;
   const parts: string[] = [];
-  if (days > 0) parts.push(wording.days(days, options.count));
-  if (hours > 0) parts.push(wording.hoursShort(hours, options.count));
-  if (minutes > 0 || parts.length === 0) parts.push(wording.minutesShort(minutes, options.count));
+  if (days > 0) parts.push(wording.days(days, options.count?.(days)));
+  if (hours > 0) parts.push(wording.hoursShort(hours, options.count?.(hours)));
+  if (minutes > 0 || parts.length === 0) parts.push(wording.minutesShort(minutes, options.count?.(minutes)));
   return parts.join(" ");
 }

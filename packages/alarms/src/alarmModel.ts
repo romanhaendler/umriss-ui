@@ -434,7 +434,9 @@ export function detectFlood(
     its own window. */
 export function floodText(flood: Flood, rate: number, wording: Wording, count: Formats["count"]): string {
   const own = rate === 0 && flood.windowMs !== undefined;
-  return wording.alarmFloodHint(own ? flood.count : rate, (own ? flood.windowMs! : RATE_WINDOW_MS) / 60_000, count);
+  const flooded = own ? flood.count : rate;
+  const minutes = (own ? flood.windowMs! : RATE_WINDOW_MS) / 60_000;
+  return wording.alarmFloodHint(flooded, minutes, { count: count(flooded), minutes: count(minutes) });
 }
 
 /* --- Acknowledging ------------------------------------------------------ */

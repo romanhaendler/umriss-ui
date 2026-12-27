@@ -149,7 +149,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
   /* Widgets of one title are told apart by their place: a name is what a menu, a figure landmark and a tab stop are found by. */
   const titles = shown.map(({ widget, type }) => titleOf(type, widget.options));
   const hint = useId();
-  const nameOf = (title: string, at: number) => (titles.filter((one) => one === title).length > 1 ? wording.dashboardHead(title, at + 1, total, formats.count) : title);
+  const nameOf = (title: string, at: number) => (titles.filter((one) => one === title).length > 1 ? wording.dashboardHead(title, at + 1, total, { place: formats.count(at + 1), of: formats.count(total) }) : title);
   /* The widget to bring into view after the next commit: added, or moved by key or menu. */
   const [revealed] = useState(() => new Set<string>());
   const moveTo = (id: string, title: string, to: number) => {
@@ -158,7 +158,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
     if (from === target) return;
     revealed.add(id);
     editor.step(move(id, target));
-    announce(wording.dashboardMoved(title, from + 1, target + 1, total, formats.count));
+    announce(wording.dashboardMoved(title, from + 1, target + 1, total, { from: formats.count(from + 1), to: formats.count(target + 1), of: formats.count(total) }));
   };
 
   const { drag, placeholder, handlers } = useDrag({
@@ -223,7 +223,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
     const widget = { id: newId(view, type.name), type: type.name, size: type.start, options: type.defaultOptions };
     revealed.add(widget.id);
     editor.step(add(widget));
-    announce(wording.dashboardAdded(titleOf(type, widget.options), total + 1, total + 1, formats.count));
+    announce(wording.dashboardAdded(titleOf(type, widget.options), total + 1, total + 1, { place: formats.count(total + 1), of: formats.count(total + 1) }));
   };
   const optionsType = optionsFor ? types.get(view.widgets.find((widget) => widget.id === optionsFor)?.type ?? "") : undefined;
   const optionsWidget = view.widgets.find((widget) => widget.id === optionsFor);
@@ -239,7 +239,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           ...handlers(widget.id, i),
           role: "group",
           tabIndex: 0,
-          "aria-label": (locked ? wording.dashboardHeadLocked : wording.dashboardHead)(title, at + 1, total, formats.count),
+          "aria-label": (locked ? wording.dashboardHeadLocked : wording.dashboardHead)(title, at + 1, total, { place: formats.count(at + 1), of: formats.count(total) }),
           "aria-describedby": hint,
           onKeyDown: (event: KeyboardEvent<HTMLDivElement>) => {
             /* With a modifier the key is the browser's: Alt+ArrowLeft goes back. */
@@ -269,7 +269,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           </Button>
         }
       >
-        <MenuItem disabled>{wording.dashboardPlace(at + 1, total, formats.count)}</MenuItem>
+        <MenuItem disabled>{wording.dashboardPlace(at + 1, total, { place: formats.count(at + 1), of: formats.count(total) })}</MenuItem>
         <MenuItem disabled={at === 0} onSelect={() => moveTo(widget.id, title, 0)}>{wording.dashboardMoveStart}</MenuItem>
         <MenuItem disabled={at === 0} onSelect={() => moveTo(widget.id, title, at - 1)}>{wording.dashboardMoveEarlier}</MenuItem>
         <MenuItem disabled={at === total - 1} onSelect={() => moveTo(widget.id, title, at + 1)}>{wording.dashboardMoveLater}</MenuItem>

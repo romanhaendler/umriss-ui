@@ -301,7 +301,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
     if (!resultFrom || !resultTo) return "";
     if (allDay && dateFrom && dateTo) {
       const days = rangeDays(dateFrom, dateTo);
-      return wording.daysAllDay(days, formats.count);
+      return wording.daysAllDay(days, formats.count(days));
     }
     const ms = Math.abs(resultTo.getTime() - resultFrom.getTime());
     return wording.duration([formatDuration(ms, wording, { days: true, count: formats.count })]);
@@ -314,7 +314,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         const [a, b] =
           dayOnly(hoverDay).getTime() < dayOnly(dateFrom).getTime() ? [hoverDay, dateFrom] : [dateFrom, hoverDay];
         const written = spanDate(formats, a, b);
-        return wording.rangePreview(written(dayShown(a, timeZone)), written(dayShown(b, timeZone)), rangeDays(a, b), formats.count);
+        return wording.rangePreview(written(dayShown(a, timeZone)), written(dayShown(b, timeZone)), rangeDays(a, b), formats.count(rangeDays(a, b)));
       }
       return wording.chooseEndDate;
     }

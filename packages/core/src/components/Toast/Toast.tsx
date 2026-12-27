@@ -450,7 +450,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
                     tabIndex={-1}
                     onMouseDown={(event) => event.preventDefault()}
                     className={styles.count}
-                    aria-label={wording.toastDeckCount(count, formats.count)}
+                    aria-label={wording.toastDeckCount(count, formats.count(count))}
                     onClick={pinOpen}
                   >
                     1 / {formats.count(count)}

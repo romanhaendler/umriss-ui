@@ -155,7 +155,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     setListName(rest["aria-label"] ?? element.labels?.[0]?.textContent ?? wording.options);
     setActiveIndex(Math.max(0, element.selectedIndex));
     setOpen(true);
-    announce(next.length === 0 ? wording.noOptions : wording.optionCount(next.length, formats.count), element);
+    announce(next.length === 0 ? wording.noOptions : wording.optionCount(next.length, formats.count(next.length)), element);
   };
 
   const closeList = () => {
