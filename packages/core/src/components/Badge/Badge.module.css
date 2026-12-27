@@ -3,14 +3,17 @@
 @layer umriss.components {
   .badge {
     composes: text from "#own-styles";
+    /* The dot lies outside the flow, so that the badge takes the word's
+       baseline and not the dot's: it stands on the line of the text around it. */
     display: inline-flex;
+    position: relative;
     align-items: center;
-    gap: 6px;
     /* The height is a floor: the line (an em at this leading) and the room
        above and below it grow with the type, so a larger font keeps its
        descenders on the surface. At the default size the floor is the height. */
     min-height: 20px;
     padding: 0.2em var(--u-space-2);
+    padding-left: calc(var(--u-space-2) + 11px);
     border-radius: var(--u-radius-sm);
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
@@ -32,18 +35,22 @@
     text-overflow: ellipsis;
   }
 
-  .badge::before {
-    flex: none;
-  }
-
   .pill {
     border-radius: var(--u-radius-full);
     padding-inline: var(--u-space-3);
+    padding-left: calc(var(--u-space-3) + 11px);
+  }
+
+  .pill::before {
+    left: var(--u-space-3);
   }
 
   /* A small status dot - it gives the label a quiet anchor point. */
   .badge::before {
     content: "";
+    position: absolute;
+    top: calc(50% - 2.5px);
+    left: var(--u-space-2);
     width: 5px;
     height: 5px;
     border-radius: var(--u-radius-full);
