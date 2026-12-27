@@ -5,15 +5,13 @@
     composes: text from "#own-styles";
     position: relative;
     display: flex;
-    gap: var(--u-space-5);
+    gap: calc(var(--u-space-5) - var(--u-space-1));
     /* Scrolls sideways within its width, with no bar. The hairline is an
        inset shadow over 1px of padding, not a border: a scroller clips what
-       lies outside its padding box, and the ink runs over the hairline. The
-       padding is the room of a tab's focus ring, taken back by the margin. */
+       lies outside its padding box, and the ink runs over the hairline. */
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 2px;
-    margin: -2px -2px -1px;
+    padding-bottom: 1px;
     box-shadow: inset 0 -1px var(--u-hairline-strong);
   }
 
@@ -28,6 +26,9 @@
     height: 2px;
     background: var(--u-color-text);
     border-radius: var(--u-radius-full);
+    /* 2px in from the tab's box, which is the room of its ring: the ink stays
+       close to the word. */
+    clip-path: inset(0 2px round var(--u-radius-full));
     transition:
       left var(--u-duration-medium) var(--u-ease-out),
       width var(--u-duration-medium) var(--u-ease-out);
@@ -38,8 +39,9 @@
     position: relative;
     flex: none;
     min-height: var(--u-control-height);
-    padding: var(--u-space-1) 2px;
+    padding: var(--u-space-1);
     border: none;
+    border-radius: var(--u-radius-sm);
     background: none;
     font-family: var(--u-font-sans);
     font-size: var(--u-text-sm);
@@ -48,6 +50,22 @@
     color: var(--u-color-text-secondary);
     cursor: pointer;
     transition: color var(--u-transition);
+  }
+
+  /* Drawn inside: the list scrolls and lies flush with its place, so a ring
+     outside the tab would be cut. */
+  .list .tab:focus-visible {
+    outline: 2px solid transparent;
+    box-shadow: inset var(--u-focus-ring);
+  }
+
+  /* A badge or an icon beside the word: on one row, so that the word stays on
+     the line of the other tabs'. The gap stands for the space between them. */
+  .tab:has(> *) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25em;
   }
 
   /* A tab has no surface - it is type over the strip's hairline, and the
@@ -68,7 +86,11 @@
   .panel {
     composes: text from "#own-styles";
     composes: ring from "#own-styles";
-    padding-top: var(--u-space-4);
+    /* The content stands 4px in, on the line of the tabs' words; the margin
+       keeps the panel's ring off the hairline. */
+    margin-top: var(--u-space-1);
+    padding: calc(var(--u-space-4) - var(--u-space-1)) var(--u-space-1) 0;
+    border-radius: var(--u-radius-sm);
   }
 
   /* The underline is a ground, and forced colours repaint it with the page's:
@@ -80,8 +102,13 @@
 
     /* Forced colours drop shadows: the hairline is a border again. */
     .list {
-      padding-bottom: 1px;
+      padding-bottom: 0;
       border-bottom: 1px solid CanvasText;
+    }
+
+    /* The system's grey says it already. */
+    .tab:disabled {
+      opacity: 1;
     }
   }
 }

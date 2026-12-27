@@ -10,7 +10,7 @@
 @layer umriss.components {
   .stepper {
     composes: text from "#own-styles";
-    --_marker: 20px;
+    --_marker: 1.25rem;
     display: flex;
     gap: var(--u-space-3);
     margin: 0;
@@ -63,6 +63,17 @@
     line-height: var(--u-leading-none);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text-muted);
+  }
+
+  /* In rem, so that they grow with the number's type. */
+  .tick {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .cross {
+    width: 0.5rem;
+    height: 0.5rem;
   }
 
   .done .marker {

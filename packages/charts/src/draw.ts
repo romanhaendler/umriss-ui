@@ -934,10 +934,42 @@ function drawMatrix(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: R
   if (item.labels != null) drawCellLabels(ctx, item, plot, theme);
 }
 
+const DARK_INK = "#18181b";
+const inkCache = new Map<string, string>();
+let swatch: CanvasRenderingContext2D | null | undefined;
+
+/** Dark or white, whichever contrasts more with `color` over `ground`. The
+    colour is painted onto one pixel and read back, so that any CSS colour the
+    canvas can draw is understood; where it cannot be read, dark. */
+function inkOn(color: string, ground: string): string {
+  const key = `${color}\0${ground}`;
+  let ink = inkCache.get(key);
+  if (ink !== undefined) return ink;
+  if (swatch === undefined) {
+    const canvas = typeof document === "undefined" ? null : document.createElement("canvas");
+    if (canvas !== null) canvas.width = canvas.height = 1;
+    swatch = canvas?.getContext("2d", { willReadFrequently: true }) ?? null;
+  }
+  if (swatch === null || typeof swatch.getImageData !== "function") return DARK_INK;
+  swatch.fillStyle = ground;
+  swatch.fillRect(0, 0, 1, 1);
+  swatch.fillStyle = color;
+  swatch.fillRect(0, 0, 1, 1);
+  const [r = 255, g = 255, b = 255] = Array.from(swatch.getImageData(0, 0, 1, 1).data, (v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  // Contrast with white against contrast with DARK_INK (luminance 0.0098).
+  ink = 1.05 / (light + 0.05) > (light + 0.05) / 0.0598 ? "#ffffff" : DARK_INK;
+  inkCache.set(key, ink);
+  return ink;
+}
+
 /** Each cell's text, centred, where its width plus 4 px and the line's height
     plus 2 px fit in the part of the cell the plot shows; elsewhere none, never
-    cut. The text stands in the text colour over a halo of the ground, which
-    keeps it legible on every stop without a colour parser. */
+    cut. The text is dark or white, whichever stands out from its cell; over a
+    hatch, a rim of the cell's colour keeps the lines off the digits. */
 function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: Rect, theme: ResolvedTheme): void {
   const { text: textOf, font, lineHeight } = item.labels as NonNullable<MatrixDrawItem["labels"]>;
   const widthPx = item.width * item.xScale.m;
@@ -949,8 +981,8 @@ function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plo
   ctx.textBaseline = "middle";
   ctx.lineJoin = "round";
   ctx.lineWidth = 3;
-  ctx.strokeStyle = theme.colorBg;
-  ctx.fillStyle = theme.colorText;
+  // Under forced colours every cell is the text colour.
+  const inks = item.colors.map((c) => (theme.forced ? theme.colorBg : inkOn(c, theme.colorBg)));
   for (let i = 0; i < item.length; i++) {
     if ((item.buckets[i] as number) < 0) continue;
     const left = Math.max((item.x[i] as number) * item.xScale.m + item.xScale.b - widthPx / 2, plot.x);
@@ -963,7 +995,12 @@ function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plo
     if (ctx.measureText(text).width + 4 > right - left) continue;
     const cx = (left + right) / 2;
     const cy = (top + bottom) / 2;
-    ctx.strokeText(text, cx, cy);
+    const k = item.buckets[i] as number;
+    if ((item.hatches?.[k] ?? "none") !== "none") {
+      ctx.strokeStyle = item.colors[k] as string;
+      ctx.strokeText(text, cx, cy);
+    }
+    ctx.fillStyle = inks[k] as string;
     ctx.fillText(text, cx, cy);
   }
 }
