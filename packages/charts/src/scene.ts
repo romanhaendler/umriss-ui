@@ -559,7 +559,8 @@ export class ChartScene {
     bind(this, container, seriesCanvas, overlayCanvas, themeRoot);
   }
 
-  /** @internal */
+  /** The labels' type changed: a web font arrived, or the reader's size.
+      @internal */
   readonly onFontsLoaded = (): void => {
     this.measurer?.clear();
     this.hysteresis.clear();

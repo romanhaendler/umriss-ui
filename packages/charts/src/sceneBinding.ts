@@ -47,6 +47,7 @@ export function bind(
   s.seriesCtx = seriesCanvas.getContext("2d");
   s.overlayCtx = overlayCanvas.getContext("2d");
   s.measurer = new TextMeasurer(themeRoot);
+  s.measurer.watch(s.onFontsLoaded);
   s.dpr = typeof devicePixelRatio === "number" ? devicePixelRatio : 1;
   rebindDprWatch(s);
   s.unsubscribeTheme = subscribeTheme(() => {

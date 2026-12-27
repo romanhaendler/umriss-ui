@@ -1,3 +1,4 @@
+import { Button } from "@umriss-ui/core";
 import { Legend, Tooltip, useChart } from "../../../src";
 
 /* Data from the operations world, written out here so the example runs on its own. */
@@ -98,12 +99,12 @@ export default function HideASeries() {
   return (
     <>
       <div className="demo-actions">
-        <button type="button" className="demo-button" onClick={() => showOnly("Checkout")}>
+        <Button size="sm" onClick={() => showOnly("Checkout")}>
           Only Checkout
-        </button>
-        <button type="button" className="demo-button" onClick={showAllSeries}>
+        </Button>
+        <Button size="sm" onClick={showAllSeries}>
           Show all
-        </button>
+        </Button>
       </div>
       <Chart height={260} aria-label="Latency of three services">
         <XAxis value="t" time />

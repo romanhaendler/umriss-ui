@@ -15,6 +15,7 @@ export const GERMAN_CHARTS_WORDING: ChartsWording = {
   limitList: (limits) => `Grenzen: ${limits.map((l) => `${l.name} ${l.value}`).join(", ")}.`,
   readout: (x, rows) => [`${x}.`, ...rows.map((r) => `${r.name} ${r.value}${r.x === "" ? "" : ` bei ${r.x}`}.`)].join(" "),
   stackTotal: "Summe",
+  moreRows: (count) => `+${count} weitere`,
   verdictOk: "OK",
   verdictWarning: "Warnung",
   verdictAlarm: "Alarm",

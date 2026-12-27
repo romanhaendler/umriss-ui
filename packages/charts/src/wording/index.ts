@@ -30,6 +30,9 @@ export interface ChartsWording {
   /** The last row of a stack in the tooltip and the readout: the sum of its
       members at the point. */
   stackTotal: string;
+  /** The last line of a tooltip that has no room for all its series: how many
+      are left out. */
+  moreRows: (count: number) => string;
   /** A bar's verdict in words, where its row gives one (`Bar`'s `verdict` as
       a function): after its value in the tooltip, the readout and the data
       table. */
@@ -106,6 +109,7 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   limitList: (limits) => `Limits: ${limits.map((l) => `${l.name} ${l.value}`).join(", ")}.`,
   readout: (x, rows) => [`${x}.`, ...rows.map((r) => `${r.name} ${r.value}${r.x === "" ? "" : ` at ${r.x}`}.`)].join(" "),
   stackTotal: "Total",
+  moreRows: (count) => `+${count} more`,
   verdictOk: "OK",
   verdictWarning: "Warning",
   verdictAlarm: "Alarm",

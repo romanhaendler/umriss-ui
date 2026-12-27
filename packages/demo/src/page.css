@@ -1230,14 +1230,6 @@ ul.apiProse {
   overflow-wrap: anywhere;
 }
 
-/* The examples' own buttons are targets too: 24 px under a finger. */
-@media (pointer: coarse) {
-  button.demo-button {
-    min-width: 24px;
-    min-height: 24px;
-  }
-}
-
 /* On paper the page is light like the components on it, and an example keeps
    together. One that is longer than a sheet is not clipped: Chromium cuts what
    a page break pushed down inside a box that hides its overflow. */

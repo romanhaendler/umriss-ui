@@ -7,6 +7,7 @@ import { lowerBound, valuedAt } from "./hit";
 import type { ChartScene } from "./scene";
 import { stackOf, normalizes } from "./sceneConfig";
 import { type SeriesEntry, type Candidate, type LimitText, type StackTotal } from "./sceneModel";
+import { decimalsForStep } from "./ticks";
 import type { MaterializedSeries } from "./types";
 import { MINUTE } from "./workingTime";
 
@@ -231,7 +232,12 @@ export function formatY(s: ChartScene, entry: SeriesEntry, v: number): string {
     entry.stacked?.normalize === true
       ? yTickFormat(s, config.yAxisId)
       : s.findAxisConfig("y", config.yAxisId)?.tickFormat;
-  return own === undefined ? formatValue(v, s.wording.locale) : formatFn(own, s.wording.locale)(v);
+  if (own !== undefined) return formatFn(own, s.wording.locale)(v);
+  // As finely as its axis and one place more: 5.0002 is no "5" beside ticks
+  // that tell 5.0000 from 5.0005.
+  const [a, b] = s.findAxis("y", config.yAxisId)?.ticks ?? [];
+  const places = a === undefined || b === undefined ? 0 : decimalsForStep(Number((b.value - a.value).toPrecision(6))) + 1;
+  return formatValue(v, s.wording.locale, Math.min(20, Math.max(3, places)));
 }
 
 /** A y axis' `tickFormat`; without one, an axis that carries a normalised

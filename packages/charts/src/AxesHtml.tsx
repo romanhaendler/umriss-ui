@@ -9,7 +9,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { useLayoutPart } from "./useLayoutPart";
 import type { ChartScene, LimitLabel } from "./scene";
 import { Silhouette, type SilhouetteState } from "./Silhouette";
-import { TICK_GAP, TICK_LEN, sideOf, type AxisLayout } from "./layout";
+import { TICK_GAP, TICK_LEN, coversTick, sideOf, type AxisLayout } from "./layout";
 import type { Rect } from "./types";
 
 function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect, ticksShown: boolean): ReactNode {
@@ -58,9 +58,7 @@ function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect,
         }
         const anchor = Math.round(tick.px - band.x);
         // As on a y axis: the limit's label covers the tick label it reaches over.
-        const covered = limits.some(
-          (g) => g.labelLeft < tick.labelLeft + tick.labelWidth && tick.labelLeft < g.labelLeft + g.width,
-        );
+        const covered = axis.limitRowAt === undefined && limits.some((g) => coversTick(g, tick));
         return (
           <span key={tick.value} className="uc-tick" style={{ left: `${anchor}px` }}>
             <span className="uc-tick-mark" />
@@ -103,6 +101,7 @@ function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect,
             data-own={g.color === undefined ? undefined : ""}
             style={{
               top: `${Math.round(g.px - band.y)}px`,
+              maxWidth: g.maxWidth,
               // Inside: against the plot's far edge, 4 px in.
               ...(g.inside
                 ? position === "left"
@@ -122,7 +121,8 @@ function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect,
             data-own={g.color === undefined ? undefined : ""}
             style={{
               left: `${Math.round(g.labelLeft - band.x)}px`,
-              [position === "top" ? "bottom" : "top"]: `${offset}px`,
+              [position === "top" ? "bottom" : "top"]: `${axis.limitRowAt ?? offset}px`,
+              maxWidth: g.maxWidth,
             }}
           >
             {limitText(g)}
@@ -130,7 +130,7 @@ function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect,
         ),
       )}
       {axis.label !== undefined && axis.label !== "" && (
-        <span className="uc-axis-title">{axis.label}</span>
+        <span className="uc-axis-title" title={axis.label}>{axis.label}</span>
       )}
     </div>
   );
@@ -171,7 +171,8 @@ export function AxesHtml({
           className="uc-empty"
           style={{ left: `${plot.x}px`, top: `${plot.y}px`, width: `${plot.width}px`, height: `${plot.height}px` }}
         >
-          {empty}
+          {/* On a ground of its own: a grid or limit line runs through the middle too. */}
+          <span className="uc-empty-ground">{empty}</span>
         </div>
       )}
       {layout.axes.map((axis) =>

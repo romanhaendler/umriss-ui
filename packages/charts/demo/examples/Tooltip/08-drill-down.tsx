@@ -1,3 +1,4 @@
+import { Button } from "@umriss-ui/core";
 import { useState } from "react";
 import { Tooltip, useChart } from "../../../src";
 
@@ -89,9 +90,9 @@ export default function DrillDown() {
         </div>
       </dl>
       {top !== undefined && (
-        <button type="button" onClick={() => setStack((current) => current.slice(0, -1))}>
+        <Button size="sm" onClick={() => setStack((current) => current.slice(0, -1))}>
           Back to {above}
-        </button>
+        </Button>
       )}
       <Chart height={260} aria-label={`Orders, ${where}`}>
         <XAxis value="label" />
