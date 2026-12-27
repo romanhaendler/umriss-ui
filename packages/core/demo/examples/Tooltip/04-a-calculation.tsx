@@ -23,7 +23,7 @@ export default function ACalculation() {
         content={
           <>
             <Text size="xs" mono>
-              3 × 12.50 € = 37.50 €
+              3 × €12.50 = €37.50
             </Text>
             <Text size="xs" tone="muted">
               Quantity × unit price
@@ -32,7 +32,7 @@ export default function ACalculation() {
         }
       >
         <Text as="span" size="xl" mono className="figure" tabIndex={0}>
-          37.50 €
+          €37.50
         </Text>
       </Tooltip>
     </>

@@ -160,7 +160,8 @@ export function Shell({ demo, sentence, german }: ShellProps) {
 
   /* Cmd-K/Ctrl+K as everywhere, "/" as in every documentation - including the
      rule that "/" in a text field stays a slash. */
-  useCommandPaletteShortcut(useCallback(() => setPaletteOpen(true), []));
+  /* Not on the page about the palette: its examples bind the same keys, and two would open. */
+  useCommandPaletteShortcut(useCallback(() => setPaletteOpen(place.pageId !== "commandpalette"), [place.pageId]));
 
   const page = ALL_PAGES.find((p) => p.id === place.pageId);
   const title = useDocumentHead(demo, page);

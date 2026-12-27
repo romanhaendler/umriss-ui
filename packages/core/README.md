@@ -399,6 +399,19 @@ import { GERMAN_WORDING } from "@umriss-ui/core/wording/de";
 <UmrissProvider language={{ wording: GERMAN_WORDING }}>…</UmrissProvider>;
 ```
 
+`useToast` needs a `ToastProvider`, and the toasts speak the language of the
+`UmrissProvider` *around* it, so the order is this one:
+
+```tsx
+import { ToastProvider, UmrissProvider } from "@umriss-ui/core";
+
+<UmrissProvider language={{ wording: GERMAN_WORDING }}>
+  <ToastProvider>
+    <App />
+  </ToastProvider>
+</UmrissProvider>;
+```
+
 Both objects are typed `Wording`, so a missing entry is a compile error rather
 than a gap that shows up in the interface (ADR-0018, ADR-0019). An
 `UmrissProvider` without `language`, nested for a toast or a density, keeps the

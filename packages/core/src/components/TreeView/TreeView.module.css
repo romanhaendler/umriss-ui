@@ -101,7 +101,10 @@
     background: currentColor;
   }
 
+  /* The box stands as far from its label as a checkbox's: the row's gap and as
+     much again. */
   .check {
+    margin-inline-end: var(--u-space-1);
     flex: none;
     display: inline-flex;
     align-items: center;

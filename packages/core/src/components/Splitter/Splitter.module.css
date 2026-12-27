@@ -24,10 +24,15 @@
     min-width: 0;
     min-height: 0;
     overflow: auto;
+    /* Room for the focus ring of what stands at the pane's edge, taken back by
+       the margin: the content lies where the track begins. */
+    padding: 3px;
+    margin: -3px;
   }
 
   .separator {
     position: relative;
+    z-index: 1;
     width: var(--u-space-2);
     border-radius: var(--u-radius-sm);
     cursor: col-resize;

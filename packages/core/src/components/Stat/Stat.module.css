@@ -8,6 +8,7 @@
      window's width says nothing about the tile's. */
   .stat {
     composes: text from "#own-styles";
+    text-align: start;
     container-type: inline-size;
     padding: var(--u-space-4);
     border: 1px solid var(--u-edge-color);
@@ -24,6 +25,20 @@
     background: none;
   }
 
+  /* There the verdict has no edge and no ground of its own: the figure takes
+     its colour. The attribute outweighs the tile's own verdict rules below. */
+  [data-widget-body] > .stat[data-verdict] {
+    background: none;
+  }
+
+  [data-widget-body] > .stat[data-verdict="warning"] .value {
+    color: var(--u-color-warning);
+  }
+
+  [data-widget-body] > .stat[data-verdict="alarm"] .value {
+    color: var(--u-color-danger-text);
+  }
+
   /* Narrow: the figures, and the history beneath them across the tile. */
   .body {
     display: flex;
@@ -32,8 +47,18 @@
     min-width: 0;
   }
 
+  /* Every part may shrink to the tile: a long word breaks instead of widening
+     it. */
+  .figures > *,
+  .valueRow > *,
+  .asOf > *,
+  .statusLine > * {
+    min-width: 0;
+  }
+
   .figures {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--u-space-1);
     align-content: start;
     min-width: 0;
@@ -48,14 +73,22 @@
 
   .valueRow {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--u-space-1);
+    column-gap: var(--u-space-1);
     min-width: 0;
   }
 
   /* Tabular figures: a value that changes in place must not shift its
      neighbours. */
+  /* A figure wider than its tile ends in an ellipsis; the tile's name says it
+     whole. `clip`, and sideways only: the quality line below stays. */
   .value {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-family: var(--u-font-mono);
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
@@ -66,6 +99,7 @@
   }
 
   .unit {
+    max-width: 100%;
     font-size: var(--u-text-sm);
     color: var(--u-color-text-secondary);
   }
@@ -128,6 +162,7 @@
 
     .figures {
       flex: none;
+      max-width: 100%;
     }
 
     .history {
@@ -139,6 +174,9 @@
 
   .asOf {
     display: flex;
+    flex-wrap: wrap;
+    /* The freshness word stands as bare text, which no `min-width` reaches. */
+    overflow-wrap: anywhere;
     gap: var(--u-space-2);
     font-size: var(--u-text-xs);
     color: var(--u-color-text-secondary);
@@ -173,6 +211,11 @@
 
   /* The mark on the figure: a line style in the figure's own colour, never a
      hue of its own, so that it stays in forced colours. */
+  /* Room for that line, which lies below the figure's own box. */
+  .value[data-quality] {
+    margin-bottom: 0.15em;
+  }
+
   .value[data-quality="uncertain"] {
     text-decoration: underline dotted;
     text-underline-offset: 0.2em;

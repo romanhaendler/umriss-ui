@@ -6,15 +6,18 @@ export const lead = "`ToneGlyph` is the icon the tones use: a message of your ow
 export default function TheToneGlyph() {
   return (
     <Stack gap={2}>
-      <Text>
-        <ToneGlyph tone="success" size={16} /> Import finished
-      </Text>
-      <Text>
-        <ToneGlyph tone="warning" size={16} /> 3 rows were skipped
-      </Text>
-      <Text>
-        <ToneGlyph tone="danger" size={20} /> The export failed
-      </Text>
+      <Stack direction="row" gap={2} align="center">
+        <ToneGlyph tone="success" size={16} />
+        <Text>Import finished</Text>
+      </Stack>
+      <Stack direction="row" gap={2} align="center">
+        <ToneGlyph tone="warning" size={16} />
+        <Text>3 rows were skipped</Text>
+      </Stack>
+      <Stack direction="row" gap={2} align="center">
+        <ToneGlyph tone="danger" size={20} />
+        <Text>The export failed</Text>
+      </Stack>
     </Stack>
   );
 }
