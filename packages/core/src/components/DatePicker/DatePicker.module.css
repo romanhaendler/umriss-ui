@@ -314,6 +314,12 @@
     margin-right: var(--u-space-2);
   }
 
+  /* What hangs over the inset counts to the button's room, or its label is cut by it. */
+  .foot .hangStart,
+  .foot .hangEnd {
+    max-width: calc(100% + var(--u-button-padding-sm));
+  }
+
   .foot .hangStart {
     margin-left: calc(-1 * var(--u-button-padding-sm));
   }
