@@ -14,6 +14,38 @@ test.beforeEach(async ({ page }) => {
   await show(page);
 });
 
+test("A short word beside a bar stays whole, a long one stays in", async ({ page }) => {
+  const seen = await page.locator("#rows").evaluate((rows) => {
+    const [short, inRow, inGrid] = [...rows.querySelectorAll("p")];
+    return {
+      shortHeight: short!.getBoundingClientRect().height / parseFloat(getComputedStyle(short!).lineHeight),
+      over: [inRow!, inGrid!].map((p) => p.getBoundingClientRect().right - rows.getBoundingClientRect().right),
+      cut: [inRow!, inGrid!].map((p) => p.scrollWidth - p.clientWidth),
+    };
+  });
+  expect(seen.shortHeight).toBeCloseTo(1, 1);
+  for (const px of [...seen.over, ...seen.cut]) expect(px).toBeLessThanOrEqual(0.5);
+});
+
+test("A focus inside a card shows its ring and lets nothing out", async ({ page }) => {
+  const card = page.locator("#focused");
+  const look = () =>
+    card.evaluate((node) => ({
+      overflow: getComputedStyle(node).overflowX,
+      margin: getComputedStyle(node).getPropertyValue("overflow-clip-margin"),
+      first: node.querySelector("p")!.getBoundingClientRect().top - node.getBoundingClientRect().top,
+      height: node.getBoundingClientRect().height,
+    }));
+  const rest = await look();
+  await page.keyboard.press("Shift");
+  await page.locator("#edit").focus();
+  const focused = await look();
+  expect(focused.overflow).toBe("clip");
+  expect(focused.margin).toBe("3px");
+  expect(focused.first).toBeCloseTo(rest.first, 1);
+  expect(focused.height).toBeCloseTo(rest.height, 1);
+});
+
 test("One long word stays inside a tag, an empty state's title and a divider's label", async ({ page }) => {
   const over = await page.locator("#narrow").evaluate((box) => {
     const right = box.getBoundingClientRect().right;

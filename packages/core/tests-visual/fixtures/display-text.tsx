@@ -4,7 +4,7 @@
 import "../../src/styles/tokens.css";
 import { createRoot } from "react-dom/client";
 import {
-  Alert, Avatar, Badge, Card, CardBody, CardHeader, Divider, EmptyState, Grid, Heading, Link, Text, VisuallyHidden, Skeleton,
+  Alert, Avatar, Badge, Button, Card, CardBody, CardHeader, Divider, EmptyState, Grid, Heading, Link, Text, VisuallyHidden, ProgressBar, Skeleton,
   Spinner, Stack, Tag, TagGroup,
 } from "../../src";
 
@@ -37,6 +37,22 @@ createRoot(document.getElementById("root")!).render(
         <CardBody>A sentence that is longer than the card is wide.</CardBody>
       </Card>
     </div>
+
+    <div id="rows">
+      <Stack gap={3}>
+        <Stack direction="row" align="center"><Text>Upload</Text><ProgressBar value={0.5} /></Stack>
+        <Stack direction="row" align="center"><Text>{WORD}</Text></Stack>
+        <Grid columns={2}><Text>{WORD}</Text><Text>ok</Text></Grid>
+      </Stack>
+    </div>
+
+    <Card id="focused">
+      <CardHeader title="Wide content" actions={<Button size="sm" id="edit">Edit</Button>} />
+      <CardBody>
+        <p style={{ margin: 0 }}>First</p>
+        <pre style={{ margin: 0 }}>{WORD.repeat(3)}</pre>
+      </CardBody>
+    </Card>
 
     <div id="narrow" style={{ width: 160 }}>
       <Tag onRemove={() => {}}>{WORD}</Tag>
