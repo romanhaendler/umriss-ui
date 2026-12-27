@@ -42,6 +42,19 @@ export function HeaderCell({
   /* A width, declared or dragged, ends the flex. */
   const flexing = spec.flex !== undefined && width === undefined;
 
+  /* Every column takes the width it is drawn with, before one of them changes:
+     with the others still theirs to find, the layout would hand out the spare
+     room anew and the edge would leave the pointer. Answers the way back. */
+  const holdDrawn = (cell: HTMLTableCellElement) => {
+    const scale = layoutScale(cell.closest("table"));
+    const drawn = Array.from(cell.closest("thead")!.querySelectorAll<HTMLElement>("th[data-column]"), (th) => {
+      const column = th.dataset.column!;
+      return { column, before: snapshot.widths[column], width: th.getBoundingClientRect().width / scale };
+    });
+    for (const { column, width } of drawn) snapshot.setWidth(column, width);
+    return () => drawn.forEach(({ column, before }) => snapshot.setWidth(column, before));
+  };
+
   /* The pointer gesture runs at the grip, not over React state - taken over
      from Th in @umriss-ui/core, with the same two guarantees: a drag does not
      sort, and a second pointer neither moves nor ends it. */
@@ -56,12 +69,13 @@ export function HeaderCell({
     const scale = layoutScale(cell.closest("table"));
     const startWidth = cell.getBoundingClientRect().width / scale;
     const pointer = event.pointerId;
-    const before = snapshot.widths[id];
+    let undo: (() => void) | undefined;
     /* A flex column's minimum ends with its flex, once a width is set: the drag keeps it. */
     const least = Math.max(MIN, spec.flex !== undefined ? (spec.minWidth ?? 0) : 0);
     grip.setPointerCapture(pointer);
     const onMove = (e: PointerEvent) => {
-      if (e.pointerId !== pointer) return;
+      if (e.pointerId !== pointer || (!undo && e.clientX === startX)) return;
+      undo ??= holdDrawn(cell);
       snapshot.setWidth(id, Math.max(least, startWidth + (e.clientX - startX) / scale));
     };
     const stop = () => {
@@ -74,11 +88,11 @@ export function HeaderCell({
     const onEnd = (e: PointerEvent) => {
       if (e.pointerId === pointer) stop();
     };
-    /* Escape takes the drag back: the width the column had before it. */
+    /* Escape takes the drag back: the widths the columns had before it. */
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.stopPropagation();
-      snapshot.setWidth(id, before);
+      undo?.();
       stop();
     };
     grip.addEventListener("pointermove", onMove);
@@ -107,6 +121,7 @@ export function HeaderCell({
     }
     const now = cell.getBoundingClientRect().width / layoutScale(cell.closest("table"));
     const step = event.shiftKey ? 32 : 8;
+    holdDrawn(cell);
     snapshot.setWidth(id, Math.max(MIN, now + (wider ? step : -step)));
   };
 

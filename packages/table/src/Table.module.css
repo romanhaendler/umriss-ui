@@ -1853,6 +1853,20 @@
     text-align: right;
   }
 
+  /* A table as wide as its own columns: the percentages that keep the control
+     and action cells narrow would stretch it over the frame again. */
+  .table.ownWidth {
+    width: auto;
+  }
+
+  .ownWidth .control {
+    width: 34px;
+  }
+
+  .ownWidth .actionsCell {
+    width: auto;
+  }
+
   /* At rest the secondary type, on hover OR focus within the row the accent
      - the same solution as in @umriss-ui/core, with the same reason: opacity is
      the wrong lever, because every readable value makes the gesture
