@@ -55,8 +55,9 @@
 
   /* ---- Tones: the same surfaces as with the badge ---- */
 
+  /* Translucent: on a sunken ground - a hovered row - an opaque neutral one vanished. */
   .neutral {
-    background: var(--u-color-surface-sunken);
+    background: color-mix(in srgb, var(--u-color-text) 5%, transparent);
     color: var(--u-color-text-secondary);
   }
 
