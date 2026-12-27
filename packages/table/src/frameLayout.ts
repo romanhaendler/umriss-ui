@@ -126,7 +126,7 @@ export function frameLayout({
   /* In server mode the aggregates would be the page's, standing where the
      filtered set's belong - the footer shows the server's totals, or none; under
      an error the totals are the old request's, so none. */
-  const footerShown = (snapshot.server ? hook.totals !== undefined && hook.error === undefined : !loading) && dataColumns.some((e) => e.spec.aggregate);
+  const footerShown = (snapshot.server ? hook.totals !== undefined && hook.error === undefined : true) && dataColumns.some((e) => e.spec.aggregate);
   const restricted = snapshot.search !== "" || Object.keys(snapshot.conditions).length > 0;
 
   return {
@@ -162,6 +162,8 @@ export function frameLayout({
     footerShown,
     totals: snapshot.server ? hook.totals : undefined,
     busy: loading,
+    /** The first load: nothing to sum yet, the footer's line stands empty. */
+    blank: loading && !snapshot.server && projection.filtered.length === 0,
     restricted,
   };
 }

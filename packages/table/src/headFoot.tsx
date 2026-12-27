@@ -162,6 +162,7 @@ export function FootRow({
             pin={withEdge(pinAt(leading + i), edges.has(e))}
             totals={layout.totals}
             busy={layout.busy}
+            blank={layout.blank}
           />
         ))}
         {trailing && (
@@ -182,6 +183,7 @@ function FooterCell({
   topLevel = false,
   totals,
   busy = false,
+  blank = false,
 }: {
   entry: ColumnEntry;
   rows: readonly unknown[];
@@ -195,8 +197,11 @@ function FooterCell({
   totals?: Readonly<Record<string, unknown>>;
   /** Server mode: the totals are not current. */
   busy?: boolean;
+  /** Loading with no rows yet: the line keeps its height and says nothing. */
+  blank?: boolean;
 }) {
   if (!entry.spec.aggregate) return <td className={cx(styles.td, pin.className)} style={pin.style} />;
+  if (blank) return <td className={cx(styles.td, pin.className)} style={pin.style}>{"\u00a0"}</td>;
   const kind = typeof entry.spec.aggregate === "function" ? "own" : entry.spec.aggregate;
   if (totals) {
     return (
