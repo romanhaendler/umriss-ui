@@ -177,3 +177,21 @@ test("@quick A long name takes the room a wide table has to spare", async ({ pag
   expect((await box(name)).width).toBeGreaterThan(320);
   expect(await isCut(name)).toBe(false);
 });
+
+test("@quick The shelve panel stays at its button when the buttons beside it change their words", async ({ page }) => {
+  const example = await stage(page, "alarmlist", "ask-for-a-reason-when-snoozing");
+  const boxes = example.locator("tbody").getByRole("checkbox");
+  await boxes.nth(1).click();
+  const button = example.locator('button[aria-haspopup="dialog"]');
+  await button.click();
+  const panel = page.getByRole("dialog");
+  await expect(panel).toBeVisible();
+  const right = async (locator: Locator) => (await box(locator)).x + (await box(locator)).width;
+  const start = await right(button);
+  /* The keyboard's tick, which is no press outside the panel; then what a longer
+     "Acknowledge 2 alarms" beside it does - this example has no such button. */
+  await boxes.nth(0).evaluate((node: HTMLElement) => node.click());
+  await button.evaluate((node) => node.parentElement!.append("Acknowledge 2 alarms"));
+  expect(start - (await right(button))).toBeGreaterThan(50);
+  await expect(async () => expect(Math.abs((await right(panel)) - (await right(button)))).toBeLessThanOrEqual(1)).toPass({ timeout: 3000 });
+});
