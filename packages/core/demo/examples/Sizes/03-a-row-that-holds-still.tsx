@@ -11,11 +11,11 @@ const CARRIERS = ["DHL", "UPS", "DPD", "GLS", "Hermes", "FedEx", "TNT", "DB Sche
   (name) => ({ value: name, label: name }),
 );
 
-/** The rendered width of an element, kept up to date. */
+/** The rendered width of the field around a control, kept up to date. */
 function useWidth(ref: RefObject<HTMLElement | null>) {
   const [width, setWidth] = useState(0);
   useLayoutEffect(() => {
-    const element = ref.current;
+    const element = ref.current?.parentElement;
     if (!element) return;
     const observer = new ResizeObserver(() => setWidth(Math.round(element.getBoundingClientRect().width)));
     observer.observe(element);

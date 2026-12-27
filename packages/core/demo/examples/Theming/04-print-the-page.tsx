@@ -30,7 +30,7 @@ export default function PrintThePage() {
               <Stat label="p95 at 09:35" value={262} unit="ms" decimals={0} limits={P95} />
               <Stat label="p95 at 09:50" value={498} unit="ms" decimals={0} limits={P95} />
             </Grid>
-            <Input aria-label="Reviewer" defaultValue="R. Haendler" />
+            <Input aria-label="Reviewer" defaultValue="On-call lead" />
           </Stack>
         </CardBody>
       </Card>
