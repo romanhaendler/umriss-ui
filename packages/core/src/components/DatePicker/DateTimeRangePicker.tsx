@@ -228,7 +228,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   const closePanel = (refocus = true) => {
     setOpen(false);
     setHoverDay(null);
-    if (refocus) triggerRef.current?.focus();
+    if (refocus) triggerRef.current?.focus({ preventScroll: true });
   };
 
   const choose = (day: Date) => {

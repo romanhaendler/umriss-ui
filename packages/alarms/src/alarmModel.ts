@@ -19,6 +19,7 @@
 
    Nothing here reads a clock. The as-of time is a parameter. */
 
+import type { Formats } from "@umriss-ui/core";
 import { DEFAULT_WORDING } from "@umriss-ui/core";
 import type { Wording } from "@umriss-ui/core";
 import { tableModel } from "@umriss-ui/table";
@@ -629,6 +630,20 @@ export interface AlarmProjection extends TableProjection<AlarmRow, AlarmColumn> 
   /** Hidden within the filtered set: snoozed, suppressed, disabled. They are
       in the list; this is how many. */
   hiddenAlarms: number;
+  /** Before any filter: how many alarms the list would hold, and how many of
+      them `activeUnacknowledged` would count. A filtered list reads both, so
+      that it never says there is nothing while there is. */
+  unfiltered: { alarms: number; activeUnacknowledged: number };
+}
+
+/** Active, unacknowledged and in service: the alarm that calls somebody over. */
+export const isWaiting = (row: AlarmRow) => row.lifecycle === "active-unacknowledged" && !isHidden(row.availability);
+
+/** When an alarm was raised: the time of day alone on the as-of day; a day
+    before it, the date as well. */
+export function raisedText(row: AlarmRow, formats: Formats): string {
+  const raised = new Date(row.alarm.raised);
+  return formats.date(raised) === formats.date(new Date(row.alarm.raised + row.age)) ? formats.time(raised, true) : formats.dateTime(raised, true);
 }
 
 /** For an alarm without an entry in the catalogue. Classified high: an alarm
@@ -707,14 +722,11 @@ export function alarmModel(
     ...projection,
     flood: detectedFlood,
     rate: countInWindow(alarms.map((alarm) => alarm.raised), RATE_WINDOW_MS, asOf),
-    activeUnacknowledged: projection.filtered.reduce(
-      (total, row) =>
-        total + (row.lifecycle === "active-unacknowledged" && !isHidden(row.availability) ? 1 : 0),
-      0,
-    ),
+    activeUnacknowledged: projection.filtered.filter(isWaiting).length,
+    unfiltered: { alarms: rows.length, activeUnacknowledged: rows.filter(isWaiting).length },
     unacknowledgedByPriority: projection.filtered.reduce(
       (counts, row) => {
-        if (row.lifecycle === "active-unacknowledged" && !isHidden(row.availability)) counts[row.priority] += 1;
+        if (isWaiting(row)) counts[row.priority] += 1;
         return counts;
       },
       { critical: 0, high: 0, medium: 0, low: 0 } as Record<Priority, number>,

@@ -76,7 +76,7 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
 
   const close = () => {
     onOpenChange(false);
-    returnRef.current?.focus();
+    returnRef.current?.focus({ preventScroll: true });
   };
 
   return (

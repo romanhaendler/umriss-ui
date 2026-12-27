@@ -45,6 +45,7 @@ export const GERMAN_WORDING: Wording = {
 
   comboboxPlaceholder: "Suchen oder wählen",
   noMatches: "Keine Treffer",
+  noOptions: "Keine Optionen",
   multiSelectPlaceholder: "Auswählen",
   multiSelectSearchPlaceholder: "Suchen",
   searchOptions: "Optionen durchsuchen",
@@ -478,6 +479,15 @@ export const GERMAN_WORDING: Wording = {
   alarmList: "Alarme",
   alarmNone: "Keine Alarme",
   alarmNoneDisconnected: "Keine Alarme – die Verbindung steht nicht",
+  alarmActiveBehindFilter: (count) =>
+    count === 1 ? "Gefiltert – insgesamt 1 aktiver Alarm, unquittiert" : `Gefiltert – insgesamt ${count} aktive Alarme, unquittiert`,
+  alarmNoneHidden: "Keine unterdrückten oder zurückgestellten Alarme",
+  alarmNoneFiltered: "Keine Alarme passen zum Filter",
+  alarmNoneInView: "Kein unquittierter Alarm im Sichtbereich",
+  alarmNoneInViewHint: (count) =>
+    count === 1
+      ? "1 unquittierter Alarm steht weiter in der Liste. Dorthin scrollen oder ihn auswählen."
+      : `${count} unquittierte Alarme stehen weiter in der Liste. Dorthin scrollen oder sie auswählen.`,
   alarmAcknowledge: "Quittieren",
   alarmAcknowledgeMany: (count) =>
     count === 1 ? "1 Alarm quittieren" : `${count} Alarme quittieren`,

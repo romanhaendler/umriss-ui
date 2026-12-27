@@ -160,7 +160,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     setOpen(false);
     setDraftFrom(null);
     setHoverDay(null);
-    if (refocus) triggerRef.current?.focus();
+    if (refocus) triggerRef.current?.focus({ preventScroll: true });
   };
 
   const applyRange = (a: Date, b: Date) => {

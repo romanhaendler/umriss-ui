@@ -117,6 +117,30 @@ test("the legend, a limit's label, a mark chip and a break are in the picture", 
   expect(await inkIn(page, example, example.locator(".uc-break").first(), "A")).toBeGreaterThan(3);
 });
 
+test("the words are painted in the chart's font", async ({ page }) => {
+  const example = await open(page);
+  await page.evaluate(() => {
+    const fonts = new Map<string, string>();
+    (window as unknown as { __fonts: typeof fonts }).__fonts = fonts;
+    const fill = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (...args) {
+      fonts.set(args[0], this.font);
+      return fill.apply(this, args);
+    };
+  });
+  await example.locator("[data-picture]").click();
+  await expect(example.locator('[data-role="picture"]')).toBeVisible();
+
+  const tick = example.locator(".uc-axis-x .uc-tick-label").first();
+  const { text, size, family } = await tick.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return { text: el.textContent ?? "", size: style.fontSize, family: style.fontFamily.split(",")[0]!.replaceAll('"', "") };
+  });
+  const painted = await page.evaluate((t) => (window as unknown as { __fonts: Map<string, string> }).__fonts.get(t), text);
+  expect(painted).toContain(size);
+  expect(painted).toContain(family);
+});
+
 test("a hidden series' chip is fainter in the picture", async ({ page }) => {
   const example = await open(page);
   // Under colour alone the chip is a box, as on screen.

@@ -165,8 +165,12 @@ export function Popover({
 
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
+      /* A panel closed by scrolling takes the focus it holds with it: that goes back to the trigger. */
+      const panel = panelRef.current;
+      const orphaned = (reason === "scroll" || reason === "clipped") && !!panel && panel.contains(activeIn(panel));
       onOpenChange(false, reason);
-      if (returnFocus && restoreFocus) (focusRef ?? anchorRef).current?.focus();
+      // Never scrolling: the page may have been scrolled away from the trigger on purpose.
+      if ((returnFocus || orphaned) && restoreFocus) (focusRef ?? anchorRef).current?.focus({ preventScroll: true });
     },
     [onOpenChange, restoreFocus, anchorRef, focusRef],
   );
@@ -272,6 +276,20 @@ export function Popover({
          retargeted to the host, which no ref contains. */
       if (isInside(event.composedPath()[0] as Node)) return;
       const panel = panelRef.current;
+      /* A press on the field's own label is a second press on the field: it closes, keeps the focus
+         there, and the label's click does not open again. */
+      const label = [anchorRef, focusRef]
+        .flatMap((ref) => Array.from((ref?.current as HTMLInputElement | null)?.labels ?? []))
+        .find((each) => each.contains(event.composedPath()[0] as Node));
+      if (label) {
+        event.preventDefault();
+        const swallow = (click: Event) => click.preventDefault();
+        label.addEventListener("click", swallow, { once: true });
+        const view = label.ownerDocument.defaultView ?? window;
+        view.addEventListener("mouseup", () => setTimeout(() => label.removeEventListener("click", swallow)), { once: true, capture: true });
+        closeRef.current(true, "outside");
+        return;
+      }
       closeRef.current(event.defaultPrevented && !!panel && panel.contains(activeIn(panel)), "outside");
     };
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -342,7 +360,7 @@ export function Popover({
     };
     // insideRefs deliberately not in the dependencies: it is read through a ref
     // so that a fresh array per render does not rebind the listeners.
-  }, [open, anchorRef, measure, hideOnScroll, registerInParent]);
+  }, [open, anchorRef, focusRef, measure, hideOnScroll, registerInParent]);
 
   /* A dialog takes the focus in: the first tab stop, else the panel
      itself - unless its content placed the focus already. Children's effects

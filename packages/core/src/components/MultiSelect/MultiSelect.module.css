@@ -50,7 +50,7 @@
     font-size: var(--u-text-xs);
   }
 
-  .field:hover:not(.fieldDisabled):not(:focus-within) {
+  .field:hover:not(.fieldDisabled):not(:has(.main:disabled)):not(:focus-within) {
     box-shadow: 0 0 0 1px var(--u-color-edge-hover);
   }
 
@@ -69,9 +69,15 @@
     box-shadow: var(--u-focus-ring-danger);
   }
 
-  .fieldDisabled {
+  /* By the prop, or by a fieldset around the field. */
+  .fieldDisabled,
+  .field:has(.main:disabled) {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  .field:has(.main:disabled) .clear {
+    visibility: hidden;
   }
 
   .placeholder {
@@ -90,6 +96,7 @@
     align-items: center;
     gap: var(--u-space-2);
     min-width: 0;
+    box-sizing: border-box;
     margin-inline: -2px;
     padding-inline: 2px;
     overflow: hidden;
@@ -115,6 +122,7 @@
      without hover permanently), and the width stays constant while it does. */
   .chip {
     composes: ring from "#own-styles";
+    box-sizing: border-box;
     flex: 0 1 auto;
     min-width: 0;
     display: inline-flex;
@@ -136,14 +144,19 @@
       color var(--u-transition);
   }
 
+  /* A locked value's chip only says what is chosen. */
+  .chip[aria-disabled] {
+    cursor: default;
+  }
+
   /* The focused chip carries the ring; the danger surface is the pointer's
      alone, so focus and hover stay distinct. */
-  .chip:hover:not(:disabled) {
+  .chip:hover:not(:disabled):not([aria-disabled]) {
     background: var(--u-color-danger-subtle);
     color: var(--u-color-danger-text);
   }
 
-  .chip:active:not(:disabled) {
+  .chip:active:not(:disabled):not([aria-disabled]) {
     background: var(--u-color-danger-subtle-pressed);
   }
 
@@ -182,6 +195,7 @@
   /* "+N": opens the panel directly in the selected scope. */
   .counter {
     composes: ring from "#own-styles";
+    box-sizing: border-box;
     flex: none;
     display: inline-flex;
     align-items: center;
@@ -406,6 +420,7 @@
     font-size: var(--u-text-sm);
     line-height: var(--u-leading-tight);
     cursor: pointer;
+    -webkit-user-select: none;
     user-select: none;
     transition: background-color var(--u-transition);
   }

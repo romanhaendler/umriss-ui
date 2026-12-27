@@ -21,6 +21,10 @@
     color: var(--u-color-text-secondary);
   }
 
+  .group:has(input:disabled) .separator {
+    opacity: 0.5;
+  }
+
   .invalid > :not(.separator) {
     box-shadow: 0 0 0 1px var(--u-color-danger);
   }
