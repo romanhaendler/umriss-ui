@@ -122,7 +122,7 @@ function sides(ctx: BodyContext) {
   const { registry, hook, layout } = ctx;
   return [
     ...Array.from({ length: layout.controlColumns + (layout.spanEntry ? 1 : 0) }, () => "start" as const),
-    ...layout.dataColumns.map((e) => sideOf(registry.kindOf(e, hook.rows), e.spec.rightAligned, e.spec.align)),
+    ...layout.dataColumns.map((e) => sideOf(registry.sideKind(e, hook.rows), e.spec.rightAligned, e.spec.align)),
   ];
 }
 

@@ -133,7 +133,11 @@ export function Search({ placeholder, "aria-label": name, className, size: own, 
       }}
       onKeyDown={(event) => {
         rest.onKeyDown?.(event);
-        if (event.key === "Enter") connection.registry.settleSearch(true);
+        if (event.key === "Enter") {
+          /* The search is live: Enter only reports it at once, and submits no form around the table. */
+          event.preventDefault();
+          connection.registry.settleSearch(true);
+        }
       }}
       clearable
       placeholder={placeholder ?? wording.tableSearchPlaceholder}

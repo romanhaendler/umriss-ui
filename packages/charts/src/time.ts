@@ -119,6 +119,16 @@ export function timeText(t: number, seconds: boolean | "ms" = false, locale = "e
   return `${(year ? f.dayMonthYear : f.dayMonth).format(t)} ${clockText(t, seconds === "ms" ? f.clockMillis : seconds ? f.clockSeconds : f.clock, locale, zone)}`;
 }
 
+/** Whether an instant is a midnight of the zone. */
+export function isMidnight(t: number, zone?: string): boolean {
+  return (t + offsetAt(t, zone)) % DAY === 0;
+}
+
+/** An instant as its date alone, with the year. */
+export function dateText(t: number, locale = "en-GB", zone?: string): string {
+  return formatsFor(locale, zone).dayMonthYear.format(t);
+}
+
 /** Whether two instants lie in different calendar years of the zone - an axis
     from one to the other has to write them with their instants. */
 export function spansYears(from: number, to: number, zone?: string): boolean {

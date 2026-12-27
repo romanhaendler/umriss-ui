@@ -40,6 +40,9 @@ export type ValueKind = "text" | "number" | "date" | "boolean" | "other" | "empt
 export const isAbsent = (value: unknown): value is null | undefined =>
   value === null || value === undefined || (typeof value === "number" && Number.isNaN(value)) || (value instanceof Date && Number.isNaN(value.getTime()));
 
+/** A text of nothing or of spaces only: a value of its own that reads as none. */
+export const isBlank = (value: unknown): value is string => typeof value === "string" && value.trim() === "";
+
 export function kindOf(value: unknown): ValueKind {
   if (isAbsent(value)) return "empty";
   if (typeof value === "string") return "text";

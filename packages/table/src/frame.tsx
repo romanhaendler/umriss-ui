@@ -186,7 +186,8 @@ export function Frame({
   const layout = frameLayout({ registry, hook, props, drafting, sticking });
   const { snapshot, virtual, lines, entries, grouping, dataColumns, columnCount, pins, pinned, blocks, rows, footerShown } = layout;
 
-  const { lines: gridLinesNow, fresh, ids: gridIds, events: gridEvents } = frameGrid({ registry, hook, props, layout, grid });
+  // eslint-disable-next-line react-hooks/refs -- the table is read when a message is said, not while rendering
+  const { lines: gridLinesNow, fresh, ids: gridIds, events: gridEvents } = frameGrid({ registry, hook, props, layout, grid, say: (message) => announce(message, tableRef.current) });
   // eslint-disable-next-line react-hooks/refs -- the table is read when a key is pressed, not while rendering
   const onCopyKey = copyKeyHandler({ registry, hook, grid, gridMode, gridLines: gridLinesNow, dataColumns, formats, wording, tableElement: () => tableRef.current });
 
@@ -249,7 +250,7 @@ export function Frame({
   /* Without a page, in a frame, the totals footer stands at the frame's bottom
      edge: the table is at least the scroll area tall, and the last row of the
      body - 100% tall, in the body's own section - takes what the rows leave. */
-  const footerAtEdge = registry.framed && !pageSize && footerShown && !maxHeight && !loading && error === undefined && layout.projection.filtered.length > 0;
+  const footerAtEdge = registry.framed && !pageSize && footerShown && !maxHeight && error === undefined && layout.projection.filtered.length > 0;
   const heldHeight = registry.framed && pageSize && pitch && !maxHeight ? (layout.headRows + askedLines + (footerShown ? 1 : 0)) * pitch : 0;
 
   const body: BodyContext = {
@@ -344,7 +345,7 @@ export function Frame({
               {shown.body}
             </CurrentRowContext>
           </GridContext>
-          {footerShown && <FootRow hook={hook} layout={layout} gridMode={gridMode} formats={formats} wording={wording} />}
+          {footerShown && <FootRow registry={registry} hook={hook} layout={layout} gridMode={gridMode} formats={formats} wording={wording} />}
         </table>
         </ControlSizeProvider>
         {shown.empty && <ViewWidth table={tableRef} />}

@@ -87,12 +87,14 @@ export function frameGrid({
   props,
   layout,
   grid,
+  say,
 }: {
   registry: Registry;
   hook: HookSnapshot;
   props: TableProps<unknown, RowKey>;
   layout: FrameLayout;
   grid: GridHandle;
+  say: (message: string) => void;
 }) {
   const { selectable = false, loading = false, grid: gridMode = false } = props;
   const { virtual, spanEntry, dataColumns, expanderColumn, trailing } = layout;
@@ -116,6 +118,7 @@ export function frameGrid({
         lines: gridLinesNow,
         hasRow: (line) => kept!.rowLines(hook).has(line),
         loading,
+        say,
         ids: gridIds,
         columnById: (id) => dataColumns.find((e) => e.spec.id === id),
         rowKey: hook.rowKey,

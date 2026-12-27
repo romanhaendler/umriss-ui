@@ -502,7 +502,7 @@
   }
 
   .sticky .th.pinned {
-    z-index: 3;
+    z-index: 4;
   }
 
   /* The shadow on a block's inner edge - the group header's stuck shadow,
@@ -2080,6 +2080,22 @@
     padding: 0;
     padding-left: inherit;
     padding-right: inherit;
+  }
+
+  /* Grown over its neighbours (grid.tsx, `widen`): a surface of its own, and
+     the field with the focus on top of the other fields of a Row draft. */
+  .editor[data-wide] {
+    background: var(--u-color-surface);
+  }
+
+  .editor:focus-within {
+    z-index: 2;
+  }
+
+  /* A pinned cell paints above its pinned neighbours while its editor may
+     reach over them; the head's pinned cells stay above it. */
+  .editing.pinned {
+    z-index: 3;
   }
 
   /* The field fills the editor's width; its label is out of sight, so no gap

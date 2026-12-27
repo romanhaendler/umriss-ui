@@ -52,6 +52,14 @@ class FocusWish {
   /** The cell the focus last stood in: where it went when that cell left the
       document (a virtual window scrolled its row away, a live update removed it). */
   private held: HTMLElement | null = null;
+  /** The cell the focus was put on after its own left the document: it stands
+      for another row, so no key acts on it until an arrow or a click. */
+  resting: HTMLElement | null = null;
+
+  restOn(cell: HTMLElement) {
+    this.resting = cell;
+    cell.focus({ preventScroll: true });
+  }
 
   hold(cell: HTMLElement) {
     this.held = cell;

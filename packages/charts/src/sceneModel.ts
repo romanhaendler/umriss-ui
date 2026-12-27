@@ -177,9 +177,9 @@ export interface LimitLabel {
   height: number;
   /** A y label inside the plot, at its far edge and on its value as in the
       band - where the band had no room for it (`AxisLayout.limitsInside`). */
+  inside: boolean;
   /** Where the label has less room than its text: it ends in an ellipsis. */
   maxWidth?: number;
-  inside: boolean;
   label: string;
   severity: string;
   role: string;

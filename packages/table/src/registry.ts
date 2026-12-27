@@ -520,6 +520,22 @@ export class Registry {
     return kind;
   }
 
+  private seen = new Map<string, ValueKind>();
+
+  /** The kind that decides the side a column stands on. Without a value to read - a first load, a
+      search without a match - it is what the column last held, or numeric where its own options say so. */
+  sideKind(entry: ColumnEntry, rows: readonly unknown[]): ValueKind {
+    const kind = this.kindOf(entry, rows);
+    if (kind !== "empty") {
+      this.seen.set(entry.key, kind);
+      return kind;
+    }
+    const { format, aggregate, edit, filter } = entry.spec;
+    const dated = isDateFormat(format);
+    const hinted = (format !== undefined && !dated) || aggregate === "sum" || aggregate === "avg" || edit === "number" || (filter === "range" && !dated);
+    return this.seen.get(entry.key) ?? (hinted ? "number" : "empty");
+  }
+
   /** A numeric column or aggregate that meets a string in any row: the table does not coerce - it sorts the
       string apart from the numbers and leaves it out of a sum - so the data's shape is the application's. */
   private warnMixed(entry: ColumnEntry, rows: readonly unknown[], kind: ValueKind) {

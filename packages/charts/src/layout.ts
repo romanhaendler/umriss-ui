@@ -28,7 +28,7 @@ import {
   toWorkingTime,
   toWallClock,
 } from "./workingTime";
-import { spansYears, timeDomain, timeLabels, timeStepFor, timeText, timeTicks } from "./time";
+import { dateText, isMidnight, spansYears, timeDomain, timeLabels, timeStepFor, timeText, timeTicks } from "./time";
 import type { WorkingInterval } from "./workingTime";
 import type { AxisOrientation, AxisPosition, Rect } from "./types";
 import type { TextSize } from "./measure";
@@ -70,6 +70,9 @@ export interface AxisInput {
   /** The values themselves on an x axis, without the half Step bars and cells
       add to `extent`: what a "nice" domain is rounded from. */
   valueExtent?: readonly [number, number];
+  /** Every x of the axis' series is a midnight: a reading is written as its
+      date alone. */
+  dateOnly?: boolean;
   /** The limit labels of an x axis get a line of their own below the ticks. */
   limitRow?: boolean;
   /** The values are instants: ticks on local boundaries, labels by level. */
@@ -300,7 +303,10 @@ function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCo
     // An instant says its year where the view and the data do not lie within
     // one. The domain's end is exclusive: rounded, it is often New Year's midnight.
     const year = spansYears(clock(Math.min(domain[0], axis.extent[0])), clock(Math.max(domain[1] - 1, axis.extent[1])), axis.timeZone);
-    return (v: number, seconds?: boolean | "ms", withYear?: boolean) => timeText(clock(v), seconds, locale, axis.timeZone, year || withYear);
+    return (v: number, seconds?: boolean | "ms", withYear?: boolean) =>
+      axis.dateOnly === true && !seconds && isMidnight(v, axis.timeZone)
+        ? dateText(v, locale, axis.timeZone)
+        : timeText(clock(v), seconds, locale, axis.timeZone, year || withYear);
   }
   const step = headroomStep(axis, domain, tickCount) ?? tickStep(Math.abs(domain[1] - domain[0]), tickCount);
   if (own !== undefined) return tickFn(own, locale, step);
