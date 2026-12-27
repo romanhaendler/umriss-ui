@@ -5,12 +5,12 @@
 import { colorAt } from "./barPaint";
 import { type BarPlacement } from "./bars";
 import { cellSize, cellIndex } from "./cells";
-import { nearestIndex, nearestPoint, valuedAt } from "./hit";
+import { lowerBound, nearestIndex, nearestPoint, valuedAt } from "./hit";
 import { type AxisLayout } from "./layout";
 import type { ChartScene } from "./scene";
 import { matrixColors, matrixBuckets, nameFor } from "./sceneColors";
 import { boxAt } from "./sceneConfig";
-import { placements, lastEnd, lanePx } from "./sceneDraw";
+import { ascends, placements, lastEnd, lanePx } from "./sceneDraw";
 import { centreOf, releaseKey } from "./sceneKeys";
 import { type SeriesEntry, type Candidate } from "./sceneModel";
 import { rowsOfSeries } from "./sceneMaterial";
@@ -356,15 +356,22 @@ export function hitIn(
   // A step line's value at the pointer is the sample its hold began with,
   // not the nearer one after it.
   const stepLine = config.kind === "line" && config.step === true;
-  const found =
-    config.kind === "scatter" && mode === "nearest"
-      ? nearestPoint(mat.x, mat.y, n, targetX, targetY, xAxis.scale, yAxis.scale)
-      : stepLine
-        ? segmentIndex(mat.x, n, targetX + nudge)
-        : nearestIndex(mat.x, n, targetX);
+  // Only what the axis shows is read: a point beyond an edge has no mark, and naming it would point at nothing.
+  const [start, end] = xAxis.scale.domain;
+  const low = Math.min(start, end) - nudge;
+  const high = Math.max(start, end) + nudge;
+  // A series whose x does not ascend has no window to bisect; its pick is checked below.
+  const [from, to] = ascends(mat.x, n) ? [lowerBound(mat.x, n, low), lowerBound(mat.x, n, high)] : [0, n];
+  const shown = mat.x.subarray(from, to);
+  const found = stepLine
+    ? segmentIndex(mat.x, n, targetX + nudge)
+    : from +
+      (config.kind === "scatter" && mode === "nearest"
+        ? nearestPoint(shown, mat.y.subarray(from, to), to - from, targetX, targetY, xAxis.scale, yAxis.scale)
+        : nearestIndex(shown, to - from, targetX));
   // Its hold ends at a gap, as it is drawn: past the gap's own instant nothing behind it is read.
   const index = stepLine && targetX - (mat.x[found] as number) > nudge ? found : valuedAt(mat.x, mat.y, n, found);
-  if (index < 0) return null;
+  if (index < 0 || index >= n || (mat.x[index] as number) < low || (mat.x[index] as number) > high) return null;
   const top = mat.y[index] as number;
   if (Number.isNaN(top)) return null; // gaps are no hits
   const xValue = mat.x[index] as number;

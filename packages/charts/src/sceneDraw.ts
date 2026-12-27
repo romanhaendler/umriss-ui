@@ -190,7 +190,7 @@ function cellLabels(s: ChartScene, entry: SeriesEntry, mat: MaterializedSeries, 
 /** Whether a channel ascends, found once per materialised channel: a channel
     is never changed in place, so its array stands for its content. */
 const ascending = new WeakMap<Float64Array, boolean>();
-function ascends(x: Float64Array, n: number): boolean {
+export function ascends(x: Float64Array, n: number): boolean {
   let known = ascending.get(x);
   if (known === undefined) ascending.set(x, (known = firstUnsortedIndex(x, n) < 0));
   return known;
