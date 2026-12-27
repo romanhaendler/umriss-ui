@@ -4,7 +4,7 @@
 
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { openExample } from "./navigation";
+import { open, openExample, openScenario } from "./navigation";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "behaviour tests once only (light)");
 
@@ -163,4 +163,24 @@ test("opening a line moves no figure sideways", async ({ page }) => {
     await target.getByRole("button", { name }).click();
     expect(await right(), name).toBeCloseTo(before, 0);
   }
+});
+
+/* The demo shell's part. */
+
+test("a scenario's marks cover nothing of the spot they name", async ({ page }) => {
+  await openScenario(page, "explain-the-shifts-oee");
+  const covered = await page.locator(".scenarioStage").first().evaluate((stage) =>
+    [...stage.querySelectorAll(".calloutMark")].flatMap((mark) => {
+      const spot = stage.querySelector(`[data-callout="${mark.textContent}"]`)!.getBoundingClientRect();
+      const box = mark.getBoundingClientRect();
+      return box.right > spot.left + 0.5 && box.bottom > spot.top + 0.5 && box.left < spot.right && box.top < spot.bottom ? [mark.textContent] : [];
+    }),
+  );
+  expect(covered).toEqual([]);
+});
+
+test("a sentence's link on a props section has the library's colour, not the browser's", async ({ page }) => {
+  await open(page, "what-can-go-wrong");
+  const link = page.locator(".apiInherited a").first();
+  expect(await link.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(0, 0, 238)");
 });
