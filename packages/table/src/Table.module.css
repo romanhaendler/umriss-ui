@@ -363,6 +363,27 @@
     text-overflow: ellipsis;
   }
 
+  /* Where the column takes its width from the values, a part with a tip of its
+     own gives nothing up: it gives way only in a column with a width. */
+  .value:not(.sized) > [data-cut-tip] {
+    min-width: max-content;
+  }
+
+  /* Beside an aggregate's word, the word gives way before such a part does. */
+  .value:has(> [data-cut-tip]) {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--u-space-1);
+  }
+
+  .value:has(> [data-cut-tip]) > .footerKind {
+    flex-shrink: 100;
+    min-width: 0;
+    overflow: clip;
+    text-overflow: ellipsis;
+  }
+
   .value.sized {
     max-width: none;
     contain: inline-size;

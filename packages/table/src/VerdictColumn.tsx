@@ -93,25 +93,30 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
   const wording = useWording();
   const { row, measured, assessment } = reading;
   const written = typeof format === "function" ? format(row) : format;
-  const value = <span className={styles.value}>{measured === null ? wording.statAbsentValue : writeNumber(formats, measured, written)}</span>;
+  /* A true minus, as the excess has: a hyphen is shorter and is often passed over when read aloud. */
+  const plain = measured === null ? wording.statAbsentValue : writeNumber(formats, measured, written);
+  const figure = measured !== null && measured < 0 ? plain.replace("-", "\u2212") : plain;
+  const value = <span className={styles.value}>{figure}</span>;
   if (!assessment) return <span className={styles.verdict}>{value}</span>;
   const word = verdictWord(assessment.verdict, wording);
   /* The excess takes its sign from the side, not from a `signDisplay` of the value's format. */
   const distance = typeof written === "object" && written.signDisplay ? { ...written, signDisplay: "never" as const } : written;
+  /* The excess is a distance; the side says which way. */
+  const excess =
+    assessment.excess === undefined ? "" : (assessment.limit!.side === "lower" ? "\u2212" : "+") + writeExcess(formats, assessment.excess, distance);
   return (
-    <span className={styles.verdict} data-verdict={assessment.verdict} title={word}>
-      <span aria-hidden="true" className={styles.glyph}>
-        {GLYPHS[assessment.verdict]}
-      </span>
-      {value}
-      {assessment.excess !== undefined && (
-        <span className={styles.excess}>
-          {/* The excess is a distance; the side says which way. The true minus sign, because a
-              screen reader often passes over a hyphen. */}
-          {assessment.limit!.side === "lower" ? "\u2212" : "+"}
-          {writeExcess(formats, assessment.excess, distance)}
+    /* `data-cut-tip`: what the table's tip says once a part of this is not to be seen. */
+    <span className={styles.verdict} data-verdict={assessment.verdict} data-cut-tip={excess ? `${figure} ${excess}` : figure}>
+      {/* The mark and the figure first: they keep the end of the line, and the excess, drawn before them, goes first. */}
+      <span className={styles.figures}>
+        <span className={styles.lead}>
+          <span aria-hidden="true" className={styles.glyph} title={word}>
+            {GLYPHS[assessment.verdict]}
+          </span>
+          {value}
         </span>
-      )}
+        {excess && <span className={styles.excess}>{excess}</span>}
+      </span>
       <VisuallyHidden>{word}</VisuallyHidden>
     </span>
   );
