@@ -51,7 +51,8 @@ export function HeaderCell({
       const column = th.dataset.column!;
       return { column, before: snapshot.widths[column], width: th.getBoundingClientRect().width / scale };
     });
-    for (const { column, width } of drawn) snapshot.setWidth(column, width);
+    /* What has no box is not drawn and keeps what it had: never a width of 0. */
+    for (const { column, width } of drawn) if (width > 0) snapshot.setWidth(column, width);
     return () => drawn.forEach(({ column, before }) => snapshot.setWidth(column, before));
   };
 
