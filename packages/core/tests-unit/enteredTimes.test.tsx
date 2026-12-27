@@ -2,7 +2,7 @@
 /* What a person types or pastes into a time, a date or a colour is taken as it was meant, or refused where it can be
    seen - never turned into something else without a word. */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { ColorPicker, DatePicker, FormField, TimeInput } from "../src";
 
 afterEach(() => vi.useRealTimers());
@@ -104,6 +104,24 @@ describe("DatePicker, a typed date", () => {
     set(field, "01/02/2026");
     act(() => field.blur());
     expect(onValueChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("is marked where the focus goes on from a text that is no date", () => {
+    render(<DatePicker />);
+    const field = open();
+    set(field, "31/02/2026");
+    expect(field.getAttribute("aria-invalid")).not.toBe("true");
+    act(() => void fireEvent.keyDown(field, { key: "Tab" }));
+    expect(field.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByRole("alert").textContent).toBe("Not a date");
+  });
+
+  it("is said to be none when the panel closes over it", async () => {
+    render(<><DatePicker /><button type="button">Elsewhere</button></>);
+    set(open(), "31/02/2026");
+    act(() => void fireEvent.mouseDown(screen.getByText("Elsewhere")));
+    expect(screen.queryByRole("textbox", { name: "Type a date" })).toBeNull();
+    await waitFor(() => expect(document.querySelector("[data-umriss-announcer]")?.textContent).toBe("Not a date"));
   });
 
   it("is dropped by Escape", () => {

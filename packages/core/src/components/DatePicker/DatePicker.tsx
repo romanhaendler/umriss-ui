@@ -1,3 +1,4 @@
+import { announce } from "../../lib/announce";
 import { fieldBlur } from "../../lib/fieldBlur";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
 import { useId, useRef, useState } from "react";
@@ -120,6 +121,15 @@ export function DatePicker(props: DatePickerProps) {
   /* Whether typing has moved the calendar, which a text that turns out wrong then puts back. */
   const followed = useRef(false);
 
+  /* What the typed text is refused with, and whether it is one no date can be taken from. */
+  const refusal = typedDate
+    ? wording.dateOutOfRange(
+        bounds.min && formats.date(dayShown(bounds.min, timeZone)),
+        bounds.max && formats.date(dayShown(bounds.max, timeZone)),
+      )
+    : wording.notADate;
+  const unreadable = typed.trim() !== "" && (!typedDate || outside(typedDate, bounds));
+
   const openPanel = () => {
     pending.current = null;
     followed.current = false;
@@ -199,7 +209,11 @@ export function DatePicker(props: DatePickerProps) {
         onOpenChange={(isOpen, reason) => {
           if (isOpen) return;
           if (reason === "escape") pending.current = null;
-          else take();
+          else {
+            take();
+            // The panel takes the text with it: said, since nothing is left to mark.
+            if (unreadable) announce(refusal, triggerRef.current);
+          }
           setOpen(false);
         }}
         anchorRef={triggerRef}
@@ -239,6 +253,8 @@ export function DatePicker(props: DatePickerProps) {
                 onBlur={take}
                 onChange={(event) => type(event.target.value)}
                 onKeyDown={(event) => {
+                  // Marked when the focus goes on, not on every blur: a click on a day must not move the day.
+                  if (event.key === "Tab" && unreadable) setNotADate(true);
                   if (event.key !== "Enter") return;
                   event.preventDefault();
                   const date = readTypedDate(typed, formats, zoneToday(timeZone));
@@ -248,12 +264,7 @@ export function DatePicker(props: DatePickerProps) {
               />
               {notADate && (
                 <p role="alert" className={styles.typedError}>
-                  {typedDate
-                    ? wording.dateOutOfRange(
-                        bounds.min && formats.date(dayShown(bounds.min, timeZone)),
-                        bounds.max && formats.date(dayShown(bounds.max, timeZone)),
-                      )
-                    : wording.notADate}
+                  {refusal}
                 </p>
               )}
               <Button
