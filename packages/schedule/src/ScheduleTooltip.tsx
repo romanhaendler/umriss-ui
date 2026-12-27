@@ -162,13 +162,13 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
             {wording.scheduleOverlapWith(other.name ?? other.id)}
           </span>
         ))}
-        {target.violatedDependencies.map((violated) => (
-          <span key={violated.dependency} className={styles.finding}>
+        {target.violatedDependencies.map((violated, index) => (
+          <span key={index} className={styles.finding}>
             {wording.scheduleViolatedBy(duration(violated.shortBy))}
           </span>
         ))}
-        {target.blocked.map((blocked) => (
-          <span key={blocked.id} className={styles.finding}>
+        {target.blocked.map((blocked, index) => (
+          <span key={index} className={styles.finding}>
             {wording.scheduleInBlockedTime(blocked.label)}
           </span>
         ))}
