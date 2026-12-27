@@ -335,19 +335,52 @@ export function gridLines(
   return lines;
 }
 
+/** The room of a time that carries its offset (`02:00 GMT+2`). */
+export const DOUBLED_ROOM = 84;
+
 /** The ticks, by their x, that have room for a time: across a calendar's seam
     two can stand closer than a step, and the later one, which opens the working
-    day, keeps its time. */
-export function timedTicks(ticks: readonly { readonly x: number }[], room: number): ReadonlySet<number> {
+    day, keeps its time. A tick with a longer text brings its own `room`. */
+export function timedTicks(ticks: readonly { readonly x: number; readonly room?: number }[], room: number): ReadonlySet<number> {
   const timed = new Set<number>();
   let next = Infinity;
+  let nextRoom = room;
   for (let i = ticks.length - 1; i >= 0; i--) {
-    const { x } = ticks[i]!;
-    if (next - x < room) continue;
+    const { x, room: own = room } = ticks[i]!;
+    if (next - x < (own + nextRoom) / 2) continue;
     timed.add(x);
     next = x;
+    nextRoom = own;
   }
   return timed;
+}
+
+/** Where a time label stands against its tick. */
+export type LabelSide = "start" | "mid" | "end";
+
+/** The time labels a band `bandWidth` pixels wide shows, by their tick's x:
+    centred on the tick, turned inwards where the band's edge would cut it, and
+    then left out where it would run into its neighbour. */
+export function tickLabelSides(labels: readonly { readonly x: number; readonly width: number }[], bandWidth: number): ReadonlyMap<number, LabelSide> {
+  const sides = new Map<number, LabelSide>();
+  const taken: [number, number][] = [];
+  const turned: { x: number; width: number; side: LabelSide }[] = [];
+  for (const { x, width } of labels) {
+    if (x < 0 || x > bandWidth) continue;
+    if (x < width / 2) turned.push({ x, width, side: "start" });
+    else if (x > bandWidth - width / 2) turned.push({ x, width, side: "end" });
+    else {
+      sides.set(x, "mid");
+      taken.push([x - width / 2, x + width / 2]);
+    }
+  }
+  for (const { x, width, side } of turned) {
+    const [from, to] = side === "start" ? [x, x + width] : [x - width, x];
+    if (taken.some(([a, b]) => from < b + 4 && to > a - 4)) continue;
+    sides.set(x, side);
+    taken.push([from, to]);
+  }
+  return sides;
 }
 
 /** The clock time of an instant; inside the hour a clock change doubles it
