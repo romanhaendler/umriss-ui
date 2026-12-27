@@ -675,7 +675,7 @@
     /* A level indented less than an arrow is wide draws no line: it would run
        through the arrows and signs of the rows it holds. */
     .derivation::before {
-      width: clamp(0px, (15cqi - 10px - var(--_calculation-depth, 0) * var(--u-space-5)) * 100, 2px);
+      width: max(0px, min(2px, (15cqi - 10px - var(--_calculation-depth, 0) * var(--u-space-5)) * 100));
     }
 
     .assessment:not(:empty) {
