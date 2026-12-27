@@ -117,11 +117,18 @@ export function reasonText(absence: Absence, wording: Wording): string {
     : wording.calculationDivisionByZero(absence.label);
 }
 
+/** A number as text. From 10^15 on it is written with an exponent: a double
+    no longer holds every digit there, and hundreds of them run out of the
+    line. */
+function write(formats: Formats, shown: number, decimals: number | undefined): string {
+  return Math.abs(shown) >= 1e15 ? formats.numberWith(shown, { notation: "scientific", maximumFractionDigits: 3 }) : formats.number(shown, decimals);
+}
+
 /** A number of this quantity with its unit - "91.6 %" shown, "91.6 percent"
     spoken. Padded only where the caller fixed the places. */
 function withUnit(quantity: Quantity, shown: number, formats: Formats, percent: string): string {
   const unit = quantity.format === "percent" ? percent : quantity.unit;
-  const text = formats.number(shown, quantity.decimals);
+  const text = write(formats, shown, quantity.decimals);
   return unit ? `${text} ${unit}` : text;
 }
 
@@ -206,7 +213,7 @@ export function lineText(
     .join(", ");
 
   const unit = own.shown === null ? undefined : quantity.format === "percent" ? "%" : quantity.unit;
-  const amountOf = (shown: number | null) => (shown === null ? wording.statAbsentValue : formats.number(shown, quantity.decimals));
+  const amountOf = (shown: number | null) => (shown === null ? wording.statAbsentValue : write(formats, shown, quantity.decimals));
   return { amount: amountOf(shownAt(own, position)), ownAmount: amountOf(own.shown), unit, names, target: target(false), quality, reason, sentence, spokenNames: spoken.names, spokenNumber: result };
 }
 
