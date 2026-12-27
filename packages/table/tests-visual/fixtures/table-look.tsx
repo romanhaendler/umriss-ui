@@ -28,7 +28,7 @@ function Totals() {
   return (
     <Table aria-label="Totals" stickyHeader maxHeight="200px" selectable>
       <Column value="name" label="Depot" rowHeader />
-      <Column value="at" label="When" format="date-time" aggregate="range" width={90} />
+      <Column value="at" label="When" format="dateTime" aggregate="range" width={90} />
       <Column value="qty" label="Quantity" aggregate="sum" pin="end" />
       <RowActions>
         <Action onSelect={() => {}}>Open</Action>
@@ -68,10 +68,10 @@ function Editing() {
 }
 
 function Narrow() {
-  const { Table, Column } = useTable(ROWS, { rowKey: (r) => r.id });
+  const { Table, Column } = useTable(ROWS, { rowKey: (r) => r.id, pageSize: 4 });
   return (
     <div style={{ width: 236 }}>
-      <Table aria-label="Narrow" pageSize={4} grid onRowAdd={() => {}}>
+      <Table aria-label="Narrow" grid onRowAdd={() => {}}>
         <Toolbar>
           <Search />
         </Toolbar>
