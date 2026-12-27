@@ -3,6 +3,7 @@
 @layer umriss.components {
   .tooltip {
     composes: text from "#own-styles";
+    composes: surface from "../../lib/surface.module.css";
     position: fixed;
     z-index: var(--u-z-tooltip);
     max-width: 260px;

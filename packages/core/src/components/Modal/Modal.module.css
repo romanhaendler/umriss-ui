@@ -11,6 +11,7 @@
      insets are zero and nothing moves. */
   .dialog {
     composes: text raised from "#own-styles";
+    composes: surface from "../../lib/surface.module.css";
     border: none;
     margin: 0;
     padding: max(var(--u-space-6), env(safe-area-inset-top)) max(var(--u-space-6), env(safe-area-inset-right))
@@ -169,9 +170,17 @@
 
   .footer {
     display: flex;
+    /* Buttons that do not fit one line wrap; the last, the main action, stays
+       at the end. */
+    flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--u-space-2);
     padding: var(--u-space-2) var(--u-space-5) var(--u-space-5);
+  }
+
+  /* Without a body the footer keeps the distance a body would leave. */
+  .header + .footer {
+    padding-top: calc(var(--u-space-4) + var(--u-space-2));
   }
 
   /* Drawer: the same dialog, its sheet standing full height at one edge. It

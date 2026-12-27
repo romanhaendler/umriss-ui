@@ -153,7 +153,7 @@ export function CommandPalette({
      the modal's `--u-duration-exit` is right for a sheet of paper and wrong
      here. If the entrance next to it seems too hard, the entrance gets shorter
      and the exit does not get longer. */
-  const { dialogRef, mounted, onDialogClose, onDialogCancel } = useDialogChoreography(open, 0, onClose);
+  const { dialogRef, isTop, mounted, onDialogClose, onDialogCancel } = useDialogChoreography(open, 0, onClose);
 
   const fieldRef = useRef<HTMLInputElement>(null);
 
@@ -247,7 +247,7 @@ export function CommandPalette({
       }}
       onMouseDown={(event) => {
         onMouseDown?.(event);
-        if (event.defaultPrevented) return;
+        if (event.defaultPrevented || !isTop()) return;
         // The dialog is an invisible full-screen container; everything outside
         // the pane counts as the backdrop.
         if (!(event.target as HTMLElement).closest(`.${styles.pane}`)) onClose();

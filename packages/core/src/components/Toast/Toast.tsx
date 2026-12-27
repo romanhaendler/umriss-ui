@@ -353,6 +353,26 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
   useVisualViewportBox(regionRef, !!target, target);
   const lift = useFooterLift(target, edge, items);
 
+  /* An open deck taller than the window scrolls: the room there is from its
+     edge, `null` while it fits. Only then do the cards lie in the flow - a
+     card moved by a transform alone gives a scroller nothing to reach. */
+  const [room, setRoom] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const region = regionRef.current;
+    const win = region?.ownerDocument.defaultView;
+    if (!region || !win || !open) {
+      setRoom(null);
+      return;
+    }
+    const measure = () => {
+      const free = win.innerHeight - parseFloat(win.getComputedStyle(region)[edge]) - 8;
+      setRoom(regionHeight > free ? free : null);
+    };
+    measure();
+    win.addEventListener("resize", measure);
+    return () => win.removeEventListener("resize", measure);
+  }, [open, regionHeight, edge, target, lift, regionRef]);
+
   const pinOpen = () => {
     setPinned(true);
     regionRef.current?.focus();
@@ -360,7 +380,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
 
   const message = (item: ToastItem) => {
     const tone = item.tone ?? "neutral";
-    const showCount = byRank[0]?.id === item.id && !open && count > 1;
+    const showCount = byRank[0]?.id === item.id && count > 1;
     const place = item.leaving ?? places.get(item.id);
     const cardStyle = {
       "--_y": `${edge === "bottom" ? -(place?.offset ?? 0) : (place?.offset ?? 0)}px`,
@@ -368,6 +388,8 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
       "--_front": place?.behind ? `${frontHeight}px` : undefined,
       "--_delay": ages.has(item.id) ? `-${ages.get(item.id)}ms` : undefined,
       zIndex: place?.zIndex ?? 0,
+      // Read by the scrolling deck only: the newest at its edge.
+      order: -item.id,
     } as CSSProperties;
     return (
       <div
@@ -410,7 +432,14 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
             </div>
             {(showCount || tone !== "loading") && (
               <div className={styles.tools}>
-                {showCount && (
+                {showCount && open && (
+                  /* Open, the count is gone and its room stays: giving the
+                     width back would wrap the front card's text anew. */
+                  <span className={styles.count} data-away="" aria-hidden="true">
+                    1 / {count}
+                  </span>
+                )}
+                {showCount && !open && (
                   /* Out of the tab order: a focus on it would open the deck and
                      take the count away under the focus - which is also why a press
                      does not focus it. The keyboard opens the deck by entering it,
@@ -447,7 +476,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
   const regionStyle = {
     "--_origin": motionOrigin(edge === "bottom" ? "top" : "bottom", along),
     ...from,
-    height: regionHeight,
+    height: room ?? regionHeight,
     "--_lift": lift ? `${lift}px` : undefined,
     /* Held back, its box is no wall over what lies beneath. */
     pointerEvents: held ? "none" : undefined,
@@ -471,6 +500,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
           data-open={open ? "" : undefined}
           data-seen={seenAtItsPlace ? "" : undefined}
           data-keys={byKeys ? "" : undefined}
+          data-scroll={room !== null ? "" : undefined}
           style={regionStyle}
           {...(seen ? { role: "region", "aria-label": wording.toastRegion, tabIndex: -1 } : {})}
           onKeyDown={onKeyDown}

@@ -13,6 +13,9 @@ import { activeIn } from "./activeIn";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent, RefObject, SyntheticEvent } from "react";
 import { FOCUSABLE, firstTabStop, focusNearest, stopsBefore } from "./firstTabStop";
+import { givingBack, noteOpener, openerChain } from "./focusReturn";
+import { isTopSurface, openSurface } from "./openStack";
+import type { OpenSurface } from "./openStack";
 import { lockScroll, unlockScroll } from "./scrollLock";
 import { durationFrom, prefersReducedMotion } from "./motion";
 
@@ -39,6 +42,9 @@ function openerToRestore(dialog: HTMLDialogElement): HTMLElement | null {
 export interface DialogChoreography {
   /** Belongs on the <dialog> element. */
   dialogRef: RefObject<HTMLDialogElement | null>;
+  /** Is this dialog the surface in front? Only then does a press on its
+      backdrop close it. */
+  isTop: () => boolean;
   /**
    * Are the dialog's children to be in the tree? True from the moment
    * `showModal()` has made the dialog visible until the exit has ended, so
@@ -104,36 +110,51 @@ export function useDialogChoreography(
 
   /* Where the focus goes back to. Remembered on opening: the platform's own
      return fails for a dialog that unmounts, and for an opener that took no
-     focus. */
-  const opener = useRef<HTMLElement | null>(null);
+     focus. Then what opened the opener's own surface, and the tab stops before
+     the outermost: for an opener that is gone by the time the dialog closes. */
+  const openers = useRef<{ chain: HTMLElement[]; stops: HTMLElement[] }>({ chain: [], stops: [] });
+  /* This dialog's place among the open surfaces, and what takes it off. */
+  const surface = useRef<OpenSurface>({ element: () => dialogRef.current, modal: true });
+  const leaveStack = useRef<(() => void) | null>(null);
   const locked = useRef(false);
   /* Counts the closings by the browser: `open` may still be true afterwards,
      and the effect below then shows the dialog again. */
   const [closedByBrowser, setClosedByBrowser] = useState(0);
 
   const release = () => {
+    leaveStack.current?.();
+    leaveStack.current = null;
     if (locked.current) {
       locked.current = false;
       unlockScroll();
     }
   };
   /* The focus goes back when the close left it on the body, in the dialog, or
-     on the dialog this one stands in: WebKit hands it to that one, as the
-     button that opened this one took none. */
+     on what holds an opener. */
   const returnFocus = (dialog: HTMLDialogElement) => {
-    const target = opener.current;
+    const { chain, stops } = openers.current;
     const active = activeIn(dialog);
-    const outer = active instanceof HTMLDialogElement && active !== dialog && active.contains(target);
-    if (!target?.isConnected || !(!active || active === document.body || dialog.contains(active) || outer)) return;
-    target.focus();
-    /* An opener the confirmed action disabled refuses the focus. */
-    if (target.matches(":disabled")) focusNearest(stopsBefore(target));
+    /* The platform may hand it to what stands around an opener that took
+       none: the dialog or panel the pressed button is in. */
+    const around = !!active && active !== dialog && chain.some((from) => from !== active && active.contains(from));
+    if (!chain.length || !(!active || active === document.body || dialog.contains(active) || around)) return;
+    givingBack(() => {
+      for (const target of chain) {
+        if (!target.isConnected) continue;
+        target.focus();
+        /* An opener the confirmed action disabled refuses the focus. */
+        if (target.matches(":disabled")) return focusNearest(stopsBefore(target));
+        if (activeIn(target) === target) return;
+      }
+      focusNearest(stops);
+    });
   };
   /* Closes an open dialog and gives the page back: scroll and focus. */
   const closeNow = (dialog: HTMLDialogElement) => {
     if (dialog.open) {
       closedByUs.current = true;
-      dialog.close();
+      /* The platform gives the focus back as well. */
+      givingBack(() => dialog.close());
     }
     release();
     returnFocus(dialog);
@@ -164,8 +185,10 @@ export function useDialogChoreography(
     onClose();
   };
 
+  const isTop = () => isTopSurface(surface.current);
+
   const onDialogKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
-    if (event.key !== "Escape" || event.nativeEvent.isTrusted || event.defaultPrevented) return;
+    if (event.key !== "Escape" || event.nativeEvent.isTrusted || event.defaultPrevented || !isTop()) return;
     if ((event.target as Element).closest("dialog") !== event.currentTarget) return;
     event.preventDefault();
     onClose();
@@ -173,9 +196,13 @@ export function useDialogChoreography(
 
   const openNow = (dialog: HTMLDialogElement) => {
     if (!dialog.open) {
-      opener.current = openerToRestore(dialog);
+      const opener = openerToRestore(dialog);
+      const chain = opener ? openerChain(opener) : [];
+      openers.current = { chain, stops: chain.length ? stopsBefore(chain.at(-1)!) : [] };
+      noteOpener(dialog, opener);
       dialog.showModal();
     }
+    leaveStack.current ??= openSurface(surface.current);
     if (!locked.current) {
       locked.current = true;
       lockScroll();
@@ -250,5 +277,5 @@ export function useDialogChoreography(
     (firstTabStop(dialog, "[data-dialog-close]") ?? dialog).focus();
   }, [mounted]);
 
-  return { dialogRef, mounted, closing, onDialogClose, onDialogCancel, onDialogKeyDown };
+  return { dialogRef, isTop, mounted, closing, onDialogClose, onDialogCancel, onDialogKeyDown };
 }
