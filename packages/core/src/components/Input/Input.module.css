@@ -24,7 +24,7 @@
     transition: box-shadow var(--u-transition);
   }
 
-  .wrapper:hover:not(.wrapperDisabled):not(:focus-within) {
+  .wrapper:hover:not(:has(> .inner:disabled)):not(:focus-within) {
     box-shadow: 0 0 0 1px var(--u-color-edge-hover);
   }
 
@@ -39,6 +39,11 @@
     height: var(--u-control-height-sm);
     font-size: var(--u-text-xs);
     border-radius: var(--u-radius-sm);
+  }
+
+  /* A slot at the end brings its own padding and the gap with it. */
+  .wrapperEnd {
+    --_chrome: calc(2 * var(--u-space-3) + var(--u-space-2));
   }
 
   /* Room for the cross is part of the width whether it stands or not, so the
@@ -72,12 +77,19 @@
     padding-right: var(--u-space-1);
   }
 
+  /* Text or an icon gets the same air as at the start; a control keeps close to
+     the frame, as the cross does, and so does what follows the cross. */
   .slotEnd {
+    padding-right: var(--u-space-3);
+  }
+
+  .slotEnd:has(button, a, select, input),
+  .wrapperClearable .slotEnd {
     padding-right: var(--u-space-1);
   }
 
   .wrapperInvalid,
-  .wrapperInvalid:hover:not(.wrapperDisabled):not(:focus-within) {
+  .wrapperInvalid:hover:not(:has(> .inner:disabled)):not(:focus-within) {
     box-shadow: 0 0 0 1px var(--u-color-danger);
   }
 
@@ -86,10 +98,15 @@
     box-shadow: var(--u-focus-ring-danger);
   }
 
-  /* Disabled dims the field as it dims a button. */
-  .wrapperDisabled {
+  /* Disabled dims the field as it dims a button. Asked of the input, so that a
+     disabled fieldset dims it too; there the cross, which cannot clear, goes. */
+  .wrapper:has(> .inner:disabled) {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+
+  .wrapper:has(> .inner:disabled) .clear {
+    display: none;
   }
 
   .inner:disabled {
@@ -148,6 +165,7 @@
     justify-content: center;
     width: 18px;
     height: 18px;
+    padding: 0;
     border: none;
     background: none;
     border-radius: var(--u-radius-full);
