@@ -42,7 +42,7 @@ function Grid({ rows, spies, mode, kind = "paged" }: { rows: Order[]; spies: Spi
       <Table grid aria-label="Orders" maxHeight={kind === "virtual" ? "200px" : undefined} editMode={mode === "row" ? "row" : undefined} onCellEdit={spies.cell as never} onRowSave={spies.row as never}>
         <Column value="name" label="Name" edit="text" />
         <Column value="qty" label="Qty" />
-        <Column value="done" label="Done" groupLabel={(v) => (v ? "Closed" : "Open")} />
+        <Column value="done" label="Done" />
       </Table>
     </>
   );

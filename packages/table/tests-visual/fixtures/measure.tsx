@@ -95,7 +95,7 @@ function Hidden() {
   );
 }
 
-const DUE = Array.from({ length: 4 }, (_, i) => ({ id: `d${i}`, due: new Date(2026, 1, 3 + i, 14, 30), state: "Waiting for release", task: "Task number 3", hours: 1234567 }));
+const DUE = Array.from({ length: 4 }, (_, i) => ({ id: `d${i}`, due: new Date(2026, 1, 3 + i, 14, 30), at: new Date(2026, 1, 3 + i, 14, 30), state: "Waiting for release", task: "Task number 3", hours: 1234567 }));
 
 function Editors() {
   const { Table, Column } = useTable(DUE, { rowKey: (r) => r.id });
@@ -106,7 +106,7 @@ function Editors() {
         <Column value="state" label="State" edit="select" editOptions={["Waiting for release", "Done"]} width={90} />
         <Column value="task" label="Task" edit="text" width={70} />
         <Column value="hours" label="Hours" edit="number" width={64} />
-        <Column id="at" value={(r) => r.due} label="At" format="date-time" edit="dateTime" width={100} />
+        <Column value="at" label="At" format="dateTime" edit="dateTime" width={100} />
       </Table>
     </div>
   );

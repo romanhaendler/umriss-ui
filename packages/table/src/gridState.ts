@@ -56,6 +56,11 @@ class FocusWish {
       for another row, so no key acts on it until an arrow or a click. */
   resting: HTMLElement | null = null;
 
+  restOn(cell: HTMLElement) {
+    this.resting = cell;
+    cell.focus({ preventScroll: true });
+  }
+
   hold(cell: HTMLElement) {
     this.held = cell;
   }

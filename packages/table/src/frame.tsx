@@ -186,6 +186,7 @@ export function Frame({
   const layout = frameLayout({ registry, hook, props, drafting, sticking });
   const { snapshot, virtual, lines, entries, grouping, dataColumns, columnCount, pins, pinned, blocks, rows, footerShown } = layout;
 
+  // eslint-disable-next-line react-hooks/refs -- the table is read when a message is said, not while rendering
   const { lines: gridLinesNow, fresh, ids: gridIds, events: gridEvents } = frameGrid({ registry, hook, props, layout, grid, say: (message) => announce(message, tableRef.current) });
   // eslint-disable-next-line react-hooks/refs -- the table is read when a key is pressed, not while rendering
   const onCopyKey = copyKeyHandler({ registry, hook, grid, gridMode, gridLines: gridLinesNow, dataColumns, formats, wording, tableElement: () => tableRef.current });

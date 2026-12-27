@@ -274,7 +274,7 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
    the cell itself, not on a control a presentation put into it. The focus
    the click brought has already run: an edit it could not end is still
    open, and this click opens nothing. */
-export function onClick({ grid, lines }: GridInput, { editable, startEdit, away, refuse }: EditingActions, event: ReactMouseEvent<HTMLTableElement>) {
+export function onClick({ grid, lines }: GridInput, { editable, startEdit, away }: EditingActions, event: ReactMouseEvent<HTMLTableElement>) {
   grid.focus.resting = null;
   const editing = grid.state.editing;
   /* A Row draft that is off the page says why no other cell opens. */

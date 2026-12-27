@@ -21,11 +21,11 @@ for (const [shape, query] of [["plain", ""], ["at a width that left a remainder"
       await page.getByRole("button", { name: button }).click();
       const table = page.getByRole("table", { name: "Orders" });
       await expect(table).toBeVisible();
-      await page.waitForTimeout(600);
-      expect(errors).toEqual([]);
+      /* What the head holds is its laid-out height, once the window has opened. */
+      const off = () => table.evaluate((el: HTMLTableElement) => Math.abs(parseFloat(el.style.getPropertyValue("--_table-head")) - el.tHead!.offsetHeight));
+      await expect.poll(off).toBeLessThan(0.5);
       await expect(table).toBeVisible();
-      const [held, head] = await table.evaluate((el: HTMLTableElement) => [parseFloat(el.style.getPropertyValue("--_table-head")), el.tHead!.offsetHeight]);
-      expect(Math.abs(held! - head!)).toBeLessThan(0.5);
+      expect(errors).toEqual([]);
     });
   }
 }
@@ -71,7 +71,7 @@ test("a table shown after being mounted hidden keeps the group header under the 
   await open(page, "?case=hidden");
   const show = (shown: boolean) => page.locator("#panel").evaluate((el, on) => (el.style.display = on ? "" : "none"), shown);
   await show(true);
-  await page.waitForTimeout(200);
+  await expect.poll(() => page.locator("table").evaluate((el: HTMLTableElement) => el.style.getPropertyValue("--_table-head"))).toBe("36px");
   /* Hidden, rendered - nothing to measure - and shown again. */
   await show(false);
   await page.getByRole("button", { name: "Render" }).click();

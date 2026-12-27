@@ -3,8 +3,6 @@
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { UmrissProvider } from "@umriss-ui/core";
-import { german } from "@umriss-ui/core/wording/de";
 import { useTable } from "../src";
 
 const ROWS = [
