@@ -233,9 +233,6 @@
      label above. It hangs out by its inset on that side, and its hover
      surface keeps a sliver of the panel's padding instead of touching the
      panel's edge. */
-  /* The typed field takes what the two keys leave, but never less than a
-     sample date needs: below that the row wraps instead of the field
-     collapsing. */
   /* Why a typed date is refused, under the field, in the look of a field's error. */
   .typedError {
     order: 1;
@@ -248,6 +245,9 @@
     color: var(--u-color-danger-text);
   }
 
+  /* The typed field takes what the two keys leave, but never less than a
+     sample date needs: below that the row wraps instead of the field
+     collapsing. */
   .typed {
     flex: 1 1 0;
     min-width: 11ch;
