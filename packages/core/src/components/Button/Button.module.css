@@ -23,6 +23,8 @@
     -webkit-user-select: none;
     user-select: none;
     white-space: nowrap;
+    /* Never wider than its place: the label ends in an ellipsis. */
+    max-width: 100%;
     transition:
       background-color var(--u-transition),
       box-shadow var(--u-transition),
@@ -162,7 +164,7 @@
   .secondary {
     background: var(--u-color-surface);
     outline: 1px solid transparent;
-    box-shadow: var(--u-edge-strong);
+    box-shadow: var(--_group-edge, var(--u-edge-strong));
     color: var(--u-color-text);
   }
   .secondary:hover:not(:disabled, [aria-disabled="true"]) {
@@ -170,7 +172,7 @@
   }
   /* The hover edge outweighs the ring - on a focused button it stays away. */
   .secondary:hover:not(:disabled, [aria-disabled="true"]):not(:focus-visible) {
-    box-shadow: 0 0 0 1px var(--u-color-edge-hover);
+    box-shadow: var(--_group-edge, 0 0 0 1px var(--u-color-edge-hover));
   }
   .secondary:active:not(:disabled, [aria-disabled="true"]) {
     background: var(--u-color-surface-pressed);
@@ -202,22 +204,28 @@
   }
   /* It has no edge, ground or accent to lose: the type alone says "disabled",
      and the muted one lies too close to its own. Still 3:1 on the surface. */
+  .ghost:disabled,
   .plain:disabled {
     color: color-mix(in srgb, var(--u-color-text-muted) 70%, transparent);
   }
 
-  /* A button narrower than its label (the caller gave it a width) ends a text
-     label in an ellipsis inside its padding. Only the sides clip, so that the
-     descenders stay. A label with an element beside the text (an icon, a
-     badge) stays the flex row it is: an ellipsis needs one run of text. */
+  /* A button narrower than its label ends the text in an ellipsis inside its
+     padding. Only the sides clip, so that the descenders stay. A label with an
+     element beside the text (an icon, a badge) stays the flex row it is, and
+     the text in it is the run that gives way. */
   .label {
     display: inline-flex;
     align-items: center;
     gap: var(--u-space-2);
+    min-width: 0;
   }
 
   .label:not(:has(> *)) {
     display: block;
+  }
+
+  .label:not(:has(> *)),
+  .run {
     min-width: 0;
     /* The clip edge lies 2px outside the text, so that a glyph's overhang at
        the end is not cut; the margin keeps the label's place. */

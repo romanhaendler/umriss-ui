@@ -14,7 +14,9 @@
    themselves, and the container data live in the scene, not in the props.
    Requiring that explicitly is more honest than fetching them by a detour. */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { DEFAULT_CHARTS_WORDING } from "./wording";
+import { ChartsWordingContext } from "./WordingProvider";
 import { Line } from "./Line";
 import { asRows } from "./dev";
 import { Scatter } from "./Scatter";
@@ -76,10 +78,8 @@ export interface ControlChartProps<T> {
       well want one of the two labelled and not the other.
       @default no label */
   labelLower?: string;
-  /** Name of the scatter of violations in the legend and the tooltip. Without
-      one a legend warns once in DEV. Before this, a German suffix stood on the
-      name of the chart.
-      @default "Series n", after its place in the chart */
+  /** Name of the scatter of violations in the legend and the tooltip.
+      @default the wording's `violations` */
   violationName?: string;
   /** The violations as data - they can be listed beside the chart as well as
       marked on it. */
@@ -141,6 +141,7 @@ export function ControlChart<T>(props: ControlChartProps<T>): ReactNode {
   } = props;
   const verdict = verdictOf(props.verdict, props.tone, "ControlChart");
   const data = asRows(props.data, "the data of the ControlChart");
+  const outside = useContext(ChartsWordingContext)?.violations ?? DEFAULT_CHARTS_WORDING.violations;
   // Compared as the scene compares a series' value: a field by its name, a
   // function by its source text.
   const accessor = useKept(readerOf<ValueFunction<T>>(props.value), fnEqual, (kept, next) => probeStale(name, kept, next, data));
@@ -222,7 +223,7 @@ export function ControlChart<T>(props: ControlChartProps<T>): ReactNode {
         data={violationData}
         xAxisId={xAxisId}
         yAxisId={yAxisId}
-        name={violationName}
+        name={violationName ?? outside}
         format={format}
         verdict="alarm"
         radius={4}
