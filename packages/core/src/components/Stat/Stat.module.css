@@ -227,7 +227,7 @@
   .statusLine {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--u-space-2);
+    gap: var(--u-space-1);
   }
 
   .quality {
@@ -254,15 +254,18 @@
   .value[data-quality="bad"] {
     text-decoration: underline wavy;
     text-underline-offset: 0.2em;
+    /* The wave reaches further down than a line. */
+    margin-bottom: 0.3em;
   }
 
   .age {
     color: var(--u-color-text-secondary);
   }
 
-  /* Word and age are two statements: without the dot "No connection
-     yesterday" reads as one. The dot stays with the word where the line
-     breaks. */
+  /* Quality, word and age are statements of their own: without the dot "No
+     connection yesterday" reads as one. The dot stays with what stands before
+     it where the line breaks. */
+  .statusLine > .quality::after,
   .word:not(:last-child)::after {
     content: "·";
     margin-inline-start: var(--u-space-1);
