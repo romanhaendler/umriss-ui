@@ -81,7 +81,10 @@
   }
 
   .adornment {
-    flex: none;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     font-size: var(--u-text-sm);
     color: var(--u-color-text-muted);
     -webkit-user-select: none;
