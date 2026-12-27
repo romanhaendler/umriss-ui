@@ -231,6 +231,20 @@
     }
 
     .label {
+      max-width: none;
+      white-space: normal;
+    }
+
+    /* And the states beside it, so that every column is on the sheet. */
+    .alarm {
+      min-width: 0;
+    }
+
+    .state,
+    .lifecycle {
+      flex-wrap: wrap;
+      max-width: none;
+      overflow: visible;
       white-space: normal;
     }
 

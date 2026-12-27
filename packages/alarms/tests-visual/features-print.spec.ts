@@ -27,3 +27,13 @@ for (const gap of [0, 500]) {
     expect(last.filter((word) => word !== after && word.top > after.top + 2 && !["the", "list."].includes(word.text))).toEqual([]);
   });
 }
+
+test("long names leave every column on a portrait sheet", async ({ page }) => {
+  await open(page, "?long");
+  const printed = await sheets(page);
+  const head = printed.words[0]!.map((word) => word.text.toUpperCase());
+  expect(head).toContain("FREQUENCY");
+  /* 30 rows, one occurrence each, at the right edge. */
+  expect(printed.words.flat().filter((word) => word.text === "1" && word.left > 500)).toHaveLength(30);
+  expect(overprinted(printed)).toEqual([]);
+});

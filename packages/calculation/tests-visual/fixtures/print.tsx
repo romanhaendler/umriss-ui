@@ -8,7 +8,7 @@ const gap = Number(new URLSearchParams(location.search).get("gap") ?? 0);
 
 createRoot(document.getElementById("root")!).render(
   <>
-    <div style={{ height: gap }}>Before the calculation.</div>
+    <div style={{ minHeight: gap }}>Before the calculation.</div>
     <Calculation aria-label="An order of 24 positions">
       <Sum label="Order" unit="€" decimals={2}>
         {Array.from({ length: 24 }, (_, i) => (
