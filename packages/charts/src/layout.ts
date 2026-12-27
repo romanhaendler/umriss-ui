@@ -115,7 +115,7 @@ export interface AxisLayout {
       `seconds` asks a time axis without a format of its own for the seconds
       (readings less than a minute apart), `year` for the year (two ends of a
       range that would read alike); every other formatter ignores both. */
-  format: (v: number, seconds?: boolean, year?: boolean) => string;
+  format: (v: number, seconds?: boolean | "ms", year?: boolean) => string;
   /** Height of the title text; used as the band width for rotated y titles. */
   titleSize: number;
   /** Places at which the calendar removed time, in pixels. An axis that takes a
@@ -286,7 +286,7 @@ function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCo
     // An instant says its year where the view and the data do not lie within
     // one. The domain's end is exclusive: rounded, it is often New Year's midnight.
     const year = spansYears(clock(Math.min(domain[0], axis.extent[0])), clock(Math.max(domain[1] - 1, axis.extent[1])), axis.timeZone);
-    return (v: number, seconds?: boolean, withYear?: boolean) => timeText(clock(v), seconds, locale, axis.timeZone, year || withYear);
+    return (v: number, seconds?: boolean | "ms", withYear?: boolean) => timeText(clock(v), seconds, locale, axis.timeZone, year || withYear);
   }
   const step = headroomStep(axis, domain, tickCount) ?? tickStep(Math.abs(domain[1] - domain[0]), tickCount);
   if (own !== undefined) return tickFn(own, locale, step);

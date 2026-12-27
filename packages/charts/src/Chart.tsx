@@ -37,6 +37,7 @@ import { useLayoutPart } from "./useLayoutPart";
 import { ChartsWordingContext } from "./WordingProvider";
 import type { ChartScene } from "./scene";
 import { AxesHtml } from "./AxesHtml";
+import { pointerAt, shownScale } from "./measure";
 import { useSilhouette } from "./Silhouette";
 import { TooltipHtml } from "./TooltipHtml";
 import { asRows, warnOnce } from "./dev";
@@ -208,8 +209,12 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
     scene.bind(plot, seriesCanvas, overlayCanvas, root);
     scene.bindA11y(readoutRef.current, summaryRef.current);
 
-    const rect = plot.getBoundingClientRect();
-    scene.requestResize(rect.width, rect.height);
+    const resizeToPlot = (): void => {
+      const rect = plot.getBoundingClientRect();
+      const scale = shownScale(plot);
+      scene.requestResize(rect.width / scale, rect.height / scale);
+    };
+    resizeToPlot();
 
     const observer = new ResizeObserver((entries) => {
       const entry = entries[entries.length - 1];
@@ -230,8 +235,8 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
     // the page is printed. The same change on the way back restores the screen.
     const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
     const onPrint = (): void => {
-      const box = plot.getBoundingClientRect();
-      scene.requestResize(box.width, box.height);
+      scene.setPaper(printMedia?.matches === true);
+      resizeToPlot();
       flushSync(() => scene.frameNow());
       // The page may still be settling here (the way back from print can
       // measure a transient width) and the observer saw no print layout, so it
@@ -240,6 +245,8 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
       observer.observe(plot);
     };
     printMedia?.addEventListener?.("change", onPrint);
+    // Mounted into a print layout, there is no change to hear.
+    if (printMedia?.matches === true) scene.setPaper(true);
 
     // Leaving the window ends the hover just as pointerleave does.
     const onBlur = (): void => scene.pointerLeave();
@@ -351,7 +358,8 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
     // test allocates a handful of small objects per move, whatever the
     // point count.
     scene.drag(e.nativeEvent);
-    scene.pointerMove(e.nativeEvent.offsetX, e.nativeEvent.offsetY);
+    const at = pointerAt(e.nativeEvent);
+    scene.pointerMove(at.x, at.y);
   };
 
   // The legend stands in the DOM where it is drawn, so that Tab follows the picture. Keyed siblings, so that a change
