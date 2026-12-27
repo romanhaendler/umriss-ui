@@ -344,7 +344,7 @@ export function Frame({
               {shown.body}
             </CurrentRowContext>
           </GridContext>
-          {footerShown && <FootRow hook={hook} layout={layout} gridMode={gridMode} formats={formats} wording={wording} />}
+          {footerShown && <FootRow registry={registry} hook={hook} layout={layout} gridMode={gridMode} formats={formats} wording={wording} />}
         </table>
         </ControlSizeProvider>
         {shown.empty && <ViewWidth table={tableRef} />}

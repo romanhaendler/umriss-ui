@@ -5,10 +5,12 @@ import { Button, Checkbox, VisuallyHidden } from "@umriss-ui/core";
 import type { Formats, Wording } from "@umriss-ui/core";
 import { cx, sideClass } from "./cx";
 import type { ColumnEntry, HookSnapshot, Registry } from "./registry";
+import { isRightAligned } from "./values";
+import type { ValueKind } from "./values";
 import type { RowKey, TableProps } from "./types";
 import { NOT_PINNED, pinnedCell, withEdge } from "./pinned";
 import type { PinnedCell } from "./pinned";
-import { AggregateValue, aggregateIsNumeric, aggregateSide } from "./aggregateValue";
+import { AggregateValue } from "./aggregateValue";
 import { HeaderCell } from "./headerCell";
 import { groupEdges } from "./columnGroup";
 import type { Heading } from "./columnGroup";
@@ -127,12 +129,14 @@ export function HeadRow({
 }
 
 export function FootRow({
+  registry,
   hook,
   layout,
   gridMode,
   formats,
   wording,
 }: {
+  registry: Registry;
   hook: HookSnapshot;
   layout: FrameLayout;
   gridMode: boolean;
@@ -163,6 +167,7 @@ export function FootRow({
             totals={layout.totals}
             busy={layout.busy}
             blank={layout.blank}
+            kind={registry.sideKind(e, hook.rows)}
           />
         ))}
         {trailing && (
@@ -184,6 +189,7 @@ function FooterCell({
   totals,
   busy = false,
   blank = false,
+  kind: valueKind,
 }: {
   entry: ColumnEntry;
   rows: readonly unknown[];
@@ -197,15 +203,20 @@ function FooterCell({
   totals?: Readonly<Record<string, unknown>>;
   /** Server mode: the totals are not current. */
   busy?: boolean;
+  /** What decides the side (`Registry.sideKind`): the head's and the footer's agree with no row too. */
+  kind: ValueKind;
   /** Loading with no rows yet: the line keeps its height and says nothing. */
   blank?: boolean;
 }) {
   if (!entry.spec.aggregate) return <td className={cx(styles.td, pin.className)} style={pin.style} />;
   if (blank) return <td className={cx(styles.td, pin.className)} style={pin.style}>{"\u00a0"}</td>;
   const kind = typeof entry.spec.aggregate === "function" ? "own" : entry.spec.aggregate;
+  /* Counts are figures whatever they count; anything else stands as its column does. */
+  const numeric = kind === "count" || kind === "distinct" || isRightAligned(valueKind, entry.spec.rightAligned);
+  const side = entry.spec.align ?? (numeric ? "end" : "start");
   if (totals) {
     return (
-      <td className={cx(styles.td, aggregateIsNumeric(entry, rows) && styles.numeric, sideClass(aggregateSide(entry, rows)), pin.className)} style={pin.style} data-footer={kind}>
+      <td className={cx(styles.td, numeric && styles.numeric, sideClass(side), pin.className)} style={pin.style} data-footer={kind}>
         {busy ? (
           <span aria-hidden="true" className={styles.skeleton} style={{ width: "60%" }} />
         ) : (
@@ -217,7 +228,7 @@ function FooterCell({
   }
   return (
     <td
-      className={cx(styles.td, aggregateIsNumeric(entry, rows) && styles.numeric, sideClass(aggregateSide(entry, rows)), pin.className)}
+      className={cx(styles.td, numeric && styles.numeric, sideClass(side), pin.className)}
       style={pin.style}
       data-footer={kind}
       title={topLevel ? wording.footerTopLevel : undefined}

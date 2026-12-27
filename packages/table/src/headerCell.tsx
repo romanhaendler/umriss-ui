@@ -30,7 +30,7 @@ export function HeaderCell({
 }) {
   const { spec } = entry;
   const snapshot = hook.publicSnapshot;
-  const kind = registry.kindOf(entry, hook.rows);
+  const kind = registry.sideKind(entry, hook.rows);
   const rightAligned = isRightAligned(kind, spec.rightAligned);
   const sortable = registry.isSortable(entry, hook.rows);
   const id = spec.id;
