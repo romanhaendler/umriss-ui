@@ -41,6 +41,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { flushSync } from "react-dom";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { AngleGlyph, Skeleton, Tooltip, VisuallyHidden, useFormats, useTimeZoneLabel, useWording } from "@umriss-ui/core";
 import { ScheduleContext } from "./context";
@@ -339,6 +340,18 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       if (box !== undefined) scene.resize(box.width, box.height);
     });
     observer.observe(plot);
+    /* The page's print layout is not a resize the observer reports, and it
+       prints light: inside the media query's change the layout can be measured
+       and the plot drawn anew, with the HTML labels in the DOM (`flushSync`).
+       The same change on the way back restores the screen; observing anew has
+       the observer report a size that had not settled yet. */
+    const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
+    const onPrint = () => {
+      flushSync(() => scene.redraw(plot.clientWidth, plot.clientHeight));
+      observer.unobserve(plot);
+      observer.observe(plot);
+    };
+    printMedia?.addEventListener?.("change", onPrint);
     /* The reader's root font size: a probe of 1rem resizes exactly when it
        changes, which the document element's own box does not. */
     const probe = document.createElement("div");
@@ -367,6 +380,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       window.removeEventListener("keydown", onKey);
       root.removeEventListener("wheel", onWheel);
       root.removeEventListener("touchmove", onTouchMove);
+      printMedia?.removeEventListener?.("change", onPrint);
       observer.disconnect();
       fontWatch.disconnect();
       probe.remove();

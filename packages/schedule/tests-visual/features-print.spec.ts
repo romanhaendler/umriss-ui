@@ -1,0 +1,60 @@
+/* A plan prints at the page's width and in the page's colours (Chromium only:
+   `page.pdf()` is).
+
+   What is read is what the schedule's own listener on matchMedia("print") left:
+   the test registers one after it, so it sees the print layout before the page
+   is printed. */
+
+import { test, expect, type Page } from "@playwright/test";
+import { openExample } from "./navigation";
+
+test.beforeEach(({ browserName }) => {
+  test.skip(test.info().project.name.endsWith("dark"), "a behaviour test runs once (light)");
+  test.skip(browserName !== "chromium", "page.pdf() is Chromium's");
+});
+
+/** What the first plot of the example shows: its width, its canvas' own width
+    in CSS pixels, and the colour of its topmost lane's ground. */
+const read = () => {
+  const plot = document.querySelector('[data-example="bar-labels"] [data-schedule-plot]') as HTMLElement;
+  const canvas = plot.querySelector("canvas") as HTMLCanvasElement;
+  const bar = plot.querySelector("[data-bar-label]") as HTMLElement;
+  return {
+    plot: plot.clientWidth,
+    canvas: canvas.width / devicePixelRatio,
+    bar: [...canvas.getContext("2d")!.getImageData((bar.offsetLeft + 2) * devicePixelRatio, (bar.offsetTop + bar.offsetHeight / 2) * devicePixelRatio, 1, 1).data].join(),
+    adjust: getComputedStyle(bar).printColorAdjust,
+  };
+};
+
+async function print(page: Page) {
+  await page.evaluate((source) => {
+    const read = new Function(`return (${source})()`);
+    matchMedia("print").addEventListener("change", (event) => {
+      if (event.matches) (window as unknown as { printed: unknown }).printed = read();
+    });
+  }, read.toString());
+  await page.pdf({ format: "A4" });
+  return page.evaluate(() => (window as unknown as { printed: ReturnType<typeof read> }).printed);
+}
+
+test("the canvas is drawn at the printed width, the labels in their colour", async ({ page }) => {
+  await openExample(page, "bar-labels", "bar-labels");
+  const screen = await page.evaluate(read);
+  const printed = await print(page);
+  expect(printed.plot).toBeLessThan(screen.plot);
+  expect(printed.canvas).toBeCloseTo(printed.plot, 0);
+  expect(printed.adjust).toBe("exact");
+  /* The way back: the screen as it was. */
+  await expect.poll(() => page.evaluate(read)).toEqual(screen);
+});
+
+test("printed from the dark theme, the canvas takes the light colours", async ({ page }) => {
+  await openExample(page, "bar-labels", "bar-labels");
+  const light = (await page.evaluate(read)).bar;
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect.poll(async () => (await page.evaluate(read)).bar).not.toBe(light);
+  const dark = await page.evaluate(read);
+  expect((await print(page)).bar).toBe(light);
+  await expect.poll(() => page.evaluate(read)).toEqual(dark);
+});

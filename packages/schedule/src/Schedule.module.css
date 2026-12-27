@@ -607,5 +607,11 @@
       break-inside: avoid;
       color-scheme: light;
     }
+
+    /* Without it the browser darkens light text on paper. */
+    .barLabel {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
   }
 }
