@@ -14,13 +14,31 @@
     --_thumb: 14px;
     --_track: 4px;
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: var(--u-space-3);
+    gap: var(--u-space-1) var(--u-space-3);
   }
 
+  /* In a FormField the slider is as tall as a control, its track on the line a
+     field's value stands on: hints and neighbours line up. */
+  .field {
+    --_control: var(--u-control-height);
+    min-height: var(--_control);
+  }
+
+  .field.sm {
+    --_control: var(--u-control-height-sm);
+  }
+
+  .field > * {
+    margin-top: calc((var(--_control) - 20px) / 2);
+  }
+
+  /* The track keeps a length a thumb can be set on; a readout that no longer
+     fits beside it goes below. */
   .control {
     position: relative;
-    flex: 1;
+    flex: 1 1 8rem;
     min-width: 0;
   }
 
@@ -164,6 +182,18 @@
     color: var(--u-color-text-secondary);
   }
 
+  /* The labels at the two ends are read inwards, flush with the slider's edge. */
+  .markLabel[data-end="min"] {
+    left: calc(var(--_thumb) / -2);
+    transform: none;
+  }
+
+  .markLabel[data-end="max"] {
+    left: auto;
+    right: calc(var(--_thumb) / -2);
+    transform: none;
+  }
+
   .marks:has(.markLabel) {
     height: var(--u-space-6);
   }
@@ -173,6 +203,7 @@
      the track keeps its length while the figure changes. */
   .readout {
     flex: none;
+    margin-left: auto;
     min-width: calc(var(--_room) * (1ch + var(--u-tracking-figures)));
     padding-top: 2px;
     text-align: right;

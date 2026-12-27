@@ -241,6 +241,10 @@ field. A `FormField` holds to its place as well, and its message wraps inside
 the field's width. Panels have a floor of their own (combobox 200 px,
 multiselect 260 px), so a narrow field still opens a readable list.
 
+**One line in a form.** In a `FormField` every control is as tall as a control
+of its size: a checkbox, a switch, a radio group and a slider are padded to it,
+so that neighbours and their hints stand on one line.
+
 **Two heights, one name, one scope.** Every control with two heights takes
 `size`, `sm` or `md` - never another name (`selectSize` was the last). `md` is
 the default; `sm` is for toolbars and dense forms. A place that is dense says

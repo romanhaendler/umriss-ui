@@ -5,6 +5,8 @@ import { useFormats } from "../../lib/language";
 import { useFormField } from "../FormField";
 import { useFieldValue, useFormReset, withoutFieldProps } from "../../lib/useFieldValue";
 import { mergeRefs } from "../../lib/mergeRefs";
+import { useShapeWarning } from "../../lib/useShapeWarning";
+import { useControlSize } from "../../lib/controlSize";
 import type { RefProp } from "../../lib/refProp";
 import styles from "./Slider.module.css";
 
@@ -114,9 +116,14 @@ export function Slider(props: SliderProps) {
   const input = useRef<HTMLInputElement>(null);
   const formats = useFormats();
   const field = useFormField();
+  // The slider has one look; the size of its place says only how tall a field it stands in is.
+  const size = useControlSize(undefined);
   const [given, report, controlled] = useFieldValue<number>("Slider", props, min);
   // Uncontrolled, the start is put on the step grid; a controlled value is the caller's.
-  const value = controlled ? given : snap(given, min, max, step);
+  // NaN and ±Infinity are no place on a track: they read as `min`, as `undefined` does.
+  const finite = Number.isFinite(given) ? given : min;
+  useShapeWarning("Slider", "value", !Number.isFinite(given), "a finite number");
+  const value = controlled ? finite : snap(finite, min, max, step);
   const show = (x: number) => (format ? format(x) : formats.number(x, decimalsOf(step, min)));
   const text = show(value);
   // The readout's room is its longest value's: the track keeps its length as the figure changes.
@@ -141,7 +148,7 @@ export function Slider(props: SliderProps) {
   };
 
   return (
-    <div className={cx(styles.slider, className)} style={style}>
+    <div className={cx(styles.slider, field && styles.field, field && size === "sm" && styles.sm, className)} style={style}>
       <div className={styles.control}>
         <input
           ref={mergeRefs(ref, input)}
@@ -174,7 +181,7 @@ export function Slider(props: SliderProps) {
               const label = typeof mark === "number" ? undefined : mark.label;
               return (
                 <span key={index} data-mark="" className={styles.mark} style={{ left: `${share(at)}%` }}>
-                  {label !== undefined && <span className={styles.markLabel}>{label}</span>}
+                  {label !== undefined && <span className={styles.markLabel} data-end={at <= min ? "min" : at >= max ? "max" : undefined}>{label}</span>}
                 </span>
               );
             })}
