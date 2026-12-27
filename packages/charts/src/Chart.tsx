@@ -15,7 +15,6 @@
    canvas elements aria-hidden. */
 
 import {
-  Fragment,
   useCallback,
   useContext,
   useEffect,

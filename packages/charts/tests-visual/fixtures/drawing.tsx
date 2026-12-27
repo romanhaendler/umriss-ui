@@ -4,7 +4,7 @@
 
 import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";
-import type { CSSProperties } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { Legend, LimitLine, useChart } from "../../src";
 
 const query = new URLSearchParams(location.search);
@@ -28,9 +28,16 @@ const BLUES = ["#eff6ff", "#dbeafe", "#bfdbfe", "#93c5fd", "#60a5fa", "#2563eb",
 const POINTS = Array.from({ length: 100_000 }, (_, i) => ({ x: i, v: (i * 7919) % 101 }));
 const STATES = [{ label: "Run", color: "#15803d" }, { label: "Fault", color: "var(--uc-color-alarm)" }];
 
+/** Hands the chart's picture to the test. */
+function usePicture(toPng: () => Promise<Blob>) {
+  useEffect(() => {
+    window.picture = async () => URL.createObjectURL(await toPng());
+  }, [toPng]);
+}
+
 function Picture() {
   const { Chart, XAxis, YAxis, Line, toPng } = useChart(COURSE);
-  window.picture = async () => URL.createObjectURL(await toPng());
+  usePicture(toPng);
   return (
     <Chart aria-label="Course" height={220}>
       <XAxis value="x" label={LONG} />
@@ -44,7 +51,7 @@ function Picture() {
 
 function Matrix({ labels }: { labels: boolean }) {
   const { Chart, XAxis, YAxis, Matrix, toPng } = useChart(query.has("loading") ? [] : CELLS);
-  window.picture = async () => URL.createObjectURL(await toPng());
+  usePicture(toPng);
   return (
     <Chart aria-label="Load" height={240} loading={query.has("loading")}>
       <XAxis value="hour" />

@@ -46,7 +46,8 @@ test("the picture's matrix writes the numbers the screen writes", async ({ page 
   await open(page, "?case=matrix");
   await expect(page.locator(".uc-tick-label").first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(300);
+  // Drawn twice: the frame after the fonts.
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
   const before = await written(page);
   await page.evaluate(() => window.picture!());
   const after = (await written(page)).slice(before.length).map((t) => t.text).filter((t) => /^\d+$/.test(t));
@@ -68,7 +69,10 @@ const inked = (page: Page, share: number) =>
     for (let y = 0; y <= canvas.height; y++) {
       const [r = 0, g = 0, b = 0, a = 0] = data.slice(y * 4, y * 4 + 4);
       if (a > 200 && Math.max(r, g, b) - Math.min(r, g, b) > 80) run++;
-      else if (run > 0) (runs.push(run), (run = 0));
+      else if (run > 0) {
+        runs.push(run);
+        run = 0;
+      }
     }
     return runs;
   }, share);
