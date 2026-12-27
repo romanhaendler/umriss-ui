@@ -114,7 +114,7 @@ describe("The table", () => {
       "t3|13.0 bar|103 °C",
       "t4|14.0 bar|104 °C",
     ]);
-    expect(caption(host)).toBe("Values from t0 to t4.");
+    expect(caption(host)).toBe("Rows from t0 to t4.");
   });
 
   it("marks its rows and columns for a screen reader", async () => {
@@ -131,7 +131,7 @@ describe("The table", () => {
     const host = await mount(twoLines({ domain: [1, 3] }));
     await toggle(host);
     expect(tableOf(host).slice(1).map((r) => r.split("|")[0])).toEqual(["t1", "t2", "t3"]);
-    expect(caption(host)).toBe("Values from t1 to t3.");
+    expect(caption(host)).toBe("Rows from t1 to t3.");
   });
 
   it("leaves a hidden series out", async () => {
@@ -208,7 +208,7 @@ describe("The table", () => {
     await toggle(host);
     expect(keyOf(host).textContent).toBe("Daten verbergen");
     expect(tableOf(host)[0]).toBe("Position|B");
-    expect(caption(host)).toBe("Werte von t0 bis t4.");
+    expect(caption(host)).toBe("Zeilen von t0 bis t4.");
   });
 });
 
@@ -235,7 +235,7 @@ describe("The caption and the limits", () => {
   it("names the labelled limits of the table's own axes, a band as two edges", async () => {
     const host = await mount(<Limited />);
     await toggle(host);
-    expect(caption(host)).toBe("Values from t0 to t4. Limits: Alarm 12.5 °C, Target 10 °C – 11 °C, Shift t2.");
+    expect(caption(host)).toBe("Rows from t0 to t4. Limits: Alarm 12.5 °C, Target 10 °C – 11 °C, Shift t2.");
   });
 });
 

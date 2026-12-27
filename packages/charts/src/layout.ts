@@ -24,7 +24,6 @@ import {
   breaks as calendarBreaks,
   calendarFrom,
   MINUTE,
-  SECOND,
   toWorkingTime,
   toWallClock,
 } from "./workingTime";
@@ -92,6 +91,8 @@ export interface AxisInput {
   /** Labels of the limits on a y axis: they stand in its band beside the
       ticks, so the band is as wide as the widest of both. */
   limitLabels?: readonly string[];
+  /** A y axis' limit labels stand inside the plot: beside the ticks they would cover too many of them. */
+  limitsInside?: boolean;
 }
 
 export interface TickLayout {
@@ -193,10 +194,10 @@ function calendarOf(axis: AxisInput): readonly WorkingInterval[] | undefined {
   return axis.calendar !== undefined && axis.calendar.length > 0 ? axis.calendar : undefined;
 }
 
-/** Does a time axis span its smallest step? Less - the [0, 1] of an axis
-    without data, a millisecond of 1970 - has no tick worth a label. */
+/** Does a time axis span more than one millisecond? The [0, 1] of an axis
+    without data, a millisecond of 1970, has no tick worth a label. */
 function readable(domain: readonly [number, number]): boolean {
-  return domain[1] - domain[0] >= SECOND;
+  return domain[1] - domain[0] > 1;
 }
 
 /** The readable step of a time axis over its domain. */
@@ -207,6 +208,7 @@ function stepOf(axis: AxisInput, domain: readonly [number, number], tickCount: n
 function domainOf(
   axis: AxisInput,
   tickCount: number,
+  step?: number,
 ): readonly [number, number] {
   const mode = axis.domainMode;
   if (Array.isArray(mode)) {
@@ -247,7 +249,8 @@ function domainOf(
   }
   // A bar's half Step widens the nice domain only where the bar would be cut:
   // rounded after it, 0 to 23 began at -5.
-  const [lo, hi] = niceDomain(...(axis.valueExtent ?? [min, max]), tickCount, axis.headroom);
+  const [from, to] = axis.valueExtent ?? [min, max];
+  const [lo, hi] = niceDomain(from, to, tickCount, axis.headroom, step);
   return [Math.min(lo, min), Math.max(hi, max)];
 }
 
@@ -260,6 +263,7 @@ function tickValuesFor(
   axis: AxisInput,
   domain: readonly [number, number],
   tickCount: number,
+  step?: number,
 ): number[] {
   const calendar = calendarOf(axis);
   if (axis.tickValues !== undefined) {
@@ -282,18 +286,38 @@ function tickValuesFor(
     return values;
   }
   if (axis.time === true) return readable(domain) ? timeTicks(domain[0], domain[1], stepOf(axis, domain, tickCount), axis.timeZone) : [];
-  return ticksFor(domain[0], domain[1], tickCount, headroomStep(axis, domain, tickCount));
+  return ticksFor(domain[0], domain[1], tickCount, step);
 }
 
-/** The step the data gave, where the domain was widened by one step above
-    it (ticks of the longer span would otherwise be coarser). */
-function headroomStep(axis: AxisInput, domain: readonly [number, number], tickCount: number): number | undefined {
-  if (axis.headroom !== true || axis.extent[1] <= 0) return undefined;
-  const step = tickStep(axis.extent[1] - axis.extent[0], tickCount);
-  return Math.abs(domain[1] - step - axis.extent[1]) < step * 1e-9 ? step : undefined;
+/** Fewer numbers than this and the next finer step is tried, */
+const FEW_NUMBERS = 5;
+/** as long as its numbers stand this far apart. */
+const NUMBER_ROOM = 30;
+
+/** The step of an axis of numbers: its domain is rounded to it and its ticks
+    stand on it, so that a rounded end is a number. None for named ticks and
+    time. `px` is the axis' length, `room` what its labels ask of each other. */
+function numberStep(axis: AxisInput, tickCount: number, px: number, room = NUMBER_ROOM): number | undefined {
+  if (axis.tickValues !== undefined || axis.time === true || calendarOf(axis) !== undefined) return undefined;
+  const mode = axis.domainMode;
+  const [min, max] = Array.isArray(mode) ? domainOf(axis, tickCount) : mode === "data" ? axis.extent : (axis.valueExtent ?? axis.extent);
+  if (!Number.isFinite(min) || !Number.isFinite(max)) return undefined;
+  // A constant series' span is the margin its domain gets.
+  const [lo, hi] = dataDomain(min, max);
+  let step = tickStep(Math.abs(hi - lo), tickCount);
+  if (axis.tickCount !== undefined) return step;
+  for (let i = 0; i < 4; i++) {
+    const [from, to] = domainOf(axis, tickCount, step);
+    if (ticksFor(from, to, tickCount, step).length >= FEW_NUMBERS) break;
+    // 5 → 2 → 1 → 0.5: one step down the 1-2-5 grid.
+    const finer = tickStep(step * 0.4, 1);
+    if (!((finer / Math.abs(to - from)) * px >= room)) break;
+    step = finer;
+  }
+  return step;
 }
 
-function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCount: number, locale: string) {
+function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCount: number, locale: string, given?: number) {
   const own = axis.tickFormat;
   const calendar = calendarOf(axis);
   if (calendar !== undefined || (axis.time === true && own === undefined)) {
@@ -310,7 +334,7 @@ function formatterFor(axis: AxisInput, domain: readonly [number, number], tickCo
         ? dateText(v, locale, axis.timeZone)
         : timeText(clock(v), seconds, locale, axis.timeZone, year || withYear);
   }
-  const step = headroomStep(axis, domain, tickCount) ?? tickStep(Math.abs(domain[1] - domain[0]), tickCount);
+  const step = given ?? tickStep(Math.abs(domain[1] - domain[0]), tickCount);
   if (own !== undefined) return tickFn(own, locale, step);
   return (v: number) => formatTick(v, step, locale);
 }
@@ -338,6 +362,10 @@ export const coversTick = (
   tick: Pick<TickLayout, "labelLeft" | "labelWidth">,
 ): boolean => limit.labelLeft < tick.labelLeft + tick.labelWidth && tick.labelLeft < limit.labelLeft + limit.width;
 
+/** Does a limit's label beside a y axis reach over a tick's? */
+export const coversRow = (limit: { px: number; height: number; inside: boolean }, tick: Pick<TickLayout, "px">): boolean =>
+  !limit.inside && Math.abs(limit.px - tick.px) < limit.height;
+
 /** A label's left edge, moved inside a container of `width`. */
 export function insideContainer(left: number, labelWidth: number, width: number): number {
   return Math.min(Math.max(left, 0), Math.max(0, width - labelWidth));
@@ -361,22 +389,86 @@ export function twoLines(label: string, width: (text: string) => number): string
   return best;
 }
 
-/** The least a cut name along x keeps before its ellipsis: fewer characters
-    name nothing, and fewer labels say more. */
+/** What a name cut for its neighbours keeps and loses at least: fewer
+    characters name nothing, and an ellipsis for one or two saves none. */
 const CUT_KEEPS = 4;
+const CUT_DROPS = 3;
+/** The room of a cut name goes in steps, so that resizing does not write other texts at every pixel. */
+const CUT_STEP = 4;
 
-/** Each line of a label cut to `max` px, ending in an ellipsis where it was cut; a line keeps `keeps`
-    characters at least, and one that is a number or a time stays whole. */
+// TypeScript's lib and older browsers may lack it: then a text parts by code point.
+const segmenter = typeof Intl !== "undefined" && "Segmenter" in Intl ? new Intl.Segmenter() : undefined;
+
+/** The signs of a text as a reader counts them: a flag or a family is one. */
+function signs(text: string): string[] {
+  return segmenter === undefined ? Array.from(text) : Array.from(segmenter.segment(text), (s) => s.segment);
+}
+
+/** A number or a time, which is never cut. */
+const NUMBER = /^[\d\s.,:/+\-−–%]*$/;
+
+/** A line cut at its end to `max` px: what it keeps before the ellipsis, or
+    null where it needs no cut. It keeps `keeps` signs at least. */
+function cutLine(line: string, max: number, width: (text: string) => number, keeps: number): { kept: string; dropped: number } | null {
+  if (width(line) <= max || NUMBER.test(line)) return null;
+  const all = signs(line);
+  let n = all.length;
+  if (n <= keeps) return null;
+  while (n > keeps && width(`${all.slice(0, n).join("")}…`) > max) n--;
+  const kept = all.slice(0, n).join("").trimEnd();
+  return { kept, dropped: all.length - signs(kept).length };
+}
+
+/** Each line of a label cut to `max` px, ending in an ellipsis where it was cut. */
 export function shortened(label: string, max: number, width: (text: string) => number, keeps = 1): string {
   return label
     .split("\n")
     .map((line) => {
-      let n = line.length;
-      if (width(line) <= max || n <= keeps || /^[\d\s.,:/+\-−–%]*$/.test(line)) return line;
-      while (n > keeps && width(`${line.slice(0, n)}…`) > max) n--;
-      return `${line.slice(0, n)}…`;
+      const cut = cutLine(line, max, width, keeps);
+      return cut === null ? line : `${cut.kept}…`;
     })
     .join("\n");
+}
+
+/** Every name cut at its end to `max` px, or null where that names too little:
+    a line that would keep or lose too few signs, or two names made one. */
+export function cutNames(labels: readonly string[], max: number, width: (text: string) => number): string[] | null {
+  let ok = true;
+  const out = labels.map((label) =>
+    label
+      .split("\n")
+      .map((line) => {
+        const cut = cutLine(line, max, width, 1);
+        if (cut === null) return line;
+        if (signs(cut.kept).length < CUT_KEEPS || cut.dropped < CUT_DROPS || width(`${cut.kept}…`) > max) ok = false;
+        return `${cut.kept}…`;
+      })
+      .join("\n"),
+  );
+  return ok && new Set(out).size === new Set(labels).size ? out : null;
+}
+
+/** A line cut in its middle to `max` px, `share` of what stays before the ellipsis. */
+function cutMiddle(line: string, max: number, width: (text: string) => number, share: number): string {
+  if (width(line) <= max || NUMBER.test(line)) return line;
+  const all = signs(line);
+  let text = line;
+  for (let keep = all.length - 1; keep > 1 && width(text) > max; keep--) {
+    const head = Math.max(1, Math.round(keep * share));
+    text = `${all.slice(0, head).join("").trimEnd()}…${all.slice(all.length - (keep - head)).join("").trimStart()}`;
+  }
+  return text;
+}
+
+/** The names of rows within `max` px: cut at their ends where that tells them
+    apart, else in their middle ("LI…0001"), the split that keeps them apart. */
+export function rowNames(labels: readonly string[], max: number, width: (text: string) => number): string[] {
+  if (labels.every((l) => width(l) <= max)) return labels.slice();
+  const room = max >= CUT_STEP ? Math.floor(max / CUT_STEP) * CUT_STEP : max;
+  const atEnd = cutNames(labels, room, width);
+  if (atEnd !== null) return atEnd;
+  const middle = [0.5, 0.3, 0.15].map((share) => labels.map((l) => cutMiddle(l, room, width, share)));
+  return middle.find((m) => new Set(m).size === new Set(labels).size) ?? (middle[0] as string[]);
 }
 
 /** The most of the chart's width a y band may take for its limit labels;
@@ -404,28 +496,40 @@ export function apart(ticks: readonly Pick<TickLayout, "labelLeft" | "labelWidth
   return true;
 }
 
-/** Centres at least `size` apart, each as near its wish as the others allow:
-    crowded ones form a run, centred on where its members want to stand. The
-    labels of two limits a few pixels apart - a band and the line at its edge -
-    would otherwise cover each other. Order is kept. */
-export function spread(wanted: readonly number[], size: number): number[] {
-  const order = wanted.map((_, i) => i).sort((a, b) => (wanted[a] as number) - (wanted[b] as number));
+/** Centres at least `size` apart, each as near its wish as the others allow,
+    and all within [lo, hi]: crowded ones form a run, centred on where its
+    members want to stand. The labels of two limits a few pixels apart - a band
+    and the line at its edge - would otherwise cover each other. Order is kept;
+    of two at one place the greater of `values` comes first, at the top. */
+export function spread(
+  wanted: readonly number[],
+  size: number,
+  lo = Number.NEGATIVE_INFINITY,
+  hi = Number.POSITIVE_INFINITY,
+  values?: readonly number[],
+): number[] {
+  // More than there is room for stand closer rather than leave it.
+  const gap = wanted.length > 1 ? Math.max(0, Math.min(size, (hi - lo) / (wanted.length - 1))) : size;
+  const within = (start: number, count: number) => Math.max(lo, Math.min(start, hi - (count - 1) * gap));
+  const order = wanted
+    .map((_, i) => i)
+    .sort((a, b) => (wanted[a] as number) - (wanted[b] as number) || (values?.[b] ?? 0) - (values?.[a] ?? 0));
   const runs: { members: number[]; start: number }[] = [];
   for (const i of order) {
-    runs.push({ members: [i], start: wanted[i] as number });
+    runs.push({ members: [i], start: within(wanted[i] as number, 1) });
     // Merge while the newest run reaches into the one before it.
     for (;;) {
       const last = runs[runs.length - 1] as (typeof runs)[number];
       const before = runs[runs.length - 2];
-      if (before === undefined || before.start + before.members.length * size <= last.start) break;
+      if (before === undefined || before.start + before.members.length * gap <= last.start) break;
       runs.pop();
       before.members.push(...last.members);
       const mean = before.members.reduce((sum, m) => sum + (wanted[m] as number), 0) / before.members.length;
-      before.start = mean - ((before.members.length - 1) * size) / 2;
+      before.start = within(mean - ((before.members.length - 1) * gap) / 2, before.members.length);
     }
   }
   const out = wanted.slice();
-  for (const run of runs) run.members.forEach((m, k) => (out[m] = run.start + k * size));
+  for (const run of runs) run.members.forEach((m, k) => (out[m] = run.start + k * gap));
   return out;
 }
 
@@ -565,7 +669,7 @@ function nameInterim(
   const values = all.filter((_, i) => i % keep === 0);
   const format = formatterFor(axis, domain, tickCount, locale);
   const widthOf = (t: string): number => measure(t, CLASS_TICK).width;
-  const labels = labelsFor(axis, domain, tickCount, values, format, locale).map((l) => shortened(l, width * NAME_SHARE, widthOf));
+  const labels = rowNames(labelsFor(axis, domain, tickCount, values, format, locale), width * NAME_SHARE, widthOf);
   // A limit on this axis labels inside the plot: the band is the names'.
   return { axis, domain, values, labels, widths: labels.map(widthOf), format, limitsInside: true };
 }
@@ -600,14 +704,15 @@ function yInterims(
     const grid = firstY === undefined ? undefined : yInterim.get(firstY.key);
     // A fixed domain is widened from itself, any other from the extent.
     const [min, max] = Array.isArray(axis.domainMode) ? domainOf(axis, tickCount) : axis.extent;
+    const step = numberStep(axis, tickCount, plotHeight);
     const aligned =
       axis.alignTicks === true && axis !== firstY && grid !== undefined
         ? alignedTicks(min, max, grid.domain, grid.values)
         : null;
-    const domain = aligned?.domain ?? domainOf(axis, tickCount);
-    const all = aligned?.ticks ?? tickValuesFor(axis, domain, tickCount);
+    const domain = aligned?.domain ?? domainOf(axis, tickCount, step);
+    const all = aligned?.ticks ?? tickValuesFor(axis, domain, tickCount, step);
     const format =
-      aligned === null ? formatterFor(axis, domain, tickCount, locale) : (tickFn(axis.tickFormat ?? { useGrouping: true }, locale, aligned.step));
+      aligned === null ? formatterFor(axis, domain, tickCount, locale, step) : (tickFn(axis.tickFormat ?? { useGrouping: true }, locale, aligned.step));
     const widthOf = (t: string): number => measure(t, CLASS_TICK).width;
     const everyLabel = labelsFor(axis, domain, tickCount, all, format, locale);
     // Names take their share of the width at most, as rows along y do.
@@ -615,7 +720,7 @@ function yInterims(
     const kept = aLineApart(all, everyLabel, domain, plotHeight, measure, names);
     const values = kept.map((i) => all[i] as number);
     const written = kept.map((i) => everyLabel[i] as string);
-    const labels = names ? written.map((l) => shortened(l, width * NAME_SHARE, widthOf)) : written;
+    const labels = names ? rowNames(written, width * NAME_SHARE, widthOf) : written;
     const widths = labels.map(widthOf);
     let maxWidth = 0;
     for (const b of widths) if (b > maxWidth) maxWidth = b;
@@ -624,7 +729,8 @@ function yInterims(
     for (const l of axis.limitLabels ?? []) limitWidth = Math.max(limitWidth, measure(l, CLASS_TICK).width + 4);
     // "Objective 300 ms" beside the ticks took a third of a phone's chart and
     // left the course a strip; inside the plot it costs no width.
-    const limitsInside = limitWidth > maxWidth && TICK_LEN + TICK_GAP + limitWidth + title > width * LIMIT_SHARE;
+    const limitsInside =
+      axis.limitsInside === true || (limitWidth > maxWidth && TICK_LEN + TICK_GAP + limitWidth + title > width * LIMIT_SHARE);
     if (!limitsInside) maxWidth = Math.max(maxWidth, limitWidth);
     yInterim.set(axis.key, { axis, domain, values, labels, widths, format, limitsInside });
     yWidth.set(axis.key, stabilize(axis.key, TICK_LEN + TICK_GAP + maxWidth + title, hysteresis));
@@ -704,11 +810,12 @@ function placeXTicks(
   keep: number,
   wrap = false,
   cut = false,
+  step?: number,
 ): PlacedTicks {
   const { width, locale, measure } = cx;
-  const all = tickValuesFor(axis, domain, tickCount);
+  const all = tickValuesFor(axis, domain, tickCount, step);
   const values = all.filter((_, i) => i % keep === 0);
-  const format = formatterFor(axis, domain, tickCount, locale);
+  const format = formatterFor(axis, domain, tickCount, locale, step);
   // Labelled after thinning: a time label's date moves to the first tick
   // that is kept.
   const plain = labelsFor(axis, domain, tickCount, values, format, locale);
@@ -717,7 +824,7 @@ function placeXTicks(
   // Cut to the room between two neighbours.
   let room = Number.POSITIVE_INFINITY;
   for (let i = 1; i < values.length; i++) room = Math.min(room, scale.toPx(values[i] as number) - scale.toPx(values[i - 1] as number));
-  const labels = cut && room - LABEL_GAP > widthOf("…") ? broken.map((l) => shortened(l, room - LABEL_GAP, widthOf, CUT_KEEPS)) : broken;
+  const labels = (cut ? cutNames(broken, Math.floor((room - LABEL_GAP) / CUT_STEP) * CUT_STEP, widthOf) : null) ?? broken;
   const ticks: TickLayout[] = values.map((value, i) => {
     const label = labels[i] ?? "";
     const labelWidth = measure(label, CLASS_TICK).width;
@@ -739,9 +846,11 @@ function xTickLadder(
   cx: XContext,
   startCount: number,
   tall: ReadonlySet<string> | null,
+  step: number | undefined,
 ): { placed: PlacedTicks; wrapped: boolean } {
+  // The step belongs to the count the domain was rounded for; another count has its own.
   const place = (tickCount: number, keep: number, wrap = false, cut = false) =>
-    placeXTicks(axis, domain, scale, cx, tickCount, keep, wrap, cut);
+    placeXTicks(axis, domain, scale, cx, tickCount, keep, wrap, cut, tickCount === startCount ? step : undefined);
   let count = startCount;
   // Collision between the labels, measured and not guessed from a width
   // per tick. Generated ticks first ask for fewer, so their step stays
@@ -773,18 +882,19 @@ function xTickLadder(
     for (let keep = 2; !apart(placed.ticks) && placed.ticks.length > 1; keep++) placed = place(count, keep);
     return { placed, wrapped: false };
   }
-  // Named ticks are categories, and their names are the content: two
-  // lines, then two lines cut short with an ellipsis, before any is left
-  // out, and at every thinning again. The full names stay in the tooltip
-  // and the data table. Numbers and times are never cut.
+  // Named ticks are categories, and their names are the content: whole, on
+  // two lines, once cut short where that still names them - and then left out
+  // with whole names. The full names stay in the tooltip and the data table.
   const wrap = tall === null || tall.has(axis.key);
-  const modes: [boolean, boolean][] = wrap ? [[false, false], [true, false]] : [[false, false]];
-  if (wrap && !axis.numeric) modes.push([true, true]);
   for (let keep = 1; ; keep++) {
-    for (const [lines, cut] of modes) {
-      placed = place(count, keep, lines, cut);
-      if (apart(placed.ticks) || placed.ticks.length <= 1) return { placed, wrapped: lines };
-    }
+    placed = place(count, keep);
+    if (apart(placed.ticks) || placed.ticks.length <= 1) return { placed, wrapped: false };
+    if (!wrap) continue;
+    placed = place(count, keep, true);
+    if (apart(placed.ticks)) return { placed, wrapped: true };
+    if (keep > 1 || axis.numeric) continue;
+    placed = place(count, keep, true, true);
+    if (apart(placed.ticks)) return { placed, wrapped: true };
   }
 }
 
@@ -808,11 +918,19 @@ function buildX(
     const count = axis.tickCount ?? Math.max(2, Math.round(plot.width / 80));
     // The domain comes from the count asked for; fewer labels below do not
     // widen it to a coarser step.
-    const domain = domainOf(axis, count);
-    const own = axis.ownDomainMode;
-    const ownDomain = own === undefined ? undefined : domainOf({ ...axis, domainMode: own }, count);
+    // Along x a number is as far from the next as it is wide.
+    const roomy = (of: AxisInput) => {
+      const ends = domainOf(of, count);
+      const write = formatterFor(of, ends, count * 2, cx.locale);
+      const widest = Math.max(...ends.map((v) => cx.measure(write(v), CLASS_TICK).width));
+      return numberStep(of, count, plot.width, Math.max(NUMBER_ROOM, widest + LABEL_GAP));
+    };
+    const step = roomy(axis);
+    const domain = domainOf(axis, count, step);
+    const own = axis.ownDomainMode === undefined ? undefined : { ...axis, domainMode: axis.ownDomainMode };
+    const ownDomain = own === undefined ? undefined : domainOf(own, count, roomy(own));
     const scale = new LinearScale(domain, [plot.left, plot.left + plot.width]);
-    const ladder = xTickLadder(axis, domain, scale, cx, count, tall);
+    const ladder = xTickLadder(axis, domain, scale, cx, count, tall, step);
     if (ladder.wrapped) wrapped.add(axis.key);
     const { format, ticks } = ladder.placed;
     result.push({

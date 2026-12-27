@@ -165,7 +165,11 @@ export interface LegendMark {
 export interface LimitLabel {
   id: number;
   axisKey: string;
+  /** Where the label stands. */
   px: number;
+  /** The limit's value, and its place: a y label moved away from its line keeps both. */
+  value: number;
+  at: number;
   /** An x limit's label: its left edge in container coordinates, kept inside
       the container as a tick label is. */
   labelLeft: number;

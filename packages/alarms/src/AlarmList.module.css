@@ -209,6 +209,25 @@
      unshelve) answer a pointer and are left off; the table prints its rows
      (the table's own print rules). */
   @media print {
+    /* Flex boxes keep the height they had before the sheet broke them, and
+       what follows the list was printed over its last alarms. */
+    .list,
+    .tableBox {
+      display: block;
+      height: auto;
+    }
+
+    .bar {
+      margin-bottom: var(--u-space-3);
+    }
+
+    /* The title and its count stay with the first rows: the head is no break
+       of its own, and neither is the line under it. */
+    .tableBox,
+    .tableBox tbody tr:first-child {
+      break-before: avoid;
+    }
+
     .bar button {
       display: none;
     }
@@ -219,6 +238,20 @@
     }
 
     .label {
+      max-width: none;
+      white-space: normal;
+    }
+
+    /* And the states beside it, so that every column is on the sheet. */
+    .alarm {
+      min-width: 0;
+    }
+
+    .state,
+    .lifecycle {
+      flex-wrap: wrap;
+      max-width: none;
+      overflow: visible;
       white-space: normal;
     }
 

@@ -1,0 +1,35 @@
+/* The fixture of features-print.spec.ts: one chart per `?case`, with text after it. */
+
+import "@umriss-ui/core/styles.css";
+import { createRoot } from "react-dom/client";
+import { DataTable, Legend, LimitLine, useChart } from "../../src";
+
+const ROWS = Array.from({ length: 60 }, (_, i) => ({ hour: i, units: 100 + i }));
+const SERIES = Array.from({ length: 18 }, (_, s) => `Line ${s + 1} of eighteen`);
+
+const name = new URLSearchParams(location.search).get("case")!;
+
+function Case() {
+  const { Chart, XAxis, YAxis, Line } = useChart(ROWS);
+  return (
+    <Chart height={name === "legend" ? 280 : 300} aria-label="Units per hour">
+      <XAxis value="hour" />
+      <YAxis />
+      {name === "legend" ? (
+        SERIES.map((series) => <Line key={series} value="units" name={series} />)
+      ) : (
+        <Line value="units" name="Units" />
+      )}
+      {name === "legend" && <Legend placement="right" />}
+      {name === "limit" && <LimitLine value={130} label="Limit" />}
+      {name === "table" && <DataTable />}
+    </Chart>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <>
+    <Case />
+    <p>After the chart.</p>
+  </>,
+);

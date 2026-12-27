@@ -304,15 +304,27 @@
   @media (forced-colors: active) {
     .uc-axis-line,
     .uc-tick-mark,
+    .uc-limit-leader,
     .uc-break > i {
       forced-color-adjust: none;
       background: CanvasText;
     }
   }
 
+  .uc-limit-leader {
+    position: absolute;
+    height: 1px;
+    transform-origin: 0 0;
+    /* Darker than an axis: a hairline on a slant is faint. */
+    background: var(--uc-color-text);
+    opacity: 0.6;
+  }
+
   .uc-tick-label {
     position: absolute;
     white-space: pre;
+    /* A right-to-left name is cut at its own end. */
+    unicode-bidi: plaintext;
     font-size: var(--uc-size-tick);
     line-height: var(--uc-leading-label);
     letter-spacing: 0.005em;
@@ -388,6 +400,8 @@
   }
 
   .uc-empty-ground {
+    min-width: 0;
+    overflow-wrap: anywhere;
     padding: 2px 6px;
     border-radius: var(--uc-radius-chip);
     background: var(--uc-color-bg);
@@ -404,14 +418,32 @@
     color: var(--uc-color-text);
   }
 
+  /* Above or below the plot the legend takes two fifths of the chart at most
+     and scrolls beyond. The 3 px of padding, taken back by the margin, keep the
+     rings of its entries inside what scrolls. */
+  .uc-legend-top,
+  .uc-legend-bottom {
+    box-sizing: border-box;
+    flex: none;
+    align-content: flex-start;
+    max-height: 40%;
+    overflow-y: auto;
+    margin: 0 -3px;
+    padding: 0 3px;
+  }
+
   .uc-legend-top {
     order: -1;
+    margin-top: -3px;
+    padding-top: 3px;
     padding-bottom: 8px;
   }
 
   .uc-legend-bottom {
     order: 1;
+    margin-bottom: -3px;
     padding-top: 8px;
+    padding-bottom: 3px;
   }
 
   /* Beside the plot the root runs in a row and the legend is a column as tall
@@ -474,8 +506,9 @@
   .uc-legend-chip {
     flex: none;
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    /* In rem: it grows with the text beside it. */
+    width: 0.625rem;
+    height: 0.625rem;
     border-radius: var(--uc-radius-chip);
   }
 
@@ -505,7 +538,7 @@
 
   .uc-legend-steps {
     display: flex;
-    height: 10px;
+    height: 0.625rem;
     forced-color-adjust: none;
   }
 
@@ -646,6 +679,8 @@
      explain. */
   .uc-data-key {
     margin-left: auto;
+    /* As high as its text, not as the colour bar beside it. */
+    align-self: center;
   }
 
   /* The table lies over the plot area (its top and height measured inline) and
@@ -656,6 +691,8 @@
     inset: 0;
     z-index: 3;
     overflow: auto;
+    /* The measure the caption and the headings are cut to. */
+    container-type: inline-size;
     background: var(--uc-color-bg);
     font-size: var(--uc-size-tooltip);
     line-height: var(--uc-leading-text);
@@ -689,6 +726,24 @@
   .uc-data-table > caption {
     padding-bottom: 6px;
     text-align: left;
+  }
+
+  /* The caption stays in sight while the table scrolls sideways. */
+  .uc-data-table > caption > span {
+    display: inline-block;
+    position: sticky;
+    left: 0;
+    max-width: 100cqw;
+  }
+
+  /* A long series name does not push its numbers out of sight: the heading ends
+     in an ellipsis, its `title` has it whole. */
+  .uc-data-table > thead th > span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: max(6rem, 40cqw);
+    margin-left: auto;
   }
 
   .uc-data-table th,
@@ -1005,24 +1060,61 @@
     left: 4px;
   }
 
-  /* On paper the chart is its picture and its legend: the "show all" button
-     answers a pointer, the tooltip follows one, and a chart is not broken
-     across two sheets. The canvas is redrawn at the print layout (Chart.tsx). */
+  /* On paper the chart is its picture and its legend, or the open data table
+     in the picture's place: the buttons and the tooltip answer a pointer, and a
+     chart is not broken across two sheets. The canvas is redrawn at the print
+     layout, in the light colours (Chart.tsx). */
   @media print {
+    .uc-data-key,
     .uc-show-all,
     .uc-tooltip {
       display: none;
     }
 
-    /* A legend's colour is a background, which paper drops unless asked: the
-       key is what tells the series apart. */
+    /* A legend's colour, an axis and its ticks are backgrounds, which paper
+       drops unless asked: they say which series and which value. */
     .uc-legend-chip,
-    .uc-legend-step {
+    .uc-legend-step,
+    .uc-axis-line,
+    .uc-tick-mark {
+      -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
 
     .uc-root {
+      color-scheme: light;
       break-inside: avoid;
+    }
+
+    /* The table is as long as its rows, over as many sheets as they take. */
+    .uc-root:has(> .uc-data-panel) {
+      display: block;
+      height: auto !important;
+      min-height: 0 !important;
+      break-inside: auto;
+    }
+
+    .uc-root:has(> .uc-data-panel) > .uc-plot {
+      display: none;
+    }
+
+    /* Its box over the plot is measured and stands inline. */
+    .uc-data-panel {
+      position: static;
+      height: auto !important;
+      overflow: visible;
+    }
+
+    .uc-data-table tr {
+      break-inside: avoid;
+    }
+
+    /* Nothing sticks on paper, and a cell with a ground paints over the line
+       under it. */
+    .uc-data-table > thead > tr > th,
+    .uc-data-table tr > th:first-child {
+      position: static;
+      background: none;
     }
   }
 }

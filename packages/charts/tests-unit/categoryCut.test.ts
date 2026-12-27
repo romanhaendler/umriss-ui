@@ -1,10 +1,10 @@
 /* A waterfall on a phone: seven category names in 290 px. Every category keeps a label - two lines, then cut
-   short with an ellipsis - before any is left out. */
+   short with an ellipsis where that drops three letters or more - before any is left out. */
 
 import { describe, expect, it } from "vitest";
 import { CLASS_TICK, apart, computeLayout, shortened } from "../src/layout";
 
-const names = ["Start", "New customers", "Upsell", "Churn", "Price cut", "Renewals", "End"];
+const names = ["Start", "New customers", "Upselling", "Churn", "Price cut", "Renewals", "End"];
 
 const measure = (text: string, className: string) => ({
   width: Math.max(...text.split("\n").map((l) => l.length)) * 7,
