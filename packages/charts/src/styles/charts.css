@@ -316,6 +316,11 @@
 
   .uc-axis-title {
     position: absolute;
+    /* No longer than its axis: the rest is in `title`, which needs the pointer
+       the axes' layer lets through. */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: auto;
     white-space: pre;
     font-size: var(--uc-size-title);
     line-height: var(--uc-leading-label);
@@ -338,6 +343,7 @@
   /* Y titles stand rotated outside their axis. */
   .uc-axis-y > .uc-axis-title {
     top: 50%;
+    max-height: 100%;
     writing-mode: vertical-rl;
   }
   .uc-axis-left > .uc-axis-title {
@@ -358,6 +364,12 @@
     text-align: center;
     font-size: var(--uc-size-legend);
     color: var(--uc-color-text);
+  }
+
+  .uc-empty-ground {
+    padding: 2px 6px;
+    border-radius: var(--uc-radius-chip);
+    background: var(--uc-color-bg);
   }
 
   /* ---------------- Legend ---------------- */
@@ -882,6 +894,9 @@
     font-size: var(--uc-size-tick);
     line-height: var(--uc-leading-label);
     white-space: nowrap;
+    box-sizing: border-box;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-variant-numeric: tabular-nums;
     /* A limit often lies exactly on a tick. Of the two statements the limit is the
        more important, so it covers the tick - instead of overlapping with it and

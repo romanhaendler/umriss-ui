@@ -376,6 +376,8 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
       width,
       height,
       inside: axis.limitsInside,
+      // Inside the plot it stands 4 px in and may not leave it.
+      ...(axis.limitsInside && sideOf(axis) === "y" && { maxWidth: Math.max(0, s.layout.plot.width - 8) }),
       label: config.label,
       severity: config.severity,
       role: config.role,
@@ -393,6 +395,11 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
   // Along x a label starts at its limit; one that would cover its neighbour moves on.
   for (const { key } of s.layout.axes.filter((a) => sideOf(a) === "x")) {
     const labels = out.filter((l) => l.axisKey === key);
+    // Together wider than the chart, the long ones are cut to an equal share.
+    if (labels.reduce((sum, l) => sum + l.width, 0) > s.cssWidth) {
+      const share = Math.floor(s.cssWidth / labels.length);
+      for (const l of labels as LimitLabel[]) if (l.width > share) l.width = l.maxWidth = share;
+    }
     clearAlong(labels, s.cssWidth).forEach((left, i) => ((labels[i] as LimitLabel).labelLeft = left));
   }
   return out;

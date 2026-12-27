@@ -24,6 +24,9 @@ import type {
 
 
 export interface SeriesEntry {
+  /** Bars, boxes and cells: how far `extent` reaches past their values along
+      x, to either side. */
+  halfX?: number;
   /** Set by materialisation for a bar that paints by row (barPaint.ts). */
   paint?: BarPaint | null;
   order: number;
@@ -174,6 +177,8 @@ export interface LimitLabel {
   height: number;
   /** A y label inside the plot, at its far edge and on its value as in the
       band - where the band had no room for it (`AxisLayout.limitsInside`). */
+  /** Where the label has less room than its text: it ends in an ellipsis. */
+  maxWidth?: number;
   inside: boolean;
   label: string;
   severity: string;
