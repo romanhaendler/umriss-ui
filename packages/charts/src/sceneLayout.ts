@@ -5,6 +5,7 @@
 import { DEV, warnOnce } from "./dev";
 import { computeLayout, coversTick, sideOf, type AxisInput, type AxisLayout } from "./layout";
 import { limitLabels } from "./sceneColors";
+import { isMidnight } from "./time";
 import { axisExtent, visibleExtent, type Extent } from "./materialize";
 import type { ChartScene } from "./scene";
 import { labelled, baselineOf, normalizes } from "./sceneConfig";
@@ -166,6 +167,23 @@ function valueExtentOf(s: ChartScene, config: AxisConfig): readonly [number, num
   return axisExtent("x", config.id, bindings, limitValues(s, "x", config.id));
 }
 
+/** Whether every x of an axis' series is a midnight of its zone. */
+function daysOnly(s: ChartScene, config: AxisConfig): boolean {
+  let any = false;
+  for (const e of s.series.values()) {
+    const mat = e.materialized;
+    if (e.config.xAxisId !== config.id || mat === null) continue;
+    for (let i = 0; i < mat.length; i++) {
+      const at = mat.x[i] as number;
+      if (!Number.isFinite(at)) continue;
+      // Ends at the first reading of another time of day.
+      if (!isMidnight(at, s.timeZone)) return false;
+      any = true;
+    }
+  }
+  return any;
+}
+
 export function extentFor(s: ChartScene, config: AxisConfig): readonly [number, number] {
   return axisExtentOf(s, config.orientation, config.id);
 }
@@ -224,6 +242,7 @@ export function updateLayout(s: ChartScene): void {
       tickValues: categories?.ticks ?? c.ticks,
       numeric: categories === undefined && c.ticks !== undefined ? true : undefined,
       valueExtent: categories === undefined && c.orientation === "x" ? valueExtentOf(s, c) : undefined,
+      dateOnly: categories === undefined && c.orientation === "x" && c.calendar === undefined && inTime(s, c) ? daysOnly(s, c) : undefined,
       time: categories === undefined && inTime(s, c) ? true : undefined,
       timeZone: categories === undefined && inTime(s, c) ? s.timeZone : undefined,
       calendar: categories === undefined ? c.calendar : undefined,

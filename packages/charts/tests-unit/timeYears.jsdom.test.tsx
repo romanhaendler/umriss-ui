@@ -48,9 +48,9 @@ async function firstReading(host: HTMLElement) {
 describe("instants on a time axis", () => {
   it("carry the year where the axis spans more than one", async () => {
     const { tooltip, table } = await firstReading(await mount(<Trend rows={rowsAt(new Date(2024, 6, 1), new Date(2025, 6, 1), new Date(2026, 6, 1))} />));
-    expect(tooltip).toContain("1 Jul 2024 00:00");
-    expect(table.querySelector("tbody th")!.textContent).toBe("1 Jul 2024 00:00");
-    expect(table.querySelector("caption")!.textContent).toMatch(/2024 .*2026 /);
+    expect(tooltip).toContain("1 Jul 2024");
+    expect(table.querySelector("tbody th")!.textContent).toBe("1 Jul 2024");
+    expect(table.querySelector("caption")!.textContent).toBe("Values from 1 Jul 2024 to 1 Jul 2026.");
   });
 
   it("carry it on a working time axis too", async () => {
@@ -70,7 +70,18 @@ describe("instants on a time axis", () => {
 
   it("carry the year where a reading lies on the next year's first instant", async () => {
     const { tooltip } = await firstReading(await mount(<Trend rows={rowsAt(new Date(2026, 0, 1), new Date(2027, 0, 1))} />));
-    expect(tooltip).toContain("1 Jan 2026 00:00");
+    expect(tooltip).toContain("1 Jan 2026");
+  });
+
+  it("are written as dates alone where every reading is a midnight, and with the time where one is not", async () => {
+    const days = [new Date(2026, 2, 26), new Date(2026, 2, 27)];
+    const daily = await firstReading(await mount(<Trend rows={rowsAt(...days)} />));
+    expect(daily.tooltip).toContain("26 Mar 2026");
+    expect(daily.tooltip).not.toContain("00:00");
+    expect(daily.table.querySelector("tbody th")!.textContent).toBe("26 Mar 2026");
+    unmount?.();
+    const mixed = await firstReading(await mount(<Trend rows={rowsAt(...days, new Date(2026, 2, 27, 6))} />));
+    expect(mixed.tooltip).toContain("26 Mar 00:00");
   });
 
   it("leave it out within one year", async () => {
