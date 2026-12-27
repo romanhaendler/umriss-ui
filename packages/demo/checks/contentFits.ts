@@ -24,26 +24,31 @@ export interface ContentFitsSuite {
   examples: readonly ExampleAddress[];
   /** Findings that stay, as `page / example / element`: why. */
   tolerated?: Readonly<Record<string, string>>;
+  /** Texts a component measures from its data before it places them, as a
+      selector: they keep their words. One swapped into the DOM stands behind
+      the layout and says nothing about what a long name does. */
+  measured?: string;
 }
 
 /** Puts the word in place of every text below `selector` that is not a number. */
-export async function lengthen(page: Page, selector: string, word: string = LONG_WORD): Promise<void> {
+export async function lengthen(page: Page, selector: string, word: string = LONG_WORD, measured = ""): Promise<void> {
   await page.evaluate(
-    ([selector, word]) => {
+    ([selector, word, measured]) => {
       for (const root of document.querySelectorAll(selector)) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          if (measured !== "" && node.parentElement?.closest(measured)) continue;
           if (/\p{L}{2}/u.test(node.nodeValue ?? "") && !/^(STYLE|SCRIPT|CODE|PRE|KBD)$/.test(node.parentElement?.tagName ?? "")) node.nodeValue = word;
         }
       }
     },
-    [selector, word] as const,
+    [selector, word, measured] as const,
   );
   /* Two frames: a component that measures its text answers in the first. */
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
 
-export function checkContentFits({ open, examples, tolerated = {} }: ContentFitsSuite): void {
+export function checkContentFits({ open, examples, tolerated = {}, measured }: ContentFitsSuite): void {
   test.skip(({ colorScheme }) => colorScheme === "dark", "the width of a text does not change with the theme: once (light)");
 
   for (const pageId of new Set(examples.map((e) => e.pageId))) {
@@ -62,7 +67,7 @@ export function checkContentFits({ open, examples, tolerated = {} }: ContentFits
       );
       expect.soft([...new Set(squeezed)], "glyphs squeezed").toEqual([]);
 
-      await lengthen(page, ".exampleStage");
+      await lengthen(page, ".exampleStage", LONG_WORD, measured);
       const seen = new Set<string>();
       const found = new Map<string, string>();
       for (const f of await page.evaluate(probe, true)) {
