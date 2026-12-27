@@ -1136,7 +1136,6 @@
      (toolbar.tsx); empty it takes no space. */
   .filteredCount {
     flex: none;
-    font-family: var(--u-font-mono);
     font-size: var(--u-text-xs);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text-muted);
