@@ -15,7 +15,7 @@ look wrong, set traps or fall short. The maintainer then decides whether the lib
   alarms needs core and table). Never link the
   workspace source.
 - Build your host only inside your own directory, given in your task. Never edit anything under
-  `/Users/romanhaendler/cc/umriss` - it is read-only for you. You may read it: `packages/<pkg>/README.md`
+  the repository (its path stands in your task) - it is read-only for you. You may read it: `packages/<pkg>/README.md`
   (the install promises), `packages/<pkg>/API.md` (every export and prop, one line each),
   `packages/<pkg>/docs/capabilities.md` where it exists, `docs/adr/` (settled decisions),
   `packages/<pkg>/src/` (the source).
@@ -55,7 +55,7 @@ Kinds:
   clipped, a state that looks broken (disabled, error, loading, empty), dark mode wrong, something off at
   375 px or 1920 px. Red = a screenshot saved in your host (`shots/<name>.png`) and one sentence of what is
   wrong in it; a measured box or computed style makes it stronger. The bar is the library's own design
-  language, `/Users/romanhaendler/cc/umriss/docs/design-language.md`.
+  language, `docs/design-language.md` in the repository.
 - **Trap** (personas): the library let this person do something wrong without telling them - a silent
   failure, a misleading error, no dev warning, docs that lead astray. Red = the wrong outcome observed.
 - **Wish**: functionality or a component you reached for and did not find (below).
