@@ -14,8 +14,9 @@ interface TimerInfo {
 /** Whether a toast goes away on its own: it has a time, and is not still at work. */
 export function leavesByItself(item: ToastItem, defaultDuration: number) {
   const ms = item.duration ?? defaultDuration;
-  /* setTimeout with Infinity fires at once, so an endless duration stays like 0. */
-  return ms > 0 && Number.isFinite(ms) && item.tone !== "loading";
+  /* A time beyond what setTimeout holds, Infinity included, fires at once
+     there: such a toast stays like one of 0. */
+  return ms > 0 && ms <= 2_147_483_647 && item.tone !== "loading";
 }
 
 /** The running timers and the teardowns of leaving toasts, all cancelled with
