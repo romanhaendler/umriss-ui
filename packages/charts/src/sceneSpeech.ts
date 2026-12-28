@@ -30,7 +30,11 @@ export function scheduleReadout(s: ChartScene): void {
   s.readoutTimer = setTimeout(() => {
     s.readoutTimer = null;
     const el = s.readoutEl;
-    if (el !== null && s.activeBy === "keyboard") el.textContent = readoutText(s);
+    const span = s.spanToSay;
+    s.spanToSay = null;
+    const point = s.activeBy === "keyboard" ? readoutText(s) : "";
+    const text = [span ?? "", point].filter((part) => part !== "").join(" ");
+    if (el !== null && text !== "") el.textContent = text;
   }, READOUT_REST);
 }
 
@@ -39,6 +43,7 @@ export function scheduleReadout(s: ChartScene): void {
 export function say(s: ChartScene, text: string): void {
   if (s.readoutTimer !== null) clearTimeout(s.readoutTimer);
   s.readoutTimer = null;
+  s.spanToSay = null;
   // An element of its own each time: the same words twice are said twice.
   if (s.readoutEl !== null) {
     const span = s.readoutEl.ownerDocument.createElement("span");
@@ -151,7 +156,7 @@ export function summaryText(s: ChartScene): string {
   const series = s.walkable();
   const parts: string[] = [];
   // "No data" stands inside the plot, whose content no reader is given.
-  if (s.layoutSnapshot.empty && !s.loading) parts.push(s.emptyText ?? w.empty);
+  if ((s.layoutSnapshot.empty || s.layoutSnapshot.unseen) && !s.loading) parts.push(s.emptyText ?? w.empty);
   const all = s.seriesInOrder();
   if (series.length > 0) parts.push(w.seriesList(series.map((e) => s.nameFor(e, all.indexOf(e))), formatValue(series.length, w.locale)));
   const first = series[0];

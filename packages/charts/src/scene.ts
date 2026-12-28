@@ -881,6 +881,10 @@ export class ChartScene {
       says the span it shows.
       @internal */
   sayView = false;
+  /** The span a zoom or pan key arrived at, waiting for the readout. @internal */
+  spanToSay: string | null = null;
+  /** The listener that lets Escape take a tooltip away, while one stands. @internal */
+  escape: ((event: KeyboardEvent) => void) | null = null;
   get acted(): boolean {
     return this.actedOn;
   }

@@ -14,7 +14,7 @@ import { FALLBACK_THEME } from "./theme";
     what only a screen reader hears, the measuring span, the zoom's button,
     the data key and its panel, and the loading silhouette. */
 const LEFT_OUT =
-  ".uc-layer-series, .uc-layer-overlay, .uc-tooltip, .uc-sr, .uc-measure, .uc-show-all, .uc-data-key, .uc-data-panel, .uc-silhouette";
+  ".uc-layer-series, .uc-layer-overlay, .uc-tooltip, .uc-sr, .uc-measure, .uc-show-all, .uc-data-key, .uc-data-panel, .uc-silhouette, .uc-range-fill";
 
 /** Where the root's pixels are: its CSS size, and how much smaller or larger
     it shows on screen (a CSS transform on an ancestor). */
@@ -60,7 +60,13 @@ export async function toPicture(s: ChartScene): Promise<Blob> {
     ctx.globalCompositeOperation = "source-over";
 
     const images: Array<() => Promise<void>> = [];
-    paintParts(ctx, root, frame, 1, images);
+    // An open data table hides the plot from the eye, not from the picture. No frame is shown in between.
+    root.setAttribute("data-picture", "");
+    try {
+      paintParts(ctx, root, frame, 1, images);
+    } finally {
+      root.removeAttribute("data-picture");
+    }
     // The chips come last: they lie on nothing the painter draws.
     for (const draw of images) await draw();
   } finally {
@@ -80,7 +86,8 @@ function paintParts(ctx: CanvasRenderingContext2D, el: Element, frame: Frame, al
       if (part.matches(LEFT_OUT)) continue;
       const style = getComputedStyle(part);
       if (style.display === "none" || style.visibility === "hidden") continue;
-      const opacity = parseFloat(style.opacity);
+      // Stale, the limit labels are dimmed with the course; the picture's course is redrawn at full strength, so they are too.
+      const opacity = part.matches(".uc-limit-label") ? 1 : parseFloat(style.opacity);
       const own = alpha * (Number.isNaN(opacity) ? 1 : opacity);
       if (part instanceof SVGElement) {
         if (part.localName === "svg") images.push(() => paintSvg(ctx, part, frame, own));
