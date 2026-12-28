@@ -99,7 +99,7 @@ export function gridHandlers(input: GridInput) {
 
 export interface GridContextValue {
   editing: Editing | null;
-  setDraft: (column: string, draft: unknown, untouch?: boolean) => void;
+  setDraft: (column: string, draft: unknown, touch?: boolean) => void;
   /** Ends the edit with this value for the column: reported where it validates. */
   commit: (column: string, value: unknown) => void;
   /** A Row draft's buttons. */
@@ -381,7 +381,7 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
      reports it, as it does a text. None, or the value the row had, leaves the field untouched. */
   const pickerDraft = (date: Date | null) => {
     const opened = entry.read(editing.line === NEW_LINE ? editing.fresh : editing.source) ?? null;
-    if (date === null || same(date, opened)) grid.setDraft(id, opened, true);
+    if (date === null || same(date, opened)) grid.setDraft(id, opened, false);
     else grid.setDraft(id, date);
   };
   const label = grid.wording.editCell(spec.label, rowName);
@@ -409,9 +409,10 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
       label,
     });
   } else if (spec.edit === "number") {
-    /* A text the field cannot read is no number and no emptying: nothing of it is reported. */
+    /* A text the field cannot read is no number and no emptying: nothing of it is reported. An emptied field
+       is a change even where the draft was empty before: a typed sign opens the editor on no number. */
     const unread = () => anchor.current!.querySelector("input")!.value.trim() !== "";
-    field = <NumberInput size="sm" value={typeof draft === "number" ? draft : null} onValueChange={(value) => grid.setDraft(id, value, value === null && unread())} />;
+    field = <NumberInput size="sm" value={typeof draft === "number" ? draft : null} onValueChange={(value) => grid.setDraft(id, value, value === null ? !unread() : undefined)} />;
   } else if (spec.edit === "boolean") {
     /* A toggle is a decision: it commits - in a Row draft it is one of the row's, saved with it. */
     field = <Checkbox checked={draft === true} onCheckedChange={(checked) => (editing.row ? setDraft(checked) : grid.commit(id, checked))} />;

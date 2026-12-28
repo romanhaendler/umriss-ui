@@ -87,6 +87,17 @@ describe("typing while the data move", () => {
     expect(field().value).toBe(sign);
     vi.restoreAllMocks();
   });
+
+  it("reports the field a typed sign was deleted from as empty", async () => {
+    const onCell = vi.fn();
+    render(<Grid onCell={onCell} />);
+    stand("30");
+    press("-");
+    await act(async () => {});
+    enter("");
+    press("Enter");
+    expect(onCell).toHaveBeenCalledWith(expect.objectContaining({ rowKey: "r3", value: null }));
+  });
 });
 
 describe("a Row draft and its columns", () => {
