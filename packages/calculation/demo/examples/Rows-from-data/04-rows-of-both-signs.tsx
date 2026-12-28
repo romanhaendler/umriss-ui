@@ -2,7 +2,7 @@ import { Calculation, Chain, Given, Interim, Minus, Plus, Sum } from "../../../s
 
 export const title = "Rows of both signs";
 export const lead =
-  "Rows that add and rows that take away go into one `Sum` as they come, each with its own sign. Every line shows its contribution: the direction as its operator, the number without a sign – a correction of −120 stands as \"− 120.00\", never as \"+ -120.00\".";
+  "Rows that add and rows that take away go into one `Sum` as they come, each with its own sign. Every line shows its contribution: the direction as its operator, the number without a sign – a correction of −120 stands as “− 120.00”, never as “+ -120.00”.";
 
 /* Corrections from a payroll system: positive adds to the pay, negative takes from it. */
 const CORRECTIONS = [

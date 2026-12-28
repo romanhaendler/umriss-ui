@@ -28,7 +28,7 @@ export default function Payslip() {
           </Sum>
         </Minus>
         <Interim label="Net salary" unit="€" decimals={2} />
-        <Minus label="Capital-forming benefits" value={40} unit="€" decimals={2} />
+        <Minus label="Employee savings scheme" value={40} unit="€" decimals={2} />
         <Plus label="Travel allowance" value={60} unit="€" decimals={2} />
         <Interim label="Amount paid out" unit="€" decimals={2} />
       </Chain>

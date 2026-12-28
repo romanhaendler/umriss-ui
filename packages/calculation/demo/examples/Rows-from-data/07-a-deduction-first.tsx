@@ -2,7 +2,7 @@ import { Calculation, Given, Sum } from "../../../src";
 
 export const title = "A deduction first";
 export const lead =
-  "The first operand of a sum stands without an operator – unless it lowers the sum: then it carries a minus like every other deduction. A folded line's formula starts with that minus too – \"A sum from data in a tree\" below shows one.";
+  "The first operand of a sum stands without an operator – unless it lowers the sum: then it carries a minus like every other deduction. A folded line's formula starts with that minus too – “A sum from data in a tree” below shows one.";
 
 const ROWS = [
   { id: "refund", name: "Refund, order 1184", amount: -30 },

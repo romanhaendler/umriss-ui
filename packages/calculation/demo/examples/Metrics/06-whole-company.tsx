@@ -76,7 +76,7 @@ const BUSINESS_LINES: readonly BusinessLine[] = [
 ];
 
 export const title = "The whole company";
-export const lead = "Three levels from data - business line, cost centre, team - and three metrics: 23 teams folded to three lines a reader opens one by one.";
+export const lead = "Three levels from data – business line, cost centre, team – and three metrics: 23 teams folded to three lines a reader opens one by one.";
 
 const METRICS: Metric[] = [
   { id: "heads", label: "Headcount", unit: "HC" },

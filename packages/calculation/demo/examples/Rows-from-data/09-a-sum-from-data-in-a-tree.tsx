@@ -2,7 +2,7 @@ import { Calculation, Difference, Given, Sum } from "../../../src";
 
 export const title = "A sum from data in a tree";
 export const lead =
-  "Rows from data work in a tree as in a chain: here the stock movements of a day, whatever their count and sign, stand as one operand of a `Difference`. Taken away, a negative total turns into a plus – \"+ Movements 7\" – and the derivation closes with its own sign.";
+  "Rows from data work in a tree as in a chain: here the stock movements of a day, whatever their count and sign, stand as one operand of a `Difference`. Taken away, a negative total turns into a plus – “+ Movements 7” – and the derivation closes with its own sign.";
 
 const MOVEMENTS = [
   { id: "m1", name: "Picked, order 5512", amount: -12 },

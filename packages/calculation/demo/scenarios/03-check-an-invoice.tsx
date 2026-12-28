@@ -112,7 +112,7 @@ const APPROVALS: readonly Approval[] = [
 export const title = "Check an invoice before approving it";
 
 export const lead =
-  "A cost-centre owner or the finance team at Carrow & Lisle checks what an invoice adds up to - discounts, VAT per rate - before signing it off.";
+  "A cost-centre owner or the finance team at Carrow & Lisle checks what an invoice adds up to – discounts, VAT per rate – before signing it off.";
 
 export const callouts = [
   "The invoices waiting for a signature; the header names the supplier, the cost centre and the due date.",
@@ -140,7 +140,7 @@ const percent = (rate: number) => `${Math.round(rate * 100)}\u00a0%`;
 
 /** One line's net amount: quantity × unit price, times the share paid after a
     discount. A function and not a component: the calculation reads its
-    elements by their type, so a wrapper of one's own would not be recognised. */
+    elements by their type, so a wrapper of your own would not be recognised. */
 function lineNet(line: InvoiceLine, id: string) {
   return (
     <Product key={id} id={id} label={line.description} unit="€" decimals={2}>
