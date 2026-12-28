@@ -33,7 +33,7 @@
    hidden alarm is a decision already taken; that it exists is not. "Not
    absent, only deliberately hidden." */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent } from "react";
 import { Badge, Button, Checkbox, ConfirmDialog, FormField, Input, Menu, MenuItem, Modal, ModalFooter, ModalHeader, Popover, RadioGroup, Tooltip, VisuallyHidden, formatDuration, useFreshness, useDensityFor, useFormats, useWording, warnOnce } from "@umriss-ui/core";
 import type { Formats, FreshnessAges, FreshnessReading, Wording } from "@umriss-ui/core";
@@ -393,6 +393,30 @@ function Body({
     box.tabIndex = -1;
     return box;
   };
+
+  /* In a pane too low for them the head and three alarms keep their height,
+     and what holds the list scrolls. Measured, as the pager takes one line or
+     three; with `maxHeight` the height is the caller's. */
+  const total = projection.filtered.length;
+  useLayoutEffect(() => {
+    const box = tableBox.current!;
+    const hold = () => {
+      const scroll = box.querySelector("table")?.parentElement;
+      const head = scroll?.querySelector("thead");
+      const row = scroll?.querySelector<HTMLElement>("tbody tr[data-alarm-id]");
+      const pager = box.querySelector<HTMLElement>("nav");
+      box.style.minHeight =
+        maxHeight === undefined && scroll && head && row
+          ? `${head.offsetHeight + Math.min(3, total) * row.offsetHeight + scroll.offsetHeight - scroll.clientHeight + (pager?.offsetHeight ?? 0)}px`
+          : "";
+    };
+    hold();
+    const pager = box.querySelector("nav");
+    if (pager === null || typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(hold);
+    seen.observe(pager);
+    return () => seen.disconnect();
+  });
 
   /* A pressed button of the bar disables itself once the host has applied what
      it reported, and the focus would fall to the page. It goes on to the next
