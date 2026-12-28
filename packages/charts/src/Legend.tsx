@@ -138,13 +138,16 @@ function LegendInner({ scene, placement: asked }: { scene: ChartScene; placement
 
 const CHIP_HATCH = 3;
 
+/** A length of the legend, given in px at the root's usual 16, growing with the reader's type. */
+const rem = (px: number): string => `${px / 16}rem`;
+
 export function MarkChip({ color, mark }: { color: string; mark: LegendMark }): ReactNode {
   const area = mark.dash !== null ? mark.swatches?.[0] : undefined;
   if (area !== undefined) {
     // An area: its faint fill hatched in its own colour, its dashed outline
     // along the top - as the plot draws it.
     return (
-      <svg className="uc-legend-mark" width={18} height={10} viewBox="0 0 18 10" aria-hidden="true">
+      <svg className="uc-legend-mark" width={rem(18)} height={rem(10)} viewBox="0 0 18 10" aria-hidden="true">
         <rect y={3} width={18} height={7} fill={area.color} fillOpacity={area.opacity} />
         <path d={linesD({ x: 0, y: 3, width: 18, height: 7 }, area.hatch)} stroke={area.color} strokeWidth={1} />
         <line
@@ -164,7 +167,7 @@ export function MarkChip({ color, mark }: { color: string; mark: LegendMark }): 
     const w = mark.swatches.length === 1 ? 10 : 8;
     const width = w * mark.swatches.length;
     return (
-      <svg className="uc-legend-mark" width={width} height={10} viewBox={`0 0 ${width} 10`} aria-hidden="true">
+      <svg className="uc-legend-mark" width={rem(width)} height={rem(10)} viewBox={`0 0 ${width} 10`} aria-hidden="true">
         {mark.swatches.map((swatch, k) => (
           // A nested svg clips its hatch to its own swatch.
           <svg key={k} x={k * w} y={0} width={w} height={10}>
@@ -176,7 +179,7 @@ export function MarkChip({ color, mark }: { color: string; mark: LegendMark }): 
     );
   }
   return (
-    <svg className="uc-legend-mark" width={18} height={10} viewBox="0 0 18 10" aria-hidden="true">
+    <svg className="uc-legend-mark" width={rem(18)} height={rem(10)} viewBox="0 0 18 10" aria-hidden="true">
       {mark.dash !== null && (
         <line
           x1={1}
@@ -205,7 +208,7 @@ const BAR_HATCH_H = 10;
 function ColourBar({ bar, mark }: { bar: LegendBar; mark: LegendMark | null }): ReactNode {
   const stepWidth = BAR_WIDTH / bar.colors.length;
   return (
-    <span className="uc-legend-bar" aria-hidden="true" style={{ width: BAR_WIDTH }}>
+    <span className="uc-legend-bar" aria-hidden="true" style={{ width: rem(BAR_WIDTH) }}>
       <span className="uc-legend-steps">
         {bar.colors.map((color, k) => {
           const swatch = mark?.swatches?.[k];

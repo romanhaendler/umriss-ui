@@ -56,21 +56,23 @@ function roundTo(v: number, digits: number): number {
 }
 
 /** Domain widened to nice boundaries. Constant series → ±1. With `headroom`, a
-    positive maximum that already stands on a boundary gets one more step, so
-    a bar of that height does not touch the top. */
+    maximum above zero, or a minimum below it, that already stands on a
+    boundary gets one more step, so a bar of that length does not touch the edge. */
 export function niceDomain(
   min: number,
   max: number,
   count: number,
   headroom = false,
+  step = tickStep(max - min, count),
 ): [number, number] {
   if (!Number.isFinite(min) || !Number.isFinite(max)) return [0, 1];
   if (flat(min, max)) return around(min, max);
-  const step = tickStep(max - min, count);
   const digits = decimalsForStep(step);
   const top = Math.ceil(max / step) * step;
+  const bottom = Math.floor(min / step) * step;
   const above = headroom && max > 0 && top - max < step * 1e-9 ? step : 0;
-  return [roundTo(Math.floor(min / step) * step, digits), roundTo(top + above, digits)];
+  const below = headroom && min < 0 && min - bottom < step * 1e-9 ? step : 0;
+  return [roundTo(bottom - below, digits), roundTo(top + above, digits)];
 }
 
 /** Exact domain from the data; constant series → ±1. */

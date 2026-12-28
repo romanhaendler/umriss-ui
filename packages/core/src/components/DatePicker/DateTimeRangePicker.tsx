@@ -15,7 +15,7 @@ import { startOfMonth, sameDay, dayOnly } from "./Calendar";
 import { rangeDays, defaultPresets } from "./range";
 import { useNarrow } from "./useNarrow";
 import { MonthPair, PresetColumn } from "./RangePanel";
-import { RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
+import { RangeText, RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
 import type { DateRange, RangePreset } from "./range";
 import { dstChoiceFor, resolveFields, pad2 } from "./time";
 import type { DstStatus, DstChoice } from "./time";
@@ -416,7 +416,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
 
   return (
     <>
-      <FormPost entries={rangeEntries({ name, startName, endName, formValue }, value, (date) => isoWithOffset(date, timeZone))} disabled={disabled} />
+      <FormPost entries={rangeEntries({ name, startName, endName, formValue }, value, (date) => isoWithOffset(date, timeZone))} disabled={disabled} form={props.form} />
       <RangeTrigger
         rootRef={ref}
         formRef={formRef}
@@ -429,20 +429,16 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         state={{ disabled, invalid: isInvalid, clearable, size }}
         hasValue={!!value}
         display={
-          value &&
-          (sameDay(gridDay(value.from, timeZone), gridDay(value.to, timeZone)) ? (
-            <>
-              {formats.date(value.from)}, {formats.time(value.from, withSeconds)}
-              <span className={styles.rangeDash}>–</span>
-              {formats.time(value.to, withSeconds)}
-            </>
-          ) : (
-            <>
-              {formats.date(value.from)}, {formats.time(value.from, withSeconds)}
-              <span className={styles.rangeDash}>–</span>
-              {formats.date(value.to)}, {formats.time(value.to, withSeconds)}
-            </>
-          ))
+          value && (
+            <RangeText
+              from={`${formats.date(value.from)}, ${formats.time(value.from, withSeconds)}`}
+              to={
+                sameDay(gridDay(value.from, timeZone), gridDay(value.to, timeZone))
+                  ? formats.time(value.to, withSeconds)
+                  : `${formats.date(value.to)}, ${formats.time(value.to, withSeconds)}`
+              }
+            />
+          )
         }
         icon={
           <ClockGlyph className={styles.icon} />

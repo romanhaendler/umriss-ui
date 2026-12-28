@@ -111,7 +111,7 @@ export function ColorPicker(props: ColorPickerProps) {
 
   return (
     <>
-      <FormPost entries={[[name, posted(value, (color) => color, formValue)]]} disabled={disabled} />
+      <FormPost entries={[[name, posted(value, (color) => color, formValue)]]} disabled={disabled} form={props.form} />
       <RangeTrigger
         rootRef={ref}
         formRef={formRef}

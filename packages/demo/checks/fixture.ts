@@ -1,14 +1,14 @@
-/* A fixture page of this folder's `fixtures/`, built in memory and served to the page. */
+/* A fixture page of a package's `tests-visual/fixtures/`, built in memory and served to the page. */
 
 import { fileURLToPath } from "node:url";
 import type { Page } from "@playwright/test";
 import { build } from "vite";
 
-const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 const ORIGIN = "http://fixture.test";
 
-/** Builds `fixtures/<name>.html` once and returns how a test opens it. */
-export async function fixture(name: string) {
+/** `fixtures(import.meta.url)` of a spec: builds `fixtures/<name>.html` once and returns how a test opens it. */
+export const fixtures = (at: string) => async (name: string) => {
+  const here = (path: string) => fileURLToPath(new URL(path, at));
   const files = new Map<string, string | Uint8Array>();
   const built = await build({
     configFile: here("../vite.demo.config.ts"),
@@ -29,4 +29,4 @@ export async function fixture(name: string) {
     });
     await page.goto(`${ORIGIN}/${name}.html${query}`);
   };
-}
+};

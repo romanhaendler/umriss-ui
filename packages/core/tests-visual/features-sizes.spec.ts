@@ -247,14 +247,18 @@ test.describe("on a phone", () => {
     }
   });
 
-  test("a value too long for the place ends in an ellipsis", async ({ page }) => {
+  test("a range too long for the place takes a second line and loses nothing", async ({ page }) => {
     await openExample(page, "sizes", "narrow-places");
     const slot = example(page, "narrow-places").getByRole("button", { name: "Window" });
-    const cut = await slot.evaluate((trigger) => {
+    const [lines, cut] = await slot.evaluate((trigger) => {
       const text = trigger.firstElementChild as HTMLElement;
-      return text.scrollWidth > text.clientWidth && getComputedStyle(text).textOverflow === "ellipsis";
+      const range = document.createRange();
+      range.selectNodeContents(text);
+      const tops = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)));
+      return [tops.size, text.scrollWidth - text.clientWidth];
     });
-    expect(cut).toBe(true);
+    expect(lines).toBe(2);
+    expect(cut).toBeLessThanOrEqual(0);
   });
 
   test("a segmented control too wide for the place ends its words in an ellipsis", async ({ page }) => {

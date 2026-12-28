@@ -114,13 +114,32 @@ export function RangeSlider(props: RangeSliderProps) {
     commit(end, next);
   };
 
+  /* With both ends on one value only one thumb lies on top: which end a drag
+     moves is said by its first movement. `null` outside such a drag. */
+  const drag = useRef<{ end: 0 | 1 | null } | null>(null);
+  const dragTo = (input: 0 | 1, next: number) => {
+    const moving = drag.current;
+    if (moving && moving.end === null && next !== from) moving.end = next < from ? 0 : 1;
+    commit(moving?.end ?? input, next);
+  };
+  const startDrag = (event: PointerEvent<HTMLInputElement>) => {
+    rest.onPointerDown?.(event);
+    drag.current = from === to ? { end: null } : null;
+  };
+  const endDrag = (event: PointerEvent<HTMLInputElement>) => {
+    (event.type === "pointerup" ? rest.onPointerUp : rest.onPointerCancel)?.(event);
+    const end = drag.current?.end;
+    drag.current = null;
+    if (end !== undefined && end !== null) (end === 0 ? lowThumb : highThumb).current?.focus();
+  };
+
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => fieldBlur(event, onBlur, wrap);
 
   // A press on the bare track moves the nearer thumb there and focuses it.
   const handleTrackPointer = (event: PointerEvent<HTMLDivElement>) => {
     if (disabled || event.button !== 0 || event.target !== event.currentTarget) return;
     const box = event.currentTarget.getBoundingClientRect();
-    const thumb = 14;
+    const thumb = 0.875 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
     const along = Math.min(1, Math.max(0, (event.clientX - box.left - thumb / 2) / Math.max(1, box.width - thumb)));
     const at = snap(min + along * (max - min), min, max, step);
     const end = at <= from ? 0 : at >= to ? 1 : at - from < to - at ? 0 : 1;
@@ -146,28 +165,46 @@ export function RangeSlider(props: RangeSliderProps) {
       max,
       step,
       value,
-      onChange: (event: { target: { value: string } }) => commit(end, snap(Number(event.target.value), min, max, step)),
       onKeyDown: handleKeyDown(end),
     };
   };
 
   return (
     <div
-      ref={mergeRefs(wrap, formRef)}
+      ref={wrap}
       role="group"
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledBy ?? (ariaLabel ? undefined : field?.labelId)}
       aria-describedby={ariaDescribedBy ?? field?.describedBy}
       className={cx(styles.rangeSlider, field && styles.field, field && size === "sm" && styles.sm, className)}
-      style={style}
+      /* The natural width holds the readout beside the track, not under it. */
+      style={{ "--_extra": showValue ? room : 0, ...style } as CSSProperties}
     >
       <div className={styles.control} onPointerDown={handleTrackPointer}>
         {/* The groove, and the stretch of it between the two ends. */}
         <div className={styles.rail} aria-hidden="true" style={{ "--_from": share(from), "--_to": share(to) } as CSSProperties}>
           <div className={styles.fill} />
         </div>
-        <input {...rest} {...thumb(0)} onBlur={handleBlur} ref={mergeRefs(ref, lowThumb)} />
-        <input {...thumb(1)} onBlur={handleBlur} ref={highThumb} />
+        <input
+          {...rest}
+          {...thumb(0)}
+          onChange={(event) => dragTo(0, snap(Number(event.target.value), min, max, step))}
+          onPointerDown={startDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onBlur={handleBlur}
+          ref={mergeRefs(ref, lowThumb, formRef)}
+        />
+        <input
+          {...thumb(1)}
+          form={rest.form}
+          onChange={(event) => dragTo(1, snap(Number(event.target.value), min, max, step))}
+          onPointerDown={startDrag}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onBlur={handleBlur}
+          ref={highThumb}
+        />
       </div>
       {showValue && (
         <span className={styles.readout} style={{ "--_room": room } as CSSProperties} aria-hidden="true">

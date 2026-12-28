@@ -14,8 +14,8 @@ export interface ChartsWording {
   roleDescription: string;
   /** Shown in the plot area when no visible series has a point to show. */
   empty: string;
-  /** The summary's visible series, by name. */
-  seriesList: (names: readonly string[]) => string;
+  /** The summary's visible series, by name; `formatted` is their count with its group separators. */
+  seriesList: (names: readonly string[], formatted?: string) => string;
   /** The summary's visible stretch of the x axis, both ends formatted. */
   visibleRange: (from: string, to: string) => string;
   /** The summary's lowest and highest value of one series in that stretch. */
@@ -31,8 +31,8 @@ export interface ChartsWording {
       members at the point. */
   stackTotal: string;
   /** The last line of a tooltip that has no room for all its series: how many
-      are left out. */
-  moreRows: (count: number) => string;
+      are left out. `formatted` is the count with its group separators. */
+  moreRows: (count: number, formatted?: string) => string;
   /** A bar's verdict in words, where its row gives one (`Bar`'s `verdict` as
       a function): after its value in the tooltip, the readout and the data
       table. */
@@ -70,7 +70,7 @@ export interface ChartsWording {
       of a matrix' row column where its y axis has none. */
   positionColumn: string;
   rowColumn: string;
-  /** The table's caption: the visible stretch it lists, both ends formatted. */
+  /** The table's caption: the stretch of its rows, first and last position formatted. */
   tableCaption: (from: string, to: string) => string;
   /** A box's numbers, top to bottom as drawn: the tooltip's rows, the
       readout's parts and the data table's columns. */
@@ -89,7 +89,7 @@ export interface ChartsWording {
   mean: string;
   notch: string;
   count: string;
-  outlierList: (values: readonly string[], more: number) => string;
+  outlierList: (values: readonly string[], more: number, formatted?: { total: string; more: string }) => string;
   /** Added to the caption where the table shows the downsampled course:
       how many readings its rows stand for. */
   downsampled: (readings: number) => string;
@@ -105,13 +105,13 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   locale: "en-GB",
   roleDescription: "chart",
   empty: "No data",
-  seriesList: (names) => `${names.length === 1 ? "1 series" : `${names.length} series`}: ${names.join(", ")}.`,
+  seriesList: (names, formatted) => `${names.length === 1 ? "1 series" : `${formatted ?? names.length} series`}: ${names.join(", ")}.`,
   visibleRange: (from, to) => `From ${from} to ${to}.`,
   seriesExtent: (name, min, max) => `${name} from ${min} to ${max}.`,
   limitList: (limits) => `Limits: ${limits.map((l) => `${l.name} ${l.value}`).join(", ")}.`,
   readout: (x, rows) => [`${x}.`, ...rows.map((r) => `${r.name} ${r.value}${r.x === "" ? "" : ` at ${r.x}`}.`)].join(" "),
   stackTotal: "Total",
-  moreRows: (count) => `+${count} more`,
+  moreRows: (count, formatted) => `+${formatted ?? count} more`,
   verdictOk: "OK",
   verdictWarning: "Warning",
   verdictAlarm: "Alarm",
@@ -132,7 +132,7 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   hideData: "Hide data",
   positionColumn: "Position",
   rowColumn: "Row",
-  tableCaption: (from, to) => `Values from ${from} to ${to}.`,
+  tableCaption: (from, to) => `Rows from ${from} to ${to}.`,
   upperWhisker: "Upper whisker",
   upperQuartile: "Upper quartile",
   median: "Median",
@@ -143,7 +143,8 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   mean: "Mean",
   notch: "Notch",
   count: "n",
-  outlierList: (values, more) => `${values.length + more}: ${values.join(", ")}${more > 0 ? ` and ${more} more` : ""}`,
+  outlierList: (values, more, formatted) =>
+    `${formatted?.total ?? values.length + more}: ${values.join(", ")}${more > 0 ? ` and ${formatted?.more ?? more} more` : ""}`,
   levelRange: (from, to) => `from ${from} to ${to}`,
   downsampled: (readings) =>
     `Downsampled from ${readings.toLocaleString("en-GB")} readings: the first, lowest, highest and last value of each stretch.`,

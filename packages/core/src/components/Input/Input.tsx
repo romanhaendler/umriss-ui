@@ -112,7 +112,7 @@ export function Input(props: InputProps) {
         isInvalid && styles.wrapperInvalid,
         className,
       )}
-      style={{ ...extentStyle(chars, { extra: textChars(start) + textChars(end) }), ...style }}
+      style={{ ...extentStyle(chars, { extra: textChars(start) + textChars(end) }), ...(chars !== undefined && chars < 6 && { "--_keep": chars }), ...style }}
     >
       {hasStart && (
         <span className={cx(styles.slot, styles.slotStart)} id={`${slotId}-start`}>

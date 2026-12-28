@@ -123,3 +123,16 @@ test("the keys at the foot of a panel stay in view while it scrolls @quick", asy
     await page.keyboard.press("Escape");
   }
 });
+
+test("a range too long for its field takes a second line and shows both ends", async ({ page }) => {
+  await openExample(page, "datetimerangepicker", "start-with-a-window");
+  const field = page.locator('[data-example="start-with-a-window"] button[aria-haspopup="dialog"]');
+  const look = () =>
+    field.evaluate((button) => {
+      const ends = [...button.querySelectorAll("span > span")].filter((end) => /\d$|–$/.test(end.textContent!) && /\d/.test(end.textContent!));
+      return { height: button.getBoundingClientRect().height, lines: new Set(ends.map((end) => end.getBoundingClientRect().top)).size, cut: ends.some((end) => end.scrollWidth > end.clientWidth) };
+    });
+  expect(await look()).toEqual({ height: 32, lines: 1, cut: false });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect.poll(look).toMatchObject({ lines: 2, cut: false });
+});

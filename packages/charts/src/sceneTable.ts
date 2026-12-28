@@ -92,7 +92,8 @@ export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all:
   };
   return {
     key: `x:${axisId}`,
-    caption: captionOf(s, entries, from, to, rows.thinned ? w.downsampled(rows.readings) : undefined),
+    // The stretch of the rows themselves: the axis' domain is rounded beyond them.
+    caption: captionOf(s, entries, rows.x[0] ?? from, rows.x[rows.x.length - 1] ?? to, rows.thinned ? w.downsampled(rows.readings) : undefined),
     columns: [
       s.findAxisConfig("x", axisId)?.label ?? w.positionColumn,
       ...entries.flatMap((e) => {
@@ -161,6 +162,8 @@ export function matrixTable(s: ChartScene, entry: SeriesEntry, all: readonly Ser
   if (mat === null || mat.w === null || xAxis === null || yAxis === null) return null;
   const [from, to] = xAxis.scale.domain;
   const rows: string[][] = [];
+  let first = Number.POSITIVE_INFINITY;
+  let last = Number.NEGATIVE_INFINITY;
   // ponytail: a matrix is listed whole inside the domain, never thinned - a
   // grid of cells stays small enough to be drawn one rectangle each; a
   // matrix of hundreds of thousands of cells would want a limit here too.
@@ -168,12 +171,14 @@ export function matrixTable(s: ChartScene, entry: SeriesEntry, all: readonly Ser
     const x = mat.x[i] as number;
     const value = mat.w[i] as number;
     if (x < from || x > to || !Number.isFinite(value)) continue;
+    first = Math.min(first, x);
+    last = Math.max(last, x);
     rows.push([s.xLabel(xAxis.id, x), yAxis.format(mat.y[i] as number), formatY(s, entry, value)]);
   }
   const w = s.wording;
   return {
     key: `m:${entry.order}`,
-    caption: captionOf(s, [entry], from, to),
+    caption: captionOf(s, [entry], rows.length > 0 ? first : from, rows.length > 0 ? last : to),
     columns: [
       s.findAxisConfig("x", entry.config.xAxisId)?.label ?? w.positionColumn,
       s.findAxisConfig("y", entry.config.yAxisId)?.label ?? w.rowColumn,

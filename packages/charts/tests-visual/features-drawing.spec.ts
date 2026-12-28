@@ -2,11 +2,11 @@
    domain are whole, and forced colours keep the axes. */
 
 import { test, expect, type Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
-let open: Awaited<ReturnType<typeof fixture>>;
+let open: Awaited<ReturnType<ReturnType<typeof fixtures>>>;
 test.beforeAll(async () => {
-  open = await fixture("drawing");
+  open = await fixtures(import.meta.url)("drawing");
 });
 test.beforeEach(() => {
   test.skip(test.info().project.name.endsWith("dark"), "a behaviour test runs once (light)");

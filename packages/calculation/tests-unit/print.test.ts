@@ -9,7 +9,7 @@ const PRINT = CSS.slice(CSS.lastIndexOf("@media print"));
 
 describe("Print", () => {
   it("opens every derivation and leaves the disclosure off", () => {
-    expect(PRINT).toMatch(/\.derivation\[hidden\]\s*\{\s*display:\s*grid/);
+    expect(PRINT).toMatch(/\.derivation\[hidden\]\s*\{\s*display:\s*contents/);
     expect(PRINT).toMatch(/\.frame \.disclosure\s*\{\s*display:\s*none/);
   });
 

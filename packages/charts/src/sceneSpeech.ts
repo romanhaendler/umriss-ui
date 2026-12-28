@@ -153,7 +153,7 @@ export function summaryText(s: ChartScene): string {
   // "No data" stands inside the plot, whose content no reader is given.
   if (s.layoutSnapshot.empty && !s.loading) parts.push(s.emptyText ?? w.empty);
   const all = s.seriesInOrder();
-  if (series.length > 0) parts.push(w.seriesList(series.map((e) => s.nameFor(e, all.indexOf(e)))));
+  if (series.length > 0) parts.push(w.seriesList(series.map((e) => s.nameFor(e, all.indexOf(e))), formatValue(series.length, w.locale)));
   const first = series[0];
   const xAxis = first === undefined ? null : s.findAxis("x", first.config.xAxisId);
   if (first !== undefined && xAxis !== null) {
