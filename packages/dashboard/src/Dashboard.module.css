@@ -58,6 +58,15 @@
     padding-inline: 2px;
   }
 
+  /* One group: where it has no room beside the mode's chip, all of it goes
+     under the chip. */
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--u-space-2);
+  }
+
   .mode {
     margin-inline-end: auto;
     padding: 5px var(--u-space-2);
