@@ -1,5 +1,6 @@
 import { announce } from "../../lib/announce";
 import { fieldBlur } from "../../lib/fieldBlur";
+import { activeIn } from "../../lib/activeIn";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
 import { useId, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
@@ -225,7 +226,14 @@ export function DatePicker(props: DatePickerProps) {
         className={styles.panel}
         closeOnTabOut
       >
-          <div>
+          <div
+            /* A press on a day or "Today" leaves the focus in the typed field: taken on the way, the typed date
+               would be reported before the chosen one, and the foot's keys would move under the pointer. */
+            onMouseDown={(event) => {
+              const typedHasFocus = activeIn(event.currentTarget) === typedRef.current;
+              if (typedHasFocus && (event.target as Element).closest("button")) event.preventDefault();
+            }}
+          >
             <Calendar
               autoFocus
               view={view}

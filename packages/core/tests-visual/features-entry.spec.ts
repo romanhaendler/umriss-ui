@@ -64,6 +64,18 @@ for (const leave of ["Tab", "outside"]) {
   });
 }
 
+for (const key of ["Today", /15 February 2026/]) {
+  test(`after a typed date a click on ${key} chooses that day`, async ({ page }) => {
+    await openExample(page, "datepicker", "from-the-first-reading-to-today");
+    const trigger = page.locator('[data-example="from-the-first-reading-to-today"] button[aria-haspopup="dialog"]');
+    await trigger.click();
+    await page.getByRole("textbox", { name: "Type a date" }).fill("01/02/2026");
+    await page.getByRole("dialog").getByRole("button", { name: key }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).not.toContainText("01/02/2026");
+  });
+}
+
 const inside = async (inner: Locator, outer: Locator) => {
   const a = (await inner.boundingBox())!;
   const b = (await outer.boundingBox())!;
