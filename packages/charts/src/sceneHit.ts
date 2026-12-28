@@ -168,6 +168,7 @@ export function hitTest(
       yValue: hit.yValue,
       marked: hit.marked,
       areal: hit.areal,
+      off: hit.off === true,
       covers: hit.covers === true,
       baseline: hit.baseline,
       level: hit.level,
@@ -256,9 +257,9 @@ export function hitTest(
     xValue: primary.xValue,
     points,
     // An area's px is the beginning of its section; the crosshair and the
-    // tooltip stay with the pointer instead.
-    xPx: s.turned ? primary.py : primary.areal ? mouseX : primary.px,
-    yPx: s.turned ? primary.px : primary.py,
+    // tooltip stay with the pointer instead, as they do for a bar centred off the plot.
+    xPx: s.turned ? primary.py : primary.areal || primary.off ? mouseX : primary.px,
+    yPx: s.turned ? (primary.off ? mouseY : primary.px) : primary.py,
   };
   const state: HoverState = {
     hit,
@@ -296,6 +297,8 @@ export function hitIn(
   yValue: number;
   marked: boolean;
   areal: boolean;
+  /** A bar or box whose centre the x axis does not show. */
+  off?: boolean;
   covers?: boolean;
   baseline?: number;
   color?: string;
@@ -378,8 +381,12 @@ export function hitIn(
   const stepLine = config.kind === "line" && config.step === true;
   // Only what the axis shows is read: a point beyond an edge has no mark, and naming it would point at nothing.
   const [start, end] = xAxis.scale.domain;
-  const low = Math.min(start, end) - nudge;
-  const high = Math.max(start, end) + nudge;
+  const min = Math.min(start, end) - nudge;
+  const max = Math.max(start, end) + nudge;
+  // A bar or a box centred just outside still shows its half, as `showsAPoint` counts it.
+  const half = config.kind === "bar" || config.kind === "box" ? (entry.step ?? 0) / 2 : 0;
+  const low = min - half;
+  const high = max + half;
   // A series whose x does not ascend has no window to bisect; its pick is checked below.
   const [from, to] = ascends(mat.x, n) ? [lowerBound(mat.x, n, low), lowerBound(mat.x, n, high)] : [0, n];
   const shown = mat.x.subarray(from, to);
@@ -409,14 +416,16 @@ export function hitIn(
   const lower = mat.y0 === null ? Number.NaN : (mat.y0[index] as number);
   if (own && config.kind === "bar" && Number.isNaN(lower)) return null;
   const foot = entry.stacked === null || mat.y0 === null ? Number.NaN : lower;
+  const off = half > 0 && (xValue < min || xValue > max);
   return {
     index,
     px: xAxis.scale.toPx(xValue),
     py: yAxis.scale.toPx(top),
     xValue,
     yValue: entry.stacked === null ? top : (entry.stacked.value[index] as number),
-    marked: true,
+    marked: !off,
     areal: held,
+    off,
     covers: targetY >= Math.min(foot, top) && targetY <= Math.max(foot, top),
     baseline: own && !Number.isNaN(lower) ? lower : undefined,
     box: mat.box === null ? undefined : boxAt(mat.box, index),
