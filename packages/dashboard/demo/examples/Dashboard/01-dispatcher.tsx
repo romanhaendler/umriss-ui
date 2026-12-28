@@ -18,9 +18,9 @@ const MARK: Record<Verdict, CSSProperties> = {
 
 const hairline = "1px solid var(--u-hairline)";
 
-/** A status mark whose shape says it too: circle, square, diamond. */
+/** A status mark whose shape says it too: circle, square, diamond. Forced colours leave it its ground. */
 function Dot({ verdict }: { verdict: Verdict }) {
-  return <span aria-hidden="true" style={{ flex: "none", width: 8, height: 8, ...MARK[verdict] }} />;
+  return <span aria-hidden="true" style={{ flex: "none", width: 8, height: 8, forcedColorAdjust: "none", ...MARK[verdict] }} />;
 }
 
 /** A figure: a large value with its unit, and a status line under it. */
@@ -61,8 +61,9 @@ function TrendChart({ data, previous, latest, labels = ["this week", "last week"
         <Chart aria-label={previous ? `${labels[0]} and ${labels[1]}` : labels[0]} padding={4} style={{ minHeight: 0, height: "100%" }}>
           <XAxis value="i" domain="data" grid={false} ticks={[0, 2, 4, 6]} tickFormat={(day) => DAYS[day as number]!} />
           <YAxis grid />
-          {previous && <Line value="before" name={labels[1]} color="var(--u-color-text-muted)" strokeWidth={1.25} dash={[3, 3]} markers="never" />}
+          {/* First, so that its course stays whole where forced colours tell the series apart by dashes. */}
           <Area value="now" name={labels[0]} color="var(--u-color-accent)" fillOpacity={0.09} strokeWidth={1.75} />
+          {previous && <Line value="before" name={labels[1]} color="var(--u-color-text-muted)" strokeWidth={1.25} dash={[3, 3]} markers="never" />}
         </Chart>
       </div>
     </div>
