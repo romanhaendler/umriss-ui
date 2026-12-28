@@ -247,7 +247,6 @@ export function DateTimePicker(props: DateTimePickerProps) {
         aria-label={rest["aria-label"] || field ? undefined : wording.dateTimePanel}
         id={panelId}
         className={styles.panel}
-        closeOnTabOut
       >
           <div>
             <Calendar

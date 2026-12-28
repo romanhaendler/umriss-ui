@@ -226,7 +226,6 @@ export function DatePicker(props: DatePickerProps) {
         aria-label={rest["aria-label"] || field ? undefined : wording.datePanel}
         id={panelId}
         className={styles.panel}
-        closeOnTabOut
       >
           <div
             /* A press on a day or "Today" leaves the focus in the typed field: taken on the way, the typed date

@@ -465,7 +465,6 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         aria-label={rest["aria-label"] || field ? undefined : wording.dateTimeRangePanel}
         id={panelId}
         className={cx(styles.panel, styles.rangePanel, narrow.presetsAbove && styles.presetsAbove, narrow.stacked && styles.stacked)}
-        closeOnTabOut
       >
           <div ref={panelRef}>
             <div className={styles.rangeBody}>

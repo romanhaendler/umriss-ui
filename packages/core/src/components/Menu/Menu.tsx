@@ -170,7 +170,6 @@ export function Menu({ trigger, children, align = "start" }: MenuProps) {
         id={panelId}
         className={styles.panel}
         /* With no entry to take the focus it stays on the trigger: a Tab from there closes too. */
-        closeOnTabOut
       >
         <div ref={attachPanel} className={styles.content} onKeyDown={handlePanelKeyDown} onContextMenu={(event) => event.preventDefault()}>
           <MenuContext value={{ close: closeMenu }}>{children}</MenuContext>
