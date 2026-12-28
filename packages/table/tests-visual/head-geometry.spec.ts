@@ -91,7 +91,8 @@ const RULES: Rule[] = [
       return Math.abs(d) > TOLERANCE ? [`label starts ${d.toFixed(1)}px off the values' left edge`] : [];
     }
     const d = (parts.funnel ?? parts.label)!.right - align.valueInk.right;
-    return Math.abs(d) > TOLERANCE ? [`${parts.funnel ? "funnel" : "label"} ends ${d.toFixed(1)}px off the values' right edge`] : [];
+    /* Up to a pixel: WebKit lays a cell's content out in whole pixels inside a column of fractional width. */
+    return Math.abs(d) > 1 ? [`${parts.funnel ? "funnel" : "label"} ends ${d.toFixed(1)}px off the values' right edge`] : [];
   },
 
   /* A group's label ink stands in the centre of its cell. */
