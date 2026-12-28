@@ -224,6 +224,9 @@ export function NumberInput(props: NumberInputProps) {
     return { text: given, own: before.own && separators.group !== "" && !inserted.includes(separators.group) };
   };
 
+  // The text as it stood before an input method began to compose.
+  const uncomposed = useRef<typeof entry | null>(null);
+
   const take = (input: HTMLInputElement) => {
     const wasPasted = pasted.current !== null;
     const brought = pasted.current ?? "";
@@ -245,6 +248,7 @@ export function NumberInput(props: NumberInputProps) {
       /* A character the field cannot read refuses the whole edit: the field
          keeps its text instead of reading the rest as another value. */
       announce(wording.numberRefused, input);
+      if (uncomposed.current) setEntry(uncomposed.current);
       setRefused(true);
       if (refusedTimer.current !== null) clearTimeout(refusedTimer.current);
       refusedTimer.current = setTimeout(() => setRefused(false), 1200);
@@ -352,9 +356,14 @@ export function NumberInput(props: NumberInputProps) {
           rest.onPaste?.(event);
           pasted.current = event.defaultPrevented ? null : (event.clipboardData?.getData("text") ?? "");
         }}
+        onCompositionStart={(event) => {
+          rest.onCompositionStart?.(event);
+          uncomposed.current = entryRef.current;
+        }}
         onCompositionEnd={(event) => {
           rest.onCompositionEnd?.(event);
           take(event.currentTarget);
+          uncomposed.current = null;
         }}
         /* After `rest`: `describedBy` already holds the caller's ids with the unit's. */
         aria-describedby={describedBy}

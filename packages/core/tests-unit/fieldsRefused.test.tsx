@@ -63,3 +63,15 @@ describe("ColorPicker: the hex field", () => {
     expect(input("Hex").getAttribute("aria-invalid")).toBe("true");
   });
 });
+
+it("NumberInput puts its number back when composed text is none", () => {
+  const onValueChange = vi.fn();
+  render(<NumberInput aria-label="n" defaultValue={12} onValueChange={onValueChange} />);
+  const field = input("n");
+  act(() => field.focus());
+  fireEvent.compositionStart(field);
+  fireEvent.input(field, { target: { value: "12か" }, isComposing: true });
+  fireEvent.compositionEnd(field, { data: "か" });
+  expect(field.value).toBe("12");
+  expect(onValueChange).not.toHaveBeenCalled();
+});
