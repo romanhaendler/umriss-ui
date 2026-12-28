@@ -91,7 +91,7 @@ export function GroupingTag({ registry, hook }: { registry: Registry; hook: Hook
   return (
     /* In a tag group, as the conditions stand: the tag is one stop, its button
        the thing one tabs to, and the ring stands on the tag. */
-    <TagGroup aria-label={wording.groupedBy} className={styles.groupingTag}>
+    <TagGroup data-table-tool aria-label={wording.groupedBy} className={styles.groupingTag}>
       <Tag ref={tag} onRemove={() => snapshot.setGrouping([])} removeLabel={wording.removeGrouping}>
         <Menu
           trigger={

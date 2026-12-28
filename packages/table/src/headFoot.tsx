@@ -6,12 +6,11 @@ import type { Formats, Wording } from "@umriss-ui/core";
 import type { CSSProperties } from "react";
 import { cx, sideClass } from "./cx";
 import type { ColumnEntry, HookSnapshot, Registry } from "./registry";
-import { isRightAligned } from "./values";
 import type { ValueKind } from "./values";
 import type { RowKey, TableProps } from "./types";
 import { NOT_PINNED, pinnedCell, withEdge } from "./pinned";
 import type { PinnedCell } from "./pinned";
-import { AggregateValue } from "./aggregateValue";
+import { AggregateValue, isFigureAggregate } from "./aggregateValue";
 import { HeaderCell } from "./headerCell";
 import { groupEdges } from "./columnGroup";
 import type { Heading } from "./columnGroup";
@@ -227,8 +226,7 @@ function FooterCell({
       {topLevel && !totals && <VisuallyHidden>{` (${wording.footerTopLevel})`}</VisuallyHidden>}
     </div>
   );
-  /* Counts are figures whatever they count; anything else stands as its column does. */
-  const numeric = kind === "count" || kind === "distinct" || isRightAligned(valueKind, entry.spec.rightAligned);
+  const numeric = isFigureAggregate(kind, valueKind, entry.spec.rightAligned);
   const side = entry.spec.align ?? (numeric ? "end" : "start");
   if (totals) {
     return (

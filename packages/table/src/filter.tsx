@@ -208,7 +208,7 @@ export function Conditions({ registry, hook }: { registry: Registry; hook: HookS
   if (list.length === 0) return null;
 
   return (
-    <TagGroup aria-label={wording.conditions} className={styles.conditions}>
+    <TagGroup data-table-tool aria-label={wording.conditions} className={styles.conditions}>
       {list.map((item) =>
         "rowFilter" in item ? (
           <Tag

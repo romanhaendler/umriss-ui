@@ -120,6 +120,7 @@ export function Search({ placeholder, "aria-label": name, className, size: own, 
   const { snapshot } = connection;
   return (
     <Input
+      data-table-tool
       autoComplete="off"
       enterKeyHint="search"
       {...rest}
@@ -346,6 +347,7 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
   return (
     <>
       <Button
+        data-table-tool
         {...rest}
         ref={button}
         size={size}
@@ -549,7 +551,7 @@ export function Export<R = string>({ format: given, filename, onExport, label, s
 
   return (
     <>
-      <Button {...rest} size={size} onClick={exportFile} disabled={rest.disabled || busy} aria-busy={busy || undefined}>
+      <Button {...rest} data-table-tool size={size} onClick={exportFile} disabled={rest.disabled || busy} aria-busy={busy || undefined}>
         {label ?? (snapshot.server && !all ? wording.exportPageLabel : wording.exportLabel)}
       </Button>
       {busy && (
@@ -557,7 +559,7 @@ export function Export<R = string>({ format: given, filename, onExport, label, s
           <span role="status">{wording.exporting}</span>
         </VisuallyHidden>
       )}
-      {failure && <span role="alert">{failure}</span>}
+      {failure && <span data-table-tool role="alert">{failure}</span>}
     </>
   );
 }
