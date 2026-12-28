@@ -1,6 +1,6 @@
 # One look for "nothing here" and for "loading"
 
-Status: ready-for-agent
+Status: done
 Blocked by: 01, 02, 04, 06
 
 Today: charts write small grey text, the table a bold EmptyState, the alarm list regular grey, the schedule nothing.
