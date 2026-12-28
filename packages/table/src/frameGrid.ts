@@ -28,7 +28,8 @@ const keptByTable = new WeakMap<Registry, Kept>();
 function keptLines(registry: Registry, hook: HookSnapshot, props: TableProps<unknown, RowKey>, layout: FrameLayout): Kept {
   const { loading = false } = props;
   const { projection, virtual, lines, spanEntry, dataColumns, controlColumns, trailing, blocks, rows, footerShown } = layout;
-  const source = loading ? undefined : lines ? (virtual ? projection.lines! : lines) : virtual ? (projection.shown ?? projection.filtered) : rows;
+  /* Under `loading` the rows on the screen stay and the keys walk them; only placeholders have no lines. */
+  const source = loading && !(lines ? lines.length : rows.length) ? undefined : lines ? (virtual ? projection.lines! : lines) : virtual ? (projection.shown ?? projection.filtered) : rows;
   const detailRows = projection.shown ?? projection.filtered;
   const aggregates = dataColumns.map((e) => (e.spec.aggregate !== undefined ? "1" : "0")).join("");
   /* What of the snapshot the lines read: the open rows and branches, by their keys - the snapshot is new on every render. The detail's children count only while something is open: written inline, they are new on every render too. */
@@ -120,7 +121,8 @@ export function frameGrid({
         loading,
         say,
         ids: gridIds,
-        columnById: (id) => dataColumns.find((e) => e.spec.id === id),
+        /* The registry's: a column hidden during an edit still validates and is still compared. */
+        columnById: (id) => registry.columnById(id),
         rowKey: hook.rowKey,
         virtual,
         onCellEdit: props.onCellEdit,

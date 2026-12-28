@@ -27,7 +27,7 @@ import { MOST_LEVELS, answeredLines, livePaths, rowsOf } from "./model/grouping"
 import type { RowGroup } from "./model/grouping";
 import { pinsForView, withPin } from "./model/pinning";
 import type { Pin, Pins } from "./model/pinning";
-import { requestKey, onlyKnown, viewKey } from "./model/view";
+import { requestKey, onlyKnown, readView, viewKey } from "./model/view";
 import type { TableRequest, TableView } from "./model/view";
 import type { ModelColumn } from "./model/tableModel";
 import { Registry, fnEqual } from "./registry";
@@ -237,7 +237,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
   const rowsUnknown = rows as readonly unknown[];
   const modelColumns = registry.modelColumns(rowsUnknown, formats, wording);
 
-  const [start] = useState<TableView | undefined>(() => options.initialView);
+  const [start] = useState<TableView | undefined>(() => readView(options.initialView));
 
   /* Server mode: the rows are one page of a server's.
      What the table would otherwise do over all rows - the pre-filter, the
@@ -586,7 +586,8 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
   /* How many times `setView` was called: the render that carries its state
      reports nothing, whatever the view became (ADR-0047). */
   const [applied, setApplied] = useState(0);
-  const setView = (next: TableView) => {
+  const setView = (given: TableView) => {
+    const next = readView(given) ?? {};
     b.restart(next);
     setConditions(outsideConditions(next.conditions));
     setGroupingState(next.grouping ? [...next.grouping] : listOf(options.defaultGrouping));
@@ -827,11 +828,16 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      stands before the report, which then hears the pruned selection. While
      the table is `loading` the rows are not settled (a refetch may empty them
      for a moment), and nothing is pruned. */
+  /* Deleted keys are about to leave the selection: reported once, after they have. */
+  const pruning = useRef(false);
   useEffect(() => {
     if (server || isTree || selection.selected.size === 0 || registry.busy) return;
     const present = new Set(rowsUnknown.map(rowKey));
     const gone = [...selection.selected].filter((key) => !present.has(key));
-    if (gone.length > 0) selection.set(gone, false);
+    if (gone.length > 0) {
+      pruning.current = true;
+      selection.set(gone, false);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per new rows, with that render's selection
   }, [rowsUnknown]);
 
@@ -853,6 +859,10 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      reader sees, and as its second argument every key held. */
   const keysSeen = useRef({ selected: selection.selected, allMatching: selection.allMatching, except: selection.except, signature: seenSignature });
   useEffect(() => {
+    if (pruning.current) {
+      pruning.current = false;
+      return;
+    }
     const seen = keysSeen.current;
     if (seen.selected === selection.selected && seen.allMatching === selection.allMatching && seen.except === selection.except && seen.signature === seenSignature) return;
     keysSeen.current = { selected: selection.selected, allMatching: selection.allMatching, except: selection.except, signature: seenSignature };

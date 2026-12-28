@@ -41,6 +41,43 @@ export interface TableView<K extends string = string> {
   pinned?: Readonly<Record<string, Pin>>;
 }
 
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+const isText = (v: unknown): v is string => typeof v === "string";
+/* The entries of a list, each once. */
+const listed = <T>(v: unknown, is: (entry: unknown) => entry is T): T[] | undefined => (Array.isArray(v) ? [...new Set(v.filter(is))] : undefined);
+const fields = <T>(v: unknown, is: (entry: unknown) => entry is T): Record<string, T> | undefined =>
+  isRecord(v) ? (Object.fromEntries(Object.entries(v).filter(([, entry]) => is(entry))) as Record<string, T>) : undefined;
+
+/** A page or a size as a whole number from `least` up; anything else is none. */
+export const whole = (v: unknown, least: number): number | undefined =>
+  typeof v === "number" && Number.isFinite(v) && Math.floor(v) >= least ? Math.floor(v) : undefined;
+
+const isSortLevel = (v: unknown): v is SortLevel => isRecord(v) && isText(v.column) && (v.direction === "asc" || v.direction === "desc");
+
+/** A view as handed in, in the shape the table reads: it comes from an address or a storage, where the
+    types are no help. A part of the wrong shape is left out, and so takes its default. */
+export function readView<K extends string = string>(view: TableView<K> | undefined | null): TableView<K> | undefined {
+  if (view === undefined) return undefined;
+  const v: Record<string, unknown> = isRecord(view) ? view : {};
+  const sort = listed(v.sort, isSortLevel);
+  return Object.fromEntries(
+    Object.entries({
+      search: v.search === undefined || v.search === null ? undefined : String(v.search),
+      conditions: isRecord(v.conditions) ? v.conditions : undefined,
+      sort: sort?.filter((level, i) => sort.findIndex((l) => l.column === level.column) === i),
+      page: whole(v.page, 1),
+      pageSize: whole(v.pageSize, 0),
+      hidden: listed(v.hidden, isText),
+      order: listed(v.order, isText),
+      widths: fields(v.widths, (w): w is number => typeof w === "number" && Number.isFinite(w) && w > 0),
+      grouping: listed(v.grouping, isText),
+      folded: listed(v.folded, isText),
+      branches: listed(v.branches, (k): k is RowKey => isText(k) || typeof k === "number"),
+      pinned: fields(v.pinned, (p): p is Pin => p === "start" || p === "end"),
+    }).filter(([, value]) => value !== undefined),
+  ) as TableView<K>;
+}
+
 /** The request server mode reports to `onRequest`: the parts of the view that
     decide the rows - search, conditions, sort, page, page size, the grouping
     and the folded groups - and nothing else, each at its default as well. A server has no default of the

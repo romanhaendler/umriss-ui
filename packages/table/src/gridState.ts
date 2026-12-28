@@ -26,6 +26,9 @@ export interface Editing {
   row: boolean;
   drafts: Readonly<Record<string, unknown>>;
   errors: Readonly<Record<string, string>>;
+  /** The columns whose draft the person changed. Only these are reported: a value typed back to what
+      it was counts, one that was never touched does not. */
+  touched: ReadonlySet<string>;
   /** Someone tried to leave the Row draft: it asks to be saved or discarded first. */
   refused: boolean;
   /** A new row's values before anything is typed (`newRow`). */
@@ -55,6 +58,21 @@ class FocusWish {
   /** The cell the focus was put on after its own left the document: it stands
       for another row, so no key acts on it until an arrow or a click. */
   resting: HTMLElement | null = null;
+  /** The line the Active cell was last rendered at. */
+  heldAt = 0;
+  /** A sign typed on a number: put into the editor once it stands. */
+  typed: string | null = null;
+
+  stands(line: number) {
+    this.heldAt = line;
+  }
+
+  /** The typed sign, once. */
+  takeTyped(): string | null {
+    const typed = this.typed;
+    this.typed = null;
+    return typed;
+  }
 
   restOn(cell: HTMLElement) {
     this.resting = cell;
