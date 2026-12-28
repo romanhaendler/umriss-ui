@@ -2,7 +2,7 @@
 
 Alarm management for a control room: what happens to an alarm after the
 application has raised it. `alarmModel` turns the application's alarms into a
-view - lifecycle, acknowledgement, snoozing, flood and chatter - and
+view – lifecycle, acknowledgement, snoozing, flood and chatter – and
 `AlarmList` shows it, worst first. The application generates the alarms and
 applies every transition; the package reports what the operator asked for.
 
@@ -57,14 +57,14 @@ export function Alarms() {
 }
 ```
 
-The buttons stand only with a `selection`. `asOf` is the clock the ages and shelves are read by: a running
+The buttons stand only with a `selection`. `asOf` is the clock the ages and the shelvings are read by: a running
 screen renders anew as often as it wants them moved.
 
 ## The boundary
 
 The application generates its alarms, applies every transition and keeps the
 result; the package derives a view from them and reports what the operator asked
-for. It raises no alarm, sounds no horn - `onAnnunciate` is the cue - and keeps no
+for. It raises no alarm, sounds no horn – `onAnnunciate` is the cue – and keeps no
 record. What it follows of ISA-18.2 and where it departs is in
 [`docs/standards.md`](https://github.com/romanhaendler/umriss-ui/blob/main/docs/standards.md#isa-182---alarm-management).
 
@@ -72,3 +72,15 @@ record. What it follows of ISA-18.2 and where it departs is in
 
 The demo is the documentation; in a checkout, `pnpm dev:alarms` (port 4179)
 opens it. Every export is listed in [API.md](https://github.com/romanhaendler/umriss-ui/blob/main/packages/alarms/API.md).
+
+For a coding agent the demo stands as one Markdown file inside the installed
+package, `docs/llms-full.md`, pinned to that version.
+
+## Testing
+
+Tested under Vitest 5 and Jest 30 on jsdom. The alarm list draws with core and table: the runner lines and
+the setup file are in [`@umriss-ui/core`'s Testing section](https://github.com/romanhaendler/umriss-ui/blob/main/packages/core/README.md#testing).
+
+## Licence
+
+MIT — see [`LICENSE`](LICENSE). What changes for a caller stands in [`CHANGELOG.md`](CHANGELOG.md).

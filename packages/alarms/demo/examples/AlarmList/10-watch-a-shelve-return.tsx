@@ -25,9 +25,9 @@ const START: readonly Alarm[] = [
   ),
 ];
 
-export const title = "Watch a shelve return";
+export const title = "Watch a shelved alert return";
 
-export const lead = "The list reads no clock: the as-of time is yours. Tick it past the shelve's end and an alert still in alarm comes back unacknowledged, counted, and ready to acknowledge.";
+export const lead = "The list reads no clock: the as-of time is yours. Tick it past the end of the shelving and an alert still in alarm comes back unacknowledged, counted, and ready to acknowledge.";
 
 export default function WatchAShelveReturn() {
   const [alerts, setAlerts] = useState<readonly Alarm[]>(START);

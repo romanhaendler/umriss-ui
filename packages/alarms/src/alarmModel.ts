@@ -76,10 +76,10 @@ export type Transition = "raised" | "acknowledged" | "resolved";
  * acknowledged position: a renewed occurrence of the condition is a new
  * event and demands that somebody see it again.
  *
- * Pass `lifecycleAt(alarm, now)`, not the stored field: after a shelve has
+ * Pass `lifecycleAt(alarm, now)`, not the stored field: after a shelving has
  * ended, the stored field may still say acknowledged where the list asks for
  * an acknowledgement, and "resolved" would then take the alarm off unseen. The
- * same holds before `disable` or `unsnooze` drop an ended shelve's record.
+ * same holds before `disable` or `unsnooze` drop an ended shelving's record.
  */
 export function nextLifecycleState(state: LifecycleState, transition: Transition): LifecycleState {
   switch (transition) {
@@ -121,7 +121,7 @@ export const AVAILABILITIES: readonly Availability[] = [
   "disabled",
 ];
 
-/** A shelve - the screen's word for a snooze: a person's own, time-limited
+/** A shelving - the screen's word for a snooze: a person's own, time-limited
     decision to take an alarm out of the way. */
 export interface Snooze {
   /** When it ends, in milliseconds. Reaching it is enough. */
@@ -157,17 +157,17 @@ export function availabilityAt(alarm: Alarm, asOf: number): Availability {
   return alarm.availability ?? "in-service";
 }
 
-/** The lifecycle at a time: the stored one, except that an alarm whose shelve
+/** The lifecycle at a time: the stored one, except that an alarm whose shelving
     has ended and which is still active is in alarm and unacknowledged again.
 
-    A shelve exists so that the alarm is not forgotten: one that ends on a
+    Shelving exists so that the alarm is not forgotten: one that ends on a
     condition still present must call somebody once more, whatever was
-    acknowledged before it. ISA-18.2 does not settle what an expired shelve
+    acknowledged before it. ISA-18.2 does not settle what an expired shelving
     does; one vendor (Elipse) returns it this way, and so does this model.
     One reading serves the projection, `countAcknowledgeable` and
     `acknowledge`, so the number named and the action cannot drift.
 
-    A shelve ended by hand (`unsnooze`) leaves no record and keeps the
+    A shelving ended by hand (`unsnooze`) leaves no record and keeps the
     lifecycle underneath. A resolved alarm keeps its lifecycle too: there is
     nothing to see again. */
 export function lifecycleAt(alarm: Alarm, asOf: number): LifecycleState {
@@ -190,7 +190,7 @@ export function snooze(alarm: Alarm, until: number, by: string, reason?: string)
   return { ...alarm, availability: "snoozed", snooze: reason === undefined ? { until, by } : { until, by, reason } };
 }
 
-/** Ends a shelve before its time ("Unshelve" on screen). The lifecycle
+/** Ends a shelving before its time ("Unshelve" on screen). The lifecycle
     underneath is kept as it was. */
 export function unsnooze(alarm: Alarm): Alarm {
   if (alarm.availability !== "snoozed") return alarm;
@@ -279,11 +279,11 @@ export interface AlarmBase {
   /** Id of the alarm type. */
   type: string;
   lifecycle: LifecycleState;
-  /** The moment of coming, in milliseconds. */
+  /** When it was raised, in milliseconds. */
   raised: number;
-  /** The moment of resolving; while the alarm is active: none. */
+  /** When it resolved; absent while the alarm is active. */
   resolved?: number;
-  /** The moment of the acknowledgement, as long as unacknowledged: none. */
+  /** When it was acknowledged; absent until then. */
   acknowledgedAt?: number;
   /** The application's trip or unit: the set of alarms one cause raises. The
       earliest alarm of a group is its first-out, in the standards' sense - the
@@ -298,7 +298,7 @@ export interface AlarmBase {
     whom. */
 export type AlarmAvailability =
   | {
-      /** Without a statement: in service. */
+      /** In service unless said otherwise. */
       availability?: Exclude<Availability, "snoozed">;
       snooze?: undefined;
     }
@@ -503,9 +503,9 @@ export interface AlarmRow {
   priority: Priority;
   /** 0 is the most urgent. For the sort. */
   rank: number;
-  /** Since the coming, from the as-of time passed in. */
+  /** Time since it was raised, from the as-of time passed in. */
   age: number;
-  /** How long the condition was true - until the resolving, otherwise until the
+  /** How long the condition was true - until it resolved, otherwise until the
       as-of time. Not the same thing as the age. */
   duration: number;
   /** Occurrences of this TYPE within the window; without a chatter rule: all of
@@ -519,7 +519,7 @@ export interface AlarmRow {
   firstOut: boolean;
 }
 
-/** Ids of the columns that are sorted, searched and ordered in. */
+/** Ids of the columns the list sorts, searches and orders by. */
 export type AlarmColumn =
   | "type"
   | "lifecycle"
@@ -604,7 +604,7 @@ export interface AlarmInput {
   /** Show the alarms that are done as well (resolved and acknowledged).
       Default: no - that is the only removal the model performs. */
   keepDone?: boolean;
-  /** The columns of the projection; without a statement `ALARM_COLUMNS`.
+  /** The columns of the projection; `ALARM_COLUMNS` unless given.
       Whoever changes the label in the column menu or the CSV header row passes
       `alarmColumns(wording)`. */
   columns?: readonly ModelColumn<AlarmRow, AlarmColumn>[];
@@ -662,7 +662,7 @@ const unknownType = (id: string): AlarmType => ({
  * handed through the table's pipeline: filter -> sort -> page. Everything the
  * table guarantees still holds.
  *
- * `input.sort` without a statement means the default order; expressly `null`
+ * `input.sort` left out means the default order; expressly `null`
  * means input order.
  *
  * @experimental a minor release may change it.

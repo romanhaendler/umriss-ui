@@ -40,7 +40,7 @@ export default function BannerOverTheList() {
   return (
     <Stack gap={3}>
       <AlarmBanner view={view} onAcknowledge={apply} onOpen={() => setOpened((n) => n + 1)} />
-      <Text>The list was asked for {opened} times.</Text>
+      <Text>The list was asked for {opened} {opened === 1 ? "time" : "times"}.</Text>
       <AlarmList view={view} selection={selection} onAcknowledge={apply} />
     </Stack>
   );

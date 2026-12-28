@@ -98,7 +98,7 @@ export const lead =
 
 export const callouts = [
   "Who carries the pager right now, and how many alerts still wait for someone to see them.",
-  "The list sorts by priority, then acknowledgement, then time: the unacknowledged search latency stands above the older checkout alert. A resolved alert nobody acknowledged stays until someone does.",
+  "The list sorts by priority, then acknowledgement, then time: the unacknowledged search latency stands above the older checkout alert. A returned alert nobody acknowledged stays until someone does.",
   "Shelved and out-of-service alerts stay in the list, drawn neutral with their state; the switch shows only them.",
   "Tick rows and acknowledge them in one go, or shelve them for an hour under the engineer's name.",
 ];
@@ -186,7 +186,7 @@ export default function WorkThroughTheAlerts() {
           </Button>
         </span>
         <Text size="xs" tone="muted">
-          A shelve ends by the clock and comes back with its lifecycle.
+          A shelved alert comes back when its time is up, in the state it is in then.
         </Text>
       </Stack>
     </Stack>
