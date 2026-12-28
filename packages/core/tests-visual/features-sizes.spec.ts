@@ -527,3 +527,17 @@ test("A small checkbox's label takes the small type, as a switch's and a radio's
   const own = example(page, "states").getByText("Small, for a dense list", { exact: true });
   expect(await size(own)).toBe("11px");
 });
+
+test.describe("under a finger", () => {
+  test.use({ hasTouch: true, isMobile: true });
+
+  test("A small switch without a label is hit on 24 px and drawn as small as ever", async ({ page }) => {
+    await openExample(page, "switch", "states-and-sizes");
+    const input = example(page, "states-and-sizes").getByRole("switch").nth(4);
+    await input.evaluate((node) => node.parentElement!.lastElementChild!.remove());
+    const hit = await box(input);
+    expect(hit.width).toBeGreaterThanOrEqual(24);
+    expect(hit.height).toBeGreaterThanOrEqual(24);
+    expect((await box(input.locator("~ span").first())).width).toBe(22);
+  });
+});

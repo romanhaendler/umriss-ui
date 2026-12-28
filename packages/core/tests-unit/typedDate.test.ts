@@ -91,3 +91,24 @@ describe("readTypedDate – a month written as a word", () => {
     }
   });
 });
+
+describe("readTypedDate – a locale's own formats", () => {
+  const LOCALES =
+    "ar-EG bg bn ca cs da de de-AT de-CH el en-GB en-US es es-MX et eu fa fi fr ga gl he hi hu id it ja ko lt lv mn mr nb nl pl pt pt-BR ro ru sk sv te th tr uk vi zh-CN zh-TW".split(" ");
+
+  it.each(LOCALES)("%s reads back what it writes, long and short", (locale) => {
+    const formats = formatsFor(locale);
+    for (let month = 0; month < 12; month++) {
+      const date = new Date(2026, month, month + 1);
+      for (const text of [formats.dateLong(date), formats.date(date)]) {
+        expect(readTypedDate(text, formats, TODAY)?.getTime(), text).toBe(date.getTime());
+      }
+    }
+  });
+
+  it("reads Januar and Jänner in every German locale", () => {
+    for (const locale of ["de-DE", "de-AT", "de-CH"]) {
+      for (const text of ["1. Januar 2026", "1. Jänner 2026"]) expect(ymd(read(text, formatsFor(locale))), locale + text).toEqual([2026, 1, 1]);
+    }
+  });
+});
