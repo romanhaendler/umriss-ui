@@ -1,4 +1,4 @@
-/* The fixture of features-rooms.spec.ts: an operable alarm list with the data that is hard on it -
+/* The fixture of features-room.spec.ts: an operable alarm list with the data that is hard on it -
    a short and a long name, badges, a shelve that ends another day, all four priorities.
    `?pane=230` puts it in a box of that height, `?de` speaks German, `?reason` asks why on shelving,
    `?flood` shows nine alerts of one chattering type with a long name. */

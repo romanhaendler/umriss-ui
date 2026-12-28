@@ -456,7 +456,8 @@ function Body({
     const seen = new ResizeObserver(hold);
     seen.observe(pager);
     return () => seen.disconnect();
-  });
+    /* The density sets the height of a row. */
+  }, [framed, maxHeight, total, density]);
 
   /* A pressed button of the bar disables itself once the host has applied what
      it reported, and the focus would fall to the page. It goes on to the next
@@ -574,7 +575,16 @@ function Body({
           )
         )}
         {selection !== undefined && (onAcknowledge !== undefined || onUnsnooze !== undefined || (onSnooze !== undefined && canShelve)) && (
-        <div ref={actions} className={styles.actions}>
+        <div
+          ref={actions}
+          className={styles.actions}
+          /* The reader who leaves a button that still stands has moved on: data
+             that disable it later move no focus. */
+          onBlur={({ target }) => {
+            const button = (target as Element) as HTMLButtonElement;
+            if (button === pressed.current && !button.disabled) pressed.current = null;
+          }}
+        >
         {selection !== undefined && onUnsnooze !== undefined && (
           <Button
             size="sm"
@@ -664,8 +674,8 @@ function Body({
             size="sm"
             disabled={affected.length > 0 ? acknowledgeable === 0 : anyAcknowledgeable === 0}
             /* Only what was seen is acknowledged: the second click of a double
-               click and a held key find other alarms than the first did. */
-            onKeyDown={(event) => event.repeat && event.preventDefault()}
+               click and a held Enter find other alarms than the first did. */
+            onKeyDown={(event) => event.repeat && event.key === "Enter" && event.preventDefault()}
             onClick={(event) => {
               if (event.detail > 1) return;
               if (affected.length === 0) return openAsk();

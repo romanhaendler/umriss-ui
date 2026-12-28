@@ -227,7 +227,7 @@
      (the table's own print rules). */
   @media print {
     /* Flex boxes keep the height they had before the sheet broke them, and
-       what follows the list was printed over its last alarms. */
+       what follows the list would be printed over its last alarms. */
     .list,
     .tableBox {
       display: block;
@@ -249,13 +249,15 @@
       display: none;
     }
 
-    /* Paper has no tip: the name stands whole. */
+    /* Paper has no tip: the name stands whole, and the states beside it, so
+       that every column is on the sheet. */
     .alarm {
+      min-width: 0;
       flex-wrap: wrap;
       row-gap: var(--u-space-1);
     }
 
-    /* Nothing hangs below its line: on paper it lay over the table's edge. */
+    /* Nothing hangs below its line: on paper it would lie over the table's edge. */
     .counter {
       margin-block: 0;
     }
@@ -268,11 +270,6 @@
     .label {
       max-width: none;
       white-space: normal;
-    }
-
-    /* And the states beside it, so that every column is on the sheet. */
-    .alarm {
-      min-width: 0;
     }
 
     .state,

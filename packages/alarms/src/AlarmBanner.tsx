@@ -168,14 +168,15 @@ function Body({
           {worst !== undefined && onAcknowledge !== undefined && (
             /* Only what was seen is acknowledged: the second click of a double
                click, a held key and a key pressed again at once would take the
-               alarm that moved up. */
+               alarm that moved up. Only Enter is stopped when held: a held Tab
+               has to move on. */
             <Button
               ref={acknowledgeButton}
               size="sm"
               aria-describedby={`${id}-mark ${id}-name`}
               onKeyDown={(event) => {
                 const early = (event.key === "Enter" || event.key === " ") && performance.now() - movedAt.current < SETTLE_MS;
-                if (event.repeat || early) event.preventDefault();
+                if ((event.repeat && event.key === "Enter") || early) event.preventDefault();
               }}
               onClick={(event) => {
                 if (event.detail > 1) return;
