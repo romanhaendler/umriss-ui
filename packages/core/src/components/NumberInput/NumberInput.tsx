@@ -323,16 +323,20 @@ export function NumberInput(props: NumberInputProps) {
         aria-invalid={isInvalid || undefined}
         className={styles.input}
         value={text}
-        onPaste={() => {
-          pasted.current = true;
-        }}
         onChange={(event) => {
           // An input method's text is read once it is composed; rewritten in between it would be typed twice.
           if ((event.nativeEvent as InputEvent).isComposing) setText(event.target.value);
           else take(event.target);
         }}
-        onCompositionEnd={(event) => take(event.currentTarget)}
         {...rest}
+        onPaste={(event) => {
+          rest.onPaste?.(event);
+          pasted.current = !event.defaultPrevented;
+        }}
+        onCompositionEnd={(event) => {
+          rest.onCompositionEnd?.(event);
+          take(event.currentTarget);
+        }}
         /* After `rest`: `describedBy` already holds the caller's ids with the unit's. */
         aria-describedby={describedBy}
         /* After `rest` and composed with the caller's: replacing the commit on

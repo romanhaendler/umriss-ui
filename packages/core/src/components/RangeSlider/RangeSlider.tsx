@@ -126,7 +126,8 @@ export function RangeSlider(props: RangeSliderProps) {
     rest.onPointerDown?.(event);
     drag.current = from === to ? { end: null } : null;
   };
-  const endDrag = () => {
+  const endDrag = (event: PointerEvent<HTMLInputElement>) => {
+    (event.type === "pointerup" ? rest.onPointerUp : rest.onPointerCancel)?.(event);
     const end = drag.current?.end;
     drag.current = null;
     if (end !== undefined && end !== null) (end === 0 ? lowThumb : highThumb).current?.focus();
@@ -191,7 +192,9 @@ export function RangeSlider(props: RangeSliderProps) {
           onPointerDown={startDrag}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
-          onBlur={handleBlur} ref={mergeRefs(ref, lowThumb, formRef)} />
+          onBlur={handleBlur}
+          ref={mergeRefs(ref, lowThumb, formRef)}
+        />
         <input
           {...thumb(1)}
           form={rest.form}

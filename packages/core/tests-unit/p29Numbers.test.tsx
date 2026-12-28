@@ -79,12 +79,14 @@ describe("p29 number round trip", () => {
     fireEvent.change(f, { target: { value: "5" } });
     expect(f.getAttribute("aria-invalid")).toBeNull();
   });
-  it('"0,5" in en is refused', () => {
-    render(<NumberInput aria-label="v" value={null} onValueChange={() => {}} />);
+  it('"0,5" in en is one half: nothing but a zero stands before the comma', () => {
+    const report = vi.fn();
+    render(<NumberInput aria-label="v" value={null} onValueChange={report} />);
     const f = screen.getByRole("textbox") as HTMLInputElement;
     fireEvent.change(f, { target: { value: "0,5" } });
-    expect(f.value).toBe("");
-    expect(f.getAttribute("aria-invalid")).toBe("true");
+    expect(f.value).toBe("0,5");
+    expect(f.getAttribute("aria-invalid")).toBeNull();
+    expect(report).toHaveBeenLastCalledWith(0.5);
   });
   it("NaN shows empty", () => {
     render(<NumberInput aria-label="v" value={NaN} onValueChange={() => {}} />);
