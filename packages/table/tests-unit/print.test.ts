@@ -10,7 +10,7 @@ const start = CSS.lastIndexOf("@media print");
 const PRINT = CSS.slice(start);
 
 describe("Print", () => {
-  it.each([".toolbar", ".pagination", ".control", ".actionsCell", ".grip", ".filterButton"])("leaves %s off the sheet", (selector) => {
+  it.each([".toolbar", ".paginationControls", ".control", ".actionsCell", ".grip", ".filterButton"])("leaves %s off the sheet", (selector) => {
     const list = PRINT.slice(0, PRINT.indexOf("display: none;"));
     expect(list).toContain(`${selector},`);
   });
