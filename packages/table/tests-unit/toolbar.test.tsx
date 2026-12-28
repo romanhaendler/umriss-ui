@@ -364,3 +364,19 @@ describe("Empty and loading", () => {
     expect(empty.container.querySelector("table")!.getAttribute("data-stale")).toBeNull();
   });
 });
+
+it("a toolbar keeps the min-height its caller gave it", () => {
+  function Own() {
+    const { Table, Column } = useTable([{ id: "a" }], { rowKey: (r) => r.id });
+    return (
+      <Table aria-label="Own" selectable>
+        <Toolbar data-testid="bar" style={{ minHeight: 60 }}>
+          <span />
+        </Toolbar>
+        <Column value="id" label="Id" />
+      </Table>
+    );
+  }
+  render(<Own />);
+  expect(screen.getByTestId("bar").style.minHeight).toBe("60px");
+});

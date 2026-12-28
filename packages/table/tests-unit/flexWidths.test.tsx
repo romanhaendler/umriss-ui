@@ -102,12 +102,12 @@ describe("Fit all columns", () => {
     });
   };
 
-  it("autoSizeColumns sets every column to its content's width", () => {
+  it("autoSizeColumns sets every column to its content's width, the last flex column keeping its share", () => {
     const { container } = render(<Grid />);
     measure();
     act(() => current!.autoSizeColumns());
-    expect(current!.widths).toEqual({ a: 74, b: 74, c: 74 });
-    expect(container.querySelector<HTMLElement>('th[data-column="c"]')!.dataset.flex).toBeUndefined();
+    expect(current!.widths).toEqual({ a: 74, b: 74 });
+    expect(container.querySelector<HTMLElement>('th[data-column="c"]')!.dataset.flex).toBe("2");
   });
 
   it("the column menu does the same", () => {
@@ -115,6 +115,6 @@ describe("Fit all columns", () => {
     measure();
     fireEvent.click(screen.getByRole("button", { name: "Columns" }));
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fit all columns" }));
-    expect(current!.widths).toEqual({ a: 74, b: 74, c: 74 });
+    expect(current!.widths).toEqual({ a: 74, b: 74 });
   });
 });

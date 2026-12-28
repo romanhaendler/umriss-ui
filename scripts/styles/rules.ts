@@ -6,6 +6,10 @@
 import postcss, { type AtRule, type ChildNode } from "postcss";
 import { inKeyframes, namesAClass, namesThePage } from "./selectors.ts";
 
+/** The stylesheet in ASCII alone. The minifier writes an escaped character raw, and without an `@charset`
+    a page in another encoding would read `content: "\200b"` as three letters. */
+export const asciiCss = (css: string): string => css.replace(/[^\x00-\x7f]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `);
+
 /** The library's cascade layers, lowest first. */
 export const LAYERS = ["umriss.tokens", "umriss.base", "umriss.components"] as const;
 

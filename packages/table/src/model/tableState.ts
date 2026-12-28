@@ -190,8 +190,8 @@ export function useTableState<Z, K extends string = string>(
   const [hidden, setHidden] = useState<readonly K[]>(initialView?.hidden ?? []);
   const [order, setOrder] = useState<readonly K[]>(initialView?.order ?? []);
   const [widths, setWidths] = useState<Readonly<Record<string, number>>>(() => widthsOf(initialView));
-  /** Takes a view as if it were the start: what it leaves out goes back to its default. */
-  /* `useTable` hands in views it has read (`readView`). */
+  /** Takes a view as if it were the start: what it leaves out goes back to its default.
+      `useTable` hands in views it has read (`readView`). */
   const restart = (view: TableView<K>) => {
     setSearchRaw(view.search ?? "");
     setSort(sortOf(view));

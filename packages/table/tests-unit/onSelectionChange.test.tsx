@@ -83,3 +83,25 @@ it("lets a parent store the keys in state without a loop", () => {
   expect(spy).not.toHaveBeenCalled();
   spy.mockRestore();
 });
+
+it("reports a selected row deleted while a search hides it", () => {
+  const fn = vi.fn();
+  function Own({ rows }: { rows: typeof PUMPS }) {
+    const t = useTable(rows, { rowKey: (p) => p.id, onSelectionChange: fn });
+    capture(t);
+    const { Table: Frame, Column } = t;
+    return (
+      <Frame selectable aria-label="Pumps">
+        <Column value="name" label="Pump" rowHeader />
+      </Frame>
+    );
+  }
+  const view = render(<Own rows={PUMPS} />);
+  fireEvent.click(boxes()[1]!);
+  fireEvent.click(boxes()[2]!);
+  act(() => current!.setView({ search: "2" }));
+  fn.mockClear();
+  view.rerender(<Own rows={PUMPS.slice(1)} />);
+  expect(fn).toHaveBeenCalledTimes(1);
+  expect(fn).toHaveBeenLastCalledWith(["p2"], ["p2"]);
+});

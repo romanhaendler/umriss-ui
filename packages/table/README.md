@@ -250,11 +250,16 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   short last page, a search, a filter, a grouping and a reload.
 * **Around the table**: toolbar, search, column menu, export, paging — each
   usable inside the table toolbar or anywhere else on the page with `of`, and
-  one `size` for the whole bar that a control of one's own can match.
+  one `size` for the whole bar that a control of one's own can match. Where a
+  narrow toolbar has no room for a selection's count and bulk actions, they take
+  the place of the table's own tools; with a control of the application's in it
+  they take a second line instead.
 * **Columns that fill the frame**: `flex` on a column takes a share of the width
   the others leave (with `minWidth` as its floor); a width dragged by hand ends
-  the flex of that column and stands in the view. "Fit all columns" in the column
-  menu, or `autoSizeColumns()`, sets every column to its content.
+  the flex of that column and stands in the view. A drag holds the other columns
+  at their drawn widths too, except the last `flex` column to its right, which
+  takes up the room. "Fit all columns" in the column menu, or
+  `autoSizeColumns()`, sets every column but the last `flex` one to its content.
 * **A header over columns**: `ColumnGroup` wraps `Column`s and puts its `label` in a
   second head row over them (`scope="colgroup"`, spanning the visible columns, gone
   with the last one). Columns hide, resize and pin one by one; reordering never

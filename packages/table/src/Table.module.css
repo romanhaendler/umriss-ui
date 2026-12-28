@@ -581,19 +581,21 @@
      a group's edge, being edited - over the frame's surface, not over the row's
      ground: a selected row's line takes the colour it has on that ground, the
      same in every cell. */
-  .table > tbody > tr[data-selected] > .td {
-    border-bottom-color: light-dark(
-      color-mix(in srgb, var(--u-color-text) 6%, var(--u-color-accent-subtle)),
-      color-mix(in srgb, var(--u-color-text) 10%, var(--u-color-accent-subtle))
-    );
+  .table > tbody > tr[data-selected] > .td:is(.pinned, .groupEdge, .editing) {
+    border-bottom-color: color-mix(in srgb, var(--u-color-text) 8%, var(--u-color-accent-subtle));
   }
 
   /* The same above a hovered row, whose ground the other cells' line lies on. */
   .table > tbody > tr:has(+ tr:hover) > .td:is(.pinned, .groupEdge) {
-    border-bottom-color: light-dark(
-      color-mix(in srgb, var(--u-color-text) 6%, var(--u-color-surface-sunken)),
-      color-mix(in srgb, var(--u-color-text) 10%, var(--u-color-surface-sunken))
-    );
+    border-bottom-color: color-mix(in srgb, var(--u-color-text) 8%, var(--u-color-surface-sunken));
+  }
+
+  /* Where the token is an opaque line, at high contrast and on paper, these cells take it as the others do. */
+  @media print, (prefers-contrast: more) {
+    .table > tbody > tr[data-selected] > .td:is(.pinned, .groupEdge, .editing),
+    .table > tbody > tr:has(+ tr:hover) > .td:is(.pinned, .groupEdge) {
+      border-bottom-color: var(--_table-rule, var(--u-hairline));
+    }
   }
 
   .sticky > * > :where(tr) > .th.pinned {
@@ -1044,8 +1046,13 @@
 
   /* The selection's line in the tools' place (toolbar.tsx): first without the
      selection, to learn the toolbar's height, then with nothing but it. */
-  .toolbar[data-selection-instead="asked"] [data-selection] {
+  .toolbar[data-selection-instead="asked"] [data-selection],
+  .toolbar[data-selection-instead="asked"] > [data-selection-only] {
     position: absolute;
+  }
+
+  .toolbar[data-selection-instead="shown"] {
+    min-height: var(--_table-toolbar-held);
   }
 
   .toolbar[data-selection-instead="shown"] > .toolbarGroup:first-child,
@@ -2011,8 +2018,11 @@
     left: 0;
     box-sizing: border-box;
     width: var(--_table-view, auto);
-    overflow-x: auto;
     padding: var(--u-space-4);
+  }
+
+  .detailView[data-wide] {
+    overflow-x: auto;
   }
 
   /* A detail in a tree is no box: its records hang from the
@@ -2024,6 +2034,11 @@
 
   .treeDetail > .detailView {
     padding: 0 0 var(--u-space-2);
+  }
+
+  /* A detail that scrolls cuts at its edge: room for the ring of a control in its first line. */
+  .treeDetail > .detailView[data-wide] {
+    padding-top: var(--u-space-1);
   }
 
   .treeDetailRail {
@@ -2069,11 +2084,11 @@
     width: auto;
   }
 
-  .ownWidth .control {
-    width: 34px;
+  .ownWidth > * > tr > .control {
+    width: 2.125rem;
   }
 
-  .ownWidth .actionsCell {
+  .ownWidth > * > tr > .actionsCell {
     width: auto;
   }
 
@@ -2643,6 +2658,7 @@
     .matchOffer,
     .control,
     .actionsCell,
+    .draftLine,
     .grip,
     .filterButton,
     .sortIndicator:not(.sortActive),

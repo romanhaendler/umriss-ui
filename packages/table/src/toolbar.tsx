@@ -32,18 +32,25 @@ import styles from "./Table.module.css";
 /* Where the selection's line has no room beside the tools, it takes their
    place and the toolbar keeps the height it had without it: a line of its own
    would move the rows down under the finger that ticks the next one. A part
-   that holds the focus stays, with all the others. Asked of the layout: the selection is first taken out of
-   the flow (not hidden, which would drop a focus on it) to learn that height. */
+   that holds the focus stays, with all the others. Only the library's own tools give way (`data-table-tool`):
+   a caller's control may be there for the selection, and then the line takes a second one. Asked of the layout:
+   the selection is first taken out of the flow (not hidden, which would drop a focus on it) to learn that height. */
 function fitSelection(bar: HTMLElement) {
   bar.removeAttribute("data-selection-instead");
-  bar.style.minHeight = "";
+  bar.style.removeProperty("--_table-toolbar-held");
+  /* A tool's popover takes no room in the line and is nobody's control there. */
+  const callers = Array.from(bar.firstElementChild!.children).some(
+    (c) => !c.matches("[data-table-tool]") && !c.querySelector(":scope > [data-table-tool]") && !["absolute", "fixed"].includes(getComputedStyle(c).position) && c.getClientRects().length > 0,
+  );
+  if (callers) return;
   const focused = document.activeElement;
   if (!bar.querySelector("[data-selection]") || (bar.contains(focused) && !focused!.closest("[data-selection]"))) return;
   bar.setAttribute("data-selection-instead", "asked");
   const without = bar.getBoundingClientRect().height;
   bar.removeAttribute("data-selection-instead");
   if (bar.getBoundingClientRect().height <= without + 1) return;
-  bar.style.minHeight = `${without}px`;
+  /* A property of its own: the caller's `style` may hold a `min-height`. */
+  bar.style.setProperty("--_table-toolbar-held", `${without}px`);
   bar.setAttribute("data-selection-instead", "shown");
 }
 
@@ -86,9 +93,12 @@ export function TableToolbar({
   const rightRef = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const bar = rightRef.current?.parentElement;
-    if (!bar) return;
-    fitSelection(bar);
-    if (!bar.querySelector("[data-selection]") || typeof ResizeObserver === "undefined") return;
+    if (bar) fitSelection(bar);
+  });
+  const connected = hook !== null;
+  useLayoutEffect(() => {
+    const bar = rightRef.current?.parentElement;
+    if (!bar || typeof ResizeObserver === "undefined") return;
     /* The width only: the height is what the fit itself changes. */
     let width = bar.clientWidth;
     const observer = new ResizeObserver(() => {
@@ -98,7 +108,7 @@ export function TableToolbar({
     });
     observer.observe(bar);
     return () => observer.disconnect();
-  });
+  }, [connected]);
 
   let conditions: ReactNode = null;
   let right: ReactNode = null;
@@ -132,7 +142,7 @@ export function TableToolbar({
        that again when the ratio's text comes keeps the group out of the flow. */
     const idle = !restricted && selectedTotal === 0 && !registry.rowAdding;
     right = (
-      <div ref={rightRef} className={cx(styles.toolbarGroup, idle && styles.toolbarGroupIdle)}>
+      <div ref={rightRef} data-selection-only={(!restricted && !registry.rowAdding) || undefined} className={cx(styles.toolbarGroup, idle && styles.toolbarGroupIdle)}>
         <span role="status" className={styles.filteredCount}>
           {!restricted || registry.skeleton
             ? ""

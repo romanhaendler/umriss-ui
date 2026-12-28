@@ -822,14 +822,14 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
   }, [groupNow, server, b.lines, rowKey]);
   const picked = (key: RowKey) => (groupNow && inGroup.has(key) ? !groupNow.except.includes(key) : selection.isSelected(key));
 
+  /* Deleted keys are about to leave the selection: reported once, after they have. */
+  const pruning = useRef(false);
   /* A row that leaves `rows` leaves the selection, and an id that comes back
      is not selected again. Only a flat table in automatic mode can tell: a
      server holds one page, a tree's rows lie in its branches. The effect
      stands before the report, which then hears the pruned selection. While
      the table is `loading` the rows are not settled (a refetch may empty them
      for a moment), and nothing is pruned. */
-  /* Deleted keys are about to leave the selection: reported once, after they have. */
-  const pruning = useRef(false);
   useEffect(() => {
     if (server || isTree || selection.selected.size === 0 || registry.busy) return;
     const present = new Set(rowsUnknown.map(rowKey));
@@ -859,10 +859,7 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
      reader sees, and as its second argument every key held. */
   const keysSeen = useRef({ selected: selection.selected, allMatching: selection.allMatching, except: selection.except, signature: seenSignature });
   useEffect(() => {
-    if (pruning.current) {
-      pruning.current = false;
-      return;
-    }
+    if (pruning.current) return;
     const seen = keysSeen.current;
     if (seen.selected === selection.selected && seen.allMatching === selection.allMatching && seen.except === selection.except && seen.signature === seenSignature) return;
     keysSeen.current = { selected: selection.selected, allMatching: selection.allMatching, except: selection.except, signature: seenSignature };
@@ -873,6 +870,10 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
     options.onSelectionChange?.(seenSelected, [...selection.selected]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change of the selection, with that render's callback
   }, [selection.selected, selection.allMatching, selection.except, seenSignature]);
+  /* After every commit, not only one that reports: a row deleted while a search hides it changes nothing a reader sees. */
+  useEffect(() => {
+    pruning.current = false;
+  });
 
   /* A bulk action receives rows, and in server mode a selected row may stand
      on a page the table no longer holds. It keeps the rows it has seen

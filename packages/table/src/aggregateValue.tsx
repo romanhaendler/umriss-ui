@@ -7,7 +7,8 @@ import type { Formats, Wording } from "@umriss-ui/core";
 import { aggregate } from "./model/grouping";
 import type { AggregateColumn } from "./model/grouping";
 import type { ColumnEntry, HookSnapshot } from "./registry";
-import { asText, columnKind, isAbsent } from "./values";
+import { asText, columnKind, isAbsent, isRightAligned } from "./values";
+import type { ValueKind } from "./values";
 import styles from "./Table.module.css";
 
 /* An absent value: visibly a muted dash, read out a word. */
@@ -23,7 +24,7 @@ export function Absent({ wording }: { wording: Wording }) {
 }
 
 /* Sum and average are drawn: the recommended mono face has neither character,
-   and the faces that stood in for it were two more. */
+   and a fallback face would set them unlike the figures beside them. */
 const SIGN_PATHS: Partial<Record<string, string>> = {
   sum: "M8 1.5H2L5.5 5 2 8.5h6",
   avg: "M5 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM1.5 8.5l7-7",
@@ -82,7 +83,7 @@ function summaryOf(entry: ColumnEntry, rows: readonly unknown[], known?: { value
       if (isFiniteNumber(read)) places = Math.max(places, decimalsOf(read));
     }
   }
-  const numeric = spec === "count" || spec === "distinct" || (aligned ?? columnKind(rows, entry.read) === "number");
+  const numeric = isFigureAggregate(spec, columnKind(rows, entry.read), aligned);
   const made = { spec, reader, aligned, value, places, numeric };
   byEntry.set(entry, made);
   return made;
@@ -186,12 +187,15 @@ const decimalsOf = (n: number): number => {
 const sameYear = ([from, to]: [unknown, unknown], timeZone: string | undefined): boolean =>
   from instanceof Date && to instanceof Date && zoneFields(from, timeZone).year === zoneFields(to, timeZone).year;
 
+/** Counts are figures whatever they count; anything else stands as its column does. */
+export const isFigureAggregate = (spec: unknown, kind: ValueKind, rightAligned: boolean | undefined): boolean =>
+  spec === "count" || spec === "distinct" || isRightAligned(kind, rightAligned);
+
 /** The side an aggregate cell stands on: the column's `align`, else the end for figures. */
 export const aggregateSide = (entry: ColumnEntry, rows: readonly unknown[], known?: { value: unknown }) =>
   entry.spec.align ?? (aggregateIsNumeric(entry, rows, known) ? "end" : "start");
 
-/** Whether an aggregate stands right-aligned in tabular figures: counts and
-    numbers do, a point in time or a range of them follows its column. */
+/** Whether a column's aggregate over these rows stands right-aligned in tabular figures. */
 export function aggregateIsNumeric(entry: ColumnEntry, rows: readonly unknown[], known?: { value: unknown }): boolean {
   if (!entry.spec.aggregate) return false;
   return summaryOf(entry, rows, known).numeric;

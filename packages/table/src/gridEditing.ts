@@ -200,8 +200,9 @@ export function editingActions(input: GridInput) {
     });
   };
 
-  /** `untouch`: the draft goes back to what it was, as if nobody had touched the field. */
-  const setDraft = (column: string, draft: unknown, untouch = false) =>
+  /** `touch`: whether the person has changed the field, where the draft alone does not say it - `false` puts
+      it back as if nobody had. */
+  const setDraft = (column: string, draft: unknown, touch?: boolean) =>
     setState((s) => {
       if (!s.editing) return s;
       /* A message stays until the draft is right: checked again as it is
@@ -213,8 +214,8 @@ export function editingActions(input: GridInput) {
         else delete errors[column];
       }
       const touched = new Set(s.editing.touched);
-      if (untouch) touched.delete(column);
-      else if (!same(draft, s.editing.drafts[column])) touched.add(column);
+      if (touch === false) touched.delete(column);
+      else if (touch || !same(draft, s.editing.drafts[column])) touched.add(column);
       return { ...s, editing: { ...s.editing, drafts: { ...s.editing.drafts, [column]: draft }, errors, touched, refused: false } };
     });
 

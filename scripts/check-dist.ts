@@ -194,6 +194,8 @@ if (!beginsWithLayerOrder(css)) {
   problems.push(`dist/${stylesheet} does not begin with the layer order`);
 }
 for (const offender of offendersIn(css)) problems.push(`dist/${stylesheet}: ${offender}`);
+/* A page that declares no charset reads the stylesheet in its own encoding (`importOwnCss` escapes). */
+if (/[^\x00-\x7f]/.test(css)) problems.push(`dist/${stylesheet} holds a character outside ASCII`);
 
 /* The targets are Vite's default (chrome 107, edge 107, firefox 104, safari 16), as `major << 16`. */
 if (css.includes("light-dark(")) {
