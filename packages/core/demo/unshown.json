@@ -11,7 +11,6 @@
   "TimeInputProps.form": "(a) pass-through: the native form attribute, the id of the form the field posts with; nothing is visible",
   "DateRangePickerProps.form": "(a) pass-through: the native form attribute, the id of the form the field posts with; nothing is visible",
   "DateTimeRangePickerProps.form": "(a) pass-through: the native form attribute, the id of the form the field posts with; nothing is visible",
-  "ComboboxProps.readOnly": "(a) pass-through: the native read-only state; the field looks as it does at rest, only nothing opens",
   "SplitButtonProps.menuLabel": "(a) pass-through: sets only the trigger's aria-label over \"More actions\"; nothing is visible",
   "RadioGroupProps.name": "(a) pass-through: the native radio name for form posts; the default is generated, and nothing is visible",
   "SegmentedControlProps.name": "(a) pass-through: the native radio name for form posts; the default is generated, and nothing is visible",
