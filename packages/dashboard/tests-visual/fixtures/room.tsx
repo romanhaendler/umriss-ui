@@ -1,4 +1,4 @@
-/* The fixture of features-rooms.spec.ts: small cards with long titles, locked and not, in German. */
+/* The fixture of features-room.spec.ts: small cards with long titles, locked and not, in German. */
 
 import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";

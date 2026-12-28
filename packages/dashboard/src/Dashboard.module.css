@@ -353,7 +353,7 @@
 
     /* A flex column hands a chart its height. A card with a table must be a
        plain block: the head a sheet repeats makes the table longer than a flex
-       box allows for, and the last rows were dropped. Nothing is clipped, so a
+       box allows for, and its last rows would be dropped. Nothing is clipped, so a
        row a break pushes down is not lost below the card's edge. */
     .grid > .item:not(.headingRow) {
       display: flex;
