@@ -8,7 +8,7 @@ import type { ChartScene } from "./scene";
 import { inTime } from "./sceneMaterial";
 import { boxAt, stackOf } from "./sceneConfig";
 import { type SeriesEntry, type DataTableGroup } from "./sceneModel";
-import { totalCell, formatY, limitTexts, rangeTexts } from "./sceneSpeech";
+import { dataRange, totalCell, formatY, limitTexts, rangeTexts } from "./sceneSpeech";
 import { tableRows } from "./table";
 import type { AxisConfig, MaterializedSeries } from "./types";
 import { MINUTE } from "./workingTime";
@@ -54,7 +54,7 @@ function captionOf(s: ChartScene, entries: readonly SeriesEntry[], from: number,
   const w = s.wording;
   const axisId = (entries[0] as SeriesEntry).config.xAxisId;
   const limits = limitTexts(s, new Set([`x:${axisId}`, ...entries.map((e) => `y:${e.config.yAxisId}`)]));
-  const parts = [w.tableCaption(...rangeTexts(s, axisId, from, to))];
+  const parts = [w.tableCaption(...rangeTexts(s, axisId, ...dataRange(s, axisId, [from, to])))];
   if (limits.length > 0) parts.push(w.limitList(limits));
   if (note !== undefined) parts.push(note);
   return parts.join(" ");

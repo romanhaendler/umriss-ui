@@ -125,3 +125,29 @@ describe("The summary of a zoomed matrix", () => {
     expect(text).toContain("206");
   });
 });
+
+describe("The spoken stretch of a padded axis", () => {
+  it("ends on the data, not on the half cell around it, in the summary and after a zoom", async () => {
+    const cells = [0, 1].flatMap((row) => Array.from({ length: 10 }, (_, column) => ({ column, row, v: column })));
+    function Grid({ domain }: { domain?: [number, number] }) {
+      const { Chart, XAxis, YAxis, Matrix } = useChart(cells);
+      return (
+        <Chart aria-label="Grid">
+          <XAxis value="column" tickFormat={(v) => `${v}:00`} domain={domain} zoomable />
+          <YAxis />
+          <Matrix row="row" level="v" name="V" />
+        </Chart>
+      );
+    }
+    const r = await renderChart(<Grid />);
+    unmount = r.unmount;
+    await rest(150);
+    const text = () => r.host.querySelector(".uc-sr:not([aria-live])")?.textContent ?? "";
+    expect(text()).toContain("From 0:00 to 9:00.");
+    await focusPlot(r.host);
+    await press(r.host, "+");
+    await rest(300);
+    expect(readout(r.host)).toMatch(/^From \d:00 to \d:00\./);
+    expect(readout(r.host)).not.toContain(".5");
+  });
+});

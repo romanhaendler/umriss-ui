@@ -6,7 +6,7 @@
 import type { ChartScene } from "./scene";
 import { listenEscape } from "./sceneHit";
 import { legendItems, limitLabels } from "./sceneColors";
-import { rangeTexts, say, scheduleReadout, scheduleSummary } from "./sceneSpeech";
+import { dataRange, rangeTexts, say, scheduleReadout, scheduleSummary } from "./sceneSpeech";
 import { isHidden, zoomAxes } from "./sceneView";
 
 /** Does a visible series have a point to show - a y that is no gap, and for
@@ -43,8 +43,7 @@ export function pushLayoutSnapshot(s: ChartScene): void {
     s.sayView = false;
     const first = zoomAxes(s)[0];
     if (first !== undefined) {
-      const [from, to] = first.layout.scale.domain;
-      const span = s.wording.visibleRange(...rangeTexts(s, first.config.id, from, to));
+      const span = s.wording.visibleRange(...rangeTexts(s, first.config.id, ...dataRange(s, first.config.id, first.layout.scale.domain)));
       // With a tooltip the point is read after it, once the keys rest.
       if (s.tooltip === null) say(s, span);
       else {
