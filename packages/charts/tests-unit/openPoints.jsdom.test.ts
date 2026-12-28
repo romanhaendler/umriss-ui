@@ -8,6 +8,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChartScene } from "../src/scene";
+import { limitItems } from "../src/sceneColors";
 import { TextMeasurer } from "../src/measure";
 import { invalidateTheme } from "../src/theme";
 import type { AxisConfig, LineSeriesConfig, SeriesConfig, StateSeriesConfig } from "../src/types";
@@ -134,6 +135,20 @@ describe("a caller's colour", () => {
     const limits = (s as unknown as { limitItems(band: boolean): { color: string }[] }).limitItems(false);
     expect(limits[0]?.color).toBe("rgb(1, 2, 3)");
     s.unbind();
+  });
+});
+
+describe("a limit line's rim of the ground", () => {
+  it("parts it from bars, and leaves a course whole", async () => {
+    const limit = { kind: "line", value: 50, orientation: "y", severity: "alarm", role: "specification", inExtent: true } as const;
+    const bar: SeriesConfig = { ...line, kind: "bar", name: "Bars" } as unknown as SeriesConfig;
+    for (const [series, rim] of [[line, false], [bar, true]] as const) {
+      const s = await scene([{ t: 0, a: 10 }, { t: 1, a: 80 }], [series]);
+      s.registerLimit(limit);
+      await frame();
+      expect(limitItems(s, false)[0]?.halo).toBe(rim);
+      s.unbind();
+    }
   });
 });
 

@@ -62,9 +62,9 @@ export interface MatrixProps<T> {
       row, not the level.
       @default the built-in number format */
   format?: ValueFormat;
-  /** Each cell writes its level in `format`, in the tick size, in the text
-      colour over a halo of the ground colour - legible on every stop, in both
-      themes and in forced colours. A cell too small for its text is left
+  /** Each cell writes its level in `format`, in the tick size, dark or white
+      by what reads on its colour - on every stop, in both themes and in forced
+      colours. A cell too small for its text is left
       without one, never truncated; a hole has none. Off by default: a dense
       heat map would be all clipped text.
       @default false */

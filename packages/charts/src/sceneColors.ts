@@ -320,6 +320,7 @@ export function limitDash(s: ChartScene, config: LimitConfig): readonly number[]
 export function limitItems(s: ChartScene, band: boolean): LimitDrawItem[] {
   const theme = s.theme ?? FALLBACK_THEME;
   const out: LimitDrawItem[] = [];
+  const filled = s.seriesInOrder().some((e) => (e.config.kind === "bar" || e.config.kind === "box" || e.config.kind === "matrix") && !isHidden(s, e.config));
   for (const { config } of s.limitsInOrder()) {
     if ((config.kind === "band") !== band) continue;
     const axis = s.findAxis(config.orientation, s.limitAxisId(config));
@@ -345,8 +346,8 @@ export function limitItems(s: ChartScene, band: boolean): LimitDrawItem[] {
         color,
         band: false,
         dash,
-        // Not under a zone line: it is a gridline's neighbour, and would notch the course.
-        halo: config.role !== "zone",
+        // Only over filled shapes: across a course the ground's rim reads as a gap in the data.
+        halo: config.role !== "zone" && filled,
       });
     }
   }
