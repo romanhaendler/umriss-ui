@@ -207,3 +207,23 @@ test("a long unit without a space keeps the operator off the frame's edge and no
   expect(over).toBeLessThanOrEqual(0);
   expect(inset).toBeGreaterThanOrEqual(8);
 });
+
+test("a scaled box takes its second line at the same width as an unscaled one", async ({ page }) => {
+  await openExample(page, "calculation", "oee");
+  const frame = frameOf(page, "oee");
+  await frame.evaluate((el) => {
+    for (const label of el.querySelectorAll("[class*=_label_]")) label.textContent = "Instandhaltungsaufwendungen";
+  });
+  const answers = async (scale: number) => {
+    await frame.evaluate((el, by) => void (el.parentElement!.style.transform = `scale(${by})`), scale);
+    const found: string[] = [];
+    for (let width = 620; width >= 260; width -= 12) {
+      await setWidth(frame, width);
+      found.push(`${width} ${await frame.evaluate((el) => el.matches("[data-two-lines]"))}`);
+    }
+    return found;
+  };
+  const plain = await answers(1);
+  expect(new Set(plain.map((one) => one.split(" ")[1])).size).toBe(2);
+  expect(await answers(0.7)).toEqual(plain);
+});
