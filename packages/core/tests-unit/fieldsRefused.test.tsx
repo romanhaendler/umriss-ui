@@ -75,3 +75,20 @@ it("NumberInput puts its number back when composed text is none", () => {
   expect(field.value).toBe("12");
   expect(onValueChange).not.toHaveBeenCalled();
 });
+
+it("MultiSelect says that it is required", () => {
+  render(
+    <FormField label="Sites" required>
+      <MultiSelect options={[{ value: "a", label: "A" }]} />
+    </FormField>,
+  );
+  const ids = screen.getByRole("button", { name: /Sites/ }).getAttribute("aria-describedby")!.split(" ");
+  expect(ids.map((id) => document.getElementById(id)?.textContent)).toContain("Required");
+});
+
+it("MultiSelect measures its counter in the notation it writes it in", () => {
+  const options = Array.from({ length: 1200 }, (_, i) => ({ value: String(i), label: `Site ${i}` }));
+  const { container } = render(<MultiSelect options={options} defaultValue={options.map((each) => each.value)} />);
+  expect(container.textContent).toContain("+1,200");
+  expect(container.textContent).not.toContain("+1200");
+});
