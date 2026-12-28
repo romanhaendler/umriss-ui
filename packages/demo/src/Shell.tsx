@@ -64,7 +64,7 @@ import { EDIT_LINK, editHref } from "./tooling/edit";
 const MAX_FINDS = 50;
 
 /** What the palette's empty field says. */
-const PALETTE_PLACEHOLDER = "Search pages, examples, props, tokens …";
+const PALETTE_PLACEHOLDER = "Search pages, examples, props, tokens…";
 
 /* The site's root, above every demo's directory: `/umriss-ui/` on the site,
    `/` in the dev server and the test build, where each demo stands alone. */
@@ -264,8 +264,8 @@ export function Shell({ demo, sentence, german }: ShellProps) {
               <circle cx="4.4" cy="4.4" r="2.7" />
               <path d="M6.4 6.4 8.5 8.5" />
             </svg>
-            <span className="shellSearchLong">Search pages, props, tokens …</span>
-            <span className="shellSearchShort">Search …</span>
+            <span className="shellSearchLong">Search pages, props, tokens…</span>
+            <span className="shellSearchShort">Search…</span>
             <kbd className="shellKbd">⌘K</kbd>
           </button>
           <div className="shellActions">
