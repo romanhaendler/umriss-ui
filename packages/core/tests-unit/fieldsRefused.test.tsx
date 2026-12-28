@@ -137,3 +137,20 @@ it("RangeSlider in a disabled fieldset ignores a press on its track", () => {
   fireEvent(screen.getAllByRole("slider")[0]!.parentElement!, new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
   expect(onValueChange).not.toHaveBeenCalled();
 });
+
+it("Slider builds one observer for its marks, however often it renders", () => {
+  let observers = 0;
+  const real = window.ResizeObserver;
+  window.ResizeObserver = class {
+    constructor() {
+      observers++;
+    }
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+  render(<Slider aria-label="s" marks={[{ value: 0, label: "a" }, { value: 100, label: "b" }]} />);
+  for (let step = 1; step <= 5; step++) fireEvent.change(screen.getByRole("slider"), { target: { value: String(step) } });
+  window.ResizeObserver = real;
+  expect(observers).toBe(1);
+});
