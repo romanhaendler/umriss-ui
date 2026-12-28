@@ -416,7 +416,7 @@ import { ToastProvider, UmrissProvider } from "@umriss-ui/core";
 Both objects are typed `Wording`, so a missing entry is a compile error rather
 than a gap that shows up in the interface (ADR-0018, ADR-0019). An
 `UmrissProvider` without `language`, nested for a toast or a density, keeps the
-language around it.
+language around it, and a `LanguageProvider` inside another changes only what it names.
 
 The formats — dates, numbers, durations — are a seam of their own. The default
 is English notation on a 24-hour clock (`17/03/2026`, `09:05`, `1,234.5`), and
@@ -446,14 +446,12 @@ A switch between the plant's time and the reader's is a provider whose formats n
 schedule following:
 
 ```tsx
-const parent = useLanguage().formats;
-const formats = useMemo(() => (plantTime ? { ...parent, timeZone: "Europe/Berlin" } : parent), [parent, plantTime]);
-<LanguageProvider formats={formats}>…</LanguageProvider>;
+const PLANT = { timeZone: "Europe/Berlin" };
+<LanguageProvider formats={plantTime ? PLANT : undefined}>…</LanguageProvider>;
 ```
 
 `useFormats().timeZone` tells the zone in use. A section in another zone is a nested `LanguageProvider`
-that names it; under a language, nest `{ ...useLanguage().formats, timeZone }`, since a bare `{ timeZone }`
-merges over the English set and drops the parent's language. A misspelled name throws Intl's `RangeError` where the formats are merged, so a screen never
+that names it, `formats={{ timeZone }}`: the words and the notation stay those around it. A misspelled name throws Intl's `RangeError` where the formats are merged, so a screen never
 shows the reader's time while claiming the plant's.
 
 - **What follows the zone:** every date and time the formats write (`date`, `dateShort`, `month`,

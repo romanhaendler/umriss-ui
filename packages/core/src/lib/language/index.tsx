@@ -24,8 +24,9 @@ export type { Wording } from "./wording";
 /** What an application can pass in for formatting and wording. */
 export interface LanguageOptions {
   /** How numbers, dates and durations are written. Overridden entry by entry;
-      what is left out keeps writing as `DEFAULT_FORMATS` does - in English
-      notation, whatever the wording says (ADR-0024). */
+      what is left out is written as around the provider, and without one there
+      as `DEFAULT_FORMATS` does - in English notation, whatever the wording says
+      (ADR-0024). */
   formats?: Partial<Formats>;
   /** The presets are a register of their own and are likewise overridden entry
       by entry. */
@@ -50,27 +51,28 @@ export const DEFAULT_LANGUAGE: Language = {
    nothing does not do the same work twice. */
 const LanguageContext = /* @__PURE__ */ createContext<Language | null>(null);
 
-/** Builds a complete instance from the default and a partial value. */
-export function mergeLanguage(options: LanguageOptions | undefined): Language {
-  if (!options) return DEFAULT_LANGUAGE;
+/** Builds a complete instance from a partial value over a base, the default's
+    where none is given. */
+export function mergeLanguage(options: LanguageOptions | undefined, base: Language = DEFAULT_LANGUAGE): Language {
+  if (!options) return base;
   const { presets, ...wordingRest } = options.wording ?? {};
   return {
-    formats: options.formats ? mergeFormats(options.formats) : DEFAULT_FORMATS,
+    formats: options.formats ? mergeFormats(options.formats, base.formats) : base.formats,
     wording: options.wording
       ? {
-          ...DEFAULT_WORDING,
+          ...base.wording,
           ...wordingRest,
-          presets: presets ? { ...DEFAULT_WORDING.presets, ...presets } : DEFAULT_WORDING.presets,
+          presets: presets ? { ...base.wording.presets, ...presets } : base.wording.presets,
         }
-      : DEFAULT_WORDING,
+      : base.wording,
   };
 }
 
 /* Where the merged formats name a zone, every instant entry that is a built-in
    one - of any locale or zone - is replaced by the one built for this zone;
    an entry the application wrote stays its own. */
-function mergeFormats(given: Partial<Formats>): Formats {
-  const merged: Formats = { ...DEFAULT_FORMATS, ...given };
+function mergeFormats(given: Partial<Formats>, base: Formats): Formats {
+  const merged: Formats = { ...base, ...given };
   if (merged.timeZone === undefined) return merged;
   // An unknown zone throws Intl's RangeError here.
   const zoned = formatsFor(merged.locale, merged.timeZone);
@@ -80,17 +82,19 @@ function mergeFormats(given: Partial<Formats>): Formats {
 }
 
 /** The props of `LanguageProvider`: the parts of the formats and the wording
-    that differ from the default. */
+    that differ from the language around it, or from the default. */
 export interface LanguageProviderProps extends LanguageOptions {
   children: ReactNode;
 }
 
 /**
  * Sets formatting and wording for the subtree below. Used by the root provider,
- * and usable directly for a section as well.
+ * and usable directly for a section as well: what it leaves out stays as it is
+ * around it.
  */
 export function LanguageProvider({ formats, wording, children }: LanguageProviderProps) {
-  const value = useMemo(() => mergeLanguage({ formats, wording }), [formats, wording]);
+  const around = useLanguage();
+  const value = useMemo(() => mergeLanguage({ formats, wording }, around), [formats, wording, around]);
   return <LanguageContext value={value}>{children}</LanguageContext>;
 }
 

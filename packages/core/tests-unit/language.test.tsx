@@ -12,13 +12,14 @@
 
 import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
-import { GERMAN_WORDING } from "@umriss-ui/core/wording/de";
+import { GERMAN_FORMATS, GERMAN_WORDING } from "@umriss-ui/core/wording/de";
 import { DateRangePicker, DateTimeRangePicker } from "../src/components/DatePicker";
 import {
   DEFAULT_FORMATS,
   DEFAULT_WORDING,
   LanguageProvider,
   mergeLanguage,
+  useLanguage,
 } from "../src/lib/language";
 import type { Wording } from "../src/lib/language";
 import { Input } from "../src/components/Input";
@@ -98,6 +99,23 @@ describe("With a provider – the override reaches the component", () => {
       </LanguageProvider>,
     );
     expect(screen.getByLabelText("Loading")).toBeTruthy();
+  });
+});
+
+describe("A provider inside another", () => {
+  it("keeps the words and the notation around it, and changes what it names", () => {
+    const Probe = () => {
+      const { formats, wording } = useLanguage();
+      return <p>{[wording.clear, wording.filterDone, formats.date(new Date(Date.UTC(2026, 2, 17, 23))), formats.timeZone].join("|")}</p>;
+    };
+    render(
+      <LanguageProvider wording={{ ...GERMAN_WORDING }} formats={GERMAN_FORMATS}>
+        <LanguageProvider formats={{ timeZone: "Europe/Berlin" }} wording={{ filterDone: "Zu" }}>
+          <Probe />
+        </LanguageProvider>
+      </LanguageProvider>,
+    );
+    expect(document.querySelector("p")!.textContent).toBe(`${GERMAN_WORDING.clear}|Zu|18.03.2026|Europe/Berlin`);
   });
 });
 
