@@ -164,6 +164,13 @@ caption says the present moment. A reader walks it with a screen reader's table
 keys instead of one
 subtask at a time. Without the part nothing changes.
 
+## On paper
+
+A printed schedule is the whole plan: every lane in the visible time span, over as many sheets as it takes,
+the two time bands on each and no lane parted by a sheet's end. Folded groups stay folded, and the span is
+the one on the screen. An open data table is printed in the plan's place, all its rows. In a `Dashboard`, a
+widget longer than a sheet starts on a new one.
+
 ## Its size
 
 The width is the host's. Without `height`, a schedule fills its frame – a stretched grid cell, a card the
