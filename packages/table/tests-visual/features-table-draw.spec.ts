@@ -3,13 +3,13 @@
 
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Layout only once (light)");
 
 let open: (page: Page, query?: string) => Promise<void>;
 test.beforeAll(async () => {
-  open = await fixture("table-draw");
+  open = await fixtures(import.meta.url)("table-draw");
 });
 
 /* By its name, whichever role its mode gives it. */
