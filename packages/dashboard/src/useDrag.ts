@@ -17,6 +17,8 @@ export interface Dragged {
 interface Gesture {
   id: string;
   title: string;
+  /** The pointer that took the head; every other one is ignored until the gesture ends. */
+  pointer: number;
   /** The widgets the drag was started over. */
   widgetIds: string;
   from: number;
@@ -151,15 +153,15 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
 
   const take = (id: string, from: number) => (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target as Element;
-    if (event.button > 0 || target.closest("button") || !event.currentTarget.contains(target)) return;
+    if (gesture.current || event.button > 0 || target.closest("button") || !event.currentTarget.contains(target)) return;
     const card = cards.get(id)!.getBoundingClientRect();
-    gesture.current = { id, from, title: shown[from]!.title, widgetIds: idsOf(shown), x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
+    gesture.current = { id, from, pointer: event.pointerId, title: shown[from]!.title, widgetIds: idsOf(shown), x0: event.clientX, y0: event.clientY, x: event.clientX, y: event.clientY, dx: event.clientX - card.left, dy: event.clientY - card.top, started: false, target: from };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const carry = (event: PointerEvent<HTMLDivElement>) => {
     const g = gesture.current;
-    if (!g) return;
+    if (g?.pointer !== event.pointerId) return;
     g.x = event.clientX;
     g.y = event.clientY;
     if (!g.started) {
@@ -195,6 +197,10 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
     latest.current.update();
   };
 
+  const end = (keep: boolean) => (event: PointerEvent) => {
+    if (gesture.current?.pointer === event.pointerId) latest.current.finish(keep);
+  };
+
   return {
     drag,
     /** To go on the placeholder. */
@@ -203,8 +209,10 @@ export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOpt
     handlers: (id: string, from: number) => ({
       onPointerDown: take(id, from),
       onPointerMove: carry,
-      onPointerUp: () => latest.current.finish(true),
-      onPointerCancel: () => latest.current.finish(false),
+      onPointerUp: end(true),
+      onPointerCancel: end(false),
+      /* A capture lost without either would hold the gesture for good. */
+      onLostPointerCapture: end(false),
     }),
   };
 }
