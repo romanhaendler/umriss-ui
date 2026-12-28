@@ -18,6 +18,43 @@ moves from here under the rule above.
 
 ---
 
+## 0.64.0 – Tooltip, gestures and paper hold (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **`empty`** says what a plan without anything to draw shows; the wording's "No data" otherwise.
+- **A dependency with end marks has an arrowhead at its successor.**
+
+### Changed
+
+- **A press takes the bar under it:** grabbing the end of a bar no longer stretches the neighbour that touches it, the middle third of a short bar moves it, and a finger held anywhere on a bar grabs it.
+  - Migration: Nothing.
+- **The held bar stands faded while its ghost is out,** and the tooltip names every milestone under the pointer (`ScheduleTooltipTarget.also`).
+  - Migration: A tooltip of your own may list `target.also` beside `target.milestone`.
+- **Escape clears the selection first and leaves the plan at the second press;** Enter on the selected subtask clears it.
+  - Migration: `onSelectedTaskChange` is now also called with `(null, null)` from the keys.
+- **"muted" reads "for information only",** and the key help names the successor, the predecessor and the whole plan.
+  - Migration: Tests that look for the old words need the new ones.
+- **Blocked time is hatched more strongly,** as one area per lane and at least 3 px wide.
+  - Migration: Nothing; screenshots of plans change.
+
+### Fixed
+
+- **A line wider than the tooltip wraps inside it** instead of running out over its edge, in the built-in content and in that of a `tooltip` function; a long word breaks.
+- **A printed plan is no longer blank:** it shows the bars at the times the axis names, in light colours, with every row of an open data table and without its key.
+- **A bar's label stands whole above its progress rail or not at all,** and two bars that touch are parted by an edge.
+- **A drag follows live data:** a drop keeps a length or a lane the data gave the bar meanwhile, and a drag whose bar was removed ends and says so. Near the edge the plot pans by elapsed time, a touch or a right click no longer ends the drag, and two fingers pan and pinch with the times under them.
+- **Dragging over the autumn clock change** no longer makes the ghost jump, and the label of a dragged bar carries the date where the view shows more than one day.
+- **`snap="ticks"` and the keys use the raster of the lines drawn.** A move that is applied late is read out; Space and Enter say whether a subtask is selected.
+- **Zooming never turns around** outside `zoomLimits`.
+- **The time bands** read as one row each: no shorter dates, dropped or overlapping times at the edge or in the doubled hour.
+- **No now line stands before or after a working calendar,** and a blocked time the calendar removes is not drawn.
+- **Names, labels and marks hold** in narrow, crowded and large-type plans and under forced colours.
+- **Two items with one id** set off no React key warning, and dragging one no longer moves the other.
+- **Where the caller keeps the selection,** a second Escape goes on to the dialog around the plan, and a held Enter or Space no longer switches it on and off.
+
 ## 0.63.0 – The tooltip leaves its bar in sight (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

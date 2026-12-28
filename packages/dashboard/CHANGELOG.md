@@ -13,6 +13,30 @@ one section before an upgrade reads that one.
 
 The dashboard joins the other five packages' one number at its first version: they are released together, and a package without a change of its own still gets a heading for it.
 
+## 0.64.0 – A drag that holds, and sheets that show everything (Dec. 2026)
+
+### Changed
+
+- **Escape in the editing mode ends a drag, a menu or an untouched draft only.** A draft with changes, or with steps to redo, stays, and the key does not reach a dialog around the dashboard.
+  - Migration: Call `cancel()` of `useDashboard` where Escape was to discard a changed draft; the reader presses Cancel.
+- **A cut widget title is named by a tooltip** instead of unfolding over the content; the first long press shows it.
+  - Migration: Nothing.
+- **On paper a widget is as tall as its content,** and one longer than a sheet breaks.
+  - Migration: Content that was meant to be cut in print needs a print rule of its own.
+- **In the editing mode a title keeps eight characters:** the size's word gives way first, then "Locked" becomes a padlock named by it.
+  - Migration: Nothing; screenshots of the editing mode change.
+- **The size entries of a widget's menu carry the menu's own tick** and read "Small, ¼ of the width".
+  - Migration: Remove a tick or dot you draw yourself inside a `menuitemradio` or `menuitemcheckbox` entry.
+
+### Fixed
+
+- **A dragged widget stays under the pointer** in the list form and inside a scaled or zoomed ancestor, and a second finger on another head is ignored meanwhile.
+- **A widget moved by key or menu is scrolled into view.**
+- **A long heading breaks and grows its row in the list form;** a long catalogue label no longer pushes Add out of the drawer.
+- **A double click on Edit or Done no longer undoes itself.**
+- **On a narrow dashboard the editing bar's buttons stay together,** and the frame keeps off the bar.
+- **The dashboard has a width in a flex item, an inline-block or a table cell** that asks for one, and keeps its own alignment in a centred parent.
+
 ## 0.63.0 – Released in step (Dec. 2026)
 
 No change of its own.

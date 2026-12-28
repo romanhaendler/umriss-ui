@@ -27,6 +27,132 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.64.0 – Holds in narrow, crowded, large and printed places (Dec. 2026)
+
+Every component was tried with long and missing data, in narrow places, with large type, in both themes, under forced colours, on paper, in a foreign host page and by keyboard, pointer and finger; what did not hold was repaired. The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **`DateTimePicker` takes `onDraftChange`,** told of a day or time changed in the panel before Apply; Escape hands back what the panel opened with.
+- **Every field takes `form`,** the `id` of a form it does not stand inside: it posts its value there and follows that form's reset, also where it posts through a hidden input. **`Combobox` takes `readOnly`:** no panel, no typing, no cross.
+- **A `Menu` marks its chosen entries:** with a `menuitemradio` or `menuitemcheckbox` entry it draws a leading column with a dot or a tick.
+- **The wording has 27 new keys,** in English and German: `noOptions`, `blankValue`, `notATime`, `notAColor`, `requiredHint`; for the table `exportTooManyRows`, `exportTooManyColumns`, `branchLoaded`, `columnMoved`, `columnHidden`, `columnShown`, `columnPinnedToStart`, `columnPinnedToEnd`, `columnUnpinned`, `filterColumnActive`; for the schedule `scheduleSelected`, `scheduleNotSelected`, `scheduleDragGone`, `scheduleKeyHelpReadOnly`, `scheduleOpenStart`, `scheduleMore`, `scheduleEmpty`; for the alarms `alarmActiveBehindFilter`, `alarmNoneHidden`, `alarmNoneFiltered`, `alarmNoneInView`, `alarmNoneInViewHint`. A `Wording` written out in full has to add them; one that spreads `DEFAULT_WORDING` has them.
+
+### Changed
+
+- **`Select` whose value matches no option shows an empty field,** no longer its first option. Nothing is posted and `required` blocks the form; an uncontrolled `defaultValue` shows once its option arrives.
+  - Migration: Give the first option's value where it was meant to show.
+- **`Select`, `Combobox` and `MultiSelect` say "No options" for a list without options,** and "No matches" only after a search. A given `emptyText` stands for both, as before.
+  - Migration: Nothing, unless a test reads the old text.
+- **`NumberInput` reads a number as it was typed, whichever separator,** or keeps the text and marks it. With both "." and "," the last is the decimal sign; a single one that cannot group is the decimal sign in every language; otherwise the language decides. The group signs the field wrote itself only group. With `decimals={0}` a fraction is marked, not run together.
+  - Migration: "1234,5" typed in English is now 1234.5, no longer 12345. A text that is no number reports `null` while typed and stays, marked; it no longer snaps back.
+- **A narrow `NumberInput` hides its steppers** where its number would not stand beside them.
+  - Migration: Nothing; the arrow keys step as before.
+- **`TimeInput` leaves an erased part empty** and reports nothing while the focus is inside. Left with every part empty it reports `null`, with only some empty the old time comes back.
+  - Migration: `onValueChange` may now be called with `null` when the reader empties the field.
+- **A time or a colour that is none marks the field** ("24:00", "14:75") and is not reported; it was clamped or thrown away. A typed date that is refused shows its reason under the field.
+  - Migration: Nothing; a paste that was clamped before now leaves the value as it was.
+- **`FileInput` with `multiple` adds a further choice or drop to the files it has;** the same file stands once. Without `multiple` a choice replaces the file, as before.
+  - Migration: Where a new choice is to replace the list, set `value` to the new files.
+- **A `Combobox` left with an option's label typed in full takes that option,** case and accents aside where only one matches.
+  - Migration: Nothing; text that names no whole label is dropped as before.
+- **`Textarea`: `rows` and `maxRows` count lines of text,** with the padding on top; at `sm` the text starts 12 px in.
+  - Migration: Give one row less where the old height is wanted.
+- **`Slider` and `RangeSlider` are as tall as the other fields** (32 px, 26 at `sm`). A narrow one keeps its track and writes the readout below; marks beyond `min` and `max` are left out, and labels at the ends read inwards. Under a finger the line takes the nearer thumb.
+  - Migration: A layout that counted on the 20 px height gets 12 px more per slider.
+- **`ColorPicker`'s panel is sized in rem,** and its R, G and B fields have no steppers.
+  - Migration: Nothing; typing and the arrow keys stay.
+- **`loading` no longer widens a `Button`:** the spinner takes the icon's place or lies over the label, which stays the button's name but is not visible.
+  - Migration: A text to be read while loading belongs beside the button.
+- **A `Button` is never wider than its place,** and a long label ends in an ellipsis.
+  - Migration: `max-width: none` for a button that should run out of its place. Text beside an icon now stands in a span of its own.
+- **A `Popover`, and everything built on it, follows its anchor and its content** when they move or grow, and calls `onOpenChange(false, "clipped")` when the anchor leaves the page. A `max-width` in its `className` applies, and a `Menu` is at most 280 px wide.
+  - Migration: Hand the new element to `anchorRef` where the anchor is replaced while the popover stays open; set a `max-width` where a wider menu is wanted.
+- **A popup takes its anchor's `color-scheme`** (ADR-0021).
+  - Migration: Set `color-scheme` in the popup's `className` to override it.
+- **Escape with a tooltip standing takes the tooltip only.**
+  - Migration: A test that closes a dialog by Escape while a tooltip shows presses it twice.
+- **`Modal` and `Drawer` enter and leave by transitions,** no longer by keyframe animations, so that one opened again while it closes does not flash.
+  - Migration: CSS of your own that overrode their `animation` overrides `transition`.
+- **A `LanguageProvider` or `UmrissProvider` inside another changes only what it names;** what it left out went back to English and to the defaults.
+  - Migration: Pass `DEFAULT_WORDING` and `DEFAULT_FORMATS` to return to English inside another language.
+- **Counts of 1,000 and more are grouped in every sentence** ("3,333", German "3.333"). Wording functions with a count take it as written as an optional last argument, `formatted`; `formatDuration` takes `options.count`.
+  - Migration: An entry of your own writes `formatted ?? count` to group; without the change it keeps writing the raw number.
+- **The English and the German wording were read through.** A date bound reads as a rule ("Must be between X and Y"), the colour panel's contrast "Enough" or "Too low", range panels say "date range", messages about a file, a number or a date name what is wrong, and counts of one stand in the singular. German says "anzeigen", "ausblenden" and "ausgewählt" throughout.
+  - Migration: Tests that look for the old words need the new ones.
+- **The key of a collapsible `Card` is named "Hide …" or "Show …" with the card's title** and ends at the content's edge.
+  - Migration: A test finds it by the new name.
+- **A `Link` without `size` is as large as the text around it,** and underlined inside a `p`, a `Text` or an `Alert`.
+  - Migration: Give `size` where it is to differ from its text.
+- **`Meter` with a value that is not finite draws an empty track and "—"** and says "No value", instead of 0 %, 100 % or "NaN%".
+  - Migration: Pass 0 where nought is meant.
+- **`Stat`'s edge lies outside its box like a `Card`'s,** and a middle dot parts the freshness word from its age.
+  - Migration: A style that set the tile's `border-color` sets its `box-shadow`.
+- **`Avatar` shows two initials at most.** Emoji and flags stay whole, leading punctuation is skipped.
+  - Migration: Nothing.
+- **The neutral ground of `Badge` and `Tag` is a translucent tint of the text colour,** so that it stands on any ground.
+  - Migration: Nothing, unless `--u-color-surface-sunken` was used to restyle it.
+- **The words of a `Tab` and the content of a `TabPanel` stand 4 px in,** as a `Breadcrumb`'s do.
+  - Migration: Drop a padding of your own that made up for the ring.
+- **A `Splitter` is layout-contained:** `position: fixed` inside a pane is placed against the splitter, no longer the window.
+  - Migration: Portal a full-screen view or a fixed bar out of the pane.
+- **`Breadcrumb` folds its first level as well** where the place is too narrow for the current page.
+  - Migration: Nothing.
+- **Labels, hints, `RadioGroup`, `Card` and `Stat` keep their own alignment in a centred parent.**
+  - Migration: Centre them with a `className` where that was wanted.
+- **`--u-font-mono` names SF Mono and Menlo before Cascadia Mono,** so that Chromium on macOS no longer sets figures in Courier where Geist Mono is not loaded.
+  - Migration: An application that loads Geist Mono loads its weights 400, 500 and 600.
+
+### Fixed
+
+**In every component**
+
+- **A word longer than its line breaks or ends in an ellipsis** instead of running out over the edge, and a short one stays whole beside a bar, a field or buttons.
+- **Glyphs, boxes, dots and tracks grow with the reader's font size,** and calendar rows, months and toasts hold with it.
+- **In a page that is not the library's own** – under CSS `zoom` or a transform, in a shadow root or an iframe, inside a `nowrap`, centred or upper-cased parent, beside a framework's `label` rule – popups stand at their trigger, dialogs are the window's size and nothing inherits what it should not.
+- **On paper every row, mark and name stands,** and controls that do nothing there are left off.
+- **Under forced colours** separators, disabled entries, seams, tooltips and the alert's glyph are drawn, a badge and a tag keep their whole edge inside a parent that cuts, and nothing is dimmed twice.
+- **Circles and capsules are round in Chromium,** no squircles.
+- **In Safari** a drag over a button, a switch or a stepper selects no text, and Tab out of a picker's panel closes it.
+- **Danger text reads on menus and panels of the dark theme** (4.5 : 1).
+
+**Fields**
+
+- **Fields look disabled, and are, in a `<fieldset disabled>`:** also `RadioGroup`, `SegmentedControl`, `Combobox`, `MultiSelect`, `RangeSlider` and a dropped file.
+- **Pressing the label of an open field closes its panel** instead of closing and opening it again.
+- **`NumberInput`** takes "1,234" as it shows it, a leading plus and full-width digits, reports only a value that differs from the last, is not left red once corrected, and shows its number again after an input method composed none. A long unit gives way before the number.
+- **`TimeInput` and the pickers' time fields** take "9:30", "930", "1:5" and a pasted "2:30 PM" as typed, at any speed.
+- **Date pickers:** a typed date is taken on Tab or a click outside and marked where it cannot be read; the calendar follows a typed year; "Today" is the day of the click; a range previews by keyboard; a range too long for its field takes a second line; a closing picker returns the focus without scrolling.
+- **`ColorPicker`** reads `rgb()` and eight digits ending in ff, keeps panel, field and value in step, and does not jump back when one scrolls away from it.
+- **`Combobox`:** Enter while results load takes no row of the old list, a `readOnly` one opens and clears nothing, and leaving it never swaps the choice for one of the same label.
+- **`MultiSelect`:** chips that fit are not cut, a chosen value whose option is disabled cannot be removed, and a required one says so.
+- **`Select`:** a long value ends in an ellipsis, and a form reset returns to a `defaultValue` whose option came later.
+- **`Slider` and `RangeSlider`:** both thumbs on one value move either way, two fingers move both, near mark labels take a second line or are left out, `NaN` stands at `min`, and a finger that starts on a `RangeSlider` and moves down scrolls the page without changing the value.
+- **`Switch` and `RadioGroup` stand level with text beside them,** and `labelPlacement="start"` with a `SegmentedControl` or slider. A narrow `SegmentedControl` gives up its padding before it cuts a word.
+- **`FileInput`** stays inside a narrow column and drops no new file where the list holds one twice.
+
+**Overlays**
+
+- **Only the surface in front answers Escape and a press outside,** with a dialog over a popover and a popover in a dialog.
+- **The focus does not fall to the page** when a dialog's opener, a popover's trigger, a focused menu entry, tab, tag, tree node or alert is removed, nor when a section folds.
+- **`Modal`, `Drawer`, `ConfirmDialog`:** footer buttons that do not fit wrap, and a screen reader hears the description when the dialog opens.
+- **`Tooltip`** with empty content shows nothing, follows a trigger that moves, and shows one tip at a time where two would.
+- **`ContextMenu`:** one menu per gesture, the innermost target's; a long press stays at the lift and runs no entry; opened again it stands at its point.
+- **`Menu`:** a cut one shades the edge it goes on behind, one without entries shows no empty sheet, and a space in a typed search presses no entry.
+- **Toasts:** an open deck taller than the window scrolls, a very long `duration` no longer closes at once, and dismissing by mouse leaves the focus where it was.
+
+**Everything else**
+
+- **`Stat`** stays inside a narrow tile, keeps its history at the foot, carries its whole figure as a title, and reads "0.0 above target" as on target.
+- **`Meter`, `ProgressBar` and `Sparkline`** keep to their boxes, and an empty track is visible.
+- **`Card`:** the focus ring at its edge is whole, focusing something inside prints no clipped content over the page, and a table in a flush body has no corners of its own.
+- **`Tabs`, `Accordion`, `Splitter`, `ButtonGroup`:** the focus ring is drawn whole, a tab list and a splitter add no scrollbar, a folded pane takes no room, and a group's seam is one line.
+- **`Breadcrumb`** keeps the current page readable in a narrow place and names its cut levels.
+- **`Badge` and `Tag`** sit on the line of their text and are as wide as their words; a removable tag is named and says its key, and a double click removes one.
+- **`Avatar` with an empty address shows initials;** `Spinner` and a round `Skeleton` keep their shape in a full row; a `Spinner` is heard when it appears.
+- **`EmptyState`** stands in the middle of a stretched card. **`Grid`** warns in development of a measure that would leave one column.
+- **`core.css` holds ASCII alone,** so a page without a charset shows no stray letters.
+
 ## 0.63.0 – A list that stays where it was scrolled (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

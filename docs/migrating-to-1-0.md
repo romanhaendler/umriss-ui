@@ -1,12 +1,12 @@
 # From 0.56 to 1.0
 
 What a caller changes on the way from `0.56.0` to `1.0.0`, assembled from the packages' changelogs: every entry
-under "Changed" of `0.57.0` to `0.63.0` with its migration line. Whoever comes from an older version reads the
+under "Changed" of `0.57.0` to `0.64.0` with its migration line. Whoever comes from an older version reads the
 changelogs up to `0.56.0` first.
 
-**The way.** Move to `0.63.0`. There every renamed prop, value, type, field,
+**The way.** Move to `0.64.0`. There every renamed prop, value, type, field,
 export and token still works under its old name and warns once in development, naming the new one. Work
-through the warnings until none is left; an application that runs on `0.63.0` without a warning runs on
+through the warnings until none is left; an application that runs on `0.64.0` without a warning runs on
 `1.0.0`, which removes the old names and changes nothing else. The seven packages move together under one
 number, so they are raised together.
 
@@ -15,7 +15,7 @@ old name is used, not when the page loads: a menu item's tone when the menu open
 pressed, `t.asCsv()`, `t.foldAll()` and `catalogue()` when they are called. So click through the application
 once on the development server, with the console open, before calling it clean. A renamed type (`Key`, `Side`,
 `Align`, `Direction`, `GroupByBase`, `GroupByComponent`, `OwnAggregate`) warns nowhere and still compiles on
-`0.63.0`: search for it.
+`0.64.0`: search for it.
 
 **What needs a look although nothing warns** stands under its package below: a type that became narrower, an
 export that is gone, a default that reads differently. Each line says what to do.
@@ -90,6 +90,71 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **Only the chosen `Tab` carries `aria-controls`;** the others pointed at a panel that is not in the document.
   - Migration: A test that finds a panel through a tab chooses the tab first.
 
+### In 0.64.0
+
+- **`Select` whose value matches no option shows an empty field,** no longer its first option. Nothing is posted and `required` blocks the form; an uncontrolled `defaultValue` shows once its option arrives.
+  - Migration: Give the first option's value where it was meant to show.
+- **`Select`, `Combobox` and `MultiSelect` say "No options" for a list without options,** and "No matches" only after a search. A given `emptyText` stands for both, as before.
+  - Migration: Nothing, unless a test reads the old text.
+- **`NumberInput` reads a number as it was typed, whichever separator,** or keeps the text and marks it. With both "." and "," the last is the decimal sign; a single one that cannot group is the decimal sign in every language; otherwise the language decides. The group signs the field wrote itself only group. With `decimals={0}` a fraction is marked, not run together.
+  - Migration: "1234,5" typed in English is now 1234.5, no longer 12345. A text that is no number reports `null` while typed and stays, marked; it no longer snaps back.
+- **A narrow `NumberInput` hides its steppers** where its number would not stand beside them.
+  - Migration: Nothing; the arrow keys step as before.
+- **`TimeInput` leaves an erased part empty** and reports nothing while the focus is inside. Left with every part empty it reports `null`, with only some empty the old time comes back.
+  - Migration: `onValueChange` may now be called with `null` when the reader empties the field.
+- **A time or a colour that is none marks the field** ("24:00", "14:75") and is not reported; it was clamped or thrown away. A typed date that is refused shows its reason under the field.
+  - Migration: Nothing; a paste that was clamped before now leaves the value as it was.
+- **`FileInput` with `multiple` adds a further choice or drop to the files it has;** the same file stands once. Without `multiple` a choice replaces the file, as before.
+  - Migration: Where a new choice is to replace the list, set `value` to the new files.
+- **A `Combobox` left with an option's label typed in full takes that option,** case and accents aside where only one matches.
+  - Migration: Nothing; text that names no whole label is dropped as before.
+- **`Textarea`: `rows` and `maxRows` count lines of text,** with the padding on top; at `sm` the text starts 12 px in.
+  - Migration: Give one row less where the old height is wanted.
+- **`Slider` and `RangeSlider` are as tall as the other fields** (32 px, 26 at `sm`). A narrow one keeps its track and writes the readout below; marks beyond `min` and `max` are left out, and labels at the ends read inwards. Under a finger the line takes the nearer thumb.
+  - Migration: A layout that counted on the 20 px height gets 12 px more per slider.
+- **`ColorPicker`'s panel is sized in rem,** and its R, G and B fields have no steppers.
+  - Migration: Nothing; typing and the arrow keys stay.
+- **`loading` no longer widens a `Button`:** the spinner takes the icon's place or lies over the label, which stays the button's name but is not visible.
+  - Migration: A text to be read while loading belongs beside the button.
+- **A `Button` is never wider than its place,** and a long label ends in an ellipsis.
+  - Migration: `max-width: none` for a button that should run out of its place. Text beside an icon now stands in a span of its own.
+- **A `Popover`, and everything built on it, follows its anchor and its content** when they move or grow, and calls `onOpenChange(false, "clipped")` when the anchor leaves the page. A `max-width` in its `className` applies, and a `Menu` is at most 280 px wide.
+  - Migration: Hand the new element to `anchorRef` where the anchor is replaced while the popover stays open; set a `max-width` where a wider menu is wanted.
+- **A popup takes its anchor's `color-scheme`** (ADR-0021).
+  - Migration: Set `color-scheme` in the popup's `className` to override it.
+- **Escape with a tooltip standing takes the tooltip only.**
+  - Migration: A test that closes a dialog by Escape while a tooltip shows presses it twice.
+- **`Modal` and `Drawer` enter and leave by transitions,** no longer by keyframe animations, so that one opened again while it closes does not flash.
+  - Migration: CSS of your own that overrode their `animation` overrides `transition`.
+- **A `LanguageProvider` or `UmrissProvider` inside another changes only what it names;** what it left out went back to English and to the defaults.
+  - Migration: Pass `DEFAULT_WORDING` and `DEFAULT_FORMATS` to return to English inside another language.
+- **Counts of 1,000 and more are grouped in every sentence** ("3,333", German "3.333"). Wording functions with a count take it as written as an optional last argument, `formatted`; `formatDuration` takes `options.count`.
+  - Migration: An entry of your own writes `formatted ?? count` to group; without the change it keeps writing the raw number.
+- **The English and the German wording were read through.** A date bound reads as a rule ("Must be between X and Y"), the colour panel's contrast "Enough" or "Too low", range panels say "date range", messages about a file, a number or a date name what is wrong, and counts of one stand in the singular. German says "anzeigen", "ausblenden" and "ausgewählt" throughout.
+  - Migration: Tests that look for the old words need the new ones.
+- **The key of a collapsible `Card` is named "Hide …" or "Show …" with the card's title** and ends at the content's edge.
+  - Migration: A test finds it by the new name.
+- **A `Link` without `size` is as large as the text around it,** and underlined inside a `p`, a `Text` or an `Alert`.
+  - Migration: Give `size` where it is to differ from its text.
+- **`Meter` with a value that is not finite draws an empty track and "—"** and says "No value", instead of 0 %, 100 % or "NaN%".
+  - Migration: Pass 0 where nought is meant.
+- **`Stat`'s edge lies outside its box like a `Card`'s,** and a middle dot parts the freshness word from its age.
+  - Migration: A style that set the tile's `border-color` sets its `box-shadow`.
+- **`Avatar` shows two initials at most.** Emoji and flags stay whole, leading punctuation is skipped.
+  - Migration: Nothing.
+- **The neutral ground of `Badge` and `Tag` is a translucent tint of the text colour,** so that it stands on any ground.
+  - Migration: Nothing, unless `--u-color-surface-sunken` was used to restyle it.
+- **The words of a `Tab` and the content of a `TabPanel` stand 4 px in,** as a `Breadcrumb`'s do.
+  - Migration: Drop a padding of your own that made up for the ring.
+- **A `Splitter` is layout-contained:** `position: fixed` inside a pane is placed against the splitter, no longer the window.
+  - Migration: Portal a full-screen view or a fixed bar out of the pane.
+- **`Breadcrumb` folds its first level as well** where the place is too narrow for the current page.
+  - Migration: Nothing.
+- **Labels, hints, `RadioGroup`, `Card` and `Stat` keep their own alignment in a centred parent.**
+  - Migration: Centre them with a `className` where that was wanted.
+- **`--u-font-mono` names SF Mono and Menlo before Cascadia Mono,** so that Chromium on macOS no longer sets figures in Courier where Geist Mono is not loaded.
+  - Migration: An application that loads Geist Mono loads its weights 400, 500 and 600.
+
 ## `@umriss-ui/table`
 
 ### In 0.57.0
@@ -152,6 +217,37 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **A cut column name is a tab stop where the column can neither be sorted nor resized,** so that its tip can be reached by key.
   - Migration: Nothing, unless a test counts the tab stops.
 
+### In 0.64.0
+
+- **An edit of a row that a live update removes is no longer reported** through `onCellEdit` or `onRowSave`; what was typed never reaches the row that took its place.
+  - Migration: Treat a removed row's edit as lost.
+- **Typing -, +, . or , on a number opens the editor empty with that sign,** no longer appended to the value; a letter opens nothing.
+  - Migration: Nothing; the callbacks are the same, without the wrong values.
+- **A column header's name is its label alone,** and the filter button of a filtered column says so: "Filter Region, active".
+  - Migration: A test that finds a header by a name containing "Filter", or an active filter's button by its exact name, uses the new names.
+- **A spread of the hook's result leaves the deprecated `filter` out,** so that an application that never reads it gets no warning.
+  - Migration: Read `t.conditions`; `t.filter` itself still works, with its warning.
+- **At the first move of a resize every column takes the width it is drawn with,** so that the edge follows the pointer. The last `flex` column to the right goes on filling the frame; without one the table is as wide as its columns add up to. "Fit all columns" and `autoSizeColumns()` leave the last `flex` column its share where its content has room in it.
+  - Migration: `onViewChange` reports a width for every shown column after a resize, not only for the resized one.
+- **A row detail is as wide as the view** and scrolls inside itself where its content is wider. A footer no longer widens a column that has a width.
+  - Migration: Give a detail's content no fixed width to have it fit.
+- **On paper the columns give up their widths and cells wrap;** the totals stand once, after the last row, and a paged or virtualised table says which rows it printed.
+  - Migration: Nothing, unless a print stylesheet relied on the repeated footer or the screen's widths.
+- **`aggregate="worst"` on a verdict column shows, among equal verdicts, the reading farthest beyond its limit,** with none violated the one nearest to a limit. It showed the first of the current sort.
+  - Migration: Nothing to change; the figure beside "worst" may differ from before.
+- **In a verdict column the figures stand under each other,** with a true minus; the excess stands before the mark and the figure. The verdict word is the title of the mark, not of the whole value.
+  - Migration: A test that reads the `title` from `[data-verdict]` reads it from the mark.
+- **On a narrow table the first tick no longer moves the rows:** where the count and the bulk actions do not fit beside the library's own tools, they stand in their place until nothing is ticked. A control of yours, or a tool that has the focus, keeps its place.
+  - Migration: Nothing.
+- **Enter in `Search` no longer submits a form around the table.**
+  - Migration: Submit from an `onKeyDown` of your own where that was wanted.
+- **The list filter has one box per value it writes:** 10 and "10" are one choice, and so are empty and space-only texts, named "Blank". In server mode the request names every value of the box.
+  - Migration: Nothing; a stored condition with either still matches.
+- **A footer figure of your own without `aggregateLabel` is read as "Calculated",** and the empty search of a tree has no full stop.
+  - Migration: Tests that look for the old words need the new ones.
+- **Numbers sort before all texts in a mixed column,** whatever order the rows come in.
+  - Migration: A `compare` of your own keeps another order.
+
 ## `@umriss-ui/charts`
 
 ### In 0.57.0
@@ -191,6 +287,37 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
   - Migration: A test that counts the table's rows counts those that are drawn.
 - **The spoken summary of a chart without data begins with the empty text:** `empty` where it is text, else the wording's.
   - Migration: A test that reads the summary reads that text first.
+
+### In 0.64.0
+
+- **A hover or a click names only what the x axis shows,** no reading beyond a zoomed or panned edge or a fixed domain. A bar or box cut by the edge is named under the pointer.
+  - Migration: Widen the `domain` where `onSelect` is to receive such readings.
+- **Panning stops at the end of the axis' domain and data** instead of running into an empty plot.
+  - Migration: Widen the x axis' `domain` to let readers pan further; `setView` still reaches any span.
+- **A tooltip with more series than the chart is high keeps the rows nearest the pointer** and counts the rest in a last line.
+  - Migration: A `ChartsWording` written out in full gains `moreRows`.
+- **Values are written as finely as their axis:** where it steps finer than 0.01, tooltip, data table and summary take its places plus one. A value too small for plain decimals reads "5·10⁻⁹", no longer "5E-9", and zero reads "0".
+  - Migration: Give the series or its y axis a `format` or `tickFormat` to keep another precision.
+- **Daily data is written as dates,** "26 Mar 2026" instead of "26 Mar 00:00", in tooltip, data table and announcements.
+  - Migration: Tests that look for the old text need the new one.
+- **Numeric axes may end at other round values and show more ticks;** a bar below zero gets the headroom a bar above gets, and beside bars, boxes or cells the x domain is widened only where a mark would be cut.
+  - Migration: Fix `domain` or `tickCount` where an axis has to stay as it was.
+- **A category name is not cut to fewer than four characters** or into two equal names; fewer names are written instead. Rows are cut in their middle where their ends would read alike.
+  - Migration: Nothing; the whole names stay in the tooltip and the data table.
+- **The marked points of a `ControlChart` without `violationName` are called "Outside the limits"** in legend and tooltip, not "Series n".
+  - Migration: Pass `violationName` to keep another name. A `ChartsWording` written out in full gains `violations`.
+- **A `Matrix` writes its labels dark or white by the cell,** in the theme's text or surface colour where one reads at 4.5 : 1. With `encoding="marks"` and under forced colours a gradient is hatched by density.
+  - Migration: Nothing.
+- **The data table's caption names the first and the last row.** `tableCaption` receives that stretch; `seriesList`, `moreRows` and `outlierList` get their counts formatted as a further argument.
+  - Migration: Nothing, unless a test reads the caption.
+- **Over bars, limit lines and courses have a rim of the ground's colour;** of states closer than a pixel the one coloured as alarm or warning shows, else the longest.
+  - Migration: Nothing.
+- **The wording was read through:** the zoom help says that 0 shows everything again; in German "In Ordnung", "anzeigen" and "ausblenden". Console warnings name the way out.
+  - Migration: Tests that look for the old words need the new ones. A `ChartsWording` written out in full gains `seriesWithoutName`.
+- **Escape takes a pointer's tooltip although the plot is not focused.**
+  - Migration: A dialog around a chart with an open tooltip closes on the second Escape.
+- **A visible span without any point shows the `empty` message.**
+  - Migration: Nothing.
 
 ## `@umriss-ui/schedule`
 
@@ -235,6 +362,19 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **A lane's or group's name that the header column cuts shows its whole text** by pointer, by key and by a held finger. The cut names of a schedule are one tab stop, walked by ArrowUp, ArrowDown, Home and End. The browser's own `title` is gone from the names.
   - Migration: Nothing, unless a test counts the tab stops or reads a name's `title`.
 
+### In 0.64.0
+
+- **A press takes the bar under it:** grabbing the end of a bar no longer stretches the neighbour that touches it, the middle third of a short bar moves it, and a finger held anywhere on a bar grabs it.
+  - Migration: Nothing.
+- **The held bar stands faded while its ghost is out,** and the tooltip names every milestone under the pointer (`ScheduleTooltipTarget.also`).
+  - Migration: A tooltip of your own may list `target.also` beside `target.milestone`.
+- **Escape clears the selection first and leaves the plan at the second press;** Enter on the selected subtask clears it.
+  - Migration: `onSelectedTaskChange` is now also called with `(null, null)` from the keys.
+- **"muted" reads "for information only",** and the key help names the successor, the predecessor and the whole plan.
+  - Migration: Tests that look for the old words need the new ones.
+- **Blocked time is hatched more strongly,** as one area per lane and at least 3 px wide.
+  - Migration: Nothing; screenshots of plans change.
+
 ## `@umriss-ui/calculation`
 
 ### In 0.57.0
@@ -246,6 +386,15 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 
 - **Float remainders are taken off every derived number:** `0.3 − 0.1 − 0.2` is 0 and divides as zero, and `0.1 + 0.2` stands on a bound of 0.3 instead of beyond it. Limits, targets and verdicts of such values change.
   - Migration: Nothing; a verdict that changes was raised by the remainder.
+
+### In 0.64.0
+
+- **A folded line's formula is left out below 4rem of room,** and on a narrow surface a level too deep to be indented draws no line.
+  - Migration: Nothing.
+- **A target reads "above the target of 85%",** no longer "above target 85 %", and missing values are listed as "A, B and C".
+  - Migration: Tests that look for the old words need the new ones.
+- **A number of 10^15 or more is written with an exponent.**
+  - Migration: Nothing.
 
 ## `@umriss-ui/dashboard`
 
@@ -268,6 +417,19 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **A draft that is open when `allowEdit` turns false keeps its bar until "Done" or "Cancel".** The bar went and the mode stayed, with Escape as the only way out.
   - Migration: An application that takes the permission away and wants the mode to end calls `cancel()` or `done()`.
 
+### In 0.64.0
+
+- **Escape in the editing mode ends a drag, a menu or an untouched draft only.** A draft with changes, or with steps to redo, stays, and the key does not reach a dialog around the dashboard.
+  - Migration: Call `cancel()` of `useDashboard` where Escape was to discard a changed draft; the reader presses Cancel.
+- **A cut widget title is named by a tooltip** instead of unfolding over the content; the first long press shows it.
+  - Migration: Nothing.
+- **On paper a widget is as tall as its content,** and one longer than a sheet breaks.
+  - Migration: Content that was meant to be cut in print needs a print rule of its own.
+- **In the editing mode a title keeps eight characters:** the size's word gives way first, then "Locked" becomes a padlock named by it.
+  - Migration: Nothing; screenshots of the editing mode change.
+- **The size entries of a widget's menu carry the menu's own tick** and read "Small, ¼ of the width".
+  - Migration: Remove a tick or dot you draw yourself inside a `menuitemradio` or `menuitemcheckbox` entry.
+
 ## `@umriss-ui/alarms`
 
 ### In 0.57.0
@@ -282,6 +444,21 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **`alarmModel`, `AlarmProjection`, `alarmColumns`, `ALARM_COLUMNS` and `DEFAULT_ORDER` are experimental.**
   - Migration: Nothing now; they may change in a minor.
 
+### In 0.64.0
+
+- **Under a filter the list's number is that of the whole list and says that it is filtered,** and the empty text names the filter. The projection carries `unfiltered`.
+  - Migration: A test that reads the number inside the live region finds it beside the region now.
+- **After an acknowledgement from the banner, Enter and Space do nothing for 500 ms,** so that the alarm that moved up is not taken unseen. The second click of a double click and a held key acknowledge nothing either.
+  - Migration: Nothing, unless a test presses the key twice at once.
+- **Counts read "3 active unacknowledged alarms"** in the list, the banner and under a filter.
+  - Migration: A test that reads the old sentence takes the new one.
+- **"Raised" shows the time alone on the as-of day,** and durations count days.
+  - Migration: A test that reads the date in the column expects the time.
+- **In a pane too low for them the list keeps its head and three whole rows,** and what holds it scrolls.
+  - Migration: Give a pane that must not scroll room for three rows, the bar and the pager, or pass `maxHeight`.
+- **The state column takes the width of its longest state,** the actions of list and banner stand together at the end of their line, and the pale phase of a flashing priority mark is half as strong, its number readable.
+  - Migration: Nothing; screenshots of both change.
+
 ## What looks different
 
 Nothing warns for these, and no code changes; they are named so that a screenshot test is not a surprise.
@@ -290,3 +467,6 @@ Nothing warns for these, and no code changes; they are named so that a screensho
   taller, and what stands below it sits two pixels lower.
 - **Spacing grows with the root font size** (since `0.58.0`): at a 16px root nothing moves; at another root the
   space scale, the icons, the buttons' paddings and the widths of modal, drawer and toast follow the text.
+- **Nearly every component moved by a pixel or two** (since `0.64.0`): text stands on its line's middle, frames and
+  rings are drawn whole, `Slider` is as tall as the other fields, words that did not fit wrap or end in an ellipsis,
+  and printed pages are laid out anew. Renew the pictures after looking at them.

@@ -26,6 +26,82 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.64.0 – Editing, narrow frames and paper hold (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **A line under the head says why a Row draft waits,** with Save and Discard, while its row is on another page or hidden by sort, search or filter, or its invalid field is in a hidden column.
+- **The column menu announces** a moved, hidden, shown, pinned or unpinned column.
+
+### Changed
+
+- **An edit of a row that a live update removes is no longer reported** through `onCellEdit` or `onRowSave`; what was typed never reaches the row that took its place.
+  - Migration: Treat a removed row's edit as lost.
+- **Typing -, +, . or , on a number opens the editor empty with that sign,** no longer appended to the value; a letter opens nothing.
+  - Migration: Nothing; the callbacks are the same, without the wrong values.
+- **A column header's name is its label alone,** and the filter button of a filtered column says so: "Filter Region, active".
+  - Migration: A test that finds a header by a name containing "Filter", or an active filter's button by its exact name, uses the new names.
+- **A spread of the hook's result leaves the deprecated `filter` out,** so that an application that never reads it gets no warning.
+  - Migration: Read `t.conditions`; `t.filter` itself still works, with its warning.
+- **At the first move of a resize every column takes the width it is drawn with,** so that the edge follows the pointer. The last `flex` column to the right goes on filling the frame; without one the table is as wide as its columns add up to. "Fit all columns" and `autoSizeColumns()` leave the last `flex` column its share where its content has room in it.
+  - Migration: `onViewChange` reports a width for every shown column after a resize, not only for the resized one.
+- **A row detail is as wide as the view** and scrolls inside itself where its content is wider. A footer no longer widens a column that has a width.
+  - Migration: Give a detail's content no fixed width to have it fit.
+- **On paper the columns give up their widths and cells wrap;** the totals stand once, after the last row, and a paged or virtualised table says which rows it printed.
+  - Migration: Nothing, unless a print stylesheet relied on the repeated footer or the screen's widths.
+- **`aggregate="worst"` on a verdict column shows, among equal verdicts, the reading farthest beyond its limit,** with none violated the one nearest to a limit. It showed the first of the current sort.
+  - Migration: Nothing to change; the figure beside "worst" may differ from before.
+- **In a verdict column the figures stand under each other,** with a true minus; the excess stands before the mark and the figure. The verdict word is the title of the mark, not of the whole value.
+  - Migration: A test that reads the `title` from `[data-verdict]` reads it from the mark.
+- **On a narrow table the first tick no longer moves the rows:** where the count and the bulk actions do not fit beside the library's own tools, they stand in their place until nothing is ticked. A control of yours, or a tool that has the focus, keeps its place.
+  - Migration: Nothing.
+- **Enter in `Search` no longer submits a form around the table.**
+  - Migration: Submit from an `onKeyDown` of your own where that was wanted.
+- **The list filter has one box per value it writes:** 10 and "10" are one choice, and so are empty and space-only texts, named "Blank". In server mode the request names every value of the box.
+  - Migration: Nothing; a stored condition with either still matches.
+- **A footer figure of your own without `aggregateLabel` is read as "Calculated",** and the empty search of a tree has no full stop.
+  - Migration: Tests that look for the old words need the new ones.
+- **Numbers sort before all texts in a mixed column,** whatever order the rows come in.
+  - Migration: A `compare` of your own keeps another order.
+
+### Fixed
+
+**Editing in a grid**
+
+- **Editors show the whole value they edit** in a narrow column.
+- **A text a number editor cannot read is not reported as an emptied cell,** +5 gives 5, and a sign typed and deleted, or left alone, empties the value.
+- **Keys work while a reload keeps the rows,** and act again after leaving the table and coming back or after `focusCell`, in a virtual table too. An edited row that is sorted out of a virtual window keeps the focus in its editor; F5, F12 and signs typed with AltGr or Option reach where they belong.
+- **A time or date typed into a cell is reported on leaving it,** and so is a value typed back to what the editor opened with.
+- **Walking towards a pinned column** leaves the active cell clear of it.
+
+**Drawing**
+
+- **In Safari a table with a sticky head no longer blanks the application** when a `Modal` or `Popover` opens it.
+- **The lines between rows run on** past pinned columns, the actions, an edited cell and a selected row, with no seams at fractional screen scales. On a striped table every selected row looks selected and every row answers the pointer.
+- **The footer is one line with an edge of its own,** ends a cut value in an ellipsis with its tip, and stays while rows reload.
+- **An open detail stays in view** while the table scrolls sideways, lets a menu reach out of it, and leaves the stripes and the widths of a table inside it alone.
+- **Under CSS `zoom` or `scale`** pinned columns meet, a dragged column follows the pointer and the tip of a cut value stands at its cell.
+- **A number column keeps its side** while it loads or a search finds nothing.
+- **A head with a width no longer cuts its label for a sort arrow that is not shown,** and a centred label stands over its values.
+- **Funnel, box and chevron** keep their size without a CSS reset and grow with the reader's font size.
+- **On a narrow table** the page steps are centred and wrap to two lines, and a toolbar that wraps starts where the search starts.
+- **In Safari** focus rings and marks at the edge of a cell are whole.
+
+**Data and reports**
+
+- **Sums and averages are written with the decimals of their cells,** without float noise.
+- **Search and text filters find a letter** written composed or with a combining accent.
+- **A stored view with a part of the wrong shape** no longer breaks the table; that part takes its default.
+- **`onSelectionChange` comes once when a selected row is deleted,** also one that a search or a filter hides.
+- **Every column of an exported XLSX has a width,** so that no date is a row of #. An export beyond Excel's limits says so in the wording's language.
+
+**Announcements and paper**
+
+- **A screen reader hears** the first page step, the offer to select all that match, a loading branch, the arrival of its rows, and the next try after a failure.
+- **A virtualised table prints no blank sheets,** a long one inside a frame prints whole, and group lines and open details are not parted from their rows.
+
 ## 0.63.0 – The tip of a cut value can be pointed at (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

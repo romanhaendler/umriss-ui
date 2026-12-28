@@ -12,6 +12,36 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.64.0 – Nothing unseen acknowledged, no false all-clear (Dec. 2026)
+
+### Changed
+
+- **Under a filter the list's number is that of the whole list and says that it is filtered,** and the empty text names the filter. The projection carries `unfiltered`.
+  - Migration: A test that reads the number inside the live region finds it beside the region now.
+- **After an acknowledgement from the banner, Enter and Space do nothing for 500 ms,** so that the alarm that moved up is not taken unseen. The second click of a double click and a held key acknowledge nothing either.
+  - Migration: Nothing, unless a test presses the key twice at once.
+- **Counts read "3 active unacknowledged alarms"** in the list, the banner and under a filter.
+  - Migration: A test that reads the old sentence takes the new one.
+- **"Raised" shows the time alone on the as-of day,** and durations count days.
+  - Migration: A test that reads the date in the column expects the time.
+- **In a pane too low for them the list keeps its head and three whole rows,** and what holds it scrolls.
+  - Migration: Give a pane that must not scroll room for three rows, the bar and the pager, or pass `maxHeight`.
+- **The state column takes the width of its longest state,** the actions of list and banner stand together at the end of their line, and the pale phase of a flashing priority mark is half as strong, its number readable.
+  - Migration: Nothing; screenshots of both change.
+
+### Fixed
+
+- **Without a connection no "0 active alarms" is claimed.** A disconnected, empty banner says it once.
+- **"Acknowledge" with nothing unacknowledged in view says so,** and the shelve panel closes when its alarms are gone.
+- **After an action the focus goes to the next control of the list or the banner,** not to the page; where the application refused or answered late, the list takes no focus later. A held Tab or arrow key no longer stops at Acknowledge.
+- **A screen reader hears which alarm the banner's Acknowledge is for** and what stands there afterwards, and the new count at once after an action in the list.
+- **The page below the banner no longer moves** when the first alarm arrives or the last is acknowledged.
+- **At large type on a narrow place the banner wraps inside its frame:** name, time, marks and buttons.
+- **A long alarm name ends in an ellipsis with a tip and keeps its badges;** the texts of a row stand on one line. The first long press on a cut name shows it.
+- **Pressing "Shelve" again closes its panel** instead of wiping the reason, and Tab past it closes it.
+- **On paper** the list shows every column, the priority shapes and whole names, its title goes with the first rows, and nothing is printed over its last alarms.
+- **Counts are grouped,** and forced colours keep the lifecycle edge of a row.
+
 ## 0.63.0 – Released in step (Dec. 2026)
 
 No change of its own.

@@ -14,6 +14,26 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.64.0 – Words stay whole in a narrow place (Dec. 2026)
+
+### Changed
+
+- **A folded line's formula is left out below 4rem of room,** and on a narrow surface a level too deep to be indented draws no line.
+  - Migration: Nothing.
+- **A target reads "above the target of 85%",** no longer "above target 85 %", and missing values are listed as "A, B and C".
+  - Migration: Tests that look for the old words need the new ones.
+- **A number of 10^15 or more is written with an exponent.**
+  - Migration: Nothing.
+
+### Fixed
+
+- **The figures move beneath the label before a word of a label or a unit would break,** for one value as for several, also in a dialog that opens scaled down.
+- **Opening a line moves no figure sideways:** the unit column keeps the room of the widest unit. A long unit without a space wraps.
+- **It has a width in a flex item, an inline-block or a table cell** that asks for one (20rem), and keeps its own alignment and wrapping under an inherited `text-align: center` or `white-space: nowrap`.
+- **A calculation that breaks across two sheets** no longer prints one line over another.
+- **The rule above a subtotal** no longer runs under part of its label in the two-line form, and a neutral badge keeps an edge on the sunken rows.
+- **The count of operands is grouped.**
+
 ## 0.63.0 – Released in step (Dec. 2026)
 
 No change of its own.

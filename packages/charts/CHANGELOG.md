@@ -30,6 +30,67 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.64.0 – Whole and readable at every size (Dec. 2026)
+
+The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.
+
+### Added
+
+- **A time axis spanning less than a second is labelled,** in milliseconds.
+- **The wording's `seriesWithoutName`** names a series given no `name`; "Series n" was English in every language.
+
+### Changed
+
+- **A hover or a click names only what the x axis shows,** no reading beyond a zoomed or panned edge or a fixed domain. A bar or box cut by the edge is named under the pointer.
+  - Migration: Widen the `domain` where `onSelect` is to receive such readings.
+- **Panning stops at the end of the axis' domain and data** instead of running into an empty plot.
+  - Migration: Widen the x axis' `domain` to let readers pan further; `setView` still reaches any span.
+- **A tooltip with more series than the chart is high keeps the rows nearest the pointer** and counts the rest in a last line.
+  - Migration: A `ChartsWording` written out in full gains `moreRows`.
+- **Values are written as finely as their axis:** where it steps finer than 0.01, tooltip, data table and summary take its places plus one. A value too small for plain decimals reads "5·10⁻⁹", no longer "5E-9", and zero reads "0".
+  - Migration: Give the series or its y axis a `format` or `tickFormat` to keep another precision.
+- **Daily data is written as dates,** "26 Mar 2026" instead of "26 Mar 00:00", in tooltip, data table and announcements.
+  - Migration: Tests that look for the old text need the new one.
+- **Numeric axes may end at other round values and show more ticks;** a bar below zero gets the headroom a bar above gets, and beside bars, boxes or cells the x domain is widened only where a mark would be cut.
+  - Migration: Fix `domain` or `tickCount` where an axis has to stay as it was.
+- **A category name is not cut to fewer than four characters** or into two equal names; fewer names are written instead. Rows are cut in their middle where their ends would read alike.
+  - Migration: Nothing; the whole names stay in the tooltip and the data table.
+- **The marked points of a `ControlChart` without `violationName` are called "Outside the limits"** in legend and tooltip, not "Series n".
+  - Migration: Pass `violationName` to keep another name. A `ChartsWording` written out in full gains `violations`.
+- **A `Matrix` writes its labels dark or white by the cell,** in the theme's text or surface colour where one reads at 4.5 : 1. With `encoding="marks"` and under forced colours a gradient is hatched by density.
+  - Migration: Nothing.
+- **The data table's caption names the first and the last row.** `tableCaption` receives that stretch; `seriesList`, `moreRows` and `outlierList` get their counts formatted as a further argument.
+  - Migration: Nothing, unless a test reads the caption.
+- **Over bars, limit lines and courses have a rim of the ground's colour;** of states closer than a pixel the one coloured as alarm or warning shows, else the longest.
+  - Migration: Nothing.
+- **The wording was read through:** the zoom help says that 0 shows everything again; in German "In Ordnung", "anzeigen" and "ausblenden". Console warnings name the way out.
+  - Migration: Tests that look for the old words need the new ones. A `ChartsWording` written out in full gains `seriesWithoutName`.
+- **Escape takes a pointer's tooltip although the plot is not focused.**
+  - Migration: A dialog around a chart with an open tooltip closes on the second Escape.
+- **A visible span without any point shows the `empty` message.**
+  - Migration: Nothing.
+
+### Fixed
+
+- **A printed chart shows its marks:** lines, bars, bands and cells were missing. It takes the light colours, prints axis lines and ticks, every name of the legend and every row of an open data table, and leaves the keys off. Two charts side by side print at one height.
+- **`toPng()`** writes every text in the chart's font and size, a two-line name once, and cuts and marks what the screen does.
+- **Under CSS `zoom` or `transform: scale`,** a dialog's opening animation among them, labels stand at their ticks, the pointer reads the value it is on, and the drawing is sharp.
+- **The tooltip stays inside its chart** with a long name, a long value or many outliers; two series of one name get a row each, and a scroll swipe leaves none standing.
+- **Legend, axes, titles and limit labels take the room there is:** a legend above or below no longer pushes the axes out, a long entry wraps and keeps its chip, titles and limit labels end in an ellipsis, and limit labels along x take a line of their own.
+- **Marks at an end of the domain are whole:** outliers, limits, courses and boxes. No hairlines stand between cells, segments or bars, and many bars are one surface.
+- **Labels are measured anew when the reader's font size changes;** legend chips and the colour bar grow with it.
+- **Zoomed out as far as it goes, the chart shows all of its data again.** Zoom and pan keys are announced on charts with a tooltip too, and zooming says the span.
+- **Readings less than a second apart carry their milliseconds** in the tooltip and the data table.
+- **The data table** keeps its first column while scrolled sideways, does not wrap dates, and stays closable when its data are emptied.
+- **A colour bar over one value writes it once.**
+- **A state band that began before the visible span** is no longer overwritten with "No data", and "No data" is no longer struck through by a grid line.
+- **The spoken summary, the zoom announcement and the caption** no longer name a range beyond the data, such as "-0.5:00 to 23.5:00".
+- **An axis title** opens no tooltip and reports no selection.
+- **The loading bars stand on the base line,** and a matrix waits as a field of cells.
+- **Forced colours keep the axis lines,** and the fifth series colour reaches 3 : 1 on a dark ground.
+- **Dragging on a chart selects no text,** and an inherited `text-transform`, `letter-spacing` or italic stays outside. To copy labels, open the data table.
+- **Many long row names** no longer take a fraction of a second per layout.
+
 ## 0.63.0 – Released in step (Dec. 2026)
 
 No change of its own.
