@@ -121,6 +121,7 @@ for (const mode of ["cell", "row"] as const) {
       await open(page, `?case=live${mode === "row" ? "&row" : ""}`);
       const grid = page.getByRole("grid", { name: "Live" });
       await grid.getByRole("rowheader", { name: "R3" }).click();
+      await page.keyboard.press("ControlOrMeta+a");
       await page.keyboard.type("half");
       await page.evaluate((name) => (window as unknown as Record<string, () => void>)[name]!(), update);
       await expect(grid.getByRole("rowheader", { name: "R3" })).toHaveCount(0);
