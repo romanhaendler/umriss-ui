@@ -185,10 +185,10 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       @default false */
   now?: boolean | number;
   /** The plan is on its way, as the chart's `loading` says (ADR-0042). A plan
-      already drawn stays: it dims after a moment and takes no pointer - no new
+      with work stays: it dims after a moment and takes no pointer - no new
       drag, no tooltip, no intent by key - until the answer is in; a drag
-      begun before finishes and reports. The keys still walk it. With nothing
-      drawn yet, a placeholder bar stands in each lane; with no lanes,
+      begun before finishes and reports. The keys still walk it. While there
+      is no work yet, a placeholder bar stands in each lane; with no lanes,
       placeholder lines stand in the lane column too. The plot is `aria-busy`
       meanwhile.
       @default false */
@@ -213,7 +213,12 @@ const NO_INTENTS: readonly IntentKind[] = [];
 const DEFAULT_LIMITS = { min: HOUR, max: 28 * DAY };
 const WALL_CLOCK: CalendarInput = [];
 /** Where the placeholder bar of a waiting lane stands and how long it is, in % of the plot. */
-const WAITING = [[6, 24], [42, 34], [18, 20], [58, 28]] as const;
+const WAITING = [
+  { left: 6, width: 24 },
+  { left: 42, width: 34 },
+  { left: 18, width: 20 },
+  { left: 58, width: 28 },
+] as const;
 /** The room a character of a time label takes, at a root font size of 16 px. */
 const LABEL_CHAR = 7;
 /** The widths from which a day's date is written in its medium and long forms. */
@@ -375,7 +380,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       /* Now that the sheets stand, their own width can be measured. */
       flushSync(() => scene.beginPrint(sheetWidth()));
       const headers = scene.getSnapshot().headers;
-      sheetsRef.current?.querySelectorAll("canvas").forEach((canvas, row) => scene.drawRow(canvas, headers[row]!));
+      sheetsRef.current?.querySelectorAll<HTMLCanvasElement>("[data-schedule-row] > canvas").forEach((canvas, row) => scene.drawRow(canvas, headers[row]!));
       return true;
     };
     const toScreen = () => {
@@ -598,11 +603,13 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
   const tooltipRef = useRef<HTMLSpanElement | null>(null);
   const point = snapshot.tooltip;
   useLayoutEffect(() => {
+    /* No element with `tooltip={false}`: a tap's hover goes all the same. */
     const element = tooltipRef.current;
-    const plot = element?.parentElement;
-    if (point === null || !element || !plot) return;
-    const win = element.ownerDocument.defaultView!;
+    const plot = plotRef.current;
+    if (point === null || !plot) return;
+    const win = plot.ownerDocument.defaultView!;
     const place = () => {
+      if (element === null) return;
       if (element.showPopover && !element.matches(":popover-open")) element.showPopover();
       const visual = win.visualViewport;
       const view = visual
@@ -656,20 +663,26 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       )}
     </div>
   );
-  const dayBand = (
+  /* How a place along the axis is written: in pixels, and on paper as a share of
+     the row, which holds at whatever width the sheets are counted. */
+  const px = (x: number) => `${x}px`;
+  const share = (x: number) => `${(100 * x) / snapshot.width}%`;
+  const dayBand = (across: (x: number) => string) => (
     <div className={styles.dayBand} aria-hidden="true" data-schedule-days="" data-schedule-clip="day band">
       {months.map((month, index) => (
-        <span key={month.start} className={styles.day} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
-          <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
+        <span key={month.start} className={styles.day} data-line={month.x > 0 ? "" : undefined} style={{ left: across(month.x), width: across(month.width) }}>
+          {/* A margin's share is of its own month or day. */}
+          <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: across === px ? px(Math.max(0, -month.x)) : `${(100 * Math.max(0, -month.x)) / month.width}%` }}>
             {monthShown(month) >= roomPerMonth ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
           </span>
         </span>
       ))}
       {dayCells.map(({ day, end, labelled, holds }) => {
         const hidden = Math.max(0, -day.x);
+        const width = labelled ? end - day.x : day.width;
         return (
-          <span key={day.start} className={styles.day} data-line={day.line && day.x > 0 ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
-            <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
+          <span key={day.start} className={styles.day} data-line={day.line && day.x > 0 ? "" : undefined} style={{ left: across(day.x), width: across(width) }}>
+            <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: across === px ? px(hidden) : `${width > 0 ? (100 * hidden) / width : 0}%` }}>
               {labelled && holds(formRoom) ? form(new Date(day.start)) : ""}
             </span>
           </span>
@@ -677,11 +690,14 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       })}
     </div>
   );
-  const tickBand = (
-    <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band" style={{ "--_schedule-band": `${snapshot.width}px` } as CSSProperties}>
-      {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
+  /* A tick label's own transform reckons in the band's width, where a `%` would
+     be the label's: the sheets' band is a container, and its shares are `cqw`. */
+  const inBand = (across: (x: number) => string, x: number) => (across === px ? px(x) : `${(100 * x) / snapshot.width}cqw`);
+  const tickBand = (across: (x: number) => string) => (
+    <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band" style={{ "--_schedule-band": inBand(across, snapshot.width) } as CSSProperties}>
+      {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: across(snapshot.now) }} />}
       {months.map((month) => (
-        <span key={month.start} className={styles.tick} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, "--_schedule-x": `${month.x}px` } as CSSProperties}>
+        <span key={month.start} className={styles.tick} data-line={month.x > 0 ? "" : undefined} style={{ left: across(month.x), "--_schedule-x": inBand(across, month.x) } as CSSProperties}>
           {month.width >= roomPerMonth && monthsShown.has(month.x) && (
             <span className={styles.tickLabel} data-schedule-overlay="time label">
               {monthText(formats, month.start, monthRun)}
@@ -690,7 +706,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         </span>
       ))}
       {snapshot.ticks.map((tick) => (
-        <span key={tick.wallClock} className={styles.tick} data-line={tick.line && tick.x > 0 ? "" : undefined} style={{ left: `${tick.x}px`, "--_schedule-x": `${tick.x}px` } as CSSProperties}>
+        <span key={tick.wallClock} className={styles.tick} data-line={tick.line && tick.x > 0 ? "" : undefined} style={{ left: across(tick.x), "--_schedule-x": inBand(across, tick.x) } as CSSProperties}>
           {/* A label is left out inside another date's run, too close to the
               next time, and at an edge where pushed inwards it would still
               run into its neighbour. Its line is a question of its own
@@ -704,11 +720,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       ))}
     </div>
   );
-  /* `above` is where the label's own box begins, in the plot; `across` how a
-     place along it is written: in pixels, and on paper as a share of the row,
-     which holds at whatever width the sheets are counted. */
-  const px = (x: number) => `${x}px`;
-  const share = (x: number) => `${(100 * x) / snapshot.width}%`;
+  /* `above` is where the label's own box begins, in the plot. */
   const barSpan = (bar: (typeof snapshot.bars)[number], index: number, above: number, across = px) => (
     <span
       /* Not the id: the data may hold it twice. */
@@ -727,6 +739,14 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     </span>
   );
 
+  /* Placeholders stand while there is no work; blocked time is the ground it will stand on. */
+  const waiting = loading && scene.data.subtasks.length === 0 && scene.data.milestones.length === 0;
+  const waitingBar = (lane: string | number | undefined, line: number) => {
+    const { left, width } = WAITING[line % WAITING.length]!;
+    return lane !== undefined && <Skeleton height="45%" width={`${width}%`} style={{ marginLeft: `${left}%` }} />;
+  };
+  const nothing = snapshot.empty && !loading && <span>{empty ?? wording.scheduleEmpty}</span>;
+
   const column = `min(${headerWidth}px, max(120px, 28%))`;
 
   /* Placeholder lines before the first lanes: as many as the plot holds. */
@@ -744,7 +764,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         style={{ ...(height === undefined ? { height: "100%", minHeight: 400 } : { height: `${height}px` }), gridTemplateColumns: `${column} minmax(0, 1fr)`, ...style }}
       >
         {corner}
-        {dayBand}
+        {dayBand(px)}
         <div
           ref={headersRef}
           className={styles.headers}
@@ -790,7 +810,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                   <Skeleton width="60%" />
                 </div>
               ))}
-            {snapshot.headers.map((header) => (
+            {snapshot.headers.map((header) => {
+              const foldable = header.kind !== "lane" && header.group !== undefined;
+              return (
               <div
                 key={header.key}
                 id={rowId(header)}
@@ -802,19 +824,18 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 /* A header's ROW is the box its contents may not leave, not the
                    column: a label, a count or a chevron that outgrew its row. */
                 data-schedule-clip={`header ${header.kind}`}
-                data-fold={header.kind !== "lane" && header.group !== undefined ? "" : undefined}
+                data-fold={foldable ? "" : undefined}
                 /* The whole head folds for the pointer; the chevron is what the
                    keyboard and a screen reader reach. */
                 onClick={
-                  header.kind !== "lane" && header.group !== undefined
+                  foldable
                     ? (event) => {
                         /* A click in what the label opens elsewhere, on a control of its
-                           own, the second of a double click or one that ends a selection
-                           of the name is not this one's. */
+                           own or the second of a double click is not this one's. */
                         const target = event.target as Element;
                         const control = target.closest(CONTROLS);
                         if (!event.currentTarget.contains(target) || (control !== null && event.currentTarget.contains(control))) return;
-                        if (event.detail > 1 || window.getSelection()?.toString()) return;
+                        if (event.detail > 1) return;
                         scene.toggleGroup(header.group!);
                       }
                     : undefined
@@ -823,7 +844,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                    header its name. */
                 data-refused={header.lane !== undefined && refused.has(header.lane) ? "" : undefined}
               >
-                {header.kind !== "lane" && header.group !== undefined && (
+                {foldable && (
                   <button
                     type="button"
                     className={styles.chevron}
@@ -843,7 +864,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                   </span>
                 )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
         <div
@@ -854,7 +876,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           style={{ cursor: snapshot.cursor }}
           aria-busy={loading || undefined}
           inert={covered || undefined}
-          data-stale={(snapshot.loading && !snapshot.empty) || undefined}
+          data-stale={(snapshot.loading && !waiting) || undefined}
           /* One tab stop for the whole plot, with the application role: in
              browse mode a screen reader keeps the arrow keys for itself
              (ADR-0030). */
@@ -886,18 +908,18 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         >
           <canvas ref={dataRef} className={styles.layer} aria-hidden="true" />
           <canvas ref={overlayRef} className={styles.layer} aria-hidden="true" />
-          {loading && snapshot.empty && (
+          {waiting && (
             <div className={styles.waiting} data-schedule-waiting="" aria-hidden="true" style={{ transform: `translateY(${-snapshot.scrollY}px)` }}>
               {(snapshot.headers.length > 0 ? snapshot.headers : blankLines).map((row, line) => (
                 <div key={row.key} className={styles.waitingLine} style={{ height: `${row.height}px` }}>
-                  {row.lane !== undefined && <Skeleton height="45%" width={`${WAITING[line % WAITING.length]![1]}%`} style={{ marginLeft: `${WAITING[line % WAITING.length]![0]}%` }} />}
+                  {waitingBar(row.lane, line)}
                 </div>
               ))}
             </div>
           )}
-          {snapshot.empty && !loading && (
+          {nothing && (
             <span className={styles.empty} data-schedule-empty="">
-              <span>{empty ?? wording.scheduleEmpty}</span>
+              {nothing}
             </span>
           )}
           {snapshot.grips.map((grip) => (
@@ -954,7 +976,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           <span className={styles.focusRing} aria-hidden="true" />
         </div>
         <div className={`${styles.corner} ${styles.cornerBottom}`} />
-        {tickBand}
+        {tickBand(px)}
         {/* Beside the plot and out of the grid's flow (absolutely placed). */}
         <VisuallyHidden aria-live="polite">
           {spoken?.refused !== undefined && (
@@ -1011,13 +1033,26 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 <td>
                   <div className={styles.sheetLine}>
                     {corner}
-                    {dayBand}
+                    {dayBand(share)}
                   </div>
                 </td>
               </tr>
             </thead>
             <tbody>
-              {snapshot.headers.map((header) => (
+              {/* The plot's line for nothing, in a row of its own above the lanes. */}
+              {nothing && (
+                <tr>
+                  <td>
+                    <div className={styles.sheetLine}>
+                      <div className={styles.header} />
+                      <div className={styles.sheetEmpty} data-schedule-empty="">
+                        {nothing}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              )}
+              {snapshot.headers.map((header, line) => (
                 <tr key={header.key} data-row={header.kind}>
                   <td>
                     <div className={styles.sheetLine} style={{ height: `${header.height}px` }}>
@@ -1027,6 +1062,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                       </div>
                       <div className={styles.sheetRow} data-schedule-row="">
                         <canvas key={paper} aria-hidden="true" />
+                        {waiting && (
+                          <div className={`${styles.waiting} ${styles.waitingLine}`} data-schedule-waiting="" aria-hidden="true">
+                            {waitingBar(header.lane, line)}
+                          </div>
+                        )}
                         {label !== undefined &&
                           snapshot.bars.map((bar, index) => (bar.y >= header.top && bar.y < header.top + header.height ? barSpan(bar, index, header.top, share) : null))}
                       </div>
@@ -1040,7 +1080,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 <td>
                   <div className={styles.sheetLine}>
                     <div className={`${styles.corner} ${styles.cornerBottom}`} />
-                    {tickBand}
+                    {tickBand(share)}
                   </div>
                 </td>
               </tr>

@@ -38,7 +38,7 @@ import { NEW_LINE, useGridState } from "./gridState";
 import type { Active, Editing, GridHandle, GridState } from "./gridState";
 import { editingActions, same } from "./gridEditing";
 import type { GridInput } from "./gridEditing";
-import { FOCUSABLE, GROUP_LINE, cellsOf, focusCell, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
+import { FOCUSABLE, GROUP_LINE, cellsOf, enterMove, focusCell, onBlur, onClick, onFocus, onKeyDown } from "./gridKeys";
 import { cx } from "./cx";
 import styles from "./Table.module.css";
 
@@ -50,7 +50,14 @@ export type { Editing, GridHandle, GridInput, GridState };
 export function gridHandlers(input: GridInput) {
   const { grid, rowKey, hasRow, onRowDelete } = input;
   const actions = editingActions(input);
-  const { save, discard, commit, setDraft, editable, addRow, away, drop } = actions;
+  const { save, discard, setDraft, editable, addRow, away, drop } = actions;
+  /* `down`: the table to go one row down in once the edit is saved - a choice by Enter in a picker's panel. */
+  const commit = (column: string, value: unknown, down?: { table: HTMLTableElement; step: 1 | -1 }) => {
+    const at = grid.state.editing && lineIndex(input.lines).get(grid.state.editing.line);
+    const move = down && at != null && enterMove(input, actions, down.table, { line: at, column: input.ids.indexOf(column) }, down.step);
+    /* Once the picker has closed and handed its field the focus. */
+    if (actions.commit(column, value) && move) queueMicrotask(move);
+  };
 
   /* A Row draft whose row is off the page, or whose invalid field is in a hidden column, has nowhere to
      say anything: a line under the head does, with its Save and Discard. */
@@ -101,7 +108,7 @@ export interface GridContextValue {
   editing: Editing | null;
   setDraft: (column: string, draft: unknown, touch?: boolean) => void;
   /** Ends the edit with this value for the column: reported where it validates. */
-  commit: (column: string, value: unknown) => void;
+  commit: (column: string, value: unknown, down?: { table: HTMLTableElement; step: 1 | -1 }) => void;
   /** A Row draft's buttons. */
   save: () => void;
   discard: () => void;
@@ -271,7 +278,7 @@ export function GridFocus({
       }
       /* A click that opens the editor puts the caret where it was; a key leaves it at the end. */
       if (field instanceof HTMLInputElement && field.type === "text") {
-        const at = wish === "open" && grid.focus.clickedAt !== null ? caretAt(field, grid.focus.clickedAt) : field.value.length;
+        const at = wish === "open" && grid.focus.clickedAt !== null ? caretAt(field.value, grid.focus.clickedAt) : field.value.length;
         field.setSelectionRange(at, at);
       }
       /* Clicked open, a select shows its list and a day its calendar at once:
@@ -322,35 +329,17 @@ function resolve(active: Active | null, lines: readonly GridLine[], ids: readonl
 
 /* --- The editor ------------------------------------------------------------------- */
 
-/** The place in a field's text nearest to where the click was in the cell's - counted from the end
-    the field aligns its text to. No browser says it for an input alike, so the text is
-    laid out once more beside it and measured. */
-function caretAt(input: HTMLInputElement, { fromLeft, fromRight }: { fromLeft: number; fromRight: number }): number {
-  const style = getComputedStyle(input);
-  const probe = document.createElement("span");
-  for (const name of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontVariantNumeric", "fontFeatureSettings", "letterSpacing", "textTransform"] as const)
-    probe.style[name] = style[name];
-  Object.assign(probe.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre" });
-  document.body.append(probe);
-  const width = (end: number) => {
-    probe.textContent = input.value.slice(0, end);
-    return probe.getBoundingClientRect().width;
+/** The place in a field's text behind as many of its characters as stand, in their order, in the
+    cell's text before the click: a unit, a group separator or a padding zero is passed over. The end
+    where the cell's text holds none of them. */
+function caretAt(value: string, { before, text }: { before: string; text: string }): number {
+  const found = (shown: string) => {
+    let at = 0;
+    /* The cell writes a minus sign, the field a hyphen. */
+    for (const char of shown.replace(/\u2212/g, "-")) if (char === value[at]) at++;
+    return at;
   };
-  const box = input.getBoundingClientRect();
-  const px = (value: string) => parseFloat(value) || 0;
-  const left = box.left + px(style.borderLeftWidth) + px(style.paddingLeft);
-  const right = box.right - px(style.borderRightWidth) - px(style.paddingRight);
-  const full = width(input.value.length);
-  const atEnd = (style.textAlign === "right" || style.textAlign === "end") && full < right - left;
-  const from = atEnd ? right - full : left - input.scrollLeft;
-  const x = atEnd ? right - fromRight : from + fromLeft;
-  let at = 0;
-  for (let i = 1, best = Math.abs(x - from); i <= input.value.length; i++) {
-    const distance = Math.abs(x - from - width(i));
-    if (distance < best) [at, best] = [i, distance];
-  }
-  probe.remove();
-  return at;
+  return found(text) === 0 ? value.length : found(before);
 }
 
 /** Where the value does not fit the cell, the editor grows over its neighbour
@@ -401,6 +390,9 @@ function widen(editor: HTMLElement, grow: boolean) {
 export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; row: unknown; rowName: string; grid: GridContextValue }) {
   const formats = useFormats();
   const anchor = useRef<HTMLDivElement>(null);
+  /* The Enter last pressed in a picker's panel, which lies in a portal: its events reach here through
+     React, not through the DOM. */
+  const enterInPanel = useRef<1 | -1 | null>(null);
   const { spec } = entry;
   const editing = grid.editing!;
   const id = spec.id;
@@ -461,7 +453,11 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
        would write midnight over the time. */
     const format = spec.format;
     const withTime = spec.edit === "dateTime" || (format !== undefined ? format !== "date" : !allDays(grid.hook.rows.map(entry.read), formats.timeZone));
-    const done = (date: Date | null) => (editing.row ? setDraft(date) : grid.commit(id, date));
+    const done = (date: Date | null) => {
+      if (editing.row) return setDraft(date);
+      const step = enterInPanel.current;
+      grid.commit(id, date, step === null ? undefined : { table: anchor.current!.closest("table")!, step });
+    };
     field = withTime ? (
       <DateTimePicker size="sm" withSeconds={typeof format === "string" && format.endsWith("Seconds")} value={draft instanceof Date ? draft : null} onValueChange={done} onDraftChange={pickerDraft} />
     ) : (
@@ -490,6 +486,11 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
   return (
     <div
       ref={anchor}
+      onKeyDownCapture={(event) => {
+        const inPanel = !event.currentTarget.contains(event.target as Node);
+        enterInPanel.current = inPanel && event.key === "Enter" ? (event.shiftKey ? -1 : 1) : null;
+      }}
+      onPointerDownCapture={() => (enterInPanel.current = null)}
       onFocus={() => fit(true)}
       onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && fit(false)}
       className={cx(styles.editor, typeof spec.edit !== "function" && styles.sidedEditor)}>

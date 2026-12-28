@@ -21,7 +21,7 @@ interface Order {
   at: Date;
 }
 
-const rows = (n: number): Order[] => Array.from({ length: n }, (_, i) => ({ id: `R${i + 1}`, name: `name ${i + 1}`, qty: (i + 1) * 10, at: new Date(2026, 2, 1, 9, 30) }));
+const rows = (n: number): Order[] => Array.from({ length: n }, (_, i) => ({ id: `R${i + 1}`, name: `name ${i + 1}`, qty: query.has("formatted") ? (i + 1) * 1000 + 0.5 : (i + 1) * 10, at: new Date(2026, 2, 1, 9, 30) }));
 
 declare global {
   interface Window {
@@ -78,7 +78,7 @@ function Typing() {
     >
       <Column value="id" label="Id" rowHeader />
       <Column value="name" label="Name" edit="text" validate={query.has("validate") ? (v) => (String(v ?? "").length < 3 ? "Too short" : null) : undefined} />
-      <Column value="qty" label="Quantity" edit="number" />
+      <Column value="qty" label="Quantity" edit="number" format={query.has("formatted") ? { decimals: 2 } : undefined} />
       <Column value="at" label="At" edit="dateTime" format="dateTime" />
       <Column id="day" value={(r) => r.at} label="Day" edit="date" format="date" />
       {kind === "pages" && <Pagination />}

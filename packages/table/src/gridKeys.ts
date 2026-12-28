@@ -131,6 +131,19 @@ function moveTo({ grid, lines, ids, virtual }: GridInput, table: HTMLTableElemen
   }
 }
 
+/** Enter's way down from an editor (`step` -1: up), to the next cell that edits. Asked before the
+    edit is saved: a report that re-sorts does not change where Enter goes. Returns the move. */
+export function enterMove(input: GridInput, { editable }: EditingActions, table: HTMLTableElement, here: GridPosition, step: 1 | -1) {
+  let line = here.line + step;
+  while (input.lines[line] && !editable({ line, column: here.column })) line += step;
+  return () => {
+    if (!input.lines[line]) return;
+    moveTo(input, table, { line, column: here.column });
+    /* The focus just moved withdrew the wish: the cell is asked for again, where its row is by the next render. */
+    input.grid.focus.want("cell");
+  };
+}
+
 /* The handlers stand on the <table>: the element they are heard on is the grid. */
 export function onKeyDown(input: GridInput, actions: EditingActions, event: ReactKeyboardEvent<HTMLTableElement>) {
   const { grid, lines, ids, columnById, select, report } = input;
@@ -179,15 +192,8 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
       discard();
     } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
-      /* The row below as it stands now: a report that re-sorts does not change where Enter goes. */
-      const step = event.shiftKey ? -1 : 1;
-      let line = here.line + step;
-      while (lines[line] && !editable({ line, column: here.column })) line += step;
-      if (save() && lines[line]) {
-        moveTo(input, table, { line, column: here.column });
-        /* The focus just moved withdrew the wish: the cell is asked for again, where its row is by the next render. */
-        grid.focus.want("cell");
-      }
+      const move = enterMove(input, actions, table, here, event.shiftKey ? -1 : 1);
+      if (save()) move();
     } else if (event.key === "Tab") {
       const next = nextCell(lines, here, event.shiftKey, editable);
       /* Past the last cell that edits, Tab leaves the grid as it would
@@ -238,7 +244,8 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
   if ((event.ctrlKey || event.metaKey) && !composed) return;
   if ((event.key === "Delete" || event.key === "Backspace") && editable(here)) {
     event.preventDefault();
-    clear(here);
+    /* A key held down reports once. */
+    if (!event.repeat) clear(here);
     return;
   }
   /* Space selects the row, as in AG Grid and MUI - the key its checkbox
@@ -293,11 +300,18 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
   }
 }
 
-function inText(cell: HTMLElement, x: number) {
-  const range = document.createRange();
-  range.selectNodeContents(cell);
-  const text = range.getBoundingClientRect?.();
-  return text ? { fromLeft: x - text.left, fromRight: text.right - x } : null;
+/** The cell's text, and as much of it as stands before the point clicked. Null where the browser
+    does not say which character that is. */
+function clickedText(cell: HTMLElement, x: number, y: number) {
+  const doc = document as { caretPositionFromPoint?: Document["caretPositionFromPoint"]; caretRangeFromPoint?: Document["caretRangeFromPoint"] };
+  const position = doc.caretPositionFromPoint?.(x, y);
+  const range = position ? null : doc.caretRangeFromPoint?.(x, y);
+  const node = position?.offsetNode ?? range?.startContainer;
+  if (!node || !cell.contains(node)) return null;
+  const before = document.createRange();
+  before.setStart(cell, 0);
+  before.setEnd(node, position?.offset ?? range!.startOffset);
+  return { before: before.toString(), text: cell.textContent ?? "" };
 }
 
 /* A click on a cell that edits opens its editor (ADR-0036) - a click on
@@ -321,7 +335,7 @@ export function onClick({ grid, lines }: GridInput, { editable, startEdit, away,
   const here: GridPosition = { line: lines.findIndex((l) => l.key === place.line), column: place.column };
   if (here.line < 0 || !editable(here)) return;
   /* A click without a pointer (`detail` 0) points at no place in the value. */
-  grid.focus.clickedAt = event.detail > 0 ? inText(place.cell, event.clientX) : null;
+  grid.focus.clickedAt = event.detail > 0 ? clickedText(place.cell, event.clientX, event.clientY) : null;
   startEdit(here, undefined, true);
 }
 

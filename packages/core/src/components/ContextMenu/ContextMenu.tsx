@@ -125,7 +125,6 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
         role="menu"
         aria-label={name}
         className={styles.panel}
-        /* With no entry to take the focus it stays where it was: a Tab from there closes too. */
       >
         <div
           ref={attachPanel}

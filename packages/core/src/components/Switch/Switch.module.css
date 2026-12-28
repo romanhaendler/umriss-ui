@@ -176,6 +176,12 @@
     .wrapper {
       min-height: 24px;
     }
+
+    /* A small track without a label is 22 px wide: the input, not the look, reaches past it. */
+    .input {
+      width: max(var(--_track-width), 24px);
+      inset-inline-start: min(0px, (var(--_track-width) - 24px) / 2);
+    }
   }
 
   /* The ground says the state: it stays on paper. */

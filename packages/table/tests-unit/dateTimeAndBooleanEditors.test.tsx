@@ -49,6 +49,53 @@ describe("the date-time editor", () => {
   }
 });
 
+describe("Enter in the picker's panel", () => {
+  const TWO: Job[] = [...JOBS, { id: "j2", start: new Date("2026-03-20T00:30:00Z"), done: true }];
+  function Two({ edit, onCellEdit }: { edit: "date" | "dateTime"; onCellEdit: (e: CellEdit<Job>) => void }) {
+    const { Table, Column } = useTable(TWO, { rowKey: (j) => j.id });
+    return (
+      <Table grid onCellEdit={onCellEdit} aria-label="Jobs">
+        <Column value="id" label="Job" rowHeader />
+        <Column value="start" label="Start" edit={edit} format={edit} />
+      </Table>
+    );
+  }
+  /* Enter on a button is a key and then the click the browser makes of it. */
+  const choose = async (button: HTMLElement, key?: string) => {
+    if (key) fireEvent.keyDown(button, { key });
+    else fireEvent.pointerDown(button);
+    await act(async () => void fireEvent.click(button));
+  };
+  const open = (edit: "date" | "dateTime", onCellEdit = vi.fn()) => {
+    render(<Two edit={edit} onCellEdit={onCellEdit} />);
+    focusCell(edit === "date" ? "17/03/2026" : "17/03/2026, 01:30");
+    enter();
+    fireEvent.click(screen.getByLabelText("Edit Start: j1"));
+    return onCellEdit;
+  };
+
+  it("commits a day and goes one row down", async () => {
+    const onCellEdit = open("date");
+    await choose(screen.getByLabelText("Wednesday, 18 March 2026"), "Enter");
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    expect(document.activeElement!.textContent).toBe("20/03/2026");
+  });
+
+  it("commits an instant by Apply and goes one row down", async () => {
+    const onCellEdit = open("dateTime");
+    fireEvent.click(screen.getByLabelText("Wednesday, 18 March 2026"));
+    await choose(screen.getByRole("button", { name: "Apply" }), "Enter");
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    expect(document.activeElement!.textContent).toBe("20/03/2026, 01:30");
+  });
+
+  it("stays where it is after a choice by click", async () => {
+    open("date");
+    await choose(screen.getByLabelText("Wednesday, 18 March 2026"));
+    expect(document.activeElement!.textContent).toBe("17/03/2026");
+  });
+});
+
 describe("the boolean editor", () => {
   it("toggles with a click on the checkbox and reports it", () => {
     const onCellEdit = vi.fn();

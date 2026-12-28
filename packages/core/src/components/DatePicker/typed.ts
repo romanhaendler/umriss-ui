@@ -17,10 +17,13 @@ const sampleIn = (formats: Formats) => dayShown(SAMPLE, formats.timeZone);
 /** The sample date written in the formats in use: the field's placeholder. */
 export const sampleDate = (formats: Formats) => formats.date(sampleIn(formats));
 
-/* The digits of Arabic-Indic (ar-EG) and Persian (fa) writing as ASCII digits, so that a
-   date is read from what the formats write and from what a keyboard of those languages types. */
+/* The zeros of Arabic-Indic (ar-EG), Persian (fa), Devanagari (mr) and Bengali (bn) digits. */
+const ZEROS = [0x0660, 0x06f0, 0x0966, 0x09e6];
+
+/* Those digits as ASCII digits, so that a date is read from what the formats write and from what a
+   keyboard of those languages types. */
 export const asciiDigits = (text: string) =>
-  text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - (c.charCodeAt(0) >= 0x06f0 ? 0x06f0 : 0x0660)));
+  text.replace(/[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF]/g, (c) => String(c.charCodeAt(0) - ZEROS.filter((zero) => zero <= c.charCodeAt(0)).pop()!));
 
 /* The order the formats write day, month and year in. */
 function orderOf(formats: Formats): Part[] {
@@ -40,7 +43,16 @@ function nearestYear(yy: number, todayYear: number): number {
 
 const WORDS = /\p{L}[\p{L}\p{M}]*/gu;
 
-type Names = { months: Map<string, number>; weekdays: Set<string> };
+const wordsOf = (text: string, locale: string) => (text.toLocaleLowerCase(locale).match(WORDS) ?? []).join(" ");
+
+type Names = {
+  months: Map<string, number>;
+  weekdays: Set<string>;
+  /* The locale's long format: its words for each month, what it puts between the parts included,
+     and the names of its weekdays. */
+  long: string[];
+  longWeekdays: Set<string>;
+};
 const names = new Map<string, Names>();
 
 /* The names of the twelve months and seven weekdays in the formats' locale and in English, long and
@@ -68,23 +80,44 @@ function namesOf(locale: string): Names {
       }
     }
   }
-  // Written by hand as often as "Mär", and no format's own.
-  if (/^de\b/.test(locale)) months.set("mrz", 3);
-  const built = { months, weekdays };
+  /* Written by hand and not every German locale's own: "Mrz" none's, and Austria has "Jänner" alone. */
+  if (/^de\b/.test(locale)) for (const [word, month] of [["januar", 1], ["jänner", 1], ["mrz", 3]] as const) months.set(word, month);
+  const format = new Intl.DateTimeFormat(locale, { calendar: "gregory", timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const longWeekdays = new Set<string>();
+  const long: string[] = [];
+  for (let m = 0; m < 12; m++) {
+    const parts = format.formatToParts(Date.UTC(2031, m, 15));
+    long.push(wordsOf(parts.map((part) => (part.type === "weekday" ? " " : part.value)).join(""), locale));
+  }
+  for (let d = 1; d <= 7; d++) {
+    longWeekdays.add(format.formatToParts(Date.UTC(2031, 8, d)).find((part) => part.type === "weekday")!.value.toLocaleLowerCase(locale));
+  }
+  const built = { months, weekdays, long, longWeekdays };
   names.set(locale, built);
   return built;
 }
 
+/* The month of a text in the locale's own long format - its words, its weekday passed over,
+   unchecked - else 0. */
+function longMonth(lower: string, locale: string): number {
+  const { long, longWeekdays } = namesOf(locale);
+  /* The longest one: Turkish "cumartesi" begins with "cuma". */
+  const weekday = [...longWeekdays].filter((name) => lower.includes(name)).sort((a, b) => b.length - a.length)[0];
+  const words = wordsOf(weekday ? lower.replace(weekday, " ") : lower, locale);
+  return long.indexOf(words) + 1;
+}
+
 /* Day, month and year of a date with the month as a word, which no order can confuse: the four-digit
-   number is the year where it comes first, otherwise the last one. A leading weekday is passed over,
-   unchecked. Null where another word stands. */
+   number is the year where it comes first, otherwise the last one. The words the locale's long format
+   puts between the parts are passed over, and so is a leading weekday, unchecked. Null where another
+   word stands. */
 function wordParts(text: string, locale: string): Record<Part, string> | null {
   const lower = text.toLocaleLowerCase(locale);
   const words = lower.match(WORDS) ?? [];
   const numbers = lower.match(/\d+/g) ?? [];
   const { months, weekdays } = namesOf(locale);
   if (words.length === 2 && lower.startsWith(words[0]!) && weekdays.has(words[0]!)) words.shift();
-  const month = words.length === 1 ? months.get(words[0]!) : undefined;
+  const month = longMonth(lower, locale) || (words.length === 1 ? months.get(words[0]!) : undefined);
   if (!month || numbers.length !== 2) return null;
   const [d, y] = numbers[0]!.length === 4 ? [numbers[1]!, numbers[0]!] : [numbers[0]!, numbers[1]!];
   return { d, m: String(month), y };

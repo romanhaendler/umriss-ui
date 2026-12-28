@@ -3,7 +3,7 @@ import type { Subtask, Task } from "../../../src";
 
 export const title = "Group lanes under a head";
 
-export const lead = "Wrap lanes in a `LaneGroup`: a slim head names the team and counts its lanes, and its chevron folds it.";
+export const lead = "Wrap lanes in a `LaneGroup`: a slim head names the team and counts its lanes, and a click on it folds it.";
 
 /* Declared by composition: a lane never names its group, so moving a person
    to another team is moving a line of JSX. */

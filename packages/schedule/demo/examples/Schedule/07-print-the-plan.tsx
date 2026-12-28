@@ -3,7 +3,7 @@ import { useSchedule } from "../../../src";
 import type { Subtask, Task } from "../../../src";
 
 export const title = "Print the plan";
-export const lead = "Nothing to set: a printed schedule is its lanes and bars. The lane chevrons, the resize grips and the tooltip stay off the sheet.";
+export const lead = "Nothing to set: a printed schedule has every lane, over as many sheets as it takes. The chevrons, the resize grips and the tooltip stay off paper.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 

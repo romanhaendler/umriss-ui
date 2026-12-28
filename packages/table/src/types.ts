@@ -156,7 +156,7 @@ export interface EditOptions<W, Z> {
       starts it; Enter commits and goes one row down (Shift+Enter: up), Tab
       commits and goes to the next cell that edits, Escape cancels. A click
       opens it with the caret where the click was; Delete or Backspace on the
-      cell empties it. The table applies
+      cell empties it - a select only where `null` or `""` is among its options, else it opens. The table applies
       nothing - the edit is reported through the table's `onCellEdit`. */
   edit?: EditFor<W, Z>;
   /** What `edit="select"` offers.

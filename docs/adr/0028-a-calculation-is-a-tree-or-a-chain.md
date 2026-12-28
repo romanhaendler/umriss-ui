@@ -1,6 +1,6 @@
 # A calculation is a tree or a chain
 
-Status: accepted (amended 2026-12-28: no "OK" on a line that misses its target)
+Status: accepted (amended 2026-12-28: no "OK" on a line that misses its target on the one side its limits guard)
 Date:   2026-09
 
 ADR-0027 wrote every calculation as a **Tree**. That suits OEE and reads badly
@@ -95,9 +95,11 @@ medium radius, rows of one height divided by hairlines.
   operands there are where there are more than four. Open, it shows none. The
   formula in numbers is in the sentence only.
 - **The assessment is a badge**, core's: the verdict's word in its tone, or the
-  reason a number is missing. The target stands beside it in words; a line that
-  misses it on the side its limits guard - below it with a lower limit, above it
-  with an upper one - shows no "OK", a broken limit still shows its verdict. The worst
+  reason a number is missing. The target stands beside it in words; where
+  limits guard one side alone, a line that misses it on that side - below it
+  with a lower limit, above it with an upper one - shows no "OK", a broken limit
+  still shows its verdict. With limits on both sides the target is a nominal
+  value and "OK" stays. The worst
   verdict inside a folded row as a quiet dot and word. "≈" stands before the
   number, and its explanation is a tooltip, not a sentence on every row; the
   row's sentence carries it for a screen reader, as it carries the worst

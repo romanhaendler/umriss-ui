@@ -611,7 +611,7 @@
     color: black;
   }
 
-  /* Loading with nothing drawn yet: a bar's place in each lane. */
+  /* Loading with no subtask yet: a bar's place in each lane. */
   .waiting {
     position: absolute;
     inset: 0;
@@ -772,6 +772,22 @@
     .sheetRow {
       position: relative;
       height: 100%;
+    }
+
+    /* The bands' labels reckon in the band's width (`cqw`). */
+    .sheets .tickBand {
+      container-type: inline-size;
+    }
+
+    .sheetEmpty {
+      padding: var(--u-space-2);
+      text-align: center;
+      color: var(--u-color-text-secondary);
+    }
+
+    .waitingLine > * {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
 
     .sheetRow > canvas {

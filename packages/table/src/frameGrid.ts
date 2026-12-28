@@ -123,6 +123,7 @@ export function frameGrid({
         ids: gridIds,
         /* The registry's: a column hidden during an edit still validates and is still compared. */
         columnById: (id) => registry.columnById(id),
+        admitted: hook.admitted,
         rowKey: hook.rowKey,
         virtual,
         onCellEdit: props.onCellEdit,

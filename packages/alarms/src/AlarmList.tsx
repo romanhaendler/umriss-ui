@@ -712,7 +712,7 @@ function Body({
           {figure(waiting)}
         </div>
       )}
-      <div aria-live="polite" aria-atomic="true" className={coming ? styles.live : ahead || figure(spoken.count) === "" ? styles.spoken : styles.live}>
+      <div aria-live="polite" aria-atomic="true" className={!coming && (ahead || figure(spoken.count) === "") ? styles.spoken : styles.live}>
         {figure(spoken.count)}
       </div>
 

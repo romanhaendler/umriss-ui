@@ -44,3 +44,12 @@ it("leaves a caller's control its click and folds nothing", () => {
   expect(pressed).toHaveBeenCalledOnce();
   expect(head.querySelector("button[aria-expanded]")!.getAttribute("aria-expanded")).toBe("true");
 });
+
+it("folds while text is selected elsewhere on the page", () => {
+  vi.spyOn(window, "getSelection").mockReturnValue({ toString: () => "a paragraph above" } as Selection);
+  const { container } = render(<Plan />);
+  const head = container.querySelector<HTMLElement>("[data-group]")!;
+  fireEvent.click(head.querySelector("[data-lane-count]")!);
+  expect(head.ownerDocument.querySelector("button[aria-expanded]")!.getAttribute("aria-expanded")).toBe("false");
+  vi.restoreAllMocks();
+});
