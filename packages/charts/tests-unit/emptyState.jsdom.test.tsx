@@ -114,3 +114,36 @@ describe("Chart empty, to a screen reader", () => {
     expect(await described(await render([], { empty: "Nothing measured yet" }))).toMatch(/^Nothing measured yet/);
   });
 });
+
+describe("a state band that began before a fixed domain", () => {
+  function Band({ rows }: { rows: { t: number; s: number | null }[] }) {
+    const { Chart, XAxis, YAxis, StateBand } = useChart(rows);
+    return (
+      <Chart aria-label="State" height={300}>
+        <XAxis value="t" domain={[130, 170]} />
+        <YAxis />
+        <StateBand name="M" state="s" states={[{ label: "Run", color: "#0a0" }]} />
+      </Chart>
+    );
+  }
+  const shown = async (rows: { t: number; s: number | null }[]) => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    await act(async () => root.render(<Band rows={rows} />));
+    await act(() => new Promise<void>((r) => requestAnimationFrame(() => r())));
+    cleanup = () => {
+      act(() => root.unmount());
+      host.remove();
+    };
+    return emptyText(host);
+  };
+
+  it("is there to see where it holds into the domain", async () => {
+    expect(await shown([{ t: 0, s: 0 }, { t: 60, s: 0 }, { t: 120, s: 0 }])).toBeNull();
+  });
+
+  it("is not where a gap ended it before the domain", async () => {
+    expect(await shown([{ t: 0, s: 0 }, { t: 60, s: null }])).toBe("No data");
+  });
+});

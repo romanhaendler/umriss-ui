@@ -550,7 +550,7 @@
 
   /* The present, in the time band: where the line on the plot meets the axis. */
   /* A triangle cut out of a ground, not drawn from borders: forced colours
-     paint transparent borders, and it became a rectangle. */
+     would paint transparent borders and make it a rectangle. */
   .now {
     position: absolute;
     top: 0;

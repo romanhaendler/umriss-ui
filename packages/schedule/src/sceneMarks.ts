@@ -119,7 +119,7 @@ function findingBand(ctx: CanvasRenderingContext2D, input: DrawInput, x0: number
     carries it. */
 export function drawBlocked(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   const byLane = new Map<string, { x0: number; x1: number; y0: number; y1: number }[]>();
-  for (const blocked of input.data.blocked) {
+  for (const blocked of input.view.shownBlocked()) {
     const rect = input.view.blockedRect(blocked);
     if (rect === null || rect.y1 < 0 || rect.y0 > input.view.height) continue;
     const lane = byLane.get(blocked.lane) ?? [];

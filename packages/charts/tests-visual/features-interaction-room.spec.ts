@@ -141,3 +141,18 @@ test("the picture of a chart with the table open has its axes", async ({ page })
   expect(await pixels(page, await picture(), all)).toEqual(closed);
   await expect(page.locator(".uc-plot")).toBeHidden();
 });
+
+test("an axis title answers no reading, and keeps its tip", async ({ page }) => {
+  await open(page, "?case=titled");
+  const title = page.locator(".uc-axis-x .uc-axis-title");
+  await expect(title).toBeVisible();
+  const box = await boxOf(title);
+  // The lower half of the x title, well under the plot area.
+  const at = { x: box.x + box.width / 2, y: box.y + box.height - 3 };
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.getAttribute("title"), at)).toContain("Minutes");
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.click(at.x, at.y);
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await expect(page.locator(".uc-tooltip")).toHaveCSS("opacity", "0");
+  expect(await page.evaluate(() => (window as unknown as { picked: number[] }).picked)).toEqual([]);
+});

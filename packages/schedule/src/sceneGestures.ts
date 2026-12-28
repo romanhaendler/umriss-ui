@@ -460,8 +460,12 @@ export class SceneGestures {
     const data = this.host.data;
     const was = gesture.subtask;
     const same = data.subtaskById.get(was.id);
-    const now =
-      same?.task === was.task ? same : data.subtasks.find((s) => s.task === was.task && s.lane === was.lane && s.from === was.from && s.to === was.to);
+    /* The object in hand, while the data still hold it: of two with one id the look-up knows only one. */
+    const now = data.subtasks.includes(was)
+      ? was
+      : same?.task === was.task
+        ? same
+        : data.subtasks.find((s) => s.task === was.task && s.lane === was.lane && s.from === was.from && s.to === was.to);
     if (now === undefined) {
       this.cancelEdit();
       this.host.subtaskGone();

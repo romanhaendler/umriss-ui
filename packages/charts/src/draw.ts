@@ -938,11 +938,12 @@ const DARK_INK = "#18181b";
 const inkCache = new Map<string, string>();
 let swatch: CanvasRenderingContext2D | null | undefined;
 
-/** Dark or white, whichever contrasts more with `color` over `ground`. The
-    colour is painted onto one pixel and read back, so that any CSS colour the
-    canvas can draw is understood; where it cannot be read, dark. */
-function inkOn(color: string, ground: string): string {
-  const key = `${color}\0${ground}`;
+/** The ink on `color` over the theme's ground: the theme's text or ground, whichever contrasts more, where it
+    reads at 4.5 : 1; else white or dark. A colour is painted onto one pixel and read back, so that any CSS
+    colour the canvas can draw is understood; where it cannot be read, dark. */
+export function inkOn(color: string, theme: Pick<ResolvedTheme, "colorInk" | "colorBg">): string {
+  const { colorInk: text, colorBg: ground } = theme;
+  const key = `${color}\0${ground}\0${text}`;
   let ink = inkCache.get(key);
   if (ink !== undefined) return ink;
   if (swatch === undefined) {
@@ -951,24 +952,32 @@ function inkOn(color: string, ground: string): string {
     swatch = canvas?.getContext("2d", { willReadFrequently: true }) ?? null;
   }
   if (swatch === null || typeof swatch.getImageData !== "function") return DARK_INK;
-  swatch.fillStyle = ground;
-  swatch.fillRect(0, 0, 1, 1);
-  swatch.fillStyle = color;
-  swatch.fillRect(0, 0, 1, 1);
-  const [r = 255, g = 255, b = 255] = Array.from(swatch.getImageData(0, 0, 1, 1).data, (v) => {
-    const c = v / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  // Contrast with white against contrast with DARK_INK (luminance 0.0098).
-  ink = 1.05 / (light + 0.05) > (light + 0.05) / 0.0598 ? "#ffffff" : DARK_INK;
+  const context = swatch;
+  const luminance = (...paints: string[]): number => {
+    for (const paint of paints) {
+      context.fillStyle = paint;
+      context.fillRect(0, 0, 1, 1);
+    }
+    const [r = 255, g = 255, b = 255] = Array.from(context.getImageData(0, 0, 1, 1).data, (v) => {
+      const c = v / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const under = luminance(ground, color);
+  const contrast = (other: number) => (Math.max(under, other) + 0.05) / (Math.min(under, other) + 0.05);
+  const [best, reads] = [text, ground]
+    .map((own) => [own, contrast(luminance(ground, color, own))] as const)
+    .reduce((a, b) => (b[1] > a[1] ? b : a));
+  // DARK_INK's luminance is 0.0098.
+  ink = reads >= 4.5 ? best : contrast(1) > contrast(0.0098) ? "#ffffff" : DARK_INK;
   inkCache.set(key, ink);
   return ink;
 }
 
 /** Each cell's text, centred, where its width plus 4 px and the line's height
     plus 2 px fit in the part of the cell the plot shows; elsewhere none, never
-    cut. The text is dark or white, whichever stands out from its cell; over a
+    cut. The text is in the ink that reads on its cell (`inkOn`); over a
     hatch, a rim of the cell's colour keeps the lines off the digits. */
 function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plot: Rect, theme: ResolvedTheme): void {
   const { text: textOf, font, lineHeight } = item.labels as NonNullable<MatrixDrawItem["labels"]>;
@@ -982,7 +991,7 @@ function drawCellLabels(ctx: CanvasRenderingContext2D, item: MatrixDrawItem, plo
   ctx.lineJoin = "round";
   ctx.lineWidth = 3;
   // Under forced colours every cell is the text colour.
-  const inks = item.colors.map((c) => (theme.forced ? theme.colorBg : inkOn(c, theme.colorBg)));
+  const inks = item.colors.map((c) => (theme.forced ? theme.colorBg : inkOn(c, theme)));
   for (let i = 0; i < item.length; i++) {
     if ((item.buckets[i] as number) < 0) continue;
     const left = Math.max((item.x[i] as number) * item.xScale.m + item.xScale.b - widthPx / 2, plot.x);

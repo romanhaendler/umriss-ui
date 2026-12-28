@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { HOUR } from "@umriss-ui/charts";
 import { drawOverlay, type DrawInput } from "../src/sceneDraw";
+import { drawBlocked } from "../src/sceneMarks";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
 
@@ -64,5 +65,26 @@ describe("the shown blocked times", () => {
     data.rebuild();
     expect(view.shownBlocked()).not.toBe(withCalendar);
     expect(view.shownBlocked()).toHaveLength(2);
+  });
+});
+
+describe("a blocked time the calendar removes, or that ends before it starts", () => {
+  it.each([
+    ["at night", { from: 23 * HOUR, to: 27 * HOUR }],
+    ["reversed", { from: 12 * HOUR, to: 8 * HOUR }],
+  ])("is not hatched: %s", (_, times) => {
+    const { data, view } = setup([6 * HOUR, 46 * HOUR], false);
+    view.setOptions({ ...view.options, calendar: [{ from: 6 * HOUR, to: 22 * HOUR }, { from: 30 * HOUR, to: 46 * HOUR }] });
+    data.registerLayer({ kind: "blocked", data: [{ id: "n", lane: "paint", ...times }, { id: "day", lane: "press", from: 14 * HOUR, to: 16 * HOUR }] });
+    data.rebuild();
+    view.layout();
+    const filled: unknown[] = [];
+    const ctx = new Proxy({} as Record<string, unknown>, {
+      get: (target, name) => (name === "fillRect" ? (...args: number[]) => filled.push(args) : (target[name as string] ??= () => {})),
+      set: (target, name, value) => ((target[name as string] = value), true),
+    }) as unknown as CanvasRenderingContext2D;
+    drawBlocked(ctx, { data, view, colours: { muted: "gray" } } as unknown as DrawInput);
+    /* Only the block in working time: the fixture's own, from 2 to 4, is at night too. */
+    expect(filled).toHaveLength(1);
   });
 });
