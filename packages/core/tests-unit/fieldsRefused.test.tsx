@@ -92,3 +92,16 @@ it("MultiSelect measures its counter in the notation it writes it in", () => {
   expect(container.textContent).toContain("+1,200");
   expect(container.textContent).not.toContain("+1200");
 });
+
+it("Combobox keeps the chosen one of two options with the same label", () => {
+  const onValueChange = vi.fn();
+  render(
+    <Combobox aria-label="c" options={[{ value: "a", label: "Same" }, { value: "b", label: "Same" }]} defaultValue="b" onValueChange={onValueChange} />,
+  );
+  const field = screen.getByRole("combobox") as HTMLInputElement;
+  act(() => field.focus());
+  type(field, "Samex");
+  type(field, "Same");
+  act(() => field.blur());
+  expect(onValueChange).not.toHaveBeenCalled();
+});

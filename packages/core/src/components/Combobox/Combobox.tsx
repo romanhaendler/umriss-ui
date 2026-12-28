@@ -136,7 +136,7 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
   const wording = useWording();
   const formats = useFormats();
   const placeholderText = placeholder ?? wording.comboboxPlaceholder;
-  // A caller's own text stands for every empty list, as it always has.
+  // A caller's own text stands for every empty list.
   const emptyFor = (text: string) => emptyText ?? (text === "" && options.length === 0 ? wording.noOptions : wording.noMatches);
   const isInvalid = invalid ?? field?.invalid ?? false;
 
@@ -365,7 +365,9 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
             onBlur?.(event);
             // A label typed in full is a choice made: leaving takes it, case and accents aside.
             const named = foldedText(typed);
-            const match = named && options.find((option) => !option.disabled && foldedText(option.label) === named);
+            // The chosen label stands: another option of the same name is not what the field showed.
+            const match =
+              named && named !== foldedText(chosenLabel) && options.find((option) => !option.disabled && foldedText(option.label) === named);
             if (match && !readOnly && match.value !== value) onChange(match.value);
             closePanel();
           }}
