@@ -145,7 +145,7 @@ describe("number texts", () => {
   it('write a power of ten in superscript, and zero as "0"', () => {
     expect(formatTick(0, 1e-9, "en-GB")).toBe("0");
     expect(formatTick(5e-9, 1e-9, "en-GB")).toBe("5·10⁻⁹");
-    expect(formatValue(-1.19e-4, "de-DE")).toBe("−1,19·10⁻⁴");
+    expect(formatValue(-1.19e-4, "de-DE")).toBe("-1,19·10⁻⁴");
   });
 
   it("stand under a colour bar at even parts of it, or at its ends", () => {

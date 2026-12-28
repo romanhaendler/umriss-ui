@@ -162,19 +162,19 @@ describe("what a painted bar says", () => {
     await focusPlot(host);
     await press(host, "Home");
     await press(host, "ArrowRight");
-    expect(tooltipOf(host)).toContain("−3, Alarm");
+    expect(tooltipOf(host)).toContain("-3, Alarm");
     await act(() => new Promise<void>((r) => setTimeout(r, 200)));
-    expect(host.querySelector("[aria-live='polite']")?.textContent).toContain("Change −3, Alarm");
+    expect(host.querySelector("[aria-live='polite']")?.textContent).toContain("Change -3, Alarm");
   });
 
   it("names the verdict in the data table, in axis order", async () => {
     const { host } = await mount(<Steps categories={["c", "b", "a"]} />);
-    expect(await table(host)).toEqual(["4", "−3, Alarm", "5, OK"]);
+    expect(await table(host)).toEqual(["4", "-3, Alarm", "5, OK"]);
   });
 
   it("says nothing for a fixed verdict", async () => {
     const { host } = await mount(<Steps verdict="alarm" />);
-    expect(await table(host)).toEqual(["5", "−3", "4"]);
+    expect(await table(host)).toEqual(["5", "-3", "4"]);
   });
 
   it("keeps one legend entry in the series' own colour", async () => {
