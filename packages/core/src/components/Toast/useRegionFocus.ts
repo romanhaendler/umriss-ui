@@ -1,6 +1,7 @@
 /* The region's keyboard focus: the document-level Alt+T that moves it in, and
    the place it goes back to. */
 import { activeIn } from "../../lib/activeIn";
+import { givingBack } from "../../lib/focusReturn";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 
@@ -15,7 +16,7 @@ export function useRegionFocus(regionRef: RefObject<HTMLDivElement | null>, seen
   const leaveRegion = useCallback(() => {
     const back = returnFocusRef.current;
     returnFocusRef.current = null;
-    if (back?.isConnected) back.focus();
+    if (back?.isConnected) givingBack(() => back.focus());
     else (activeIn(regionRef.current) as HTMLElement | null)?.blur();
   }, [regionRef]);
 

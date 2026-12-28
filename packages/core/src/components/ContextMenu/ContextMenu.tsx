@@ -1,5 +1,6 @@
 import { fixedOrigin } from "../../lib/portalTarget";
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import type { PortalTarget } from "../../lib/portalTarget";
+import { useCallback, useInsertionEffect, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { Popover } from "../Popover";
@@ -52,10 +53,10 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
   const anchorRef = useRef<HTMLSpanElement>(null);
   const returnRef = useRef<HTMLElement | null>(null);
 
-  /* The focus is noted in the commit that opens the menu. The panel arrives
-     a pass later (the popover finds its portal target in an effect), so the
-     first entry has not taken the focus yet. */
-  useLayoutEffect(() => {
+  /* The focus is noted in the commit that opens the menu, before the first
+     entry takes it: opened again, the panel arrives in that same commit, and
+     only an insertion effect runs before its ref. */
+  useInsertionEffect(() => {
     if (!open) return;
     const active = activeIn(anchorRef.current);
     returnRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
@@ -81,11 +82,14 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
   if (open && !(Object.is(point.x, position.x) && Object.is(point.y, position.y))) setPoint(position);
 
   /* The point is the window's: where the anchor's surroundings are zoomed or
-     transformed it is written in their pixels. Before the popover measures. */
+     transformed it is written in their pixels. Before the popover measures, and
+     only while open: closed, the anchor keeps its place, so that the menu opened
+     there again is measured against it. */
   useLayoutEffect(() => {
     const anchor = anchorRef.current;
-    if (!anchor?.parentElement) return;
-    const { x, y, scale } = fixedOrigin(anchor.parentElement);
+    if (!open || !anchor?.parentNode) return;
+    // The parent may be a shadow root.
+    const { x, y, scale } = fixedOrigin(anchor.parentNode as PortalTarget);
     anchor.style.left = `${(position.x - x) / scale}px`;
     anchor.style.top = `${(position.y - y) / scale}px`;
   });

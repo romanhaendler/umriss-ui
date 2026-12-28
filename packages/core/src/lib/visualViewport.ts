@@ -16,7 +16,7 @@
    stylesheet divides by it. */
 
 import { useEffect, type RefObject } from "react";
-import { fixedOrigin } from "./portalTarget";
+import { cssZoom } from "./portalTarget";
 
 const PROPERTIES = ["--_vv-x", "--_vv-y", "--_vv-w", "--_vv-h", "--_vv-r", "--_vv-b", "--_zoom"] as const;
 
@@ -31,11 +31,15 @@ export function useVisualViewportBox(ref: RefObject<HTMLElement | null>, active:
     const viewport = element?.ownerDocument.defaultView?.visualViewport;
     if (!active || !element || !viewport) return;
     const root = element.ownerDocument.documentElement;
+    const remove = (names: readonly string[]) => names.forEach((name) => element.style.removeProperty(name));
     const write = () => {
-      PROPERTIES.forEach((name) => element.style.removeProperty(name));
-      const zoom = fixedOrigin(element).scale;
+      /* Only `zoom`: a transform is often a scale-in still under way. */
+      const zoom = cssZoom(element);
       if (Math.abs(zoom - 1) >= 0.001) element.style.setProperty("--_zoom", `${zoom}`);
-      if (Math.abs(viewport.scale - 1) < 0.01) return;
+      else remove(["--_zoom"]);
+      /* Zoomed, the properties are overwritten, never taken away first: a layout
+         without them would clamp the scroll of a long dialog. */
+      if (Math.abs(viewport.scale - 1) < 0.01) return remove(PROPERTIES.slice(0, -1));
       const values = [
         viewport.offsetLeft,
         viewport.offsetTop,
@@ -52,7 +56,7 @@ export function useVisualViewportBox(ref: RefObject<HTMLElement | null>, active:
     return () => {
       viewport.removeEventListener("resize", write);
       viewport.removeEventListener("scroll", write);
-      PROPERTIES.forEach((name) => element.style.removeProperty(name));
+      remove(PROPERTIES);
     };
   }, [ref, active, dependency]);
 }

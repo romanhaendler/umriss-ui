@@ -267,6 +267,13 @@ export function useDialogChoreography(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, exit, closedByBrowser]);
 
+  /* Opened again while it leaves: a layout in the commit that takes
+     `data-closing` away turns the exit from the frame on screen. Without it the
+     exit runs one frame further before it turns. */
+  useLayoutEffect(() => {
+    if (!closing) void dialogRef.current?.offsetWidth;
+  }, [closing]);
+
   /* Unless a field took the focus by `autoFocus`, the first field gets it - not
      the header's close cross, which the platform's focusing steps would pick -
      and a dialog without one is focused itself. */

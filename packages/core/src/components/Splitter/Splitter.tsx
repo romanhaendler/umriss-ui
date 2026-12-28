@@ -29,7 +29,9 @@ export interface SplitterProps
   /** The separator's name. The APG names it after the first pane ("Trend").
       @default the wording's "Resize the panes" */
   separatorLabel?: string;
-  /** The first pane and the second, in this order. */
+  /** The first pane and the second, in this order. A `position: fixed` element
+      in a pane is placed against the splitter, not the window: a full-screen
+      view or a bar over the page is portalled out. */
   children: [ReactNode, ReactNode];
 }
 

@@ -6,7 +6,7 @@ import { cx } from "../../lib/cx";
 import { isDev } from "../../lib/dev";
 import { durationFrom, prefersReducedMotion } from "../../lib/motion";
 import { useVisualViewportBox } from "../../lib/visualViewport";
-import { fixedOrigin, isDialog, toastTargetFor, topLayerPopover, useShownInTopLayer, useTopmostModalDialog } from "../../lib/portalTarget";
+import { isDialog, surfaceScale, toastTargetFor, topLayerPopover, useShownInTopLayer, useTopmostModalDialog } from "../../lib/portalTarget";
 import { roleFromTone } from "../../lib/roleFromTone";
 import { motionOrigin } from "../Popover/position";
 import { Spinner } from "../Spinner";
@@ -370,7 +370,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
       return;
     }
     const measure = () => {
-      const free = win.innerHeight / fixedOrigin(region.parentElement!).scale - parseFloat(win.getComputedStyle(region)[edge]) - 8;
+      const free = win.innerHeight / surfaceScale(region.parentElement!) - parseFloat(win.getComputedStyle(region)[edge]) - 8;
       setRoom(regionHeight > free ? free : null);
     };
     measure();
