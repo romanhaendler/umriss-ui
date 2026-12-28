@@ -184,7 +184,8 @@ const measure = (root: Locator): Promise<Head[]> =>
           parts: {
             label: box(label),
             rank: box(th.querySelector('[class*="sortRank"]')),
-            arrow: box(th.querySelector('[class*="sortIndicator"] svg')),
+            /* The arrow of a sorted column: the hint under a resting pointer is drawn in the padding, on purpose. */
+            arrow: box(th.querySelector('[class*="sortActive"] svg')),
             funnel: box(th.querySelector('[class*="filterButton"]')),
             sortButton: box(th.querySelector('[class*="sortButton"]')),
             groupInk: th.closest("tr")?.hasAttribute("data-head-group") ? ink(th) : null,

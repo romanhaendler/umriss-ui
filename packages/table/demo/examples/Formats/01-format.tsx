@@ -25,7 +25,7 @@ export default function Format() {
   return (
     <Table aria-label="Services this month">
       <Column value="name" label="Service" rowHeader />
-      <Column value="availability" label="Availability" format="percent" />
+      <Column value="availability" label="Availability" format={{ style: "percent", decimals: 2 }} />
       <Column value="requests" label="Requests" format="count" />
       <Column value="p95" label="p95 (ms)" format={{ decimals: 1 }} />
       <Column value="since" label="Since" format={{ useGrouping: false }} />

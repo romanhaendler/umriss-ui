@@ -457,7 +457,8 @@ export interface VerdictBase<Z = never> extends Pick<ColumnBase, "label" | "widt
   /** A verdict column has no list filter: four verdicts are filtered through the sort. */
   filter?: never;
   /** `"worst"`: the worst verdict among the rows – in the footer and in a
-      group's header. */
+      group's header. Among equal verdicts the reading farthest beyond its
+      limit, in relation to the limit's size. */
   aggregate?: "worst";
   /** The word for the aggregate in the footer, read by a screen reader. */
   aggregateLabel?: string;

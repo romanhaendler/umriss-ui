@@ -201,6 +201,10 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     return;
   }
 
+  /* A sign that needs AltGr (Windows reports Ctrl+Alt) or, on a Mac, Option is typing, not a shortcut. */
+  const composed =
+    event.key.length === 1 &&
+    (event.getModifierState("AltGraph") || (event.altKey && !event.ctrlKey && !event.metaKey && /Mac|iP(hone|ad)/.test(navigator.platform)));
   if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a") {
     if (input.selectAll) {
       event.preventDefault();
@@ -208,7 +212,7 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     }
     return;
   }
-  if (event.altKey) return;
+  if (event.altKey && !composed) return;
   /* Ctrl with Home and End, and on a Mac Cmd with those and the arrows, go to
      the grid's edges. */
   const edge: Record<string, GridMove> = { Home: "first", End: "last", ...(event.metaKey && { ArrowUp: "first", ArrowDown: "last", ArrowLeft: "lineStart", ArrowRight: "lineEnd" }) };
@@ -221,7 +225,7 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     else moveTo(input, table, stepGrid(lines, here, move, pageOf(place.cell, table)));
     return;
   }
-  if (event.ctrlKey || event.metaKey) return;
+  if ((event.ctrlKey || event.metaKey) && !composed) return;
   /* Space selects the row, as in AG Grid and MUI - the key its checkbox
      answers to, from any of its cells. Without a selection it does
      nothing, and never starts an edit: it would open editors on the way
@@ -260,13 +264,17 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     }
     return;
   }
-  /* Typing starts an edit, as in a spreadsheet: a text with what was typed,
-     a number with a digit typed. Any other editor opens on the value as it
-     stands - a select or a day has no first letter to take. */
+  /* Typing starts an edit, as in a spreadsheet: a text with what was typed, a
+     number with a digit typed, or empty with a sign or separator for the field
+     to read; a letter opens nothing on a number. Any other editor opens on the
+     value as it stands - a select or a day has no first letter to take. */
   if (event.key.length === 1 && editable(here)) {
     const kind = columnById(ids[place.column] ?? "")?.spec.edit;
     event.preventDefault();
-    startEdit(here, kind === "text" ? event.key : kind === "number" && /\d/.test(event.key) ? Number(event.key) : undefined);
+    if (kind !== "number") startEdit(here, kind === "text" ? event.key : undefined);
+    else if (/\d/.test(event.key)) startEdit(here, Number(event.key));
+    /* A plus says nothing the digits do not, and the field reads none: the editor opens empty without it. */
+    else if ("-+.,\u2212".includes(event.key)) startEdit(here, undefined, false, event.key === "+" ? "" : event.key);
   }
 }
 
@@ -274,9 +282,16 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
    the cell itself, not on a control a presentation put into it. The focus
    the click brought has already run: an edit it could not end is still
    open, and this click opens nothing. */
-export function onClick({ grid, lines }: GridInput, { editable, startEdit, away }: EditingActions, event: ReactMouseEvent<HTMLTableElement>) {
+export function onClick({ grid, lines }: GridInput, { editable, startEdit, away, save, refuse }: EditingActions, event: ReactMouseEvent<HTMLTableElement>) {
+  const rested = grid.focus.resting;
   grid.focus.resting = null;
   const editing = grid.state.editing;
+  /* A click on the resting cell brings no focus: a draft still open answers it here. */
+  if (editing && !settled.has(editing) && rested?.contains(event.target as Node)) {
+    if (editing.row) refuse();
+    else save();
+    return;
+  }
   /* A Row draft that is off the page says why no other cell opens. */
   if (event.button !== 0 || (editing && !(editing.row && away()))) return;
   const place = placeOfCell(event.currentTarget, event.target);
@@ -302,13 +317,16 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse, away }:
   /* Also where the focus is sent back below: until it is, this is the cell that may leave with it. */
   grid.focus.hold(place.cell);
   if (grid.focus.resting !== place.cell) grid.focus.resting = null;
+  /* The detail under the edited row belongs to it: its fields take the focus. */
+  const detail = place.line.startsWith("detail:") && lines[line - 1]?.key === editing?.line;
+  /* A cell the focus is only put on asks for no scroll back to the draft. */
+  const rested = grid.focus.resting === place.cell;
   if (editing?.row && !over) {
     /* Nobody left the draft where the focus was only put here, or its row is off the page. */
-    if (editing.line !== place.line) {
+    if (editing.line !== place.line && !detail) {
       if (grid.focus.resting === null && !away()) return refuse();
     } else if (column in editing.drafts && column !== editing.column) grid.setState((s) => ({ ...s, editing: s.editing && { ...s.editing, column } }));
-  } else if (editing && (editing.line !== place.line || editing.column !== column) && !save()) {
-    grid.focus.want("editor");
+  } else if (editing && (editing.line !== place.line || editing.column !== column) && !save({}, !detail && !rested) && !detail) {
     return;
   }
   /* A field hands itself the focus as its calendar closes - behind the edit the day has just ended, whose

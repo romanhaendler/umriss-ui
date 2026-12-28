@@ -203,7 +203,7 @@
      column row of a sticky head sticks below it (frameEffects.ts). */
   /* The group's name in the column menu, over its columns. */
   .columnsGroup {
-    padding: var(--u-space-1) var(--u-space-2) 0;
+    padding: var(--u-space-1) var(--u-space-1) 0;
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
     color: var(--u-color-text-secondary);
@@ -422,6 +422,27 @@
   /* The ellipsis is text's: a component ends at the edge, where an ellipsis
      beside the next badge's first pixels read as neither. */
   .valueText {
+    text-overflow: ellipsis;
+  }
+
+  /* Where the column takes its width from the values, a part with a tip of its
+     own gives nothing up: it gives way only in a column with a width. */
+  .value:not(.sized) > [data-cut-tip] {
+    min-width: max-content;
+  }
+
+  /* Beside an aggregate's word, the word gives way before such a part does. */
+  .value:has(> [data-cut-tip]) {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--u-space-1);
+  }
+
+  .value:has(> [data-cut-tip]) > .footerKind {
+    flex-shrink: 100;
+    min-width: 0;
+    overflow: clip;
     text-overflow: ellipsis;
   }
 
@@ -806,6 +827,38 @@
     text-overflow: ellipsis;
   }
 
+  /* A head of a set width needs no room for an arrow that says nothing yet:
+     the column stays as wide when it is sorted, and the label is cut later.
+     Under the pointer the hint is drawn in the cell's padding, past the
+     funnel, so that nothing moves. A head without a width keeps the room, or
+     its column would grow on the sort. */
+  .sized .sortButton:has(> .sortIndicator:not(.sortActive)) {
+    column-gap: 0;
+  }
+
+  .sized .sortIndicator:not(.sortActive) {
+    width: 0;
+  }
+
+  .sized .sortIndicator:not(.sortActive) > svg {
+    flex: none;
+    transform: translateX(1px);
+  }
+
+  .sized .thFlex .sortIndicator:not(.sortActive) > svg {
+    transform: translateX(1.5rem);
+  }
+
+  .sized.alignEnd .sortIndicator:not(.sortActive) > svg {
+    transform: translateX(-0.625rem);
+  }
+
+  /* Centred without a width: the kept room is not seen, so the label stands
+     half of it further on, over the middle of its values. */
+  .alignCenter:not(.sized) > .sortButton:has(> .sortIndicator:not(.sortActive)) > * {
+    transform: translateX(calc((10px + var(--u-space-1)) / 2));
+  }
+
   /* ---- Footer row ------------------------------------------------------ */
 
   .table > tfoot > tr > .td {
@@ -987,6 +1040,17 @@
      group that is, toolbar.tsx says. */
   .toolbarGroupIdle {
     position: absolute;
+  }
+
+  /* The selection's line in the tools' place (toolbar.tsx): first without the
+     selection, to learn the toolbar's height, then with nothing but it. */
+  .toolbar[data-selection-instead="asked"] [data-selection] {
+    position: absolute;
+  }
+
+  .toolbar[data-selection-instead="shown"] > .toolbarGroup:first-child,
+  .toolbar[data-selection-instead="shown"] > .toolbarGroup + .toolbarGroup > :not([data-selection]) {
+    display: none;
   }
 
   /* `<Search grow />`: the group holding it takes the rest of the toolbar's
@@ -1187,6 +1251,24 @@
     overflow: auto;
     padding: 2px;
     margin: -2px;
+    /* More rows than shown: a shade at the edge they lie behind. A cover that
+       scrolls with the list hides it at the list's end; where no bar is drawn,
+       rows that end at the panel's edge would look like all of them. */
+    background:
+      linear-gradient(var(--u-color-surface), var(--u-color-surface)) top / 100% 12px no-repeat local,
+      linear-gradient(var(--u-color-surface), var(--u-color-surface)) bottom / 100% 12px no-repeat local,
+      linear-gradient(var(--u-shadow-sticky), transparent) top / 100% 8px no-repeat scroll,
+      linear-gradient(transparent, var(--u-shadow-sticky)) bottom / 100% 8px no-repeat scroll;
+  }
+
+  /* Its word on the line of the choices above it. */
+  .filterFooter > .filterReset {
+    margin-left: calc(-1 * var(--u-space-1));
+  }
+
+  .filterFooter > .filterReset[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
   }
 
   .filterFooter {
@@ -1221,7 +1303,6 @@
      (toolbar.tsx); empty it takes no space. */
   .filteredCount {
     flex: none;
-    font-family: var(--u-font-mono);
     font-size: var(--u-text-xs);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text-muted);
@@ -1313,8 +1394,11 @@
     padding: var(--u-space-2);
   }
 
+  /* The panel's parts start on one line: the grips, the names of the column
+     groups, this and the grouping. */
   .fitAll {
     margin-top: var(--u-space-2);
+    margin-left: var(--u-space-1);
   }
 
   .columnsList {
@@ -1343,7 +1427,7 @@
   .columnGrip {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     flex: none;
     width: 16px;
     align-self: stretch;
@@ -1979,6 +2063,20 @@
     text-align: right;
   }
 
+  /* A table as wide as its own columns: the percentages that keep the control
+     and action cells narrow would stretch it over the frame again. */
+  .table.ownWidth {
+    width: auto;
+  }
+
+  .ownWidth .control {
+    width: 34px;
+  }
+
+  .ownWidth .actionsCell {
+    width: auto;
+  }
+
   /* At rest the secondary type, on hover OR focus within the row the accent
      - the same solution as in @umriss-ui/core, with the same reason: opacity is
      the wrong lever, because every readable value makes the gesture
@@ -2304,6 +2402,38 @@
   }
 
   /* "Save or discard this row first", beside a Row draft's buttons. */
+  /* A Row draft that cannot speak beside its row: a line under the head, in view while it holds. */
+  .draftLine > td {
+    position: sticky;
+    top: var(--_table-head, 0px);
+    z-index: 4;
+    padding: 0;
+    background: var(--u-color-surface);
+    border-bottom: 1px solid var(--u-hairline);
+  }
+
+  .draftLine > td > div {
+    position: sticky;
+    left: 0;
+    box-sizing: border-box;
+    width: var(--_table-view, auto);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--u-space-2);
+    padding: var(--u-space-1) var(--u-space-3);
+    white-space: normal;
+  }
+
+  .draftLine span {
+    margin-inline-end: auto;
+  }
+
+  /* Clear of the fade at a side that scrolls on. */
+  .scroll:is([data-beyond-start], [data-beyond-end]) .draftLine > td > div {
+    padding-inline: var(--u-space-6);
+  }
+
   .draftMessage {
     padding: var(--u-space-1) var(--u-space-2);
     border-radius: var(--u-radius-sm);

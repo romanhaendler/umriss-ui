@@ -273,8 +273,9 @@ Next a `browserslist` in `package.json`
 
 **Fonts are the application's.** The tokens name Geist first and end in the
 system fonts; nothing is loaded. Geist is recommended — `@fontsource/geist-sans`
-(400, 500, 600) and `@fontsource/geist-mono` (400) — and any other face is one
-token away.
+(400, 500, 600) and `@fontsource/geist-mono` (400, 500, 600: figures are set as
+heavy as their line, and a weight that is not loaded is faked) — and any other
+face is one token away.
 
 **Browsers:** Chrome 125, Firefox 121, Safari 17.5 or newer. `light-dark()` is
 older nowhere; an older browser discards the tokens and shows the interface

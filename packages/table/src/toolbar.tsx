@@ -13,6 +13,7 @@
    the document even when empty: a screen reader announces changes only to a
    region it already knows. */
 
+import { useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { Button, ControlSizeProvider, useFormats, useWording } from "@umriss-ui/core";
 import type { RefProp } from "@umriss-ui/core";
@@ -27,6 +28,24 @@ import { ToolbarSizeContext, useToolbarSize } from "./toolbarSize";
 import type { ToolbarSize } from "./toolbarSize";
 import type { Registry } from "./registry";
 import styles from "./Table.module.css";
+
+/* Where the selection's line has no room beside the tools, it takes their
+   place and the toolbar keeps the height it had without it: a line of its own
+   would move the rows down under the finger that ticks the next one. A part
+   that holds the focus stays, with all the others. Asked of the layout: the selection is first taken out of
+   the flow (not hidden, which would drop a focus on it) to learn that height. */
+function fitSelection(bar: HTMLElement) {
+  bar.removeAttribute("data-selection-instead");
+  bar.style.minHeight = "";
+  const focused = document.activeElement;
+  if (!bar.querySelector("[data-selection]") || (bar.contains(focused) && !focused!.closest("[data-selection]"))) return;
+  bar.setAttribute("data-selection-instead", "asked");
+  const without = bar.getBoundingClientRect().height;
+  bar.removeAttribute("data-selection-instead");
+  if (bar.getBoundingClientRect().height <= without + 1) return;
+  bar.style.minHeight = `${without}px`;
+  bar.setAttribute("data-selection-instead", "shown");
+}
 
 /** "New row" (ADR-0036): opens an empty Row draft above the rows of a grid
     with `onRowAdd` - in the toolbar, or beneath the table without one. */
@@ -64,6 +83,22 @@ export function TableToolbar({
   const wording = useWording();
   const formats = useFormats();
   const hook = registry?.hook ?? null;
+  const rightRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const bar = rightRef.current?.parentElement;
+    if (!bar) return;
+    fitSelection(bar);
+    if (!bar.querySelector("[data-selection]") || typeof ResizeObserver === "undefined") return;
+    /* The width only: the height is what the fit itself changes. */
+    let width = bar.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (bar.clientWidth === width) return;
+      width = bar.clientWidth;
+      fitSelection(bar);
+    });
+    observer.observe(bar);
+    return () => observer.disconnect();
+  });
 
   let conditions: ReactNode = null;
   let right: ReactNode = null;
@@ -97,7 +132,7 @@ export function TableToolbar({
        that again when the ratio's text comes keeps the group out of the flow. */
     const idle = !restricted && selectedTotal === 0 && !registry.rowAdding;
     right = (
-      <div className={cx(styles.toolbarGroup, idle && styles.toolbarGroupIdle)}>
+      <div ref={rightRef} className={cx(styles.toolbarGroup, idle && styles.toolbarGroupIdle)}>
         <span role="status" className={styles.filteredCount}>
           {!restricted || registry.skeleton
             ? ""
@@ -113,7 +148,7 @@ export function TableToolbar({
         )}
         {selectedTotal > 0 && (
           <>
-            <span className={styles.toolbarInfo}>{wording.selectedCount(selectedTotal, formats.count(selectedTotal))}</span>
+            <span data-selection className={styles.toolbarInfo}>{wording.selectedCount(selectedTotal, formats.count(selectedTotal))}</span>
             {bulkActions.map(({ key, spec }) => {
               /* Acts on the selected rows where it is shown and enabled. In server
                  mode "all that match" has no rows to ask, so only the booleans count. */
@@ -126,6 +161,7 @@ export function TableToolbar({
               return (
                 <Button
                   key={key}
+                  data-selection
                   size={size}
                   variant={spec.tone === "danger" ? "danger" : "secondary"}
                   disabled={chosen ? holds(spec.disabled) : count === 0}

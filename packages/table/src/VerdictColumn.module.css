@@ -5,14 +5,46 @@
 @layer umriss.components {
   .verdict {
     display: inline-flex;
+    max-width: 100%;
     align-items: baseline;
     justify-content: flex-end;
     gap: var(--u-space-1);
   }
 
+  /* The mark and the figure stand at the end, the excess before them. Where both have no
+     room the excess wraps to a second line, which is cut off whole; a figure
+     too long for the first one ends in an ellipsis. */
+  .figures {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    align-items: baseline;
+    column-gap: var(--u-space-1);
+    min-width: 0;
+    height: 1lh;
+    overflow: clip;
+  }
+
+  .lead {
+    display: flex;
+    align-items: baseline;
+    gap: var(--u-space-1);
+    min-width: 0;
+  }
+
+  .value {
+    min-width: 0;
+    overflow: clip;
+    text-overflow: ellipsis;
+  }
+
   .glyph {
     font-size: 0.7em;
     line-height: var(--u-leading-none);
+  }
+
+  /* At the small size a square and a triangle are not to be told apart. */
+  .verdict:is([data-verdict="warning"], [data-verdict="alarm"]) .glyph {
+    font-size: var(--u-text-xs);
   }
 
   .verdict[data-verdict="ok"] .glyph {
