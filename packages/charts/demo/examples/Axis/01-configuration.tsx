@@ -26,7 +26,7 @@ const BOOKED: Week[] = [
   { week: 12, web: 80, apps: 86 },
 ];
 
-const percent = (v: number) => `${v.toFixed(0)} %`;
+const percent = (v: number) => `${v.toFixed(0)}%`;
 
 function WeekTooltip({ hit }: { hit: TooltipHit<Week> }) {
   const point = hit.points[0];

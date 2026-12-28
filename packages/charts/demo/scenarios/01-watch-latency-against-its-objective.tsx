@@ -132,7 +132,7 @@ const DETAIL = metrics(CHECKOUT.id);
 const TODAY: readonly [number, number] = [DETAIL[0]!.t, NOW];
 const OPEN = INCIDENTS.find((one) => one.service === CHECKOUT.id && one.resolved === undefined);
 
-/* An alert fires above 2 % failed requests (the world's alert types). */
+/* An alert fires above 2% failed requests (the world's alert types). */
 const ERROR_ALERT = 2;
 
 const objective = (latencySlo: number): LimitSet => ({
@@ -198,7 +198,7 @@ export default function WatchLatency() {
           <ErrorChart height={140} syncId="checkout" aria-label="Checkout error rate today">
             <XAxis value="t" time domain={TODAY} />
             <YAxis label="%" tickCount={3} tickFormat={(v) => v.toFixed(1)} />
-            <LimitLine value={ERROR_ALERT} severity="alarm" label={`Alert at ${ERROR_ALERT} %`} inExtent />
+            <LimitLine value={ERROR_ALERT} severity="alarm" label={`Alert at ${ERROR_ALERT}%`} inExtent />
             <Line value="errorRate" name="Error rate" />
             <Tooltip mode="x" />
           </ErrorChart>

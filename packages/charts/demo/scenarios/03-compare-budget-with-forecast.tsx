@@ -42,7 +42,7 @@ const gap = (one: { budget: number; outlook: number }) => one.outlook - one.budg
 const BUDGET = YEAR.reduce((sum, one) => sum + one.budget, 0);
 const OUTLOOK = YEAR.reduce((sum, one) => sum + one.outlook, 0);
 
-/* Past 1 % over budget is worth a word in the review, past 3 % a decision. */
+/* Past 1% over budget is worth a word in the review, past 3% a decision. */
 const GAP_LIMITS: LimitSet = {
   target: 0,
   limits: [

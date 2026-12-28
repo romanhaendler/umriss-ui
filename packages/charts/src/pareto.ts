@@ -68,7 +68,7 @@ export type ParetoSettings = { readonly cutoff?: number } & (
   | { readonly collectRank: number; readonly remainderName: string }
 );
 
-/** What `pareto` assumes where a call says nothing: a cutoff of 80 %, and no
+/** What `pareto` assumes where a call says nothing: a cutoff of 80%, and no
     collecting of the tail. */
 export const defaultOptions: Omit<ParetoOptions, "remainderName"> = {
   cutoff: 0.8,

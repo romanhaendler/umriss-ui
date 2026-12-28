@@ -32,7 +32,7 @@ const FADE = 240;
 const BAND = 220;
 const SPEED = 240;
 /** The share of a cycle the band sweeps; the rest it waits out of sight -
-    the 80 % of `uc-silhouette-sweep` in charts.css. */
+    the 80% of `uc-silhouette-sweep` in charts.css. */
 const SWEEP = 0.8;
 /** Air between the shapes and the frame. */
 const AIR = 6;

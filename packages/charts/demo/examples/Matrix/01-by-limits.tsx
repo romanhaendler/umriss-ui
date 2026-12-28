@@ -82,7 +82,7 @@ export default function ByLimits() {
           },
         }}
         name="Success rate"
-        format={(v) => `${v.toFixed(2)} %`}
+        format={(v) => `${v.toFixed(2)}%`}
       />
       <Tooltip mode="nearest" />
     </Chart>

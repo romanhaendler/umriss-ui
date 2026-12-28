@@ -33,7 +33,7 @@ const sxx = READINGS.reduce((sum, d) => sum + (d.x - mx) ** 2, 0);
 const slope = READINGS.reduce((sum, d) => sum + (d.x - mx) * (d.y - my), 0) / sxx;
 const intercept = my - slope * mx;
 const sigma = Math.sqrt(READINGS.reduce((sum, d) => sum + (d.y - intercept - slope * d.x) ** 2, 0) / (n - 2));
-/** 95 % under the normal approximation. */
+/** 95% under the normal approximation. */
 const Z = 1.96;
 
 interface Fit {
@@ -52,7 +52,7 @@ const GRID: readonly Fit[] = Array.from({ length: 41 }, (_, i) => {
 
 export const title = "A fit line with its band";
 export const lead =
-  "A regression is a model the analyst chooses – which fit, which band – so it is the application's code, not the chart's: here an ordinary least-squares line, and its 95 % band of the fitted mean from the standard error at each x, by the normal approximation (1.96 standard errors). The chart draws the rows it is given.";
+  "A regression is a model the analyst chooses – which fit, which band – so it is the application's code, not the chart's: here an ordinary least-squares line, and its 95% band of the fitted mean from the standard error at each x, by the normal approximation (1.96 standard errors). The chart draws the rows it is given.";
 
 export default function FitLineWithBand() {
   const { Chart, XAxis, YAxis, Scatter, Line, Area } = useChart(READINGS);
@@ -60,7 +60,7 @@ export default function FitLineWithBand() {
     <Chart height={300} aria-label="Measurements with their least-squares fit and 95 per cent band">
       <XAxis value="x" label="x" />
       <YAxis label="y" />
-      <Area data={GRID} value="upper" baseline="lower" name="95 % band" />
+      <Area data={GRID} value="upper" baseline="lower" name="95% band" />
       <Scatter value="y" name="Measurement" radius={2.5} />
       <Line data={GRID} value="fit" name="Fit" strokeWidth={1.75} markers="never" />
       <Legend placement="top" />

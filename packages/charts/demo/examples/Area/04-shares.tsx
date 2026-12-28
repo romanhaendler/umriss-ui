@@ -40,7 +40,7 @@ const TONNES_PER_HOUR: readonly DepotLoad[] = (() => {
 })();
 
 export const title = "Show shares of the whole over time";
-export const lead = "`normalize` on a stack makes every hour sum to 100 %: the axis reads in per cent, and `format` still writes the tooltip's readings in tonnes.";
+export const lead = "`normalize` on a stack makes every hour sum to 100%: the axis reads in per cent, and `format` still writes the tooltip's readings in tonnes.";
 
 const tonnes = (v: number) => `${v.toFixed(1)} t`;
 

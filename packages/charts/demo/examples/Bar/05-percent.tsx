@@ -1,7 +1,7 @@
 import { Legend, Tooltip, useChart } from "../../../src";
 
 export const title = "Show shares of a whole";
-export const lead = "`normalize` makes each stack sum to 100 %, so the question moves from how long to of what; `format` still writes minutes.";
+export const lead = "`normalize` makes each stack sum to 100%, so the question moves from how long to of what; `format` still writes minutes.";
 
 /* Minutes late across all tours per working day, by cause - two weeks, 2 to
    13 March. On the first Wednesday the loading log was not kept: a gap, not

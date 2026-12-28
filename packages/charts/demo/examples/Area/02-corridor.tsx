@@ -94,7 +94,7 @@ interface ExpectedPoint {
 }
 
 /** The range a service's requests per minute are expected in today, every
-    five minutes - the day's usual curve, give or take 15 %. The job that
+    five minutes - the day's usual curve, give or take 15%. The job that
     computes it skipped 03:00 to 04:00. */
 function expected(serviceId: string): ExpectedPoint[] {
   const service = SERVICES.find((one) => one.id === serviceId);

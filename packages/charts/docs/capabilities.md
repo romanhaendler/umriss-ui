@@ -217,11 +217,11 @@ axis with the map kept by the library: every promise above holds on it.
 | The hover marker sits at the head, not at the foot | R-4.7 | Interaction (`mixed`) |
 | `stack`: bars of one id stand on each other in registration order, one place in the group; a gap stacks as zero and is no hit; negative values stack downward from zero apart from the positive | charts-stacking K1-K3 | Unit (stack, bars, draw, jsdom stacking), Screenshot (`stacked`) |
 | A stack's extent from its foot to its highest top; a hidden member gives up its place | charts-stacking K2 | Unit (jsdom stacking) |
-| `normalize` on any member, a hidden one too: every x of the stack sums to 100 %, the y axis reads in percent without a `tickFormat` (the sign from the wording); a line on that axis keeps its own values | charts-stacking K5 | Unit (stack, jsdom stacking), Screenshot (`percent`) |
+| `normalize` on any member, a hidden one too: every x of the stack sums to 100%, the y axis reads in percent without a `tickFormat` (the sign from the wording); a line on that axis keeps its own values | charts-stacking K5 | Unit (stack, jsdom stacking), Screenshot (`percent`) |
 | A Bar and an Area with the same id stack on each other - the key is the id and the two axes, not the kind | charts-stacking K1 | Unit (stack) |
 | Between two stacked bars a 1px line in the ground's colour - `Canvas` under forced colours -, in both encodings; none on the baseline | charts-stacking 04 | Unit (draw), Screenshot (`stacked`, `percent`) |
 | Under forced colours and `encoding="marks"` a stack's members are told apart by their hatches | C3, C4 | Manual (both stacked examples, forced colours emulated) |
-| Under a `YAxis` with a `value` the bars grow along x: names on the left, unrotated, the first at the top, cut with an ellipsis at 40 % of the width; groups, stacks, limits, tooltip, keys and data table as on upright bars | ADR-0085 | Unit (jsdom turned), Screenshot (`ranking`, `stacked-ranking`), Interaction (`ranking`) |
+| Under a `YAxis` with a `value` the bars grow along x: names on the left, unrotated, the first at the top, cut with an ellipsis at 40% of the width; groups, stacks, limits, tooltip, keys and data table as on upright bars | ADR-0085 | Unit (jsdom turned), Screenshot (`ranking`, `stacked-ranking`), Interaction (`ranking`) |
 | Any other kind there is named in development and not drawn; `zoomable` and `onRange` do not apply; `value` on both axes is an error | ADR-0085 | Unit (jsdom turned) |
 
 ## `BoxPlot`
@@ -570,7 +570,7 @@ here.
   page, "Shares, not counts".
 * **A fit line or regression.** A fit is a model the analyst chooses: which
   line, which band, which interval. The chart draws the rows it is given; the
-  least-squares line and its 95 % band are built from `Line` and `Area` in the
+  least-squares line and its 95% band are built from `Line` and `Area` in the
   application (the Scatter page, "A fit line with its band").
 * **A pen trend component.** A pen is a tag of the application's historian,
   which the chart does not know; the scales, the pen list and the second

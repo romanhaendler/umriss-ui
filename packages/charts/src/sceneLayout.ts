@@ -201,7 +201,7 @@ function barStepOn(s: ChartScene, axis: AxisConfig): number | undefined {
 }
 
 /** Whether a bar stands on a y axis whose top is the data's: a normalised
-    stack ends at 100 % by definition and gets no room above it. */
+    stack ends at 100% by definition and gets no room above it. */
 function barsOn(s: ChartScene, axis: AxisConfig): boolean {
   const on = s.seriesInOrder().filter((e) => e.config.yAxisId === axis.id);
   return on.some((e) => e.config.kind === "bar") && !on.some((e) => normalizes(e.config));

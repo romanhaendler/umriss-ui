@@ -29,12 +29,12 @@ export default function ParetoExample() {
         id="share"
         position="right"
         domain={[0, 100]}
-        tickFormat={(v) => `${v.toFixed(0)} %`}
+        tickFormat={(v) => `${v.toFixed(0)}%`}
         label="cumulative"
       />
       <Bar value="value" name="Failed" barWidth={0.72} />
       <Line value={(d) => d.cumulative * 100} yAxisId="share" name="Cumulative" markers="always" strokeWidth={1.75} />
-      <LimitLine value={80} axisId="share" severity="warning" label="80 %" inExtent={false} />
+      <LimitLine value={80} axisId="share" severity="warning" label="80%" inExtent={false} />
       <Legend placement="top" />
       <Tooltip mode="x" />
     </Chart>
