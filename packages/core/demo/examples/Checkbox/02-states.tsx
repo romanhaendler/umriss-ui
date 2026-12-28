@@ -1,7 +1,7 @@
 import { Checkbox, FormField, Grid, Stack } from "../../../src";
 
 export const title = "States";
-export const lead = "Unchecked, checked and mixed, each also `disabled`; an `error` on the surrounding `FormField` marks the box invalid.";
+export const lead = "Unchecked, checked and mixed, each also `disabled`, and one at `size` `sm`; an `error` on the surrounding `FormField` marks the box invalid.";
 
 export default function States() {
   return (
@@ -10,6 +10,7 @@ export default function States() {
         <Checkbox label="Leave at the door" />
         <Checkbox label="Fragile" defaultChecked />
         <Checkbox label="All parcels of the tour" indeterminate />
+        <Checkbox label="Small, for a dense list" size="sm" />
       </Stack>
       <Stack gap={3}>
         <Checkbox label="Cash on delivery" disabled />

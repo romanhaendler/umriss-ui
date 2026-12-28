@@ -5,6 +5,7 @@
      that wraps. */
   .wrapper {
     composes: text from "#own-styles";
+    --_label: var(--u-text-sm);
     /* The frame of the hidden input. Without it the input is positioned from
        the nearest positioned ancestor - in a popover the panel, past a list
        that scrolls - and the focus a click gives it scrolls the panel. */
@@ -154,8 +155,17 @@
     line-height: var(--u-leading-tight);
   }
 
+  /* The small size is the label's; the box stays 16 px. */
+  .sm {
+    --_label: var(--u-text-xs);
+  }
+
+  .sm .label {
+    font-size: var(--_label);
+  }
+
   .wrapper:has(.label) .box {
-    margin-top: calc((var(--u-text-sm) * var(--u-leading-tight) - 1rem) / 2);
+    margin-top: calc((var(--_label) * var(--u-leading-tight) - 1rem) / 2);
   }
 
   /* In a field the checkbox stands in a row of fields: as tall as a control,
@@ -168,7 +178,7 @@
   }
 
   .field:has(.label) {
-    --_line: calc(var(--u-text-sm) * var(--u-leading-tight));
+    --_line: calc(var(--_label) * var(--u-leading-tight));
   }
 
   .field.sm {

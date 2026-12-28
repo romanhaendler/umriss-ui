@@ -651,7 +651,6 @@ function Body({
               anchorRef={snoozeButton}
               focusRef={returnTo}
               align="end"
-              closeOnTabOut
               role="dialog"
               aria-label={wording.alarmSnoozeMany(snoozable.length, formats.count(snoozable.length))}
               className={styles.snoozePanel}

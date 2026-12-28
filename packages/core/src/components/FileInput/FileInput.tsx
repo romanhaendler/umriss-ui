@@ -16,7 +16,7 @@ import styles from "./FileInput.module.css";
 /** The props of `FileInput`: a native file input's attributes, with the files
     as the value. */
 export interface FileInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "size">, RefProp<HTMLInputElement> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "size" | "readOnly">, RefProp<HTMLInputElement> {
   /** Controlled: the chosen files; `undefined` reads as none. Uncontrolled,
       the input keeps its own, from `defaultValue`. */
   value?: readonly File[];

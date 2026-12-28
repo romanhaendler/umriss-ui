@@ -16,34 +16,31 @@ function visible(el: HTMLElement): boolean {
   return getComputedStyle(el).visibility !== "hidden";
 }
 
-/* The first element in document order that a Tab press would reach: focusable,
-   tabIndex 0 or more (so a roving -1 is skipped), rendered, visible, not inert.
+/* Focusable, tabIndex 0 or more (so a roving -1 is skipped), rendered, visible, not inert.
    A named radio stands for its group - the chosen one, else the first enabled;
-   the group's other radios are skipped. Elements matching `except` are skipped.
-   Null when there is none. */
+   the group's other radios are skipped. */
+function isTabStop(el: HTMLElement, container: HTMLElement): boolean {
+  if (el.tabIndex < 0 || !visible(el)) return false;
+  if (!(el instanceof HTMLInputElement) || el.type !== "radio" || !el.name) return true;
+  const group = [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter(
+    (r) => r.name === el.name && r.form === el.form && !r.disabled && visible(r),
+  );
+  return (group.find((r) => r.checked) ?? group[0]) === el;
+}
+
+/* The first element in document order that a Tab press would reach. Elements matching
+   `except` are skipped. Null when there is none. */
 export function firstTabStop(container: HTMLElement, except?: string): HTMLElement | null {
-  const radios = (name: string, form: HTMLFormElement | null) =>
-    [...container.querySelectorAll<HTMLInputElement>('input[type="radio"]')].filter(
-      (r) => r.name === name && r.form === form && !r.disabled && visible(r),
-    );
   for (const el of container.querySelectorAll<HTMLElement>(FOCUSABLE)) {
-    if (el.tabIndex < 0 || !visible(el) || (except && el.matches(except))) continue;
-    if (el instanceof HTMLInputElement && el.type === "radio" && el.name) {
-      const group = radios(el.name, el.form);
-      const stop = group.find((r) => r.checked) ?? group[0];
-      if (stop === el) return el;
-      continue;
-    }
-    return el;
+    if (isTabStop(el, container) && !(except && el.matches(except))) return el;
   }
   return null;
 }
 
-/* The last element a Tab press would reach in the container: as `firstTabStop`, from the
-   other end, and without its radio grouping (no surface that closes on a Tab out holds radios). */
+/* The last element a Tab press would reach in the container. */
 export function lastTabStop(container: HTMLElement): HTMLElement | null {
-  const stops = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && visible(el));
-  return stops.at(-1) ?? null;
+  const all = [...container.querySelectorAll<HTMLElement>(FOCUSABLE)];
+  return all.reverse().find((el) => isTabStop(el, container)) ?? null;
 }
 
 /* The way back from an element that goes or cannot take the focus: the tab stops before it in

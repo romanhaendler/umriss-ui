@@ -38,23 +38,83 @@ function nearestYear(yy: number, todayYear: number): number {
   );
 }
 
+const WORDS = /\p{L}[\p{L}\p{M}]*/gu;
+
+type Names = { months: Map<string, number>; weekdays: Set<string> };
+const names = new Map<string, Names>();
+
+/* The names of the twelve months and seven weekdays in the formats' locale and in English, long and
+   short, as they stand alone and as they stand in a date. */
+function namesOf(locale: string): Names {
+  const known = names.get(locale);
+  if (known) return known;
+  const months = new Map<string, number>();
+  const weekdays = new Set<string>();
+  for (const tag of [locale, "en-GB", "en-US"]) {
+    for (const style of ["long", "short"] as const) {
+      const options = { calendar: "gregory", timeZone: "UTC" } as const;
+      for (const month of [new Intl.DateTimeFormat(tag, { ...options, month: style }), new Intl.DateTimeFormat(tag, { ...options, month: style, day: "numeric" })]) {
+        for (let m = 0; m < 12; m++) {
+          const name = month.formatToParts(Date.UTC(2031, m, 15)).find((part) => part.type === "month")!.value;
+          const word = name.toLocaleLowerCase(locale).match(WORDS);
+          if (word?.length === 1) months.set(word[0], m + 1);
+        }
+      }
+      for (const weekday of [new Intl.DateTimeFormat(tag, { ...options, weekday: style }), new Intl.DateTimeFormat(tag, { ...options, weekday: style, day: "numeric" })]) {
+        for (let d = 1; d <= 7; d++) {
+          const name = weekday.formatToParts(Date.UTC(2031, 8, d)).find((part) => part.type === "weekday")!.value;
+          weekdays.add(name.toLocaleLowerCase(locale).match(WORDS)?.[0] ?? "");
+        }
+      }
+    }
+  }
+  // Written by hand as often as "Mär", and no format's own.
+  if (/^de\b/.test(locale)) months.set("mrz", 3);
+  const built = { months, weekdays };
+  names.set(locale, built);
+  return built;
+}
+
+/* Day, month and year of a date with the month as a word, which no order can confuse: the four-digit
+   number is the year where it comes first, otherwise the last one. A leading weekday is passed over,
+   unchecked. Null where another word stands. */
+function wordParts(text: string, locale: string): Record<Part, string> | null {
+  const lower = text.toLocaleLowerCase(locale);
+  const words = lower.match(WORDS) ?? [];
+  const numbers = lower.match(/\d+/g) ?? [];
+  const { months, weekdays } = namesOf(locale);
+  if (words.length === 2 && lower.startsWith(words[0]!) && weekdays.has(words[0]!)) words.shift();
+  const month = words.length === 1 ? months.get(words[0]!) : undefined;
+  if (!month || numbers.length !== 2) return null;
+  const [d, y] = numbers[0]!.length === 4 ? [numbers[1]!, numbers[0]!] : [numbers[0]!, numbers[1]!];
+  return { d, m: String(month), y };
+}
+
 /** The calendar day a text names (local midnight, as the grid has them), or
     `null` where it is no date. `today` is a calendar day as well. */
 export function readTypedDate(text: string, formats: Formats, today: Date = new Date()): Date | null {
   const trimmed = asciiDigits(text).trim();
-  let order = orderOf(formats);
-  let parts = trimmed.split(/\D+/).filter(Boolean);
-  if (/^\d+$/.test(trimmed)) {
-    const widths = trimmed.length === 6 ? [2, 2, 2] : order[0] === "y" ? [4, 2, 2] : [2, 2, 4];
-    if (trimmed.length !== 6 && trimmed.length !== 8) return null;
-    let at = 0;
-    parts = widths.map((w) => trimmed.slice(at, (at += w)));
-  } else if (parts.length === 3 && parts[0]!.length === 4) {
-    order = ["y", "m", "d"];
+  let value: Record<Part, string> | null = null;
+  /* Two numbers and words: the month is written out. Three numbers are read by their order. */
+  if (/\p{L}/u.test(trimmed) && trimmed.match(/\d+/g)?.length === 2) {
+    value = wordParts(trimmed, formats.locale);
+  } else {
+    let order = orderOf(formats);
+    let parts = trimmed.split(/\D+/).filter(Boolean);
+    if (/^\d+$/.test(trimmed)) {
+      const widths = trimmed.length === 6 ? [2, 2, 2] : order[0] === "y" ? [4, 2, 2] : [2, 2, 4];
+      if (trimmed.length !== 6 && trimmed.length !== 8) return null;
+      let at = 0;
+      parts = widths.map((w) => trimmed.slice(at, (at += w)));
+    } else if (parts.length === 3 && parts[0]!.length === 4) {
+      order = ["y", "m", "d"];
+    }
+    if (parts.length !== 3) return null;
+    const byOrder: Record<Part, string> = { d: "", m: "", y: "" };
+    order.forEach((p, i) => (byOrder[p] = parts[i]!));
+    value = byOrder;
   }
-  if (parts.length !== 3) return null;
-  const value: Record<Part, string> = { d: "", m: "", y: "" };
-  order.forEach((p, i) => (value[p] = parts[i]!));
+  if (!value) return null;
   if (value.d.length > 2 || value.m.length > 2 || (value.y.length !== 2 && value.y.length !== 4)) return null;
   const day = Number(value.d);
   const month = Number(value.m);

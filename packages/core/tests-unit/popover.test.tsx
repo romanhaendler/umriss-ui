@@ -6,7 +6,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, useRef, useState } from "react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { Popover } from "../src/components/Popover/Popover";
 import { FormField, useFormField } from "../src/components/FormField";
@@ -318,5 +318,82 @@ describe("Popover – closed, it listens to nothing", () => {
     fireEvent.scroll(window);
     fireEvent.keyDown(document.body, { key: "Escape" });
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+describe("Popover – Tab out by default", () => {
+  function Panel({ onOpenChange, children }: { onOpenChange: (open: boolean) => void; children?: ReactNode }) {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    return (
+      <div>
+        <button ref={anchorRef}>Trigger</button>
+        <Popover open onOpenChange={onOpenChange} anchorRef={anchorRef} role="dialog" aria-label="Outer">
+          {children}
+        </Popover>
+      </div>
+    );
+  }
+
+  function Nested() {
+    const anchorRef = useRef<HTMLButtonElement>(null);
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <button ref={anchorRef}>Inner trigger</button>
+        <Popover open={open} onOpenChange={setOpen} anchorRef={anchorRef} role="dialog" aria-label="Inner">
+          <button>Deep</button>
+        </Popover>
+      </>
+    );
+  }
+
+  const tab = (name: string, shiftKey = false) => {
+    const at = screen.getByRole("button", { name });
+    act(() => at.focus());
+    fireEvent.keyDown(at, { key: "Tab", shiftKey });
+  };
+
+  it("closes on a Tab past the last control, without asking", () => {
+    const onOpenChange = vi.fn();
+    render(<Panel onOpenChange={onOpenChange}><button>Inside</button></Panel>);
+    tab("Inside");
+    expect(onOpenChange).toHaveBeenCalledWith(false, "tab");
+  });
+
+  it("closes on a Tab from a panel that holds no control", () => {
+    const onOpenChange = vi.fn();
+    render(<Panel onOpenChange={onOpenChange}><p>Text</p></Panel>);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Tab" });
+    expect(onOpenChange).toHaveBeenCalledWith(false, "tab");
+  });
+
+  it("counts a radio group as one stop at the panel's end", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Panel onOpenChange={onOpenChange}>
+        <input type="radio" name="d" aria-label="Compact" defaultChecked />
+        <input type="radio" name="d" aria-label="Wide" />
+      </Panel>,
+    );
+    const chosen = screen.getByRole("radio", { name: "Compact" });
+    fireEvent.keyDown(chosen, { key: "Tab" });
+    expect(onOpenChange).toHaveBeenCalledWith(false, "tab");
+  });
+
+  it("goes on from a nested panel's trigger, and closes both where it was the last control", () => {
+    const onOpenChange = vi.fn();
+    render(<Panel onOpenChange={onOpenChange}><Nested /></Panel>);
+    tab("Deep");
+    expect(screen.queryByRole("dialog", { name: "Inner" })).toBeNull();
+    expect(onOpenChange).toHaveBeenCalledWith(false, "tab");
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Trigger" }));
+  });
+
+  it("stays open on a Shift+Tab back from a nested panel to its trigger", () => {
+    const onOpenChange = vi.fn();
+    render(<Panel onOpenChange={onOpenChange}><Nested /></Panel>);
+    tab("Deep", true);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Inner trigger" }));
   });
 });

@@ -16,7 +16,7 @@ export type SliderMark = number | { value: number; label?: ReactNode };
 
 /** The props of `Slider`. */
 export interface SliderProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "min" | "max" | "step">, RefProp<HTMLInputElement> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "min" | "max" | "step" | "readOnly">, RefProp<HTMLInputElement> {
   /** Controlled: the value; `undefined` reads as `min`. */
   value?: number;
   /** Uncontrolled: the value to start at.

@@ -41,7 +41,7 @@ export interface ConfirmDialogProps
   loading?: boolean;
 }
 
-/** Compact confirmation dialog on the basis of Modal. */
+/** Compact confirmation dialog on the basis of Modal, with the role `alertdialog`. */
 export function ConfirmDialog({
   ref,
   open,
@@ -95,6 +95,8 @@ export function ConfirmDialog({
   return (
     <Modal
       ref={mergeRefs(own, ref)}
+      /* A question that interrupts: announced with its sentence. */
+      role="alertdialog"
       {...rest}
       open={open}
       onClose={loading ? () => {} : onClose}
