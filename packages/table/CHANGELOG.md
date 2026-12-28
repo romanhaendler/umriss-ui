@@ -26,6 +26,10 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.65.1 – Released in step with charts (Dec. 2026)
+
+No change of its own; the number moves with charts, whose clicks right after new rows are no longer lost.
+
 ## 0.65.0 – A grid that edits like a spreadsheet (Dec. 2026)
 
 ### Added

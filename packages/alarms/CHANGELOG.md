@@ -12,6 +12,10 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.65.1 – Released in step with charts (Dec. 2026)
+
+No change of its own; the number moves with charts, whose clicks right after new rows are no longer lost.
+
 ## 0.65.0 – An alarm list on its way (Dec. 2026)
 
 ### Added

@@ -30,6 +30,13 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.65.1 – No input lost between new rows and their frame (Dec. 2026)
+
+### Fixed
+
+- **A click right after new rows reaches `onSelect`, with the hit from the new rows,** and the tooltip under a resting pointer stays. A press that fell between new rows and the next frame found a chart without points: the click was lost, most often on a chart whose rows change several times a second and in tests. Rows that came while the button was down were answered with the row before.
+- **Keys, the focus, a drag, the wheel and the end of a marked range meet the new rows too.** On a live chart that zooms, a pixel of movement in that moment held the chart at the span before, and it stopped following.
+
 ## 0.65.0 – Six colours told apart (Dec. 2026)
 
 ### Changed

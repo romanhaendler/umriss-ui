@@ -14,6 +14,10 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.65.1 – Released in step with charts (Dec. 2026)
+
+No change of its own; the number moves with charts, whose clicks right after new rows are no longer lost.
+
 ## 0.65.0 – No "OK" on a missed target (Dec. 2026)
 
 ### Changed

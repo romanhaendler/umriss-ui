@@ -18,6 +18,10 @@ moves from here under the rule above.
 
 ---
 
+## 0.65.1 – Released in step with charts (Dec. 2026)
+
+No change of its own; the number moves with charts, whose clicks right after new rows are no longer lost.
+
 ## 0.65.0 – Every lane on paper (Dec. 2026)
 
 ### Changed
