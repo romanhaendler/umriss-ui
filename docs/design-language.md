@@ -47,7 +47,10 @@ canon**): hover changes the surface - a quiet key sinks to
 strongly (`--u-color-surface-pressed`, or the `-pressed` step of a tinted
 ground) and a button or a glyph may settle besides; focus is the ring and only
 the ring, never a surface, and no hover edge outweighs it; disabled dims to
-half and reacts to nothing - no hover, no press, the not-allowed cursor. What
+half and reacts to nothing - no hover, no press, the not-allowed cursor; a
+read-only field takes the sunken surface and the weak edge, keeps its text at
+full strength and its ring, and offers no control that would do nothing (in
+forced colours its outline is dashed). What
 has no surface of its own - a tab, a link, a header's sort label, a segment -
 darkens its type instead, and says so where it does. The stylesheet check
 holds the three means that can be read off a rule; the exceptions stand there

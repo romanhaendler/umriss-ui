@@ -185,3 +185,51 @@ test("The Combobox's clearing cross is drawn as large as the others", async ({ p
   const box = (await glyph.boundingBox())!;
   expect(box.width).toBeCloseTo(box.height, 1);
 });
+
+/* A read-only field: a quiet ground and a weaker edge. The frame is the input itself or the wrapper around it;
+   the attribute is set here, so that every field is measured on its own states example. */
+for (const [name, page_, find, frameAt, inert, slug = "states"] of [
+  ["Input", "input", "input", "xpath=..", null],
+  ["Textarea", "textarea", "textarea", null, null],
+  ["NumberInput", "numberinput", "input[type=text]", "xpath=..", "xpath=../span[button]"],
+  ["TimeInput", "timeinput", "input[role=spinbutton]", "xpath=..", "xpath=../span[button]", "states-and-a-form"],
+  ["Combobox", "combobox", "input[role=combobox]", null, "xpath=../span[@aria-hidden]"],
+] as const) {
+  test(`A read-only ${name} looks read-only`, { tag: "@quick" }, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const stage = await example(page, page_, slug);
+    await stage.locator(`${find}:not([disabled]):not([readonly]):not([aria-invalid])`).first().evaluate((element) => element.setAttribute("data-measured", ""));
+    const input = stage.locator("[data-measured]");
+    const frame = frameAt ? input.locator(frameAt) : input;
+    const look = () => frame.evaluate((element) => {
+      const { backgroundColor: ground, boxShadow: edge, outlineStyle: line } = getComputedStyle(element);
+      return { ground, edge, line };
+    });
+    const editable = await look();
+    await input.focus();
+    const ring = (await look()).edge;
+    await input.blur();
+
+    await input.evaluate((element: HTMLInputElement) => (element.readOnly = true));
+    await page.mouse.move(0, 0);
+    const quiet = await look();
+    expect(quiet.ground).not.toBe(editable.ground);
+    expect(quiet.edge).not.toBe(editable.edge);
+    await frame.hover();
+    expect(await look()).toEqual(quiet);
+    if (inert) await expect(input.locator(inert)).toBeHidden();
+    await input.focus();
+    expect((await look()).edge).toBe(ring);
+    await input.blur();
+
+    await page.emulateMedia({ forcedColors: "active" });
+    await page.mouse.move(0, 0);
+    expect((await look()).line).toBe("dashed");
+    await input.focus();
+    expect((await look()).line).toBe("solid");
+    await page.emulateMedia({ forcedColors: "none" });
+
+    await input.evaluate((element: HTMLInputElement) => ((element.disabled = true), element.blur()));
+    expect((await look()).ground).toBe(editable.ground);
+  });
+}

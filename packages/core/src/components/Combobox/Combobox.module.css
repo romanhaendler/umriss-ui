@@ -22,7 +22,7 @@
   }
 
   .input {
-    composes: field from "#own-styles";
+    composes: field fieldFrame from "#own-styles";
     height: var(--u-control-height);
     padding: 0 var(--u-space-7) 0 var(--u-space-3);
     border: none;
@@ -105,6 +105,15 @@
 
   .input:disabled ~ .toggle {
     pointer-events: none;
+  }
+
+  /* Read-only no panel opens: no chevron, and no room kept for it. */
+  .input[readonly]:not(:disabled) {
+    padding-right: var(--u-space-3);
+  }
+
+  .input[readonly]:not(:disabled) ~ .toggle {
+    display: none;
   }
 
   /* Clearable: the cross sits left of the chevron and fades in gently. */
