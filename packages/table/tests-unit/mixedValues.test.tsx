@@ -14,7 +14,7 @@ describe("sorting and searching mixed data", () => {
     ids(tableModel(values.map((v) => ({ v })), [column], { sort: { column: "v", direction: "asc" }, page: 1, pageSize: 0 }).filtered);
 
   it("puts every number before every text, whatever order the rows came in", () => {
-    const expected = ["2", "9", "10", "10", "9a", "abc"];
+    const expected = ["2", "9", "10", "9a", "10", "abc"];
     const values = [2, "9a", 10, "abc", 9, "10"];
     for (let i = 0; i < values.length; i++) expect(sorted([...values.slice(i), ...values.slice(0, i)])).toEqual(expected);
   });

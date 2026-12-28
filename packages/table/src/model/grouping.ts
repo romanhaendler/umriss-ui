@@ -10,7 +10,7 @@
 import { DEFAULT_FORMATS, zoneDayStart, zoneFields, zoneInstant } from "@umriss-ui/core";
 import type { Formats, Wording } from "@umriss-ui/core";
 import type { AggregateFunction } from "../types";
-import { filterKey, isAbsent } from "../values";
+import { filterKey, isAbsent, isBlank } from "../values";
 import type { SortLevel } from "./tableModel";
 
 /** One level of the grouping: what a row is grouped by on it.
@@ -161,7 +161,9 @@ export function groupRows<Z>(rows: readonly Z[], input: GroupingInput<Z>): RowGr
     if (!spec) return [];
     const byKey = new Map<string, RowGroup<Z>>();
     for (const row of rows) {
-      const value = spec.value(row);
+      /* Every blank text reads "Blank": one group, as the list filter has one box. */
+      const read = spec.value(row);
+      const value = isBlank(read) ? "" : read;
       const key = filterKey(value);
       let group = byKey.get(key);
       if (!group) {

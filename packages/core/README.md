@@ -211,11 +211,11 @@ defaults:
   --u-color-on-accent: light-dark(#ffffff, #1e1b4b);
 
   --u-chart-1: light-dark(#4338ca, #818cf8);
-  --u-chart-2: light-dark(#db2777, #f472b6);
-  --u-chart-3: light-dark(#059669, #34d399);
-  --u-chart-4: light-dark(#d97706, #fbbf24);
-  --u-chart-5: light-dark(#0891b2, #22d3ee);
-  --u-chart-6: light-dark(#7c3aed, #a78bfa);
+  --u-chart-2: light-dark(#b65086, #ed8fb6);
+  --u-chart-3: light-dark(#12704a, #42a877);
+  --u-chart-4: light-dark(#d67a30, #e77c17);
+  --u-chart-5: light-dark(#4b1981, #bfb1ff);
+  --u-chart-6: light-dark(#2a97ab, #8ddce6);
 }
 ```
 

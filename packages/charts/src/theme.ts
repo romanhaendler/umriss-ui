@@ -64,7 +64,7 @@ export const FALLBACK_THEME: ResolvedTheme = {
   font: "system-ui, sans-serif",
   fontMono: "ui-monospace, monospace",
   sizeTick: 11.5,
-  series: ["#2563eb", "#db2777", "#059669", "#d97706", "#7c3aed", "#0891b2"],
+  series: ["#2563d9", "#b65086", "#12704a", "#d67a30", "#50268c", "#2a97ab"],
   forced: false,
 };
 
@@ -164,7 +164,7 @@ function readTheme(root: Element): ResolvedTheme {
 
     const series: string[] = [];
     for (let i = 1; i <= 6; i++) {
-      series.push(readColour(`--uc-series-${i}`, FALLBACK_THEME.series[i - 1] ?? "#2563eb"));
+      series.push(readColour(`--uc-series-${i}`, FALLBACK_THEME.series[i - 1] ?? "#2563d9"));
     }
     return {
       colorInk: resolve("var(--u-color-text, #18181b)"),
