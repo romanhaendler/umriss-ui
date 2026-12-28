@@ -1,6 +1,6 @@
 /* The alarm list where room is short or content is hard on it: boxes and the real pointer. */
 
-import { test, expect } from "@playwright/test";
+import { test, expect, webkit } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
@@ -95,3 +95,77 @@ for (const [width, size] of [[1280, "100%"], [360, "100%"], [768, "200%"]] as co
     expect(await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>("tbody td > div, tbody th > div")).filter((value) => value.scrollHeight > value.clientHeight + 1).length)).toBe(0);
   });
 }
+
+test("in WebKit, which clips at the value's edge, a mark and its ring stand inside the value", async () => {
+  const browser = await webkit.launch();
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  await list(page);
+  const out = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('tbody [role="img"]'), (mark) => {
+      const box = mark.getBoundingClientRect();
+      const value = mark.closest("td, th")!.firstElementChild!.getBoundingClientRect();
+      const ring = getComputedStyle(mark).outlineStyle === "solid" ? 3 : 0;
+      return Math.max(value.top - (box.top - ring), box.bottom + ring - value.bottom, value.left - (box.left - ring), 0);
+    }).filter((over) => over > 0.25),
+  );
+  await browser.close();
+  expect(out).toEqual([]);
+});
+
+test("a shelve that ends another day keeps its lifecycle word whole", async ({ page }) => {
+  await list(page, "?de", 2000);
+  const cut = await page.evaluate(() => Array.from(document.querySelectorAll<HTMLElement>("tbody td span[title]")).filter((word) => word.scrollWidth > word.clientWidth || word.getBoundingClientRect().right > word.closest("td")!.firstElementChild!.getBoundingClientRect().right + 0.5).length);
+  expect(cut).toBe(0);
+});
+
+test("a short name keeps its badges 8 px beside it", async ({ page }) => {
+  await list(page);
+  const name = page.locator("tbody th span:has(> span) > span").first();
+  await expect(name).toHaveText("Door");
+  expect(await name.evaluate((node) => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    return node.getBoundingClientRect().width - range.getBoundingClientRect().width;
+  })).toBeLessThan(1);
+});
+
+test("the first long press on a cut name shows it whole", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 360, height: 800 } });
+  const page = await context.newPage();
+  await open(page, "?flood");
+  const name = page.locator("tbody th span:has(> span) > span").first();
+  await name.waitFor();
+  await name.evaluate((node) => (node.textContent = "Coolant level low on the main spindle of the horizontal machining centre"));
+  await page.waitForTimeout(100);
+  const box = (await name.boundingBox())!;
+  const touch = await context.newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + 20, y: box.y + box.height / 2 }] });
+  await expect(page.getByRole("tooltip")).toBeVisible();
+  await context.close();
+});
+
+test("the shelve button closes the panel it opened, and Tab past it closes it too", async ({ page }) => {
+  await list(page, "?reason");
+  await page.locator("tbody tr[data-alarm-id] input[type=checkbox]").first().check();
+  const button = page.getByRole("button", { name: /^Shelve/ }).first();
+  const panel = page.getByRole("dialog");
+  await button.click();
+  await expect(panel).toBeVisible();
+  await button.click();
+  await expect(panel).toHaveCount(0);
+  await button.click();
+  await panel.getByRole("textbox").fill("Sensor fault");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(panel).toHaveCount(0);
+  expect(await page.evaluate(() => document.activeElement !== document.body)).toBe(true);
+});
+
+test("the mark stays readable while it flashes, and forced colours draw the lifecycle edge", async ({ page }) => {
+  await list(page);
+  const pale = await page.locator("[data-flashing] > span").first().evaluate((shape) => Math.min(...shape.getAnimations().flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().map((frame) => Number(frame.opacity ?? 1)))));
+  expect(pale).toBeGreaterThanOrEqual(0.5);
+  await page.emulateMedia({ forcedColors: "active" });
+  const edge = await page.locator('tbody tr[data-lifecycle="active-unacknowledged"][data-availability="in-service"] td').first().evaluate((cell) => getComputedStyle(cell).borderLeftWidth);
+  expect(edge).toBe("3px");
+});

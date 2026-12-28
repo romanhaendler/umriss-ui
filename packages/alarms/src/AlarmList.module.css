@@ -86,10 +86,18 @@
     max-width: none;
   }
 
+  /* Nor the state: a shelve that ends another day, with its lifecycle, is
+     longer than the measure, and the column takes its width. */
+  .row td > :has(> .state) {
+    max-width: none;
+  }
+
   /* The name gives way, the badges do not. */
   .label {
     max-width: max(20rem, 25vw);
-    min-width: 3rem;
+    /* The floor of a long name; a shorter one is as wide as its text, or the
+       badges would stand off it. */
+    min-width: min(3rem, var(--_alarms-name, 3rem));
     overflow: hidden;
     text-overflow: ellipsis;
     font-weight: var(--u-weight-medium);
@@ -108,7 +116,6 @@
     display: inline-flex;
     align-items: center;
     white-space: nowrap;
-    max-width: 20rem;
   }
 
   /* The duration holds one line, apart from the state: "3 hrs 18" over "min"
@@ -187,6 +194,13 @@
   .row[data-lifecycle="resolved-acknowledged"] :is(td, th),
   .row:not([data-availability="in-service"]) :is(td, th) {
     color: var(--u-color-text-secondary);
+  }
+
+  /* Forced colours drop shadows: the lifecycle edge is a border there. */
+  @media (forced-colors: active) {
+    .row[data-availability="in-service"]:is([data-lifecycle="active-unacknowledged"], [data-lifecycle="resolved-unacknowledged"]) td:first-child {
+      border-inline-start: 3px solid CanvasText;
+    }
   }
 
   /* The panel that asks for a duration and a reason: a surface of its own,

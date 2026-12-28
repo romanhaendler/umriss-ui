@@ -1,5 +1,4 @@
-/* A state wider than its cell ends in an ellipsis with the full word in the
-   title; the banner's time stays on one line at 375 px. jsdom has no layout,
+/* The state's column takes the width of its longest state; the banner's time stays on one line at 375 px. jsdom has no layout,
    so this is the browser's. */
 
 import { test, expect } from "@playwright/test";
@@ -9,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-03-17T10:30:00"));
 });
 
-test("@quick A state wider than its cell ends in an ellipsis, and its full text is the title", async ({ page }) => {
+test("@quick A long state widens its column and stands whole, with its full text as the title", async ({ page }) => {
   await openExample(page, "alarmlist", "show-the-alerts");
   const state = page.locator('[data-example="show-the-alerts"] tbody tr[data-alarm-id] td span[title]').first();
   await state.waitFor({ state: "visible" });
@@ -18,12 +17,11 @@ test("@quick A state wider than its cell ends in an ellipsis, and its full text 
     node.textContent = text;
     node.setAttribute("title", text);
   }, full);
-  expect(await state.evaluate((node) => getComputedStyle(node).textOverflow)).toBe("ellipsis");
-  expect(await state.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  expect(await state.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(false);
   await expect(state).toHaveAttribute("title", full);
 });
 
-test("@quick In a narrow list a long state ends in an ellipsis with its text as title, and the duration keeps a class and one line of its own", async ({ page }) => {
+test("@quick In a narrow list a long state stands whole with its text as title, and the duration keeps a class and one line of its own", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 });
   await openExample(page, "alarmlist", "show-the-alerts");
   const row = page.locator('[data-example="show-the-alerts"] tbody tr[data-alarm-id]').first();
@@ -34,8 +32,7 @@ test("@quick In a narrow list a long state ends in an ellipsis with its text as 
     node.textContent = text;
     node.setAttribute("title", text);
   }, full);
-  expect(await lifecycle.evaluate((node) => getComputedStyle(node).textOverflow)).toBe("ellipsis");
-  expect(await lifecycle.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(true);
+  expect(await lifecycle.evaluate((node) => node.scrollWidth > node.clientWidth)).toBe(false);
   await expect(lifecycle).toHaveAttribute("title", full);
   const stateClass = await lifecycle.evaluate((node) => node.parentElement!.className);
   const table = page.locator('[data-example="show-the-alerts"] table').first();

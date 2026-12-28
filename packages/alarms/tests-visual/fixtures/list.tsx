@@ -29,7 +29,7 @@ const ALARMS: Alarm[] = flood
   : [
       { id: "a1", type: "door", lifecycle: "active-unacknowledged", raised: NOW - 20 * MIN },
       { id: "a2", type: "spindle", lifecycle: "active-unacknowledged", raised: NOW - 18 * MIN },
-      { id: "a3", type: "queue", lifecycle: "active-unacknowledged", raised: NOW - 15 * MIN, snooze: { until: NOW + 26 * 60 * MIN, by: "Jonas Keller" } },
+      { id: "a3", type: "queue", lifecycle: "active-unacknowledged", raised: NOW - 15 * MIN, availability: "snoozed", snooze: { until: NOW + 26 * 60 * MIN, by: "Jonas Keller" } },
       { id: "a4", type: "disk", lifecycle: "resolved-unacknowledged", raised: NOW - 300 * MIN, resolved: NOW - 200 * MIN },
       { id: "a5", type: "retry", lifecycle: "active-acknowledged", raised: NOW - 100 * MIN, acknowledgedAt: NOW - 90 * MIN },
       { id: "a6", type: "retry", lifecycle: "resolved-acknowledged", raised: NOW - 400 * MIN, resolved: NOW - 390 * MIN, acknowledgedAt: NOW - 380 * MIN },
