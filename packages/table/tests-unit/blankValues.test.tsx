@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* A text of nothing or of spaces only has a word where it would stand bare. */
+/* A text of nothing or of spaces only has a word where it would stand bare, and one box in the list filter. */
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
@@ -25,7 +25,9 @@ describe("A blank value", () => {
   it("is named in the list filter", () => {
     render(<Teams />);
     fireEvent.click(screen.getByRole("button", { name: /filter/i }));
-    expect(screen.getAllByRole("checkbox", { name: "Blank" })).toHaveLength(2);
+    const box = screen.getByRole("checkbox", { name: "Blank" });
+    fireEvent.click(box);
+    expect(screen.getAllByRole("rowheader").map((c) => c.textContent)).toEqual(["a", "b"]);
   });
 
   it("is named in a group's header", () => {

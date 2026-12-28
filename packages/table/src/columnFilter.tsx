@@ -207,12 +207,15 @@ export function occurringValues(
 /* Its condition is the chosen values themselves, an absent one as `null`. The
    comparison goes through the filter key - that way a point in time is equal to
    another one with the same time. */
+/* One choice for every blank text: they all read "Blank". */
+const choiceKey = (value: unknown): string => filterKey(isBlank(value) ? "" : value);
+
 const KEYS = new WeakMap<readonly unknown[], ReadonlySet<string>>();
 
 function keysOf(list: readonly unknown[]): ReadonlySet<string> {
   let set = KEYS.get(list);
   if (!set) {
-    set = new Set(list.map(filterKey));
+    set = new Set(list.map(choiceKey));
     KEYS.set(list, set);
   }
   return set;
@@ -250,12 +253,12 @@ function ListInput({
   const options = useMemo(() => {
     const env = { formats, wording, format };
     /* One box per key: 10 and "10" are one choice, ticked and matched alike. */
-    const present = [...new Map(values.map((value) => [filterKey(value), { key: filterKey(value), text: valueText(value, env), value }])).values()];
+    const present = [...new Map(values.map((value) => [choiceKey(value), { key: choiceKey(value), text: valueText(value, env), value }])).values()];
     present.sort(byValueOrText(formats));
     const known = new Set(present.map((o) => o.key));
     const foreign = selected
-      .filter((value) => !isAbsent(value) && !known.has(filterKey(value)))
-      .map((value) => ({ key: filterKey(value), text: valueText(value, env), value }));
+      .filter((value) => !isAbsent(value) && !known.has(choiceKey(value)))
+      .map((value) => ({ key: choiceKey(value), text: valueText(value, env), value }));
     const withoutValue =
       absentOccurs || selected.some(isAbsent)
         ? [{ key: ABSENT_KEY, text: wording.cellAbsentValue, value: null }]
@@ -266,7 +269,7 @@ function ListInput({
   const keys = keysOf(selected);
   const toggle = (option: { key: string; value: unknown }) => {
     const next = keys.has(option.key)
-      ? selected.filter((value) => filterKey(value) !== option.key)
+      ? selected.filter((value) => choiceKey(value) !== option.key)
       : [...selected, option.value];
     setCondition(next.length > 0 ? next : null);
   };
@@ -287,7 +290,7 @@ function ListInput({
 
 const LIST = /* @__PURE__ */ builtIn<readonly unknown[]>(
   /* @__PURE__ */ columnFilter<unknown, readonly unknown[]>({
-    matches: (value, condition) => keysOf(condition).has(filterKey(value)),
+    matches: (value, condition) => keysOf(condition).has(choiceKey(value)),
     Input: ListInput,
     describe: (condition) => condition.map((value) => (isAbsent(value) ? "–" : String(value))).join(", "),
   }),
