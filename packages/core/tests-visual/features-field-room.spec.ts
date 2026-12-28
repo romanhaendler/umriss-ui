@@ -202,26 +202,6 @@ test("a colour field's swatch is drawn whole and does not push the value off its
   expect(Math.abs(beside - (await textTop()))).toBeLessThan(0.25);
 });
 
-test("a colour field's swatch is drawn whole and does not push the value off its line", { tag: "@quick" }, async ({ page }) => {
-  await openExample(page, "colorpicker", "a-colour");
-  const swatch = page.locator("[class*=_swatch_]").first();
-  const cut = await swatch.evaluate((node) => {
-    const box = node.getBoundingClientRect();
-    const clip = node.parentElement!.getBoundingClientRect();
-    return Math.max(clip.top - box.top, box.bottom - clip.bottom, 0);
-  });
-  expect(cut).toBeLessThan(0.1);
-  const textTop = () =>
-    swatch.evaluate((node) => {
-      const range = document.createRange();
-      range.selectNodeContents(node.nextSibling!);
-      return range.getBoundingClientRect().top - node.closest("button")!.getBoundingClientRect().top;
-    });
-  const beside = await textTop();
-  await swatch.evaluate((node) => (node.style.display = "none"));
-  expect(Math.abs(beside - (await textTop()))).toBeLessThan(0.25);
-});
-
 test("a number field shows as many characters in a wider place as in a narrower one", { tag: "@quick" }, async ({ page }) => {
   const input = page.getByRole("textbox", { name: "Monthly budget" });
   const field = input.locator("xpath=..");

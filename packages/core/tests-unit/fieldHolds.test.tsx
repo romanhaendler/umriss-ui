@@ -108,8 +108,8 @@ describe("readOnly holds", () => {
       expect(spin(name).readOnly).toBe(true);
       fireEvent.keyDown(spin(name), { key: "ArrowUp" });
       fireEvent.paste(spin(name), { clipboardData: { getData: () => "14:30" } });
-      fireEvent.pointerDown(stepper(`Increase ${name}`), { button: 0 });
-      fireEvent.click(stepper(`Decrease ${name}`));
+      fireEvent.pointerDown(stepper(`Increase ${name.toLowerCase()}`), { button: 0 });
+      fireEvent.click(stepper(`Decrease ${name.toLowerCase()}`));
     }
     expect(changed).not.toHaveBeenCalled();
     expect(spin("Hour").value).toBe("07");
