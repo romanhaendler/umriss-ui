@@ -363,6 +363,17 @@
     white-space: nowrap;
   }
 
+  /* WebKit has no `overflow-clip-margin`: there the room for a ring or a mark
+     is padding the layout takes back. */
+  @supports not (overflow-clip-margin: 3px) {
+    .value {
+      margin: -3px;
+      padding: 3px;
+      max-width: calc(min(20rem, 60vw) + 6px);
+      max-height: calc(var(--_table-pitch) + 5px);
+    }
+  }
+
   /* The ellipsis is text's: a component ends at the edge, where an ellipsis
      beside the next badge's first pixels read as neither. */
   .valueText {
