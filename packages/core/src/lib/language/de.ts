@@ -224,6 +224,7 @@ export const GERMAN_WORDING: Wording = {
   tableSearchPlaceholder: "Suchen …",
   tableSearchLabel: "Tabelle durchsuchen",
   filterColumn: (column) => `${column} filtern`,
+  filterColumnActive: (column) => `${column} filtern, aktiv`,
   filterHint: "Filtern",
   selectRow: (row) => `${row} auswählen`,
   tableSelectedCount: (count, formatted) => `${formatted ?? count} ausgewählt`,
