@@ -1,10 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { CSSProperties, FocusEvent, ReactNode, RefObject } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { cx } from "../../lib/cx";
 import { SurfaceSizeReset } from "../../lib/controlSize";
 import { FormFieldBoundary } from "../FormField";
+import { followAnchor } from "../../lib/followAnchor";
 import { clippedAway, computePosition, motionOrigin, visibleViewport } from "./position";
 import type { PopoverAlign, PopoverPosition, Side } from "./position";
 import styles from "./Popover.module.css";
@@ -15,6 +16,10 @@ import { usePresence } from "../../lib/motion";
 import { firstTabStop, focusNearest, lastTabStop, stopsBefore } from "../../lib/firstTabStop";
 import { givingBack, noteOpener } from "../../lib/focusReturn";
 import { isCovered, isTopSurface, openSurface } from "../../lib/openStack";
+
+/* What Safari's Tab stops at without its "every item" setting. */
+const FIELDS =
+  'input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"], [type="hidden"], :disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]';
 
 /* A surface opened from inside a panel belongs to it: the panel portals
    elsewhere, so the DOM cannot tell, and the React tree does. Each open
@@ -182,6 +187,8 @@ export function Popover({
 
   /* The tab stops before the anchor, read while it stands: for one that has left the page. */
   const stopsRef = useRef<HTMLElement[]>([]);
+  /* The anchor's element beside them: React empties `anchorRef` before an unmounting popover can look. */
+  const heldRef = useRef<Element | null>(null);
 
   const close = useCallback(
     (returnFocus: boolean, reason: PopoverCloseReason) => {
@@ -349,7 +356,9 @@ export function Popover({
         /* An anchor scrolled out of a clipping container leaves the panel
            floating over the page: it closes. */
         if (anchorRef.current && clippedAway(anchorRef.current)) closeRef.current(false, "clipped");
-        else measure();
+        /* In this frame, not the next: a sticky anchor that starts or stops
+           sticking turns the panel from absolute to fixed with it. */
+        else flushSync(measure);
       });
     };
     const handleScroll = (event: Event) => {
@@ -369,6 +378,49 @@ export function Popover({
     const visualViewport = win.visualViewport;
     const inForeignModal = !!anchorRef.current?.closest(FOREIGN_MODAL);
 
+    /* Safari's Tab skips buttons, so it leaves a panel from a field before
+       the last stop, where the panel's own keys cannot see it. What a Tab
+       brings outside closes the panel too; one that left the panel is sent on
+       from the anchor: forward to the next field, back to the trigger. */
+    /* Where the Tab was pressed is noted with it: on the way past the page's
+       end the focus reports no element it came from. */
+    let tabbed = 0;
+    let left = false;
+    const noteTab = (event: Event) => {
+      const key = event as KeyboardEvent;
+      tabbed = key.key !== "Tab" ? 0 : key.shiftKey ? -1 : 1;
+      const from = event.composedPath()[0] as Node;
+      /* From the body it is the same way on. */
+      if (from !== doc.body) left = !!panelRef.current?.contains(from);
+    };
+    const handleFocusOut = (event: globalThis.FocusEvent) => {
+      const anchor = anchorRef.current;
+      if (!tabbed || !anchor || isInside(event.composedPath()[0] as Node) || isCovered(self)) return;
+      const way = tabbed;
+      tabbed = 0;
+      closeRef.current(false, "tab");
+      if (!left) return;
+      const trigger = (focusRef ?? anchorRef).current;
+      if (way < 0) {
+        trigger?.focus();
+        return;
+      }
+      const after = [...doc.querySelectorAll<HTMLElement>(FIELDS)].filter(
+        (el) =>
+          el.tabIndex >= 0 &&
+          !anchor.contains(el) &&
+          !panelRef.current?.contains(el) &&
+          anchor.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      /* Nearest first, and the trigger where no field follows. */
+      focusNearest([...(trigger ? [trigger] : []), ...after.reverse()]);
+    };
+    if (closeOnTabOut) {
+      doc.addEventListener("keydown", noteTab, true);
+      doc.addEventListener("mousedown", noteTab, true);
+      doc.addEventListener("focusin", handleFocusOut);
+    }
+
     const unregister = registerInParent?.(isInside);
     doc.addEventListener("mousedown", handlePointerDown);
     doc.addEventListener("keydown", handleKeyDown);
@@ -382,6 +434,9 @@ export function Popover({
       visualViewport?.removeEventListener("scroll", reposition);
       unregister?.();
       leaveStack();
+      doc.removeEventListener("keydown", noteTab, true);
+      doc.removeEventListener("mousedown", noteTab, true);
+      doc.removeEventListener("focusin", handleFocusOut);
       doc.removeEventListener("mousedown", handlePointerDown);
       doc.removeEventListener("keydown", handleKeyDown);
       win.removeEventListener("keydown", claimKeyDown, true);
@@ -391,48 +446,36 @@ export function Popover({
     };
     // insideRefs deliberately not in the dependencies: it is read through a ref
     // so that a fresh array per render does not rebind the listeners.
-  }, [open, anchorRef, focusRef, measure, hideOnScroll, registerInParent]);
+  }, [open, anchorRef, focusRef, measure, hideOnScroll, closeOnTabOut, registerInParent]);
 
   const standing = present && !!target;
 
-  /* What moves or resizes without a scroll: the panel's content arriving, the
-     page changing around the anchor, the anchor leaving it. */
+  /* What moves or resizes without a scroll. */
   useEffect(() => {
     const panel = panelRef.current;
     const anchor = anchorRef.current;
     if (!open || !standing || !panel || !anchor) return;
-    const geometry = () => {
-      const rect = anchorRef.current!.getBoundingClientRect();
-      return `${rect.top} ${rect.left} ${rect.width} ${rect.height} ${panel.offsetWidth} ${panel.offsetHeight}`;
-    };
     stopsRef.current = stopsBefore(anchor);
-    let seen = geometry();
-    let requested = 0;
-    /* At most one look a frame: reading the geometry forces a layout, and live
-       data mutates many times a second. */
-    const look = () => {
-      if (!anchorRef.current?.isConnected) {
-        mutations.disconnect();
-        closeRef.current(false, "clipped");
-        return;
-      }
-      requested ||= requestAnimationFrame(() => {
-        requested = 0;
-        if (!anchorRef.current?.isConnected || geometry() === seen) return;
-        measure();
-        seen = geometry();
-      });
-    };
-    const mutations = new MutationObserver(look);
-    mutations.observe(anchor.getRootNode(), { subtree: true, childList: true, attributes: true, characterData: true });
-    const sizes = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(look);
-    for (const element of [panel, anchor, anchor.ownerDocument.body]) sizes?.observe(element);
-    return () => {
-      mutations.disconnect();
-      sizes?.disconnect();
-      if (requested) cancelAnimationFrame(requested);
-    };
+    heldRef.current = anchor;
+    return followAnchor(anchor, panel, measure, () => closeRef.current(false, "clipped"));
   }, [open, standing, anchorRef, measure]);
+
+  /* Unmounted with its anchor (a row that leaves) there is nothing left to
+     close: the focus the panel or the anchor held goes to the tab stop before.
+     Looked at after the commit - in the cleanup all of it still stands. */
+  useLayoutEffect(
+    () => () => {
+      const panel = panelRef.current;
+      const anchor = heldRef.current;
+      if (!panel || !anchor || !(panel.contains(activeIn(panel)) || anchor.contains(activeIn(anchor)))) return;
+      const doc = anchor.ownerDocument;
+      const stops = stopsRef.current;
+      queueMicrotask(() => {
+        if (!anchor.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) focusNearest(stops);
+      });
+    },
+    [],
+  );
 
   /* For a dialog opened from inside this panel: where its focus goes once the
      panel is gone. */

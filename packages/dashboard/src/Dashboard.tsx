@@ -293,7 +293,6 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
                   announce(wording.dashboardResized(title, wording.dashboardSizes[name as WidgetSize]));
                 }}
               >
-                <span aria-hidden="true" style={{ display: "inline-block", width: "1.25em" }}>{name === widget.size ? "✓" : ""}</span>
                 {wording.dashboardSizeEntry(wording.dashboardSizes[name as WidgetSize], shareOf(span))}
               </MenuItem>
             ))}

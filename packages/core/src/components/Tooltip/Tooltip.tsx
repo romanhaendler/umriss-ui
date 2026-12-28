@@ -1,6 +1,7 @@
-import { cloneElement, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref } from "react";
 import { useLongPress } from "../../lib/longPress";
+import { followAnchor } from "../../lib/followAnchor";
 import { isFocusReturn } from "../../lib/focusReturn";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "../../lib/provider";
@@ -12,6 +13,10 @@ import { mergeRefs } from "../../lib/mergeRefs";
 import { elementRef } from "../../lib/elementRef";
 import styles from "./Tooltip.module.css";
 import { SurfaceSizeReset } from "../../lib/controlSize";
+
+/* Set around a trigger whose tooltip stands: a tooltip the trigger brings
+   along (`IconButton`'s own) stays silent, so that one tip shows. */
+const Tipped = /* @__PURE__ */ createContext(false);
 
 /* How long the tip outlives the pointer's leaving: the way across to the tip. */
 const GRACE = 150;
@@ -33,7 +38,8 @@ const isEmpty = (content: ReactNode) => content == null || content === "" || typ
 
 /** Appears on hover and keyboard focus and can itself be hovered; purely
     descriptive (role="tooltip"). */
-export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
+export function Tooltip({ content: given, children, delay = 300 }: TooltipProps) {
+  const content = useContext(Tipped) ? null : given;
   const [wanted, setWanted] = useState(false);
   /* A trigger whose own panel is open says so with `aria-expanded`: the tip
      would stand over that panel, so it gives way for as long as it is open. */
@@ -88,11 +94,10 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
 
   /* Mount first, then measure and set: the measured height decides the
      flipping. Runs before painting. */
-  useLayoutEffect(() => {
-    if (!open || !target) return;
+  const measure = useCallback(() => {
     const rect = targetRef.current?.getBoundingClientRect();
     const panel = panelRef.current;
-    if (!rect || !panel) return;
+    if (!rect || !panel || !target) return;
     const pos = computePosition(
       rect,
       { width: panel.offsetWidth, height: panel.offsetHeight },
@@ -105,19 +110,36 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
        foreign dialog from the dialog. */
     const origin = topLayerPopover(target) ? { x: 0, y: 0 } : fixedOrigin(target);
     setPosition({ top: pos.top - origin.y, left: pos.left - origin.x, "--_origin": motionOrigin(pos.side, "center") } as CSSProperties);
-  }, [open, target, content]);
+  }, [target]);
+
+  useLayoutEffect(() => {
+    if (open) measure();
+  }, [open, measure, content]);
+
+  /* A tip stays with its trigger when live data moves it, and goes with it. */
+  useEffect(() => {
+    const anchor = targetRef.current;
+    const panel = panelRef.current;
+    if (!open || !target || !anchor || !panel) return;
+    return followAnchor(anchor, panel, measure, () => setWanted(false));
+  }, [open, target, measure]);
 
   useEffect(() => {
     if (!open) return;
+    /* The first Escape is the tip's alone (WCAG 1.4.13): taken before the
+       dialog or panel around it sees it. */
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") hide();
+      if (event.key !== "Escape" || event.isComposing) return;
+      event.preventDefault();
+      event.stopPropagation();
+      hide();
     };
     /* The trigger's own window: in an iframe the global one is the top page's. */
     const win = targetRef.current?.ownerDocument.defaultView ?? window;
-    win.addEventListener("keydown", handleKeyDown);
+    win.addEventListener("keydown", handleKeyDown, true);
     win.addEventListener("scroll", hide, true);
     return () => {
-      win.removeEventListener("keydown", handleKeyDown);
+      win.removeEventListener("keydown", handleKeyDown, true);
       win.removeEventListener("scroll", hide, true);
     };
   }, [open]);
@@ -135,6 +157,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
     <>
       {/* The child keeps its own ref beside the tooltip's. The rule takes a ref
           handed on as one read during render; nothing here reads `.current`. */}
+      <Tipped.Provider value={!isEmpty(content)}>
       {/* eslint-disable-next-line react-hooks/refs */}
       {cloneElement(children, {
         // eslint-disable-next-line react-hooks/refs
@@ -195,6 +218,7 @@ export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
           hide();
         },
       })}
+      </Tipped.Provider>
       {present &&
         !isEmpty(content) &&
         target &&

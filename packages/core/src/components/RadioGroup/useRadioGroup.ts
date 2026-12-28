@@ -33,6 +33,8 @@ export interface UseRadioGroupOptions<T extends string | number> {
   component: string;
   disabled: boolean;
   name?: string;
+  /** The `id` of the form the radios belong to, where the group stands outside it. */
+  form?: string;
   /** The caller's own key handler; it runs first and can prevent ours. */
   onKeyDown?: (event: ReactKeyboardEvent<HTMLDivElement>) => void;
   /** The caller's own `aria-describedby`, which wins over the field's. */
@@ -48,6 +50,7 @@ export function useRadioGroup<T extends string | number>({
   component,
   disabled,
   name,
+  form,
   onKeyDown,
   describedBy,
   label,
@@ -59,7 +62,7 @@ export function useRadioGroup<T extends string | number>({
 
   /* Uncontrolled, the DOM state of the inputs leads: the browser holds the choice anyway. A `value`
      of `undefined` is controlled and empty. */
-  const [value, report, controlled, formRef] = useFieldValue<T, null>(component, props, null);
+  const [value, report, controlled, bindForm] = useFieldValue<T, null>(component, props, null);
   const defaultValue = props.defaultValue;
 
   /* `ref.focus()` on the group - what a form library calls on the first invalid field - lands on the
@@ -143,8 +146,9 @@ export function useRadioGroup<T extends string | number>({
     /** The group's root; merge it with a forwarded ref in the JSX, where a
         ref may be passed during render. */
     groupRef,
-    /** Merged into the group root with the forwarded ref: a reset of the form puts the group back. */
-    formRef,
+    /** Merged into the group root with the forwarded ref: a reset of the form puts the group back.
+        A radio is asked for the form, which knows one it stands outside of. */
+    formRef: (group: HTMLElement | null) => bindForm(group?.querySelector("input") ?? group),
     /** Spread onto the group's root, before the caller's own attributes. */
     groupProps: {
       /* The surrounding field's id is carried by the group itself, so that
@@ -167,6 +171,7 @@ export function useRadioGroup<T extends string | number>({
       type: "radio",
       id: optionId(option),
       name: groupName,
+      form,
       value: option.value,
       disabled: disabled || option.disabled,
       tabIndex: tabStop(option),

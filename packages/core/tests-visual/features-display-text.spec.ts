@@ -1,14 +1,14 @@
 /* The text components where a row is full, a box is narrow or the type is large. Measured boxes. */
 
 import { test, expect, type Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 import { openExample } from "./navigation";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Geometry does not change with the theme: once (light)");
 
 let show: (page: Page, query?: string) => Promise<void>;
 test.beforeAll(async () => {
-  show = await fixture("display-text");
+  show = await fixtures(import.meta.url)("display-text");
 });
 test.beforeEach(async ({ page }) => {
   await show(page);
