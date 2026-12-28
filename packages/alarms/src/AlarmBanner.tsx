@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ComponentPropsWithRef } from "react";
-import { Badge, Button, VisuallyHidden, useFormats, useFreshness, useWording, warnOnce } from "@umriss-ui/core";
+import { Badge, Button, VisuallyHidden, announce, useFormats, useFreshness, useWording, warnOnce } from "@umriss-ui/core";
 import type { FreshnessAges, FreshnessReading } from "@umriss-ui/core";
 import { PRIORITIES, floodText, isWaiting, raisedText } from "./alarmModel";
 import type { AlarmProjection, AlarmRow, Priority } from "./alarmModel";
@@ -9,6 +9,9 @@ import styles from "./AlarmBanner.module.css";
 
 /** What `onAnnunciate` reports: an alarm that was not waiting before now is (with the highest priority among those), or the last waiting alarm is gone. */
 export type AlarmAnnunciation = { kind: "new"; priority: Priority } | { kind: "cleared" };
+
+/* For so long after another alarm came under the button, a key acknowledges nothing. */
+const SETTLE_MS = 500;
 
 /** Props of `AlarmBanner`; the rest go to its root `<section>`. */
 export interface AlarmBannerProps extends Omit<ComponentPropsWithRef<"section">, "children"> {
@@ -62,6 +65,24 @@ function Body({
   /* The most urgent by rank, whatever order the host sorted the view in; on a tie the view's order decides. */
   const worst = rows.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
   const lost = reading?.freshness === "lost";
+
+
+  const id = useId();
+  /* The alarm acknowledged from this banner's button, until another stands in
+     its place: that one, or that none waits, is then said. */
+  const acknowledged = useRef<{ id: string; at: Element | null } | null>(null);
+  const shown = useRef<string | undefined>(undefined);
+  const movedAt = useRef(-Infinity);
+  useLayoutEffect(() => {
+    if (shown.current !== undefined && shown.current !== worst?.id) movedAt.current = performance.now();
+    shown.current = worst?.id;
+    const own = acknowledged.current;
+    if (own === null || own.id === worst?.id) return;
+    acknowledged.current = null;
+    /* Named as its mark and row name it: it is no new alarm. */
+    const next = worst && `${wording.alarmPriorityName(PRIORITIES.indexOf(worst.priority) + 1, priorityWord(worst.priority, wording))}: ${worst.type.label} ${raisedText(worst, formats)}`;
+    announce(next ?? (lost ? wording.alarmBannerDisconnected : wording.alarmBannerNone), own.at);
+  });
 
   /* The ids and the best rank of the previous projection; null until the first one has been seen, so that the first render says and fires nothing. */
   const before = useRef<{ ids: Set<string>; rank: number } | null>(null);
@@ -118,8 +139,8 @@ function Body({
       ) : (
         <>
           <span className={styles.worst}>
-            <PriorityMark priority={worst.priority} lifecycle={worst.lifecycle} availability={worst.availability} />
-            <span>{worst.type.label}</span>
+            <PriorityMark id={`${id}-mark`} priority={worst.priority} lifecycle={worst.lifecycle} availability={worst.availability} />
+            <span id={`${id}-name`}>{worst.type.label}</span>
             <span className={styles.time}>{raisedText(worst, formats)}</span>
           </span>
           {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1, formats.count(rows.length - 1))}</span>}
@@ -146,14 +167,21 @@ function Body({
         <span className={styles.actions}>
           {worst !== undefined && onAcknowledge !== undefined && (
             /* Only what was seen is acknowledged: the second click of a double
-               click and a held key would take the alarm that moved up. */
+               click, a held key and a key pressed again at once would take the
+               alarm that moved up. */
             <Button
               ref={acknowledgeButton}
               size="sm"
-              onKeyDown={(event) => event.repeat && event.preventDefault()}
+              aria-describedby={`${id}-mark ${id}-name`}
+              onKeyDown={(event) => {
+                const early = (event.key === "Enter" || event.key === " ") && performance.now() - movedAt.current < SETTLE_MS;
+                if (event.repeat || early) event.preventDefault();
+              }}
               onClick={(event) => {
                 if (event.detail > 1) return;
-                pressed.current = document.activeElement === event.currentTarget ? event.currentTarget.closest("section") : null;
+                const banner = event.currentTarget.closest("section");
+                pressed.current = document.activeElement === event.currentTarget ? banner : null;
+                acknowledged.current = { id: worst.id, at: banner };
                 onAcknowledge([worst.id]);
               }}
             >
