@@ -238,7 +238,8 @@ test("the header stays inside the window with a root font size of 200 %", { tag:
   for (const width of [1280, 1000]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.getByRole("button", { name: /theme/ })).toBeInViewport({ ratio: 1 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
+    /* The header folds its links in the frame after the window has narrowed. */
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   }
 });
 

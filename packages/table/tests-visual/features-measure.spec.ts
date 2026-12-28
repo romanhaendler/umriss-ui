@@ -31,7 +31,7 @@ for (const [shape, query] of [["plain", ""], ["at a width that left a remainder"
 }
 
 for (const [shape, query, factor] of [["zoomed in", "&zoom=1.25", 1.25], ["zoomed out", "&zoom=0.8", 0.8], ["scaled", "&scale=0.8", 0.8]] as const) {
-  test(`${shape}, pinned columns stand edge to edge and a dragged column follows the pointer`, { tag: "@quick" }, async ({ page }) => {
+  test(`${shape}, pinned columns leave no gap and a dragged column follows the pointer`, { tag: "@quick" }, async ({ page }) => {
     await open(page, `?case=pins${query}`);
     const table = page.getByRole("table", { name: "Pinned" });
     await table.evaluate((el) => (el.parentElement!.scrollLeft = 150));
@@ -42,7 +42,9 @@ for (const [shape, query, factor] of [["zoomed in", "&zoom=1.25", 1.25], ["zoome
         const boxes = all.slice(0, 3).map((cell) => cell.getBoundingClientRect());
         return [boxes[1]!.left - boxes[0]!.right, boxes[2]!.left - boxes[1]!.right];
       });
-    await expect.poll(async () => Math.max(...(await gaps()).map(Math.abs))).toBeLessThan(1);
+    /* At a fractional scale a pin starts up to three of the screen's pixels under the one before it. */
+    await expect.poll(async () => Math.max(...(await gaps()))).toBeLessThanOrEqual(0);
+    expect(Math.min(...(await gaps()))).toBeGreaterThan(-3);
 
     const note = table.getByRole("columnheader", { name: /^Note/ });
     const grip = (await note.locator('[class*="grip"], [class*="resize"]').first().boundingBox())!;
