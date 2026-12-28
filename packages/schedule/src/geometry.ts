@@ -263,7 +263,7 @@ export interface DependencyStyle {
 export interface DependencyPath {
   readonly dependency: Dependency;
   readonly kind: DependencyRoute;
-  /** Whether its ends carry a dot. */
+  /** Whether its ends are marked: a dot and an arrowhead. */
   readonly ends: DependencyEnds;
   readonly x1: number;
   readonly y1: number;

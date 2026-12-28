@@ -100,3 +100,16 @@ test("the legend's chips grow with the type, and the data key stays as high as i
   await page.evaluate(() => (document.documentElement.style.fontSize = "32px"));
   expect((await boxOf(steps)).width).toBeGreaterThan(before * 1.5);
 });
+
+test.describe("a legend under a finger", () => {
+  // Firefox knows no `isMobile`; the pads of a coarse pointer are Chromium's and WebKit's to show.
+  test.use({ hasTouch: true, isMobile: true });
+  test.skip(({ browserName }) => browserName === "firefox");
+
+  test("of one row below the plot scrolls by nothing", async ({ page }) => {
+    const root = await chart(page, "?case=pair&w=700&h=300");
+    const legend = root.locator(".uc-legend");
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    expect(await legend.evaluate((e) => e.scrollHeight - e.clientHeight)).toBe(0);
+  });
+});

@@ -2,7 +2,6 @@
   "ScheduleProps.ref": "(a) pass-through: the root element",
   "ScheduleProps.ends": "(g) deprecated alias: the old name of endMarks",
   "ScheduleProps.label": "(g) deprecated alias: the old name of barLabel",
-  "ScheduleProps.empty": "not shown yet",
   "Dependency.ends": "(g) deprecated alias: the old name of endMarks",
   "ScheduleTooltipTarget.also": "(b) escape hatch: the milestones under one another, for a tooltip a caller renders itself"
 }

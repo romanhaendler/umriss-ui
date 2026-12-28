@@ -441,9 +441,10 @@
 
   .uc-legend-bottom {
     order: 1;
-    margin-bottom: -3px;
+    /* The finger's pad of an entry is a pixel more than the rings need above. */
+    margin-bottom: -4px;
     padding-top: 8px;
-    padding-bottom: 3px;
+    padding-bottom: 4px;
   }
 
   /* Beside the plot the root runs in a row and the legend is a column as tall
@@ -774,15 +775,12 @@
     box-shadow: inset 0 -1px var(--uc-color-axis);
   }
 
-  .uc-data-table th:first-child {
-    text-align: left;
-  }
-
   /* The position stays while the table scrolls sideways; a long name wraps, so
      that the column leaves room for the values. */
   .uc-data-table th:first-child {
     position: sticky;
     left: 0;
+    text-align: left;
     max-width: 10rem;
     white-space: normal;
     background: var(--uc-color-bg);
@@ -1098,6 +1096,13 @@
     .uc-root {
       color-scheme: light;
       break-inside: avoid;
+    }
+
+    /* Nothing scrolls on paper: above and below the plot every name stands, and the chart grows by it. */
+    .uc-legend-top,
+    .uc-legend-bottom {
+      max-height: none;
+      overflow: visible;
     }
 
     /* The table is as long as its rows, over as many sheets as they take. */

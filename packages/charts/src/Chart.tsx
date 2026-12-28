@@ -234,7 +234,7 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
     // here and in `flushSync`, so that the HTML axes are in the DOM before
     // the page is printed. The same change on the way back restores the screen.
     const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
-    /* A legend at the side scrolls; paper cannot, so the chart grows until
+    /* A legend scrolls on the screen; paper cannot, so the chart grows until
        every name stands. The height before it, for the way back. */
     let screenHeight: string | null = null;
     const growForLegend = (paper: boolean): void => {
@@ -243,8 +243,12 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
         screenHeight = null;
         return;
       }
-      const legend = root.querySelector<HTMLElement>(":scope > :is(.uc-legend-left, .uc-legend-right)");
-      const cut = legend === null ? 0 : legend.scrollHeight - legend.clientHeight;
+      const legend = root.querySelector<HTMLElement>(":scope > .uc-legend");
+      if (legend === null) return;
+      // At the side it still scrolls, in a column as tall as the plot. Above or below, the print sheet has lifted
+      // its cap of two fifths (charts.css): what the chart grows by is what that cap would have hidden.
+      const side = legend.matches(".uc-legend-left, .uc-legend-right");
+      const cut = Math.ceil(side ? legend.scrollHeight - legend.clientHeight : legend.offsetHeight - 0.4 * root.clientHeight);
       if (cut <= 0) return;
       screenHeight = root.style.height;
       root.style.height = `${root.offsetHeight + cut}px`;

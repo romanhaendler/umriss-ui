@@ -83,6 +83,8 @@ export interface Candidate {
       cell lie under the pointer where they cover it - their px is the
       beginning of the section and not the place being pointed at. */
   areal: boolean;
+  /** A bar or box whose centre the x axis does not show. */
+  off: boolean;
   /** A stacked segment reaching over the pointer's y: under "nearest" it wins
       over a nearer top, which may be the segment above's. */
   covers: boolean;
