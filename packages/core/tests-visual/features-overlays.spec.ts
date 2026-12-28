@@ -15,7 +15,7 @@ test("a dialog written in a nowrap, right-aligned place wraps its sentence @quic
     Object.assign((root as HTMLElement).style, { whiteSpace: "nowrap", textAlign: "right", textTransform: "uppercase", letterSpacing: "4px" });
   });
   await page.getByRole("button", { name: "Delete the draft" }).click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("alertdialog");
   const sentence = dialog.getByText("Its three lines");
   await expect(sentence).toBeVisible();
   const style = await sentence.evaluate((el) => {
@@ -28,7 +28,7 @@ test("a dialog written in a nowrap, right-aligned place wraps its sentence @quic
 test("a question's buttons keep a modal's distance from its sentence @quick", async ({ page }) => {
   await openExample(page, "confirmdialog", "the-one-question");
   await page.getByRole("button", { name: "Delete the draft" }).click();
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("alertdialog");
   await expect(dialog.getByRole("button", { name: "Delete" })).toBeVisible();
   await standstill(page);
   const sentence = await box(dialog.getByText("Its three lines"));

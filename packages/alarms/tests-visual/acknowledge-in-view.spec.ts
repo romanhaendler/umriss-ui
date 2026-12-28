@@ -34,7 +34,7 @@ test("Shift+A on a scrolled list names the rows in its visible area", async ({ p
   expect(inView).toBeLessThan(40);
 
   await page.keyboard.press("Shift+A");
-  const dialog = page.getByRole("dialog");
+  const dialog = page.getByRole("alertdialog");
   await expect(dialog).toContainText(`${inView} alarms in view`);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();

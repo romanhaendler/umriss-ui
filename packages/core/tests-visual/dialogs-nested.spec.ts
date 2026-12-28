@@ -13,7 +13,7 @@ test("a ConfirmDialog inside a Modal closes alone on Escape, and the Modal stays
   await page.getByRole("button", { name: "Archive the project" }).click();
   const outer = page.getByRole("dialog", { name: "Archive Harbour redesign" });
   await outer.getByRole("button", { name: "Archive", exact: true }).click();
-  const inner = page.getByRole("dialog", { name: "Archive for good?" });
+  const inner = page.getByRole("alertdialog", { name: "Archive for good?" });
   await expect(inner).toBeVisible();
 
   await page.keyboard.press("Escape");
