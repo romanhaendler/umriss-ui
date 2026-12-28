@@ -673,6 +673,13 @@
     box-shadow: var(--uc-focus-ring);
   }
 
+  /* The stretch a reader is marking: under the canvases, so under every mark. */
+  .uc-range-fill {
+    position: absolute;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
   /* ---------------- Data table ---------------- */
 
   /* The key closes the legend's line, apart from the entries it does not
@@ -709,7 +716,8 @@
     box-shadow: var(--uc-focus-ring);
   }
 
-  .uc-root:has(> .uc-data-panel) > .uc-plot,
+  /* A picture is of the plot, whatever lies over it (picture.ts). */
+  .uc-root:has(> .uc-data-panel):not([data-picture]) > .uc-plot,
   .uc-root:has(> .uc-data-panel) > .uc-show-all {
     visibility: hidden;
   }
@@ -780,6 +788,18 @@
     background: var(--uc-color-bg);
   }
 
+  /* A date or a time never breaks: the table scrolls instead. */
+  .uc-data-table[data-dated] > tbody th {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .uc-data-empty {
+    margin: 0;
+    padding: 12px 8px;
+    text-align: center;
+  }
+
   /* The heading stays one line: wrapped, a long axis title would fill the panel. */
   .uc-data-table > thead th:first-child {
     z-index: 2;
@@ -836,7 +856,8 @@
 
   .uc-tooltip-list {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    /* The name keeps six characters; a long value takes at most its share and wraps. */
+    grid-template-columns: auto minmax(6ch, 1fr) fit-content(60%);
     gap: 3px 8px;
     align-items: center;
   }
@@ -879,13 +900,6 @@
   .uc-tooltip-value {
     font-family: var(--uc-font-mono);
     text-align: right;
-    white-space: nowrap;
-  }
-
-  /* A box's list of outliers breaks between its numbers. */
-  .uc-tooltip-part + .uc-tooltip-value {
-    white-space: normal;
-    overflow-wrap: normal;
   }
 
   /* Under a finger no target is smaller than 24 x 24 px (WCAG 2.5.8). A legend

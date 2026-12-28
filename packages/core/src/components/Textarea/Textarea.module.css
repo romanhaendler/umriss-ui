@@ -114,4 +114,20 @@
   .countOver {
     color: var(--u-color-danger-text);
   }
+
+  @media print {
+    .textarea {
+      resize: none !important; /* over the inline `resize` */
+    }
+
+    /* Paper cannot scroll: the field is as tall as its text, where the engine can say so. */
+    @supports (field-sizing: content) {
+      .textarea {
+        field-sizing: content;
+        height: auto !important; /* over the height `autoGrow` wrote */
+        max-height: none;
+        overflow: visible !important;
+      }
+    }
+  }
 }

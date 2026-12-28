@@ -219,4 +219,11 @@
     width: 0.625rem;
     height: 0.625rem;
   }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .stepper {
+      display: none;
+    }
+  }
 }

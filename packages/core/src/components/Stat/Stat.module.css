@@ -270,4 +270,22 @@
     content: "·";
     margin-inline-start: var(--u-space-1);
   }
+
+  /* A figure is not parted from its verdict and curve by a page break. */
+  @media print {
+    .stat {
+      break-inside: avoid;
+      /* A border, not the shadow outside the box, which stays on the sheet before. */
+      border: 1px solid var(--u-edge-color);
+      box-shadow: none;
+    }
+
+    .stat[data-verdict="warning"] {
+      border-color: var(--u-color-warning);
+    }
+
+    .stat[data-verdict="alarm"] {
+      border-color: var(--u-color-danger);
+    }
+  }
 }

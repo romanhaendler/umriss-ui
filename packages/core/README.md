@@ -610,3 +610,10 @@ a user arranges is its own package, `@umriss-ui/dashboard`
 ([ADR-0064](https://github.com/romanhaendler/umriss-ui/blob/main/docs/adr/0064-a-dashboard-a-user-arranges-is-a-sequence-on-fixed-columns.md)).
 
 A skip link belongs to an application's page frame and core has no frame, so the application provides it (`VisuallyHidden` with `focusable` is the piece to build it from).
+
+## Printing
+
+Nothing to set. Under `@media print` the page prints in the light theme, also a dark application's own ground
+and text (the stylesheet sets `color-scheme: light` on the root). Marks that carry a state or a value keep
+their colour without "background graphics", what is closed stays closed, and controls paper cannot use are left
+off.

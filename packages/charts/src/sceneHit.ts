@@ -95,6 +95,26 @@ export function showAt(s: ChartScene, x: number, y: number): boolean {
   return true;
 }
 
+/** Escape takes a tooltip away wherever the focus is: one listener while one
+    stands. The press is used up, so a dialog around the chart closes with the
+    next one. */
+export function listenEscape(s: ChartScene, open: boolean): void {
+  const win = s.container?.ownerDocument.defaultView;
+  if (open === (s.escape !== null) || !win) return;
+  if (!open) {
+    win.removeEventListener("keydown", s.escape as (event: KeyboardEvent) => void);
+    s.escape = null;
+    return;
+  }
+  s.escape = (event) => {
+    // Taken already - by the focused plot, say.
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    clearActive(s);
+  };
+  win.addEventListener("keydown", s.escape);
+}
+
 /** The pointer went away. A point the keyboard set stays. */
 export function pointerLeave(s: ChartScene): void {
   if (s.activeBy === "keyboard") return;
@@ -154,7 +174,7 @@ export function hitTest(
       segment: hit.segment,
       box: hit.box,
       markX:
-        config.kind === "box"
+        config.kind === "box" || config.kind === "bar"
           ? hit.px + centreOf(s, (placed ??= placements(s)).get(entry.order), xAxis)
           : undefined,
     });
@@ -172,7 +192,7 @@ export function hitTest(
     let best = Number.POSITIVE_INFINITY;
     const covering = pointLike.filter((k) => k.covers);
     for (const k of covering.length > 0 ? covering : pointLike) {
-      // A grouped box is near where it is drawn, not at its x value.
+      // A grouped box or bar is near where it is drawn, not at its x value.
       const dx = (k.markX ?? k.px) - along;
       const dy = k.py - across;
       const d = dx * dx + dy * dy; // Euclidean comparison in pixel space
@@ -244,7 +264,7 @@ export function hitTest(
     hit,
     marker: chosen
       .filter((k) => k.marked)
-      .map((k) => (s.turned ? { x: k.py, y: k.px, color: k.color } : { x: k.markX ?? k.px, y: k.py, color: k.color })),
+      .map((k) => (s.turned ? { x: k.py, y: k.markX ?? k.px, color: k.color } : { x: k.markX ?? k.px, y: k.py, color: k.color })),
     mouseX,
     mouseY,
   };

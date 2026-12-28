@@ -191,4 +191,12 @@
       outline: 2px solid Highlight;
     }
   }
+
+  /* Markers and the line between them say how far it is: their grounds stay on paper. */
+  @media print {
+    .stepper {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

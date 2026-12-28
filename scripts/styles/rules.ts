@@ -3,7 +3,7 @@
    library rendered. Shared by the unit guards of each package and the dist
    check, so that source and build are held to one definition. */
 
-import postcss, { type ChildNode } from "postcss";
+import postcss, { type AtRule, type ChildNode } from "postcss";
 import { inKeyframes, namesAClass, namesThePage } from "./selectors.ts";
 
 /** The library's cascade layers, lowest first. */
@@ -41,8 +41,10 @@ export function offendersIn(css: string): string[] {
     if (inKeyframes(rule)) return;
     for (const selector of rule.selectors) {
       if (selector.trim() === ":root") {
+        // One exception: paper is white, and a dark application's own ground and words print light.
+        const printing = rule.parent?.type === "atrule" && (rule.parent as AtRule).params === "print";
         rule.each((child) => {
-          if (child.type === "decl" && !child.prop.startsWith("--")) {
+          if (child.type === "decl" && !child.prop.startsWith("--") && !(printing && child.prop === "color-scheme")) {
             offenders.push(`${selector}: declares ${child.prop}, not only custom properties`);
           }
         });

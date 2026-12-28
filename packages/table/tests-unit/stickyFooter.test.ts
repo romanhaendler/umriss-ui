@@ -9,7 +9,7 @@ const start = CSS.lastIndexOf("@media print");
 
 describe("The sticky footer", () => {
   it("sticks to the bottom under a sticky head", () => {
-    expect(CSS.slice(0, start)).toMatch(/\.sticky tfoot \.td\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0/);
+    expect(CSS.slice(0, start)).toMatch(/\.sticky > tfoot > :where\(tr\) > \.td\s*\{[^}]*position:\s*sticky;[^}]*bottom:\s*0/);
   });
 
   it("is back in the flow on paper", () => {

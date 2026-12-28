@@ -329,6 +329,19 @@ export function paintSeriesLayer(s: ChartScene): void {
   s.onPerf?.({ ...s.perf });
 }
 
+/** The marked stretch's tint lies under the series canvas, so that it lies
+    under every mark; its edges are drawn over them (drawOverlayLayer). None
+    in forced colours, where the edges alone mark it. */
+function placeRangeFill(s: ChartScene, theme: ResolvedTheme): void {
+  const fill = s.container?.querySelector<HTMLElement>(":scope > .uc-range-fill");
+  if (fill == null) return;
+  const range = s.range?.live === true && !theme.forced ? s.range : null;
+  const { x, y, width, height } = s.layout.plot;
+  const from = range === null ? x : Math.min(range.from, range.to);
+  const wide = range === null || width <= 0 ? 0 : Math.abs(range.to - range.from);
+  Object.assign(fill.style, { left: `${from}px`, top: `${y}px`, width: `${wide}px`, height: `${height}px`, background: theme.series[0] ?? theme.colorText });
+}
+
 export function paintOverlayLayer(s: ChartScene): void {
   const ctx = s.overlayCtx;
   const theme = s.theme;
@@ -344,5 +357,6 @@ export function paintOverlayLayer(s: ChartScene): void {
     paper: s.paper,
     band: s.range?.live === true ? [s.range.from, s.range.to] : null,
   });
+  placeRangeFill(s, theme);
   s.positionTooltip();
 }

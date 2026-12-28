@@ -92,4 +92,12 @@
       background: Highlight;
     }
   }
+
+  /* The ground is the value: it stays on paper. */
+  @media print {
+    .track {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

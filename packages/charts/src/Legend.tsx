@@ -62,7 +62,8 @@ function LegendInner({ scene, placement: asked }: { scene: ChartScene; placement
   if (snapshot.series.length === 0 && table === null) return null;
   // Under "No data" the entries name nothing to read; but where series are hidden, the legend is how they come back.
   const { laidOut } = snapshot;
-  if (laidOut && snapshot.empty && !snapshot.loading && !snapshot.series.some((item) => item.hidden)) return null;
+  // An open data table is closed by the key that stands here.
+  if (laidOut && snapshot.empty && !snapshot.loading && table?.open !== true && !snapshot.series.some((item) => item.hidden)) return null;
   return (
     <div ref={setEl} className={`uc-legend uc-legend-${placement}`}>
       {snapshot.series.map((item) => {

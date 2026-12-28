@@ -146,4 +146,23 @@
     visibility: hidden;
     pointer-events: none;
   }
+
+  @media print {
+    /* The fold was measured for the screen: on paper the trail wraps, and no level is cut. */
+    .list:not(.measure) {
+      flex-wrap: wrap;
+      white-space: normal;
+    }
+
+    .list:not(.measure) > .item {
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .list:not(.measure) .current,
+    .list:not(.measure) > .firstItem > :first-child {
+      overflow: visible;
+      overflow-wrap: anywhere;
+    }
+  }
 }

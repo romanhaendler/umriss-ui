@@ -32,4 +32,12 @@
       background: color-mix(in srgb, var(--u-color-text) 8%, transparent);
     }
   }
+
+  /* Without its ground a loading place is an empty gap. */
+  @media print {
+    .skeleton {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }
