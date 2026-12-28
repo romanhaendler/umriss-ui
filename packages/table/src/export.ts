@@ -10,7 +10,8 @@ import { asCsv, asTabbed, plain } from "./model/csv";
 import type { CsvColumn, CsvConventions } from "./model/csv";
 import { DEV, warnOnce } from "./dev";
 import type { Registry, ColumnEntry } from "./registry";
-import type { RowGroup } from "./model/grouping";
+import { aggregate } from "./model/grouping";
+import type { AggregateColumn, RowGroup } from "./model/grouping";
 import type { ExportFormat, ExportSheet, RowKey, TableSnapshot } from "./types";
 import { exportCell } from "./values";
 import type { ExportCell } from "./values";
@@ -111,6 +112,24 @@ const inGroupOrder = (registry: Registry, filtered: readonly unknown[]): readonl
   return groups ? leaves(groups) : filtered;
 };
 
+/** The totals line of the columns with an aggregate, over `rows` - the footer's rows - or as a server answered
+    them. A built-in counts what stands in the column, so a total agrees with its cells; an aggregate of your own
+    reads the values, and is left out where `exportValue` writes other ones. */
+function totalsOf(registry: Registry, entries: readonly ColumnEntry[], rows: readonly unknown[], answered?: Readonly<Record<string, unknown>>): ExportCell[] | undefined {
+  const { wording, formats } = registry.hook!;
+  const cells = entries.map((e): ExportCell => {
+    const { aggregate: kind, ownExportValue: own } = e.spec;
+    if (!kind || (own && (answered || typeof kind === "function" || kind === "range"))) return undefined;
+    const read = typeof kind === "function" || kind === "range" ? e.read : (row: unknown) => exportCell(e.read(row), own);
+    const value = answered ? answered[e.spec.id] : aggregate({ id: e.spec.id, read, aggregate: kind as AggregateColumn<unknown>["aggregate"] }, rows);
+    if (kind !== "range") return exportCell(value);
+    if (!Array.isArray(value) || value.length !== 2) return undefined;
+    const [from, to] = value.map((v) => valueText(registry, e, v, formats, wording)) as [string, string];
+    return from === to ? from : wording.rangeFromTo(from, to);
+  });
+  return cells.some((c) => c !== undefined) ? cells : undefined;
+}
+
 /** The filtered set in the visible columns as typed cells, with the widths the
     table holds. A tree writes every row of its filtered tree, open or not, with
     its level first: a consumer filtering by level gets a whole level. With
@@ -127,13 +146,19 @@ export function sheetOf(registry: Registry, levelLabel: string, given?: readonly
     day: writesDays(registry, e, given),
   }));
   const cells = (row: unknown) => entries.map((e) => exportCell(e.read(row), e.spec.ownExportValue));
+  /* A server's totals are over every match: they stand under all of them (`given`), never under one page. */
+  const { server } = hook.publicSnapshot;
+  const answered = hook.error === undefined ? hook.totals : undefined;
   /* Rows handed in (every match of a server) are written as they are. */
-  if (given) return { columns, rows: given.map(cells) };
-  const { exported, filtered } = registry.projection();
-  if (!exported) return { columns, rows: inGroupOrder(registry, filtered).map(cells) };
+  if (given) return { columns, rows: given.map(cells), totals: answered && totalsOf(registry, entries, given, answered) };
+  const { exported, filtered, roots } = registry.projection();
+  /* A tree sums its top level, as its footer does. */
+  const totals = server ? undefined : totalsOf(registry, entries, roots ?? filtered);
+  if (!exported) return { columns, rows: inGroupOrder(registry, filtered).map(cells), totals };
   return {
     columns: [{ label: levelLabel }, ...columns],
     rows: exported.map((e) => [e.level + 1, ...cells(e.node)]),
+    totals: totals && [undefined, ...totals],
   };
 }
 

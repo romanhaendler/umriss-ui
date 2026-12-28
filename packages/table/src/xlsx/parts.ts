@@ -1,5 +1,5 @@
 /* The fixed parts of the workbook: what a reader needs to find the one sheet
-   and the three cell formats. */
+   and the cell formats. */
 
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
 const NS = "http://schemas.openxmlformats.org/";
@@ -38,7 +38,7 @@ export function partsOf(name: string, sheet: string): { name: string; text: stri
     },
     {
       name: "xl/workbook.xml",
-      text: `${XML}<workbook xmlns="${MAIN}" xmlns:r="${DOC_REL}"><sheets><sheet name="${escapeXml(sheetName(name))}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+      text: `${XML}<workbook xmlns="${MAIN}" xmlns:r="${DOC_REL}"><bookViews><workbookView/></bookViews><sheets><sheet name="${escapeXml(sheetName(name))}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     },
     {
       name: "xl/_rels/workbook.xml.rels",
@@ -48,18 +48,27 @@ export function partsOf(name: string, sheet: string): { name: string; text: stri
         `<Relationship Id="rId2" Type="${DOC_REL}/styles" Target="styles.xml"/></Relationships>`,
     },
     {
-      /* Cell format 0 is general, 1 a date, 2 a date with time. */
+      /* Cell format 0 is general, 1 a date, 2 a date with time, 3 to 5 the same in bold, 6 the built-in "0"
+         and 7 that in bold. */
       name: "xl/styles.xml",
       text:
         `${XML}<styleSheet xmlns="${MAIN}">` +
         `<numFmts count="2"><numFmt numFmtId="164" formatCode="yyyy-mm-dd"/><numFmt numFmtId="165" formatCode="yyyy-mm-dd hh:mm:ss"/></numFmts>` +
-        `<fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts>` +
+        `<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>` +
         `<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>` +
         `<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>` +
         `<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>` +
-        `<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>` +
-        `<xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/>` +
-        `<xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs>` +
+        `<cellXfs count="8">` +
+        [0, 164, 165, 0, 164, 165, 1, 1]
+          .map((format, i) => {
+            const bold = (i >= 3 && i < 6) || i === 7;
+            return (
+              `<xf numFmtId="${format}" fontId="${bold ? 1 : 0}" fillId="0" borderId="0" xfId="0"` +
+              `${format ? ' applyNumberFormat="1"' : ""}${bold ? ' applyFont="1"' : ""}/>`
+            );
+          })
+          .join("") +
+        `</cellXfs>` +
         `<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
     },
     { name: "xl/worksheets/sheet1.xml", text: sheet },
