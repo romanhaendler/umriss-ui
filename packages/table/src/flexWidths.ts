@@ -137,9 +137,13 @@ export function contentWidth(cell: HTMLTableCellElement): number {
   return widest;
 }
 
-/** Sets every column of the table to the width of its content. */
+/** Sets every column of the table to the width of its content; the last `flex`
+    column keeps its share, so that the table goes on filling its frame. */
 export function fitAllColumns(table: HTMLTableElement | null, setWidth: (column: string, width: number) => void) {
-  for (const cell of Array.from(table?.tHead?.querySelectorAll<HTMLTableCellElement>("th[data-column]") ?? [])) {
+  const heads = Array.from(table?.tHead?.querySelectorAll<HTMLTableCellElement>("th[data-column]") ?? []);
+  const filling = heads.filter((th) => th.dataset.flex !== undefined).at(-1);
+  for (const cell of heads) {
+    if (cell === filling) continue;
     const widest = contentWidth(cell);
     if (widest > 0) setWidth(cell.dataset.column!, Math.max(48, widest + 1));
   }

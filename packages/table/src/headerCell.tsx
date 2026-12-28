@@ -44,16 +44,20 @@ export function HeaderCell({
 
   /* Every column takes the width it is drawn with, before one of them changes:
      with the others still theirs to find, the layout would hand out the spare
-     room anew and the edge would leave the pointer. Answers the way back. */
+     room anew and the edge would leave the pointer. The last `flex` column to
+     the right stays one and takes up the room, so that the table goes on
+     filling its frame. Answers the way back. */
   const holdDrawn = (cell: HTMLTableCellElement) => {
     const scale = layoutScale(cell.closest("table"));
-    const drawn = Array.from(cell.closest("thead")!.querySelectorAll<HTMLElement>("th[data-column]"), (th) => {
+    const heads = Array.from(cell.closest("thead")!.querySelectorAll<HTMLElement>("th[data-column]"));
+    const filling = heads.slice(heads.indexOf(cell) + 1).filter((th) => th.dataset.flex !== undefined).at(-1);
+    const drawn = heads.filter((th) => th !== filling).map((th) => {
       const column = th.dataset.column!;
       return { column, before: snapshot.widths[column], width: th.getBoundingClientRect().width / scale };
     });
-    /* What has no box is not drawn and keeps what it had: never a width of 0. */
     /* The resized column first: the view lists it first. */
     drawn.sort((a, b) => Number(b.column === id) - Number(a.column === id));
+    /* What has no box is not drawn and keeps what it had: never a width of 0. */
     for (const { column, width } of drawn) if (width > 0) snapshot.setWidth(column, width);
     return () => drawn.forEach(({ column, before }) => snapshot.setWidth(column, before));
   };
