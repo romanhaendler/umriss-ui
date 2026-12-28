@@ -57,7 +57,7 @@ export default function Loading() {
         <Latency rows={NOTHING} loading label="Latency of Refunds, loading" />
       </div>
       <div>
-        <p className="pair-caption">loading over a course - the answer takes 1.5 s</p>
+        <p className="pair-caption">loading over a course – the answer takes 1.5 s</p>
         <Latency rows={rows} loading={loading} label="Latency of Refunds" />
         <div className="demo-actions">
           <Button size="sm" onClick={reload} disabled={loading}>

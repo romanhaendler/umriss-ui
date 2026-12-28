@@ -81,7 +81,7 @@ export const lead =
 export const callouts = [
   "Whether moving a step pushes the steps after it along, when their dependency no longer fits.",
   "The machines as lanes, each order in its colour: drag a step in time or onto another machine, stretch its lead-in or lead-out, or right-click it for the context menu.",
-  "What is wrong with the plan now - overlaps and violated dependencies, counted from the same data after every change.",
+  "What is wrong with the plan now – overlaps and violated dependencies, counted from the same data after every change.",
   "The intents the schedule reported, newest first: it changes nothing itself.",
 ];
 

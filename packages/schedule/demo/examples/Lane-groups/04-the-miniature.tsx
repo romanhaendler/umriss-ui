@@ -72,7 +72,7 @@ export default function TheMiniature() {
         {last}
       </Text>
       <Text size="sm" mono tone="secondary" data-findings-count>
-        {FOUND.overlaps.length} overlap and {FOUND.violatedDependencies.length} violated dependency - folded or not
+        {FOUND.overlaps.length} overlap and {FOUND.violatedDependencies.length} violated dependency – folded or not
       </Text>
     </Stack>
   );

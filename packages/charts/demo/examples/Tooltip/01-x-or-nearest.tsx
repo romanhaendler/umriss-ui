@@ -104,11 +104,11 @@ export default function XOrNearest() {
   return (
     <div className="pair">
       <div>
-        <p className="pair-caption">mode="x" - every series at the x position</p>
+        <p className="pair-caption">mode="x" – every series at the x position</p>
         <Latencies mode="x" />
       </div>
       <div>
-        <p className="pair-caption">mode="nearest" - only the nearest point</p>
+        <p className="pair-caption">mode="nearest" – only the nearest point</p>
         <Latencies mode="nearest" />
       </div>
     </div>

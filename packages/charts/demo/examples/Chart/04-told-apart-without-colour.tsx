@@ -102,7 +102,7 @@ export default function ToldApartWithoutColour() {
   return (
     <div className="pair">
       <div>
-        <p className="pair-caption">by colour - the default</p>
+        <p className="pair-caption">by colour – the default</p>
         <Forecasts />
       </div>
       <div>

@@ -168,7 +168,7 @@ export const lead =
 
 export const callouts = [
   "The tiles give the three counts the OEE is made of, as the line reports them.",
-  "The stop that cost availability, taken from the same readings - so the downtime in the calculation has a cause.",
+  "The stop that cost availability, taken from the same readings – so the downtime in the calculation has a cause.",
   "The OEE worked out as availability × performance × quality, each folded with its formula under its name, and read against the 85% target.",
   "Planned time, run time and total count are each used twice; they are defined once and referred to elsewhere.",
 ];

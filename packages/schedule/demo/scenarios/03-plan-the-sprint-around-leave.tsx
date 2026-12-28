@@ -127,7 +127,7 @@ export const lead =
 export const callouts = [
   "The sprint and its goal, as the team agreed it at planning.",
   "People as lanes in their two teams; the axis leaves nights and weekends out.",
-  "Leave, sickness and training, hatched on the person's lane - a drag does not put work into it.",
+  "Leave, sickness and training, hatched on the person's lane – a drag does not put work into it.",
   "Work planned into someone's absence, listed from the same data: drag it onto a teammate and it leaves the list.",
 ];
 

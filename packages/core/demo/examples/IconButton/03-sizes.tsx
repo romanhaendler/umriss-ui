@@ -14,7 +14,7 @@ function Export() {
 export default function Sizes() {
   return (
     <Stack gap={3}>
-      <Stack direction="row" gap={2} align="center">
+      <Stack direction="row" gap={2} align="center" wrap>
         <Button>
           <Export />
           Export
@@ -23,7 +23,7 @@ export default function Sizes() {
           <Export />
         </IconButton>
       </Stack>
-      <Stack direction="row" gap={2} align="center">
+      <Stack direction="row" gap={2} align="center" wrap>
         <Button size="sm">
           <Export />
           Export

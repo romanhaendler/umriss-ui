@@ -43,7 +43,7 @@ export default function PushTheLaterStops() {
         <Dependencies data={DRIVES} />
         <Subtasks data={stops} tasks={TOURS} />
       </Schedule>
-      <Stack direction="row" gap={2} align="center">
+      <Stack direction="row" gap={2} align="center" wrap>
         <Button size="sm" onClick={() => setStops((current) => current.map((s) => applyIntent(s, LATE)))} disabled={late}>
           First stop 30 minutes late
         </Button>

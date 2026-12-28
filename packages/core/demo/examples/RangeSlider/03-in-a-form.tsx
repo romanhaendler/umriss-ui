@@ -21,7 +21,7 @@ export default function InAForm() {
         <FormField label="Price window, €" hint="Posted as min and max, named through the two name props.">
           <RangeSlider startName="min" endName="max" min={0} max={500} step={10} defaultValue={[50, 250]} />
         </FormField>
-        <Stack direction="row" gap={2}>
+        <Stack direction="row" gap={2} wrap>
           <Button type="submit">Save</Button>
           <Button type="reset" variant="ghost">Reset</Button>
         </Stack>

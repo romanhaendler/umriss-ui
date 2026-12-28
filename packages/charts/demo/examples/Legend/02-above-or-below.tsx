@@ -88,7 +88,7 @@ export default function LegendPlacement() {
   return (
     <div className="pair">
       <div>
-        <p className="pair-caption">no placement - above, the default</p>
+        <p className="pair-caption">no placement – above, the default</p>
         <Marketing />
       </div>
       <div>

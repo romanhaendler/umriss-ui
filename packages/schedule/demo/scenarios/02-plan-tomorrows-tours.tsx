@@ -142,7 +142,7 @@ export const callouts = [
   "One lane per vehicle, grouped by the depot it leaves from.",
   "Each tour is one task: loading, then its stops, joined by the drive between them.",
   "The tours with a stop that arrives after its window closed, the latest first, with the customers it concerns.",
-  "Starting a tour earlier moves every stop of it at once - one intent per stop.",
+  "Starting a tour earlier moves every stop of it at once – one intent per stop.",
 ];
 
 export const builtFrom = [

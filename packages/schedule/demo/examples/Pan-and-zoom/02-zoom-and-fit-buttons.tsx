@@ -34,7 +34,7 @@ export default function ZoomAndFit() {
 
   return (
     <Stack gap={3}>
-      <Stack direction="row" gap={2}>
+      <Stack direction="row" gap={2} wrap>
         <Button size="sm" onClick={() => zoom(0.5)}>Zoom in</Button>
         <Button size="sm" onClick={() => zoom(2)}>Zoom out</Button>
         <Button size="sm" onClick={() => setDomain(null)}>Fit</Button>

@@ -96,7 +96,7 @@ export default function TraceABatch() {
             <Column value="product" label="Product" />
             <Column value="tiles" label="Tiles" numeric />
             <Column id="kiln" label="In the kiln" value={(b) => b.from}>
-              {(_, b) => `${clock(b.from)} - ${clock(b.to)}`}
+              {(_, b) => `${clock(b.from)} – ${clock(b.to)}`}
             </Column>
           </Table>
         </CardBody>

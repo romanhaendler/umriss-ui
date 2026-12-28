@@ -28,7 +28,7 @@ export default function ChooseAHit() {
       <dl className="metrics">
         <div>
           <dt>Chosen</dt>
-          <dd>{chosen === null ? "nothing yet - click a point, or press Enter on one" : `${chosen.xValue}:00`}</dd>
+          <dd>{chosen === null ? "nothing yet – click a point, or press Enter on one" : `${chosen.xValue}:00`}</dd>
         </div>
         {chosen?.points.map((p) => (
           <div key={p.seriesName}>

@@ -18,7 +18,7 @@ export default function SplitButtonExample() {
             <MenuItem onSelect={() => setLast("the loading manifest")}>Print the loading manifest</MenuItem>
             <MenuItem onSelect={() => setLast("the delivery notes")}>Print delivery notes</MenuItem>
             <MenuSeparator />
-            <MenuItem tone="danger" onSelect={() => setLast("nothing - print jobs cancelled")}>
+            <MenuItem tone="danger" onSelect={() => setLast("nothing – print jobs cancelled")}>
               Cancel all print jobs
             </MenuItem>
           </>

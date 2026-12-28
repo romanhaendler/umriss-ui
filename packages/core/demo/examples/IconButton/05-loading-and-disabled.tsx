@@ -34,7 +34,7 @@ export default function LoadingAndDisabled() {
   }, [loading]);
 
   return (
-    <Stack direction="row" gap={2} align="center">
+    <Stack direction="row" gap={2} align="center" wrap>
       <IconButton variant="secondary" aria-label="Refresh the tours" loading={loading} onClick={() => setLoading(true)}>
         <Refresh />
       </IconButton>

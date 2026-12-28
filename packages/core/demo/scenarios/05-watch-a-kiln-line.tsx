@@ -750,7 +750,7 @@ function ControlRoomBody() {
               name="Length"
               labelUpper="UCL"
               labelLower="LCL"
-              violationName="Length - rule violation"
+              violationName="Length – rule violation"
             />
             <Tooltip mode="x" />
           </tileLength.Chart>

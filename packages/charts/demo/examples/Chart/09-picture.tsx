@@ -52,7 +52,7 @@ export default function Picture() {
           <p className="pair-caption">the chart</p>
           <Chart height={240} aria-label="Latency of Refunds" encoding={marks ? "marks" : "color"}>
             <XAxis value="t" time calendar={SHIFTS} />
-            <YAxis label="ms" />
+            <YAxis label="ms" domain={[100, 300]} />
             <Line value="p95" name="Refunds p95" />
             <Line value="p50" name="Refunds p50" />
             <LimitLine value={240} severity="alarm" label="Too slow" />

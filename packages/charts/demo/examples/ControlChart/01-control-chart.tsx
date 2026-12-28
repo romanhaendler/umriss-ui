@@ -160,7 +160,7 @@ export default function ControlChartExample() {
         name="Tile length"
         labelUpper="UCL"
         labelLower="LCL"
-        violationName="Tile length - rule violation"
+        violationName="Tile length – rule violation"
       />
       <Tooltip mode="x" />
     </Chart>

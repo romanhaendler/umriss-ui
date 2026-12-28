@@ -9,7 +9,7 @@ export default function KeepTheShare() {
 
   return (
     <Stack gap={3} style={{ maxWidth: 560 }}>
-      <Stack direction="row" gap={2} align="center">
+      <Stack direction="row" gap={2} align="center" wrap>
         <Button size="sm" variant="secondary" onClick={() => setShare(30)}>
           Narrow list
         </Button>

@@ -67,7 +67,7 @@ export default function Loading() {
     <div className="pair">
       <div>
         <Text as="p" size="sm" tone="muted">
-          loading over a plan - the answer takes 1.5 s
+          loading over a plan – the answer takes 1.5 s
         </Text>
         <Plan answer={answer} loading={loading} />
         <div className="demo-actions">

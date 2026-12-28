@@ -62,7 +62,7 @@ const LOAD: readonly Load[] = (() => {
 
 export const title = "A correlation matrix, read";
 export const lead =
-  "With `labels` each cell writes its level in the matrix' `format`, in the text colour over a halo of the ground colour, so it reads on the lightest and the darkest stop alike. A cell too small for its text is left without one: the second matrix is dense, and where the chart is narrow its cells stay bare – the tooltip still names every one.";
+  "With `labels` each cell writes its level in the matrix' `format`, dark or white by what reads on its colour, on the lightest stop and on the darkest. A cell too small for its text is left without one: the second matrix is dense, and where the chart is narrow its cells stay bare – the tooltip still names every one.";
 
 export default function CorrelationRead() {
   const first = useChart(CORRELATIONS);

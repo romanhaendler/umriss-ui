@@ -9,7 +9,7 @@ export default function ACardAtTheEdge() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Stack direction="row" justify="space-between" align="center" gap={3}>
+    <Stack direction="row" justify="space-between" align="center" gap={3} wrap>
       <Text size="sm">INC-1048 · Checkout fails for card payments</Text>
       <Button ref={anchor} size="sm" variant="ghost" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
         Maya Lindgren

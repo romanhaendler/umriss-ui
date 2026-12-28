@@ -207,7 +207,7 @@ function LengthInControl() {
         name="Length"
         labelUpper="UCL"
         labelLower="LCL"
-        violationName="Length - rule broken"
+        violationName="Length – rule broken"
       />
       <Tooltip mode="x" />
     </Chart>

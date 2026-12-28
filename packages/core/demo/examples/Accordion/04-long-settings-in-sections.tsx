@@ -27,7 +27,7 @@ export default function LongSettingsInSections() {
       <CardHeader eyebrow="Finance" title="Approval rules" actions={<Badge>Carrow & Lisle</Badge>} />
       <CardBody>
         <Accordion type="multiple" defaultValue={["thresholds"]} headingLevel={4}>
-          <AccordionItem value="general" title="General - name, cost centre">
+          <AccordionItem value="general" title="General – name, cost centre">
             <Stack gap={3}>
               <FormField label="Name">
                 <Input defaultValue="Incoming invoices" />
@@ -41,7 +41,7 @@ export default function LongSettingsInSections() {
               </FormField>
             </Stack>
           </AccordionItem>
-          <AccordionItem value="thresholds" title="Thresholds - second signature, reminders">
+          <AccordionItem value="thresholds" title="Thresholds – second signature, reminders">
             <Stack gap={4}>
               <FormField label="Finance signs from" hint="Net amount; below it the cost centre's owner signs alone.">
                 <NumberInput value={limit} onValueChange={setLimit} min={0} step={500} suffix="€" />
@@ -58,7 +58,7 @@ export default function LongSettingsInSections() {
               </FormField>
             </Stack>
           </AccordionItem>
-          <AccordionItem value="payment" title="Payment - run, early payment discount">
+          <AccordionItem value="payment" title="Payment – run, early payment discount">
             <Stack gap={3}>
               <FormField label="Payment run">
                 <Select defaultValue="tue-fri">
@@ -69,7 +69,7 @@ export default function LongSettingsInSections() {
               <Switch label="Pay early where the supplier grants a discount" defaultChecked />
             </Stack>
           </AccordionItem>
-          <AccordionItem value="archive" title="Archive - retention">
+          <AccordionItem value="archive" title="Archive – retention">
             <Stack gap={3}>
               <FormField label="Keep invoices for">
                 <NumberInput value={10} onValueChange={() => undefined} suffix="years" />

@@ -36,7 +36,7 @@ function Small({ name, rows }: { name: string; rows: readonly Load[] }) {
   return (
     <Chart height={140} syncId="services" aria-label={`${name}, processor load over a day`}>
       <XAxis value="hour" tickCount={4} />
-      <YAxis domain={[0, 100]} tickCount={3} label={`${name}%`} />
+      <YAxis domain={[0, 100]} tickCount={3} label={`${name}, %`} />
       <Line value="cpu" name={name} />
       <Tooltip mode="x" />
     </Chart>

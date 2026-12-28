@@ -44,7 +44,7 @@ export default function MoveAWholeTour() {
         <Dependencies data={DRIVES} />
         <Subtasks data={stops} tasks={TOURS} />
       </Schedule>
-      <Stack direction="row" gap={2}>
+      <Stack direction="row" gap={2} wrap>
         <Button size="sm" onClick={() => move(-HALF_HOUR)}>
           T-01 half an hour earlier
         </Button>

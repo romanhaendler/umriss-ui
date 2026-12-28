@@ -39,7 +39,7 @@ export default function CountPerKind() {
 
   return (
     <Stack gap={3}>
-      <Stack direction="row" gap={2}>
+      <Stack direction="row" gap={2} wrap>
         <Badge tone={doubleBooked > 0 ? "warning" : "success"}>{doubleBooked} double-booked</Badge>
         <Badge tone={late > 0 ? "warning" : "success"}>{late} {late === 1 ? "transfer" : "transfers"} too short</Badge>
       </Stack>

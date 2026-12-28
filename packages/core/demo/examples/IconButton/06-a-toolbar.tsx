@@ -39,7 +39,7 @@ export default function Toolbar() {
             <PlusGlyph />
           </IconButton>
         </ButtonGroup>
-        <Text as="span" size="xs" mono tone="muted" style={{ width: "4ch" }}>
+        <Text as="span" size="xs" mono tone="muted" style={{ width: "4ch", whiteSpace: "nowrap" }}>
           {ZOOM[zoom]}%
         </Text>
         <IconButton size="sm" aria-label="Refresh the tours">

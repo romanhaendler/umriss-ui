@@ -152,7 +152,7 @@ export const lead =
 
 export const callouts = [
   "The tour is chosen here; vehicle, driver and depot come with it.",
-  "The hours run from the start of loading to the return to the depot - the figure the driver's cost starts from.",
+  "The hours run from the start of loading to the return to the depot – the figure the driver's cost starts from.",
   "Late stops are counted beside the stops: a cheap tour that misses its windows is no bargain.",
   "The cost per stop, worked out in full: the tour's cost divided by its stops. Energy, driver and vehicle each fold open to the numbers they come from, and each number names its source.",
   "The rates the calculation uses, as the fleet office keeps them; a changed price is found here and in the line where it enters.",

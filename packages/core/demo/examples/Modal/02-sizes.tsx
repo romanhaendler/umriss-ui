@@ -10,7 +10,7 @@ export default function Sizes() {
 
   return (
     <>
-      <Stack direction="row" gap={3}>
+      <Stack direction="row" gap={3} wrap>
         {(["sm", "md", "lg"] as const).map((one) => (
           <Button key={one} onClick={() => setSize(one)}>
             Open {one}

@@ -15,7 +15,7 @@ export function App() {
     <Shell
       demo={DEMO}
       german={GERMAN}
-      sentence="A calculation shows how a figure on a data-dense screen came about - an availability, a price, an invoice total - evaluated by the library and read line by line down to the numbers it started from, so the working cannot disagree with the result. Below, screens in which a reader checks a number before acting on it."
+      sentence="A calculation shows how a figure on a data-dense screen came about – an availability, a price, an invoice total – evaluated by the library and read line by line down to the numbers it started from, so the working cannot disagree with the result. Below, screens in which a reader checks a number before acting on it."
     />
   );
 }

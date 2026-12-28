@@ -8,7 +8,7 @@ const PICTURE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 
 export default function PictureAndFallback() {
   return (
-    <Stack direction="row" gap={3} align="center">
+    <Stack direction="row" gap={3} align="center" wrap>
       <Avatar name="Noah Weber" src={PICTURE} />
       <Avatar name="Eva Lindqvist" src="/no-such-picture.png" />
       <Avatar name="Platform team" initials="PT" />

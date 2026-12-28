@@ -22,7 +22,7 @@ export default function FoldFromOutside() {
 
   return (
     <Stack gap={3} style={{ maxWidth: 520 }}>
-      <Stack direction="row" gap={2}>
+      <Stack direction="row" gap={2} wrap>
         <Button size="sm" onClick={() => setFolded(new Set())}>
           Open all
         </Button>

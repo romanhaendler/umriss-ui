@@ -16,7 +16,7 @@ interface Entry {
   thumbnail: string | null;
 }
 
-const WORDS: Record<Phase, string> = { waiting: "Waiting", sending: "Sending", done: "Done", failed: "Failed - remove it and try again" };
+const WORDS: Record<Phase, string> = { waiting: "Waiting", sending: "Sending", done: "Done", failed: "Failed – remove it and try again" };
 
 export default function ProgressAndThumbnails() {
   const [entries, setEntries] = useState<Entry[]>([]);

@@ -5,7 +5,7 @@ export const lead = "`delay` is 300 ms by default so a passing pointer shows not
 
 export default function Delay() {
   return (
-    <Stack direction="row" gap={3}>
+    <Stack direction="row" gap={3} wrap>
       <Tooltip content="Appears after 300 ms.">
         <Button size="sm">Default delay</Button>
       </Tooltip>

@@ -25,7 +25,7 @@ export default function Empty() {
   return (
     <div className="pair">
       <div>
-        <p className="pair-caption">no empty - the default</p>
+        <p className="pair-caption">no empty – the default</p>
         <Latency />
       </div>
       <div>

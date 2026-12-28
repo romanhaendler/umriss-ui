@@ -14,7 +14,7 @@ export const lead =
 
 export const callouts = [
   "The case: each one starts the dashboard anew, with the arrangement the application chose for the role.",
-  "What the application does - the window it is opened in, a navigation away, a stored value from an old release, a lock - as buttons. What the reader does stands in the sentence beside them: the real controls are in the dashboard.",
+  "What the application does – the window it is opened in, a navigation away, a stored value from an old release, a lock – as buttons. What the reader does stands in the sentence beside them: the real controls are in the dashboard.",
   "What happened, in a sentence.",
   "The dashboard itself. It measures its own width, so the stage narrows and widens it without a window.",
   "What the application was told: once per \"Done\" that changed something, with the whole arrangement.",
@@ -281,7 +281,7 @@ function Stage({ shown }: { shown: Case }) {
     governs: [
       <Button key="old" onClick={() => { parts.cancel(); parts.setView(OLD); setSaid("The stored value named a weather widget whose type is not declared and a trend in a size it no longer offers: the weather widget is not drawn and stays in the stored value, the trend stands at its starting size, and the room beside it is free. Nothing broke."); }}>Load an old arrangement</Button>,
       <Button key="crash" onClick={() => { setBroken(true); setSaid("A trend threw while drawing. Its frame, head and menu stand; everything else keeps working."); }}>Let a widget fail</Button>,
-      <Button key="reset" onClick={() => { parts.edit(); parts.reset(); setSaid("Back to the application's arrangement for this role - one more step of the draft: Undo brings yours back."); }} disabled={locked}>Reset to the default</Button>,
+      <Button key="reset" onClick={() => { parts.edit(); parts.reset(); setSaid("Back to the application's arrangement for this role – one more step of the draft: Undo brings yours back."); }} disabled={locked}>Reset to the default</Button>,
       <Button key="lock" onClick={() => { parts.cancel(); setLocked(!locked); setSaid(locked ? "Editing is allowed." : "Without editing the dashboard is complete as it is: the same arrangement, no button, no mode."); }}>{locked ? "Allow editing" : "Lock editing"}</Button>,
       <Button
         key="role"

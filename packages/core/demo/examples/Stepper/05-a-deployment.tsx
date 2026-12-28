@@ -45,7 +45,7 @@ export default function ADeployment() {
             </Alert>
           ) : (
             <Stack gap={2}>
-              <Text size="sm">Canary on 5% of traffic - 6 of 15 minutes</Text>
+              <Text size="sm">Canary on 5% of traffic – 6 of 15 minutes</Text>
               <ProgressBar value={0.4} label="Canary" valueText="6 of 15 minutes" />
             </Stack>
           )}

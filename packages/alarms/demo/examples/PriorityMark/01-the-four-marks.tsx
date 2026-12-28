@@ -19,7 +19,7 @@ export default function TheFourMarks() {
   return (
     <Stack gap={3}>
       {STATES.map((state) => (
-        <Stack key={state.label} direction="row" gap={4} align="center">
+        <Stack key={state.label} direction="row" gap={4} align="center" wrap>
           <Text as="span" size="sm" tone="secondary" style={{ width: "8rem" }}>
             {state.label}
           </Text>

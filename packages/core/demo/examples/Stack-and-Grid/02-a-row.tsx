@@ -6,7 +6,7 @@ export const lead = "Set `direction` to `row` for parts beside one another; `ali
 export default function ARow() {
   return (
     <Stack gap={4}>
-      <Stack direction="row" gap={2} align="center">
+      <Stack direction="row" gap={2} align="center" wrap>
         <Button size="sm" variant="primary">
           Acknowledge
         </Button>
@@ -15,7 +15,7 @@ export default function ARow() {
           Resolve
         </Button>
       </Stack>
-      <Stack direction="row" gap={3} align="center" justify="space-between">
+      <Stack direction="row" gap={3} align="center" justify="space-between" wrap>
         <Text weight="medium">Checkout</Text>
         <Badge tone="danger">SEV1 open</Badge>
       </Stack>

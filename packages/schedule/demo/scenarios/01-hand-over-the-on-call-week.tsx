@@ -57,7 +57,7 @@ export const callouts = [
   "Who holds the pager right now, read off the rota at the present moment.",
   "One lane per engineer, primary and secondary duties in two colours; the line marks now.",
   "Leila's leave, hatched on her lane: two of her duties fall into it.",
-  "The duties in leave, listed from the same data the schedule draws - drag each onto a colleague and it leaves the list.",
+  "The duties in leave, listed from the same data the schedule draws – drag each onto a colleague and it leaves the list.",
 ];
 
 export const builtFrom = [
