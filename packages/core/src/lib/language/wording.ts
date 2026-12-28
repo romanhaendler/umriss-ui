@@ -332,8 +332,6 @@ export interface Wording {
   tableSearchLabel: string;
   /** The filter button of a column: "Filter Region". */
   filterColumn: (column: string) => string;
-  /** The same button while a condition of the column is set. */
-  filterColumnActive: (column: string) => string;
   /** The tooltip over that button. */
   filterHint: string;
   /** The selection of one row, named after its row header. */
@@ -1091,7 +1089,6 @@ export const DEFAULT_WORDING: Wording = {
   tableSearchPlaceholder: "Search…",
   tableSearchLabel: "Search table",
   filterColumn: (column) => `Filter ${column}`,
-  filterColumnActive: (column) => `Filter ${column}, active`,
   filterHint: "Filter",
   selectRow: (row) => `Select ${row}`,
   tableSelectedCount: (count, formatted) => `${formatted ?? count} selected`,

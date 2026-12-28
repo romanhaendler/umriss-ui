@@ -49,16 +49,9 @@ test("the offer to select all that match is said", async ({ page }) => {
   await expect(said).toContainText("Select all 12,400 that match");
 });
 
-test("a column's head is named by its label, and its filter button says that it is on", async ({ page }) => {
+test("a column's head is named by its label", async ({ page }) => {
   await openExample(page, "filter", "list-filter");
   const example = page.locator('[data-example="list-filter"]');
-  await expect(example.getByRole("columnheader", { name: "Service", exact: true })).toBeVisible();
-  await example.getByRole("button", { name: "Filter Service", exact: true }).click();
-  const panel = page.getByRole("dialog", { name: "Filter Service" });
-  await panel.getByRole("checkbox").first().focus();
-  await page.keyboard.press("Space");
-  await page.keyboard.press("Escape");
-  await expect(example.getByRole("button", { name: "Filter Service, active", exact: true })).toBeVisible();
   await expect(example.getByRole("columnheader", { name: "Service", exact: true })).toBeVisible();
 });
 
