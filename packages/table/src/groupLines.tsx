@@ -429,8 +429,9 @@ function AggregateCell({
     const part = group.aggregates[spec.id];
     if (typeof whole === "number" && whole > 0 && typeof part === "number" && part > 0) {
       const share = Math.min(1, part / whole);
-      bar = (
-        <span className={styles.shareBar} style={{ width: `${Math.max(2, Math.round(share * 64))}px` }} aria-hidden="true" />
+      /* Under two in a hundred the bar is a dot that reads as dirt. */
+      if (share >= 0.02) bar = (
+        <span className={styles.shareBar} style={{ width: `${Math.round(share * 64)}px` }} aria-hidden="true" />
       );
     }
   }

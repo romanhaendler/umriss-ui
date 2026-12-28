@@ -652,6 +652,10 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
   };
   const atFirst = snapshot.page <= 1;
   const atLast = snapshot.page >= snapshot.pageCount;
+  const status = wording.pageOfPages(snapshot.page, snapshot.pageCount, {
+    page: formats.count(snapshot.page),
+    total: formats.count(snapshot.pageCount),
+  });
 
   const bar = (
     <nav {...rest} aria-label={wording.pagination} className={cx(styles.pagination, className)}>
@@ -694,10 +698,10 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
           <IconButton size="sm" disabled={atFirst} aria-label={wording.previousPage} onClick={() => goTo(snapshot.page - 1)}>
             <AngleGlyph className={styles.turned} />
           </IconButton>
-          <span className={styles.paginationStatus}>{connection.registry.skeleton ? "" : wording.pageOfPages(snapshot.page, snapshot.pageCount, {
-              page: formats.count(snapshot.page),
-              total: formats.count(snapshot.pageCount),
-            })}</span>
+          {/* Before the first rows it says nothing and holds its place, so that nothing beside it moves. */}
+          <span className={styles.paginationStatus} data-holds={connection.registry.skeleton ? status : undefined}>
+            {connection.registry.skeleton ? "" : status}
+          </span>
           <IconButton size="sm" disabled={atLast} aria-label={wording.nextPage} onClick={() => goTo(snapshot.page + 1)}>
             <AngleGlyph />
           </IconButton>

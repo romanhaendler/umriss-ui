@@ -50,15 +50,24 @@ export function PinPlacement({
     if (!start && !end) return;
     const cells = Array.from(columnRow(table)?.cells ?? []);
     const scale = layoutScale(table);
+    /* Widths are fractions, each cell is snapped to the screen's pixels on its
+       own, and what scrolls showed through the seam between two pins: a pin
+       starts on a whole pixel, rounded down, under the one before it. */
+    const device = (window.devicePixelRatio || 1) * scale;
+    const under = (at: number) => Math.floor(at * device + 1e-6) / device;
     let startWidth = 0;
     for (let i = 0; i < start; i++) {
-      table.style.setProperty(`--_table-pin-start-${i}`, `${startWidth}px`);
-      startWidth += (cells[i]?.getBoundingClientRect().width ?? 0) / scale;
+      const at = under(startWidth);
+      table.style.setProperty(`--_table-pin-start-${i}`, `${at}px`);
+      startWidth = at + (cells[i]?.getBoundingClientRect().width ?? 0) / scale;
     }
-    let endWidth = 0;
+    /* An area of a fractional width leaves such a seam at its own edge too. */
+    const edge = (scroller.getBoundingClientRect().width / scale) * device;
+    let endWidth = end && Math.abs(edge - Math.round(edge)) > 1e-3 ? -1 : 0;
     for (let i = 0; i < end; i++) {
-      table.style.setProperty(`--_table-pin-end-${i}`, `${endWidth}px`);
-      endWidth += (cells[cells.length - 1 - i]?.getBoundingClientRect().width ?? 0) / scale;
+      const at = i ? under(endWidth) : endWidth;
+      table.style.setProperty(`--_table-pin-end-${i}`, `${at}px`);
+      endWidth = at + (cells[cells.length - 1 - i]?.getBoundingClientRect().width ?? 0) / scale;
     }
     /* Other columns in a block are other widths. */
     const key = `${start}|${end}|${blocks.count}|${pinnedKeys}`;
