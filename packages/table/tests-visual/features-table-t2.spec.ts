@@ -106,6 +106,34 @@ test("a negative figure has a true minus, as its excess has", async ({ page }) =
   await expect(table(page, "Open").locator("tbody tr").nth(0).locator("[data-verdict]").nth(1)).toContainText("\u221212\u221212");
 });
 
+test("on a phone the selection's line takes the place of the tools, and the rows stay", { tag: "@quick" }, async ({ page }) => {
+  const phone = page.getByTestId("phone");
+  const first = async () => (await table(page, "Phone").locator("tbody tr").first().boundingBox())!.y;
+  const tick = table(page, "Phone").getByRole("checkbox").nth(1);
+  const before = await first();
+  await tick.check();
+  await expect(phone.getByRole("button", { name: "Archive", exact: true })).toBeVisible();
+  await expect(phone.getByRole("searchbox")).toBeHidden();
+  expect(Math.abs((await first()) - before)).toBeLessThan(1);
+  await tick.uncheck();
+  await expect(phone.getByRole("searchbox")).toBeVisible();
+
+  /* With a search set the toolbar has its ratio beside, and the search stays set. */
+  await phone.getByRole("searchbox").fill("t");
+  const searching = await first();
+  await tick.check();
+  expect(Math.abs((await first()) - searching)).toBeLessThan(1);
+  await tick.uncheck();
+  await expect(phone.getByRole("searchbox")).toHaveValue("t");
+});
+
+test("on a phone a focus in the tools is not lost to a selection", async ({ page }) => {
+  const search = page.getByTestId("phone").getByRole("searchbox");
+  await search.focus();
+  await table(page, "Phone").getByRole("checkbox").nth(1).evaluate((box: HTMLInputElement) => box.click());
+  await expect(search).toBeFocused();
+});
+
 test("a neutral badge and a tag are still to be seen on a hovered row", { tag: "@quick" }, async ({ page }) => {
   const row = table(page, "Marks").locator("tbody tr").first();
   await row.hover();
