@@ -61,7 +61,7 @@ export default function ListTheFindings() {
         {found.violatedDependencies.map((v) => (
           <Text as="li" size="sm" key={v.dependency}>
             Too early: {work(handover(v.dependency).successor!)} starts {when(v.arrival)}, but needs {hours(handover(v.dependency).lag)} hours after {work(handover(v.dependency).predecessor!)} ends{" "}
-            {when(v.departure)} - {hours(v.shortBy)} hours short
+            {when(v.departure)} – {hours(v.shortBy)} hours short
           </Text>
         ))}
         {found.inBlockedTime.map((b) => (

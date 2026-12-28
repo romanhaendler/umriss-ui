@@ -100,7 +100,7 @@ function AgainstObjective({ hit }: { hit: TooltipHit<MetricPoint> }) {
         const off = point.datum.p95 - (OBJECTIVE[point.seriesName] ?? 0);
         return (
           <span key={point.seriesName}>
-            {point.seriesName} - {point.datum.p95} ms, {Math.abs(off)} ms {off > 0 ? "over" : "under"} objective
+            {point.seriesName} – {point.datum.p95} ms, {Math.abs(off)} ms {off > 0 ? "over" : "under"} objective
           </span>
         );
       })}

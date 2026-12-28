@@ -16,7 +16,7 @@ export default function FoldTheBody() {
         <Stack gap={2}>
           {LATE.map((late) => (
             <Text key={late.stop} size="sm">
-              {late.stop} - window {late.window}, planned {late.arrival}
+              {late.stop} – window {late.window}, planned {late.arrival}
             </Text>
           ))}
         </Stack>

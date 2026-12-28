@@ -63,8 +63,8 @@ export default function Leave() {
       <ul style={{ margin: 0, paddingLeft: 18 }} data-blocked-findings>
         {found.inBlockedTime.map((f) => (
           <li key={`${f.subtask}:${f.blocked}`}>
-            <Text size="sm" mono>
-              {`${f.subtask} in ${f.blocked}, ${time(f.from)} to ${time(f.to)}`}
+            <Text size="sm">
+              {`${WORK.find((w) => w.id === f.subtask)?.name} runs into ${BLOCKED.find((b) => b.id === f.blocked)?.label?.toLowerCase()}, ${time(f.from)} to ${time(f.to)}`}
             </Text>
           </li>
         ))}
