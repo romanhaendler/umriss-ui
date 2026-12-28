@@ -134,7 +134,9 @@ reported for it, and no intent names it (ADR-0025).
 Folded, a group becomes one row showing a **miniature** — every lane in it as a
 thin strip, the real work smaller. Dependencies still arrive at the right strip,
 findings are still marked, and a strip can still be hovered and selected:
-folding costs a planner detail and never access. Which groups are folded is
+folding costs a planner detail and never access. A click or a tap anywhere on
+a group's head folds it; a control of your own inside its label keeps its
+click. Which groups are folded is
 part of the schedule's view, never an intent.
 
 ## Reading and moving
@@ -144,7 +146,7 @@ and lead-out and the findings; `tooltip` replaces its content or switches it
 off. `now` draws the present across the lanes. The wheel over the schedule,
 lane headers included, scrolls the lanes and releases the page at their end,
 Ctrl or ⌘ and a pinch zoom, Shift pans; on the focused plot `+` (or `=`) zooms in, `-` zooms out and `0` fits the work, and the live region says the new span; on a touch screen one finger pans, a
-tap selects and a long press on a bar grabs it (with `"move"` or `"lane"` in `intents`), and a vertical swipe scrolls the page while all lanes fit (when they
+tap selects a bar and shows its tooltip and a long press on a bar grabs it (with `"move"` or `"lane"` in `intents`), and a vertical swipe scrolls the page while all lanes fit (when they
 overflow, the lane names scroll the page). A pinch over the plot zooms time; the page zooms by a pinch outside the plot or by the browser's zoom. The lane headers take at most 28% (never under 120 px, so that a group name of ten letters stands beside its chevron) of the width, so that on a
 phone the plot keeps the larger part; `positionAt` and `clientPointOf`, on what
 `useSchedule` hands back, turn a client point into a time and a lane and back.
