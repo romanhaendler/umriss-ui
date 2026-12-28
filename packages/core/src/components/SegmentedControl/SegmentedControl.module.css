@@ -40,11 +40,10 @@
     inline-size: auto;
   }
 
-  .fill .segment {
-    justify-content: center;
-    /* Centred, a word has its air from the share; this is only what a tight
-       share keeps of it, so the word is cut as late as it can be. */
-    padding-inline: var(--u-space-2);
+  .fill .segment::before,
+  .fill .segment::after {
+    flex-grow: 1;
+    inline-size: var(--u-space-2);
   }
 
   /* An invalid field's edge, as the select's. */
@@ -57,8 +56,6 @@
     display: flex;
     align-items: center;
     min-inline-size: 0;
-    gap: var(--u-space-2);
-    padding-inline: var(--u-space-3);
     font-size: var(--u-text-sm);
     line-height: var(--u-leading-normal);
     color: var(--u-color-text);
@@ -82,23 +79,29 @@
     border-end-end-radius: var(--_radius);
   }
 
-  /* The seam: a hairline in the edge's colour between two segments - a line
-     and not a border, which would change the height. Beside the chosen
-     segment its ink is the edge, and the seam would be a second one. */
-  .segment + .segment::before {
+  /* The air beside the word. Where room is short it gives way first, down to a
+     third, and only then the word. */
+  .segment::before,
+  .segment::after {
     content: "";
-    position: absolute;
-    inset-inline-start: 0;
-    top: 25%;
-    bottom: 25%;
-    width: 1px;
-    background: var(--u-edge-color-strong);
-    pointer-events: none;
+    box-sizing: border-box;
+    /* A size and not a basis: only a size counts for the control's own width. */
+    flex: 0 1000 auto;
+    inline-size: var(--u-space-3);
+    min-inline-size: var(--u-space-1);
+  }
+
+  /* The seam: a hairline in the edge's colour between two segments, half as
+     tall as they are. Beside the chosen segment its ink is the edge, and the
+     seam would be a second one. */
+  .segment + .segment::before {
+    height: 50%;
+    border-inline-start: 1px solid var(--u-edge-color-strong);
   }
 
   .segment:has(.input:checked)::before,
   .segment:has(.input:checked) + .segment::before {
-    opacity: 0;
+    border-color: transparent;
   }
 
   .input {
@@ -116,6 +119,7 @@
   .icon {
     display: inline-flex;
     flex: none;
+    margin-inline-end: var(--u-space-2);
     font-size: var(--_icon);
   }
 
@@ -201,7 +205,7 @@
   }
 
   .inset .segment::before {
-    content: none;
+    border: none;
   }
 
   .inset .segment:hover:not(:has(.input:disabled)):not(:has(.input:checked)),
@@ -268,20 +272,19 @@
   }
 
   .sm .segment {
-    padding-inline: var(--u-space-2);
     font-size: var(--u-text-xs);
+  }
+
+  .sm .segment::before,
+  .sm .segment::after {
+    inline-size: var(--u-space-2);
   }
 
   /* Under a finger a segment of a small control is hit 2 px taller above and below, the 24 px square of WCAG 2.5.8; side by side the segments keep their widths. */
   @media (pointer: coarse) {
-    .segment {
-      position: relative;
-    }
-
-    .segment::after {
-      content: "";
-      position: absolute;
+    .input {
       inset: -2px 0;
+      height: calc(100% + 4px);
     }
   }
 }

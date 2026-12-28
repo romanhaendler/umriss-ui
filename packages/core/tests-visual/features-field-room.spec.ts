@@ -133,6 +133,16 @@ test("a long segment gives way before the short ones", async ({ page }) => {
   expect(Math.max(...cuts.slice(1))).toBeLessThanOrEqual(0);
 });
 
+test("a segment's air gives way before its word is cut", async ({ page }) => {
+  await openExample(page, "segmentedcontrol", "a-theme-switch");
+  const control = page.locator('[data-example="a-theme-switch"] [role="radiogroup"]').first();
+  const { width } = (await control.boundingBox())!;
+  await narrow(control, width - 24);
+  const cuts = await control.locator("label > span:last-of-type").evaluateAll((nodes) => nodes.map((node) => node.scrollWidth - node.clientWidth));
+  expect(Math.max(...cuts)).toBeLessThanOrEqual(0);
+  expect(await outside(control)).toBe(0);
+});
+
 test("the options of a small radio row stand further apart than a dot from its word", async ({ page }) => {
   await openExample(page, "radiogroup", "side-by-side");
   const group = page.locator('[data-example="side-by-side"] [role="radiogroup"]').first();
