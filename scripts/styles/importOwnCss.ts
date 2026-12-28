@@ -12,6 +12,10 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 
+/** The stylesheet in ASCII alone. The minifier writes an escaped character raw, and without an `@charset`
+    a page in another encoding would read `content: "\200b"` as three letters. */
+export const asciiCss = (css: string): string => css.replace(/[^\x00-\x7f]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `);
+
 export function importOwnCss(entry: string, stylesheet: string): Plugin {
   return {
     name: "umriss-import-own-css",
@@ -23,6 +27,8 @@ export function importOwnCss(entry: string, stylesheet: string): Plugin {
       if (!existsSync(join(dir, stylesheet))) {
         throw new Error(`${stylesheet} was not written - nothing for ${entry} to import`);
       }
+      const css = join(dir, stylesheet);
+      writeFileSync(css, asciiCss(readFileSync(css, "utf8")));
       const code = readFileSync(js, "utf8");
       const line = `import "./${stylesheet}";\n`;
       if (!code.startsWith(line)) writeFileSync(js, line + code);
