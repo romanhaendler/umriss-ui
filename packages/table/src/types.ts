@@ -270,7 +270,7 @@ export interface ValuePaths<W> {
   /** What stands in the export, when not the value itself. */
   exportValue?: (value: Present<W>) => string | number | Absent;
   /** What is grouped by, when not the value itself - a group header of a number, say.
-      Rows whose group value is absent form a group of their own. */
+      Rows whose group value is absent form a group of their own, and so do those whose value is a blank text. */
   groupValue?: (value: Present<W>) => string | number | boolean | Date | Absent;
 }
 
