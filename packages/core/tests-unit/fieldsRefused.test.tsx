@@ -105,3 +105,23 @@ it("Combobox keeps the chosen one of two options with the same label", () => {
   act(() => field.blur());
   expect(onValueChange).not.toHaveBeenCalled();
 });
+
+it("Select's reset returns to a default whose option arrived late", async () => {
+  const field = (late: boolean) => (
+    <form>
+      <Select aria-label="s" defaultValue="b">
+        <option value="a">a</option>
+        {late && <option value="b">b</option>}
+      </Select>
+    </form>
+  );
+  const { rerender } = render(field(false));
+  rerender(field(true));
+  const select = screen.getByRole("combobox") as HTMLSelectElement;
+  expect(select.value).toBe("b");
+  await act(async () => {
+    select.form!.reset();
+    await new Promise((done) => setTimeout(done));
+  });
+  expect(select.value).toBe("b");
+});

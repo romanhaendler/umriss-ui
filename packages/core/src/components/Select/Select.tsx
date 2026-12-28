@@ -131,7 +131,6 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
   useFormReset(selectRef, () => {
     setPicked(String(defaultValue ?? ""));
     awaited.current = defaultValue === undefined ? null : String(defaultValue ?? "");
-    waited.current = false;
     // The browser restores the options after the event.
     setTimeout(() => latestSync.current());
   });
