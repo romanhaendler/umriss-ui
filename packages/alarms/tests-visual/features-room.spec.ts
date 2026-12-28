@@ -136,7 +136,6 @@ test("the first long press on a cut name shows it whole", async ({ browser }) =>
   const name = page.locator("tbody th span:has(> span) > span").first();
   await name.waitFor();
   await name.evaluate((node) => (node.textContent = "Coolant level low on the main spindle of the horizontal machining centre"));
-  await page.waitForTimeout(100);
   const box = (await name.boundingBox())!;
   const touch = await context.newCDPSession(page);
   await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + 20, y: box.y + box.height / 2 }] });

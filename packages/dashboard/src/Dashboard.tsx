@@ -92,7 +92,7 @@ function Body({ title, editing, children }: { title: string; editing: boolean; c
    its glyph, then the title's floor. A title its box still cuts is named in full by a tooltip.
    Measured after every render and on a resize, so that the first long press finds it, and again on
    pointer and focus, as a reader's text spacing changes no box. */
-function CardHead({ title, ref, ...head }: HTMLAttributes<HTMLDivElement> & RefProp<HTMLDivElement> & { title: string }) {
+function CardHead({ title, ref, ...head }: HTMLAttributes<HTMLDivElement> & { title: string; ref?: (el: HTMLDivElement | null) => void }) {
   const [cut, setCut] = useState(false);
   const own = useRef<HTMLDivElement | null>(null);
   const measure = useCallback(() => {
