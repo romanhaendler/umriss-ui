@@ -14,6 +14,13 @@ From 0.34.0 the packages share one number - five, six from 0.40.0, when the dash
 
 ---
 
+## 0.65.0 – No "OK" on a missed target (Dec. 2026)
+
+### Changed
+
+- **A line that misses its target on the side its limits guard shows no "OK",** neither as a badge nor in its sentence. Between two limits, and with a limit broken, the verdict stands as before.
+  - Migration: Nothing; a test that finds `data-verdict="ok"` on such a line finds none.
+
 ## 0.64.0 – Words stay whole in a narrow place (Dec. 2026)
 
 ### Changed

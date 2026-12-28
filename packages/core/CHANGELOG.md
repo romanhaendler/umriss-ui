@@ -27,6 +27,34 @@ package stood at `0.1.0` the whole time, because it had exactly one caller and t
 caller lay in the same repository — and are grouped by unit of delivery, not by
 commit.
 
+## 0.65.0 – Fields say what they are (Dec. 2026)
+
+### Added
+
+- **A typed date may name its month:** "1 Feb 2026", "Feb 1, 2026", "1. Februar 2026", with or without a leading weekday, in the language of the formats and in English. A locale's own long format is read back, "1 de febrero de 2026" too.
+- **`Checkbox` takes `size`,** and follows a small place around it with a small label; the box stays as large.
+
+### Changed
+
+- **A read-only field looks read-only:** `Input`, `Textarea`, `NumberInput`, `TimeInput` and `Combobox` stand on a quiet ground with a weak edge, their text at full strength. Steppers and the chevron, which would do nothing, are gone.
+  - Migration: Nothing; a style of your own for read-only fields may now be superfluous.
+- **A `Popover` closes on a Tab past its last control,** and on a Shift+Tab before its first, and the focus goes on from its trigger.
+  - Migration: Pass `closeOnTabOut={false}` to a panel that has to stay open.
+- **`Checkbox` in a small place has the small label.**
+  - Migration: Pass `size="md"` where the larger label is meant.
+- **`ConfirmDialog` has the role `alertdialog`,** so that a screen reader announces the question with its sentence.
+  - Migration: A test that finds it with `getByRole("dialog")` looks for `"alertdialog"`.
+- **`Checkbox`, `Switch`, `Slider`, `RangeSlider` and `FileInput` no longer take `readOnly` in TypeScript.** The browser ignores it on them, and so did they.
+  - Migration: Drop the prop, or use `disabled` where the control must not change; a controlled box without a handler takes `onCheckedChange` or `defaultChecked`.
+- **`compareText` of the formats orders the numbers inside a text by their value:** "item 9" before "item 10".
+  - Migration: Compare with `Intl.Collator` where the digit-by-digit order is meant.
+
+### Fixed
+
+- **A `Skeleton` keeps an edge under forced colours.**
+- **Tabbing out of a nested panel** goes on from its trigger, also where that is the outer panel's last control.
+- **A small `Switch` without a label is 24 px wide to a finger;** it looks as before.
+
 ## 0.64.0 – Holds in narrow, crowded, large and printed places (Dec. 2026)
 
 Every component was tried with long and missing data, in narrow places, with large type, in both themes, under forced colours, on paper, in a foreign host page and by keyboard, pointer and finger; what did not hold was repaired. The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

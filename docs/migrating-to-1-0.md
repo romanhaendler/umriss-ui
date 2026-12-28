@@ -1,12 +1,12 @@
 # From 0.56 to 1.0
 
 What a caller changes on the way from `0.56.0` to `1.0.0`, assembled from the packages' changelogs: every entry
-under "Changed" of `0.57.0` to `0.64.0` with its migration line. Whoever comes from an older version reads the
+under "Changed" of `0.57.0` to `0.65.0` with its migration line. Whoever comes from an older version reads the
 changelogs up to `0.56.0` first.
 
-**The way.** Move to `0.64.0`. There every renamed prop, value, type, field,
+**The way.** Move to `0.65.0`. There every renamed prop, value, type, field,
 export and token still works under its old name and warns once in development, naming the new one. Work
-through the warnings until none is left; an application that runs on `0.64.0` without a warning runs on
+through the warnings until none is left; an application that runs on `0.65.0` without a warning runs on
 `1.0.0`, which removes the old names and changes nothing else. The seven packages move together under one
 number, so they are raised together.
 
@@ -15,7 +15,7 @@ old name is used, not when the page loads: a menu item's tone when the menu open
 pressed, `t.asCsv()`, `t.foldAll()` and `catalogue()` when they are called. So click through the application
 once on the development server, with the console open, before calling it clean. A renamed type (`Key`, `Side`,
 `Align`, `Direction`, `GroupByBase`, `GroupByComponent`, `OwnAggregate`) warns nowhere and still compiles on
-`0.64.0`: search for it.
+`0.65.0`: search for it.
 
 **What needs a look although nothing warns** stands under its package below: a type that became narrower, an
 export that is gone, a default that reads differently. Each line says what to do.
@@ -155,6 +155,21 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **`--u-font-mono` names SF Mono and Menlo before Cascadia Mono,** so that Chromium on macOS no longer sets figures in Courier where Geist Mono is not loaded.
   - Migration: An application that loads Geist Mono loads its weights 400, 500 and 600.
 
+### In 0.65.0
+
+- **A read-only field looks read-only:** `Input`, `Textarea`, `NumberInput`, `TimeInput` and `Combobox` stand on a quiet ground with a weak edge, their text at full strength. Steppers and the chevron, which would do nothing, are gone.
+  - Migration: Nothing; a style of your own for read-only fields may now be superfluous.
+- **A `Popover` closes on a Tab past its last control,** and on a Shift+Tab before its first, and the focus goes on from its trigger.
+  - Migration: Pass `closeOnTabOut={false}` to a panel that has to stay open.
+- **`Checkbox` in a small place has the small label.**
+  - Migration: Pass `size="md"` where the larger label is meant.
+- **`ConfirmDialog` has the role `alertdialog`,** so that a screen reader announces the question with its sentence.
+  - Migration: A test that finds it with `getByRole("dialog")` looks for `"alertdialog"`.
+- **`Checkbox`, `Switch`, `Slider`, `RangeSlider` and `FileInput` no longer take `readOnly` in TypeScript.** The browser ignores it on them, and so did they.
+  - Migration: Drop the prop, or use `disabled` where the control must not change; a controlled box without a handler takes `onCheckedChange` or `defaultChecked`.
+- **`compareText` of the formats orders the numbers inside a text by their value:** "item 9" before "item 10".
+  - Migration: Compare with `Intl.Collator` where the digit-by-digit order is meant.
+
 ## `@umriss-ui/table`
 
 ### In 0.57.0
@@ -248,6 +263,25 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **Numbers sort before all texts in a mixed column,** whatever order the rows come in.
   - Migration: A `compare` of your own keeps another order.
 
+### In 0.65.0
+
+- **Enter saves a cell and goes one row down,** Shift+Enter one up; on the last row it stays. A day chosen by Enter in the calendar does the same. In `editMode="row"` Enter still saves the row.
+  - Migration: A test that expects the Active cell to stay after Enter looks one row further down.
+- **Delete and Backspace empty the Active cell** and report it. Where `validate` refuses the empty value, or a select has no empty option, the editor opens instead.
+  - Migration: `onCellEdit` can receive the empty value without an editor having been open: `""`, `null`, or `false` for a checkbox. Refuse it with `validate` where a cell must not be empty. A select that may be emptied lists `null` or `""` in `editOptions`.
+- **A click opens the editor with the caret where the click was,** with nothing marked. Typing on the Active cell still replaces the value.
+  - Migration: A test that clicks a cell and types over its value presses select-all first, or types without the click.
+- **Text sorts by the numbers in it:** "item 9" before "item 10", in the rows, the groups and the list filter.
+  - Migration: Give a column a `compare` of its own where the digit-by-digit order is meant; stored expectations of the order change.
+- **Grouping by a column makes one "Blank" group** of empty and space-only texts.
+  - Migration: A stored folded path of a space-only group no longer matches.
+- **The Excel file has a bold head that stays, a bold totals line** under columns with an `aggregate`, and whole numbers of twelve digits and more in full – beyond fifteen as text.
+  - Migration: A program that reads the workbook back skips the last line where a column has an `aggregate`.
+- **"No entries" and "Nothing matches your filters" are one small, quiet line,** as in charts, schedule and alarm list.
+  - Migration: Pass an `EmptyState` as `empty` for a titled message.
+- **The filter and the row menus close on a Tab past their last control.**
+  - Migration: Nothing.
+
 ## `@umriss-ui/charts`
 
 ### In 0.57.0
@@ -319,6 +353,15 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **A visible span without any point shows the `empty` message.**
   - Migration: Nothing.
 
+### In 0.65.0
+
+- **New series colours,** each with a light and a dark value, told apart with normal vision and under deuteranopia, protanopia and tritanopia; a test computes it. The first stays blue.
+  - Migration: To keep the old ones, set `--u-chart-1` to `--u-chart-6` to `#2563eb`, `#db2777`, `#059669`, `#d97706`, `light-dark(#7c3aed, #8b5cf6)` and `#0891b2`.
+- **Control limits are darker** than the axis, still neutral and solid.
+  - Migration: Nothing; pictures of control charts change.
+- **"No data" takes core's secondary text colour** where core is loaded.
+  - Migration: Nothing.
+
 ## `@umriss-ui/schedule`
 
 ### In 0.57.0
@@ -375,6 +418,17 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **Blocked time is hatched more strongly,** as one area per lane and at least 3 px wide.
   - Migration: Nothing; screenshots of plans change.
 
+### In 0.65.0
+
+- **A printed schedule has every lane,** over as many sheets as it takes, the time axis on each and no lane parted by a sheet's end. Only the lanes in view were printed before.
+  - Migration: Nothing; a long plan takes more sheets.
+- **A tap on a bar shows its tooltip;** a tap elsewhere or a scroll takes it away.
+  - Migration: Nothing.
+- **The whole head of a group folds it,** not the chevron alone.
+  - Migration: Inside a group's label, use a button for an element with a click of its own; any other click there folds the group too.
+- **Loading before the first work stands a placeholder bar in each lane** instead of dimming an empty plan, and "No data" is a small, quiet line.
+  - Migration: Nothing.
+
 ## `@umriss-ui/calculation`
 
 ### In 0.57.0
@@ -395,6 +449,11 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
   - Migration: Tests that look for the old words need the new ones.
 - **A number of 10^15 or more is written with an exponent.**
   - Migration: Nothing.
+
+### In 0.65.0
+
+- **A line that misses its target on the side its limits guard shows no "OK",** neither as a badge nor in its sentence. Between two limits, and with a limit broken, the verdict stands as before.
+  - Migration: Nothing; a test that finds `data-verdict="ok"` on such a line finds none.
 
 ## `@umriss-ui/dashboard`
 
@@ -459,6 +518,13 @@ From `1.0.0` on a break costs a major ([ADR-0083](adr/0083-from-1-0-a-break-cost
 - **The state column takes the width of its longest state,** the actions of list and banner stand together at the end of their line, and the pale phase of a flashing priority mark is half as strong, its number readable.
   - Migration: Nothing; screenshots of both change.
 
+### In 0.65.0
+
+- **"No alarms" is one small, quiet line,** as in table, charts and schedule.
+  - Migration: Nothing.
+- **The bulk acknowledgement asks in an `alertdialog`.**
+  - Migration: A test that finds the question with `getByRole("dialog")` looks for `"alertdialog"`.
+
 ## What looks different
 
 Nothing warns for these, and no code changes; they are named so that a screenshot test is not a surprise.
@@ -470,3 +536,5 @@ Nothing warns for these, and no code changes; they are named so that a screensho
 - **Nearly every component moved by a pixel or two** (since `0.64.0`): text stands on its line's middle, frames and
   rings are drawn whole, `Slider` is as tall as the other fields, words that did not fit wrap or end in an ellipsis,
   and printed pages are laid out anew. Renew the pictures after looking at them.
+- **Charts draw six new series colours, and read-only fields a quiet ground** (since `0.65.0`); control limits are
+  darker, and "nothing here" is one small line everywhere.

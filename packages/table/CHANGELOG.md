@@ -26,6 +26,35 @@ is one of the internal numbers from before core's first publication as `0.1.0`
 
 ---
 
+## 0.65.0 – A grid that edits like a spreadsheet (Dec. 2026)
+
+### Added
+
+- **`ExportSheet.totals`** hands the totals line to an export format of your own.
+
+### Changed
+
+- **Enter saves a cell and goes one row down,** Shift+Enter one up; on the last row it stays. A day chosen by Enter in the calendar does the same. In `editMode="row"` Enter still saves the row.
+  - Migration: A test that expects the Active cell to stay after Enter looks one row further down.
+- **Delete and Backspace empty the Active cell** and report it. Where `validate` refuses the empty value, or a select has no empty option, the editor opens instead.
+  - Migration: `onCellEdit` can receive the empty value without an editor having been open: `""`, `null`, or `false` for a checkbox. Refuse it with `validate` where a cell must not be empty. A select that may be emptied lists `null` or `""` in `editOptions`.
+- **A click opens the editor with the caret where the click was,** with nothing marked. Typing on the Active cell still replaces the value.
+  - Migration: A test that clicks a cell and types over its value presses select-all first, or types without the click.
+- **Text sorts by the numbers in it:** "item 9" before "item 10", in the rows, the groups and the list filter.
+  - Migration: Give a column a `compare` of its own where the digit-by-digit order is meant; stored expectations of the order change.
+- **Grouping by a column makes one "Blank" group** of empty and space-only texts.
+  - Migration: A stored folded path of a space-only group no longer matches.
+- **The Excel file has a bold head that stays, a bold totals line** under columns with an `aggregate`, and whole numbers of twelve digits and more in full – beyond fifteen as text.
+  - Migration: A program that reads the workbook back skips the last line where a column has an `aggregate`.
+- **"No entries" and "Nothing matches your filters" are one small, quiet line,** as in charts, schedule and alarm list.
+  - Migration: Pass an `EmptyState` as `empty` for a titled message.
+- **The filter and the row menus close on a Tab past their last control.**
+  - Migration: Nothing.
+
+### Fixed
+
+- **Placeholder rows keep an edge under forced colours.**
+
 ## 0.64.0 – Editing, narrow frames and paper hold (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

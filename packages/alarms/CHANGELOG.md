@@ -12,6 +12,19 @@ own**, no matter which digit rose, with a `Migration:` line.
 
 Alarms joins the other six packages' one number at its first version.
 
+## 0.65.0 – An alarm list on its way (Dec. 2026)
+
+### Added
+
+- **`AlarmList` takes `loading`:** before the first answer placeholder rows stand and neither quiet nor a count is claimed; rows already shown stay and dim.
+
+### Changed
+
+- **"No alarms" is one small, quiet line,** as in table, charts and schedule.
+  - Migration: Nothing.
+- **The bulk acknowledgement asks in an `alertdialog`.**
+  - Migration: A test that finds the question with `getByRole("dialog")` looks for `"alertdialog"`.
+
 ## 0.64.0 – Nothing unseen acknowledged, no false all-clear (Dec. 2026)
 
 ### Changed

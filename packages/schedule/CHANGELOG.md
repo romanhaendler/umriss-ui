@@ -18,6 +18,19 @@ moves from here under the rule above.
 
 ---
 
+## 0.65.0 – Every lane on paper (Dec. 2026)
+
+### Changed
+
+- **A printed schedule has every lane,** over as many sheets as it takes, the time axis on each and no lane parted by a sheet's end. Only the lanes in view were printed before.
+  - Migration: Nothing; a long plan takes more sheets.
+- **A tap on a bar shows its tooltip;** a tap elsewhere or a scroll takes it away.
+  - Migration: Nothing.
+- **The whole head of a group folds it,** not the chevron alone.
+  - Migration: Inside a group's label, use a button for an element with a click of its own; any other click there folds the group too.
+- **Loading before the first work stands a placeholder bar in each lane** instead of dimming an empty plan, and "No data" is a small, quiet line.
+  - Migration: Nothing.
+
 ## 0.64.0 – Tooltip, gestures and paper hold (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

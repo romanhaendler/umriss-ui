@@ -30,6 +30,17 @@ interface was still expected to move before `0.3.0`.
 
 ---
 
+## 0.65.0 – Six colours told apart (Dec. 2026)
+
+### Changed
+
+- **New series colours,** each with a light and a dark value, told apart with normal vision and under deuteranopia, protanopia and tritanopia; a test computes it. The first stays blue.
+  - Migration: To keep the old ones, set `--u-chart-1` to `--u-chart-6` to `#2563eb`, `#db2777`, `#059669`, `#d97706`, `light-dark(#7c3aed, #8b5cf6)` and `#0891b2`.
+- **Control limits are darker** than the axis, still neutral and solid.
+  - Migration: Nothing; pictures of control charts change.
+- **"No data" takes core's secondary text colour** where core is loaded.
+  - Migration: Nothing.
+
 ## 0.64.0 – Whole and readable at every size (Dec. 2026)
 
 The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes them.

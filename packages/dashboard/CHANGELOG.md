@@ -13,6 +13,10 @@ one section before an upgrade reads that one.
 
 The dashboard joins the other five packages' one number at its first version: they are released together, and a package without a change of its own still gets a heading for it.
 
+## 0.65.0 – Released in step (Dec. 2026)
+
+No change of its own.
+
 ## 0.64.0 – A drag that holds, and sheets that show everything (Dec. 2026)
 
 ### Changed
