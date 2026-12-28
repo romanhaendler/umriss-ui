@@ -273,7 +273,8 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     event.preventDefault();
     if (kind !== "number") startEdit(here, kind === "text" ? event.key : undefined);
     else if (/\d/.test(event.key)) startEdit(here, Number(event.key));
-    else if ("-+.,\u2212".includes(event.key)) startEdit(here, undefined, false, event.key);
+    /* A plus says nothing the digits do not, and the field reads none: the editor opens empty without it. */
+    else if ("-+.,\u2212".includes(event.key)) startEdit(here, undefined, false, event.key === "+" ? "" : event.key);
   }
 }
 

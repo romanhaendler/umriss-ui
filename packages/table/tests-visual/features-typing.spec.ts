@@ -175,3 +175,13 @@ test("a date typed into a date cell is reported on a click elsewhere", { tag: "@
   await cell(page, "R4", 0).click();
   await expect.poll(async () => (await log(page)).map(([id, column, v]) => [id, column, new Date(v as string).getDate()])).toEqual([["R2", "day", 5]]);
 });
+
+test("a number the field cannot read is not reported, and empties nothing", { tag: "@quick" }, async ({ page }) => {
+  await open(page);
+  await focusCell(page, "R3", "qty");
+  await page.keyboard.type("1.2.3");
+  await page.keyboard.press("Enter");
+  await frames(page);
+  expect(await log(page)).toEqual([]);
+  await expect(cell(page, "R3", 2)).toHaveText("30");
+});

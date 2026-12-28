@@ -409,7 +409,9 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
       label,
     });
   } else if (spec.edit === "number") {
-    field = <NumberInput size="sm" value={typeof draft === "number" ? draft : null} onValueChange={setDraft} />;
+    /* A text the field cannot read is no number and no emptying: nothing of it is reported. */
+    const unread = () => anchor.current!.querySelector("input")!.value.trim() !== "";
+    field = <NumberInput size="sm" value={typeof draft === "number" ? draft : null} onValueChange={(value) => grid.setDraft(id, value, value === null && unread())} />;
   } else if (spec.edit === "boolean") {
     /* A toggle is a decision: it commits - in a Row draft it is one of the row's, saved with it. */
     field = <Checkbox checked={draft === true} onCheckedChange={(checked) => (editing.row ? setDraft(checked) : grid.commit(id, checked))} />;
