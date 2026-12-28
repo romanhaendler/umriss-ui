@@ -155,7 +155,7 @@ export function errorBody(ctx: BodyContext, message: string, retry: (() => void)
           style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines) } : undefined}
         >
           <div className={styles.empty}>
-            <p role="alert" className={styles.emptyTitle}>
+            <p role="alert" className={styles.errorMessage}>
               {message}
             </p>
             <Button size="sm" variant="ghost" onClick={retry}>
@@ -183,13 +183,13 @@ function emptyBody(ctx: BodyContext) {
           <div className={styles.empty}>
             {(snapshot.server || hook.admitted.length > 0) && layout.restricted ? (
               <>
-                <p className={styles.emptyTitle}>{wording.nothingMatchesFilters}</p>
+                <p className={styles.emptyLine}>{wording.nothingMatchesFilters}</p>
                 <Button size="sm" variant="ghost" onClick={() => resetSearchAndFilters(snapshot)}>
                   {wording.resetAll}
                 </Button>
               </>
             ) : (
-              (ctx.empty ?? <p className={styles.emptyTitle}>{wording.noEntries}</p>)
+              (ctx.empty ?? <p className={styles.emptyLine}>{wording.noEntries}</p>)
             )}
           </div>
         </td>

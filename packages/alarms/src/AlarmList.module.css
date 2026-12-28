@@ -68,6 +68,11 @@
     color: var(--u-color-text-secondary);
   }
 
+  /* Loading, the line is kept: nothing moves when the figure arrives. */
+  .live:empty {
+    min-height: 1lh;
+  }
+
   /* What is spoken while the figure beside it is already another one: for a reader's ears alone. */
   .spoken {
     position: absolute;

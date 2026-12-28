@@ -345,6 +345,12 @@ the headers it repeats, the first load shows a page of placeholders, an empty
 result keeps the page's height with its message at the top, and loading over
 rows dims them after `--u-delay-stale` instead of replacing them.
 
+**Nothing here, and on its way.** Chart, table, alarm list and schedule say
+"nothing here" in one line in the middle of the area: small, regular weight, the
+secondary text colour. A node the caller hands in stays the caller's. Loading
+with nothing to show yet stands placeholders in the shape of the content (rows,
+lanes, bars); loading over data keeps the data and dims them.
+
 ## The words for all this
 
 This document describes the language. `CONTEXT.md` fixes the vocabulary, and the

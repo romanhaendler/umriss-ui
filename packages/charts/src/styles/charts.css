@@ -23,6 +23,8 @@
     --uc-color-grid: var(--u-hairline, rgba(23, 23, 23, 0.06));
     --uc-color-text: var(--u-color-text-muted, #71717a);
     --uc-color-bg: var(--u-color-surface, #ffffff);
+    /* The one line that says nothing is here, as the table's and the schedule's. */
+    --uc-color-text-secondary: var(--u-color-text-secondary, var(--uc-color-text));
     --uc-font: var(
       --u-font-sans,
       "Geist Sans",
@@ -406,7 +408,7 @@
     justify-content: center;
     text-align: center;
     font-size: var(--uc-size-legend);
-    color: var(--uc-color-text);
+    color: var(--uc-color-text-secondary);
   }
 
   .uc-empty-ground {

@@ -5,7 +5,7 @@ import type { Subtask, Task } from "../../../src";
 
 export const title = "Show that a plan is on its way";
 
-export const lead = "`loading`, as the chart and the table have it: over a plan the plan stays, dims after a moment and starts no drag, tooltip or key intent until the answer is in; before the first lanes, placeholder lines stand in the lane column.";
+export const lead = "`loading`, as the chart and the table have it: over a plan the plan stays, dims after a moment and starts no drag, tooltip or key intent until the answer is in; with nothing drawn yet, a placeholder bar stands in each lane, and before the first lanes placeholder lines stand in the lane column too.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const DAY: readonly [number, number] = [at(6), at(16)];

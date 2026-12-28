@@ -58,6 +58,11 @@ export interface AlarmListProps extends Omit<ComponentPropsWithRef<"div">, "chil
       rules on "everything filtered" versus "this page" are already decided
       there. */
   selection?: TableSelection<string>;
+  /** The alarms are on their way, as the table's `loading` says: with none
+      yet, placeholder rows stand and neither "no alarms" nor a count is
+      claimed; rows already shown stay and dim.
+      @default false */
+  loading?: boolean;
   /** Gets the ids that are to be acknowledged. The component does not
       acknowledge itself – it does not own the alarms. Called by the bar's
       button and by the keys A (the focused alarm) and Shift+A (acknowledge
@@ -317,6 +322,7 @@ function Body({
   hiddenOnly = false,
   onHiddenOnlyChange,
   hideHeading = false,
+  loading = false,
   onKeyDown,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
@@ -532,8 +538,10 @@ function Body({
      a connection nobody knows that there is none. */
   const filtering = projection.unfiltered.alarms > projection.filtered.length;
   const waiting = filtering ? projection.unfiltered.activeUnacknowledged : projection.activeUnacknowledged;
+  /* Before the first answer a count of none would claim quiet. */
+  const coming = loading && projection.unfiltered.alarms === 0;
   const figure = (count: number) =>
-    disconnected && count === 0 ? "" : filtering ? wording.alarmActiveBehindFilter(count, formats.count(count)) : wording.alarmActiveUnacknowledged(count, formats.count(count));
+    (disconnected || coming) && count === 0 ? "" : filtering ? wording.alarmActiveBehindFilter(count, formats.count(count)) : wording.alarmActiveUnacknowledged(count, formats.count(count));
 
   /* The live region speaks one number. What comes from outside changes it at
      most once per two seconds of the view's as-of time; the host's next tick
@@ -704,7 +712,7 @@ function Body({
           {figure(waiting)}
         </div>
       )}
-      <div aria-live="polite" aria-atomic="true" className={ahead || figure(spoken.count) === "" ? styles.spoken : styles.live}>
+      <div aria-live="polite" aria-atomic="true" className={coming ? styles.live : ahead || figure(spoken.count) === "" ? styles.spoken : styles.live}>
         {figure(spoken.count)}
       </div>
 
@@ -714,6 +722,7 @@ function Body({
         aria-label={ariaLabelledBy === undefined ? (ariaLabel ?? wording.alarmList) : undefined}
         aria-labelledby={ariaLabelledBy}
         selectable={selection !== undefined}
+        loading={loading}
         density={density}
         maxHeight={maxHeight}
         stickyHeader

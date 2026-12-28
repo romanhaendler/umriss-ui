@@ -187,8 +187,9 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
   /** The plan is on its way, as the chart's `loading` says (ADR-0042). A plan
       already drawn stays: it dims after a moment and takes no pointer - no new
       drag, no tooltip, no intent by key - until the answer is in; a drag
-      begun before finishes and reports. The keys still walk it. With no lanes,
-      placeholder lines stand in the lane column. The plot is `aria-busy`
+      begun before finishes and reports. The keys still walk it. With nothing
+      drawn yet, a placeholder bar stands in each lane; with no lanes,
+      placeholder lines stand in the lane column too. The plot is `aria-busy`
       meanwhile.
       @default false */
   loading?: boolean;
@@ -211,6 +212,8 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
 const NO_INTENTS: readonly IntentKind[] = [];
 const DEFAULT_LIMITS = { min: HOUR, max: 28 * DAY };
 const WALL_CLOCK: CalendarInput = [];
+/** Where the placeholder bar of a waiting lane stands and how long it is, in % of the plot. */
+const WAITING = [[6, 24], [42, 34], [18, 20], [58, 28]] as const;
 /** The room a character of a time label takes, at a root font size of 16 px. */
 const LABEL_CHAR = 7;
 /** The widths from which a day's date is written in its medium and long forms. */
@@ -726,6 +729,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
 
   const column = `min(${headerWidth}px, max(120px, 28%))`;
 
+  /* Placeholder lines before the first lanes: as many as the plot holds. */
+  const lineHeight = Math.round(laneHeight * fontScale);
+  const blankLines = Array.from({ length: Math.floor(snapshot.height / lineHeight) }, (_, line) => ({ key: `blank-${line}`, height: lineHeight, lane: line }));
   return (
     <ScheduleContext value={scene}>
       <div
@@ -779,8 +785,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             {/* Over no lanes, as many lines as the plot holds. */}
             {loading &&
               snapshot.headers.length === 0 &&
-              Array.from({ length: Math.floor(snapshot.height / Math.round(laneHeight * fontScale)) }, (_, line) => (
-                <div key={line} className={styles.header} style={{ height: `${Math.round(laneHeight * fontScale)}px`, paddingLeft: "12px" }}>
+              blankLines.map((line) => (
+                <div key={line.key} className={styles.header} style={{ height: `${line.height}px`, paddingLeft: "12px" }}>
                   <Skeleton width="60%" />
                 </div>
               ))}
@@ -848,7 +854,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           style={{ cursor: snapshot.cursor }}
           aria-busy={loading || undefined}
           inert={covered || undefined}
-          data-stale={(snapshot.loading && snapshot.headers.length > 0) || undefined}
+          data-stale={(snapshot.loading && !snapshot.empty) || undefined}
           /* One tab stop for the whole plot, with the application role: in
              browse mode a screen reader keeps the arrow keys for itself
              (ADR-0030). */
@@ -880,6 +886,15 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         >
           <canvas ref={dataRef} className={styles.layer} aria-hidden="true" />
           <canvas ref={overlayRef} className={styles.layer} aria-hidden="true" />
+          {loading && snapshot.empty && (
+            <div className={styles.waiting} data-schedule-waiting="" aria-hidden="true" style={{ transform: `translateY(${-snapshot.scrollY}px)` }}>
+              {(snapshot.headers.length > 0 ? snapshot.headers : blankLines).map((row, line) => (
+                <div key={row.key} className={styles.waitingLine} style={{ height: `${row.height}px` }}>
+                  {row.lane !== undefined && <Skeleton height="45%" width={`${WAITING[line % WAITING.length]![1]}%`} style={{ marginLeft: `${WAITING[line % WAITING.length]![0]}%` }} />}
+                </div>
+              ))}
+            </div>
+          )}
           {snapshot.empty && !loading && (
             <span className={styles.empty} data-schedule-empty="">
               <span>{empty ?? wording.scheduleEmpty}</span>
