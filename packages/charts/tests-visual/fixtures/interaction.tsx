@@ -107,9 +107,10 @@ function Bars() {
   );
 }
 
+const picked: number[] = ((window as unknown as { picked: number[] }).picked = []);
+
 /** Both axes named: the titles take the pointer for their tips. */
 function Titled() {
-  const picked: number[] = ((window as unknown as { picked: number[] }).picked = []);
   const { Chart, XAxis, YAxis, Line } = useChart(rows, { onSelect: (hit) => picked.push(hit.points[0]!.index) });
   return (
     <Chart aria-label="Titled" height={height}>
