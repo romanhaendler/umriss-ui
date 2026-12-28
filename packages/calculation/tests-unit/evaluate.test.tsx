@@ -116,6 +116,21 @@ describe("Evaluation", () => {
     expect(at(10, floor)).toBe("ok");
   });
 
+  it("keeps the OK where limits guard both sides: the target is a nominal value there", () => {
+    const band = [
+      { value: 18, side: "lower", severity: "alarm" },
+      { value: 22, side: "upper", severity: "alarm" },
+    ] as const;
+    for (const value of [19.9, 20.1]) {
+      const { result } = run(
+        <Sum label="R" target={20} limits={band}>
+          <Given label="a" value={value} />
+        </Sum>,
+      );
+      expect(result.verdict).toBe("ok");
+    }
+  });
+
   it("keeps the verdict of a broken limit beside a missed target", () => {
     const { result } = run(
       <Sum label="R" target={12} limits={[{ value: 11, side: "lower", severity: "warning" }]}>

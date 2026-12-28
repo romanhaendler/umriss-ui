@@ -29,7 +29,7 @@ export interface Evaluation {
   approximate: boolean;
   /** Where a target or limits are set. */
   assessment?: Assessment;
-  /** The verdict the line shows: with limits - none for an `ok` that misses the target - or `unknown` when absent. */
+  /** The verdict the line shows: with limits - none for an `ok` that misses the target on the one side they guard - or `unknown` when absent. */
   verdict?: Verdict;
   /** The worst verdict inside the derivation, the quantity's own excluded. */
   worst?: Verdict;
@@ -166,12 +166,14 @@ export function evaluate(model: CalculationModel): ReadonlyMap<string, Evaluatio
     const set = { target: quantity.target, limits: quantity.limits };
     const assessment =
       quantity.target !== undefined || (quantity.limits?.length ?? 0) > 0 ? assess(value, set) : undefined;
-    /* A target is missed on the side the limits guard: "OK" would contradict "below the target" there. */
+    /* Where limits guard one side alone, a target missed on that side takes the "OK" away: it would
+       contradict "below the target" there. Between limits on both sides the target is a nominal value. */
+    const sides = new Set(quantity.limits?.map((limit) => limit.side));
     const missed =
-      assessment?.verdict === "ok" &&
-      quantity.limits?.some(({ side }) => (side === "lower" ? assessment.deviation! < 0 : assessment.deviation! > 0));
-    const verdict =
-      (quantity.limits?.length ?? 0) > 0 ? (missed ? undefined : assessment!.verdict) : value === null ? "unknown" : undefined;
+      sides.size === 1 && assessment?.verdict === "ok" && (sides.has("lower") ? assessment.deviation! < 0 : assessment.deviation! > 0);
+    let verdict: Verdict | undefined;
+    if (sides.size > 0) verdict = missed ? undefined : assessment!.verdict;
+    else if (value === null) verdict = "unknown";
 
     const evaluation: Evaluation = {
       value,
