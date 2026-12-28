@@ -10,6 +10,11 @@ import styles from "./Table.module.css";
 /** Whether a box's text ends in an ellipsis. */
 export const isCut = (box: HTMLElement) => box.scrollWidth > box.clientWidth + 1;
 
+/* A component that says its own words (`data-cut-tip`) is cut when it, or one
+   of its parts, is wider or taller than its place. */
+const isPartCut = (part: HTMLElement) =>
+  [part, ...part.querySelectorAll<HTMLElement>("*")].some((el) => el.clientWidth > 1 && (isCut(el) || el.scrollHeight > el.clientHeight + 1));
+
 /* How long the tip outlives the pointer's leaving, the way across to it: as
    long as core's tooltip does. */
 const GRACE = 150;
@@ -78,10 +83,12 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
          the text: what is seen is what the tip says. */
       const foot = !!cell.closest("tfoot");
       const shown = foot ? Array.from(box.childNodes).filter((n) => !(n instanceof HTMLElement && n.offsetWidth <= 1)) : [];
+      /* A component that says its own words has them in the tip. */
+      const part = head ? null : box.querySelector<HTMLElement>("[data-cut-tip]");
       const drawn = foot
         ? shown.some((n) => n instanceof Element && !n.classList.contains(styles.footerKind!))
         : !head && box.childElementCount > 0;
-      if (drawn) return;
+      if (drawn && !part) return;
       /* Inside a dialog the tip portals there, or it lies behind the dialog -
          the order of core's floating surfaces. */
       const portal = table.closest("dialog") ?? portalTarget() ?? document.body;
@@ -89,10 +96,15 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
         const rest = now.scrolled + wait - Date.now();
         if (rest > 0) return void (now.coming = setTimeout(come, rest));
         /* Asked last: a cell that left the document meanwhile is not cut. */
-        if (!isCut(box)) return;
+        if (part ? !isCut(box) && !isPartCut(part) : !isCut(box)) return;
         stay();
         now.box = box;
-        setTip({ text: foot ? shown.map((n) => n.textContent?.trim()).join(" ") : (box.textContent ?? ""), cell: cell.getBoundingClientRect(), target: portal });
+        const text = part
+          ? [foot ? box.querySelector(`.${styles.footerKind}`)?.textContent?.trim() : "", part.dataset.cutTip].filter(Boolean).join(" ")
+          : foot
+            ? shown.map((n) => n.textContent?.trim()).join(" ")
+            : (box.textContent ?? "");
+        setTip({ text, cell: cell.getBoundingClientRect(), target: portal });
       };
       now.coming = setTimeout(come, wait);
     };

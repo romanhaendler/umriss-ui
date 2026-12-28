@@ -106,7 +106,14 @@ export function FilterPanel({
         {...env}
       />
       <div className={styles.filterFooter}>
-        <Button size="sm" variant="ghost" onClick={() => snapshot.setFilter(id, null)}>
+        {/* Not `disabled`: the focus stays on it when it has just taken the condition away. */}
+        <Button
+          size="sm"
+          variant="ghost"
+          className={styles.filterReset}
+          aria-disabled={(snapshot.conditions[id] ?? null) === null || undefined}
+          onClick={() => snapshot.setFilter(id, null)}
+        >
           {wording.filterReset}
         </Button>
         <Button size="sm" onClick={close}>

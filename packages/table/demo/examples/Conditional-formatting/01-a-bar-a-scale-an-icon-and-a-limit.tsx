@@ -1,8 +1,8 @@
-import { Badge, CrossGlyph, Meter, Text } from "@umriss-ui/core";
+import { Badge, Meter } from "@umriss-ui/core";
 import type { LimitSet } from "@umriss-ui/core";
 import { useTable } from "../../../src";
 
-export const title = "A bar, a scale, an icon and a limit";
+export const title = "A bar, a scale, a badge and a limit";
 export const lead = "Four presentations of a cell, each in `children` beside the value: a bar, a colour scale, a badge and a verdict. Each one also says the value in a word or a number, so the colour is never the only sign.";
 
 interface Service {
@@ -45,15 +45,13 @@ export default function ConditionalFormatting() {
       <Column value="errorRate" label="Error rate" width={120}>
         {(rate) => (
           <span style={{ display: "inline-block", padding: "0 6px", background: scale(rate) }}>
-            <Text as="span" mono>{`${(rate * 100).toFixed(1)} %`}</Text>
+            {`${(rate * 100).toFixed(1)} %`}
           </span>
         )}
       </Column>
       <Column value="state" label="State" width={120}>
         {(state) => (
-          <Badge tone={state === "Down" ? "danger" : "success"}>
-            {state === "Down" && <CrossGlyph size={10} />} {state}
-          </Badge>
+          <Badge tone={state === "Down" ? "danger" : "success"}>{state}</Badge>
         )}
       </Column>
       <VerdictColumn value="p95" label="p95 latency (ms)" limits={OBJECTIVE} />

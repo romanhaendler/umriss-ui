@@ -166,7 +166,9 @@ const byValueOrText =
   (a: { value: unknown; text: string }, b: { value: unknown; text: string }): number => {
     const x = orderValue(a.value);
     const y = orderValue(b.value);
-    return x !== undefined && y !== undefined ? x - y : formats.compareText(a.text, b.text);
+    if (x !== undefined && y !== undefined) return x - y;
+    /* A number before every text, as the rows sort. */
+    return x !== undefined ? -1 : y !== undefined ? 1 : formats.compareText(a.text, b.text);
   };
 
 /** The values of a column in the given rows: each one once, ordered, and
@@ -247,7 +249,8 @@ function ListInput({
      could no longer be deselected here. */
   const options = useMemo(() => {
     const env = { formats, wording, format };
-    const present = values.map((value) => ({ key: filterKey(value), text: valueText(value, env), value }));
+    /* One box per key: 10 and "10" are one choice, ticked and matched alike. */
+    const present = [...new Map(values.map((value) => [filterKey(value), { key: filterKey(value), text: valueText(value, env), value }])).values()];
     present.sort(byValueOrText(formats));
     const known = new Set(present.map((o) => o.key));
     const foreign = selected
@@ -495,7 +498,8 @@ const isFilled = (term: TextTerm): boolean => term.operator === "isEmpty" || (te
 const filledTerms = (condition: TextCondition): TextTerm[] => condition.terms.filter(isFilled);
 
 function termMatches(text: string, term: TextTerm, locale: string | undefined): boolean {
-  return OPERATORS[term.operator].test(text.toLocaleLowerCase(locale), (term.value ?? "").toLocaleLowerCase(locale));
+  const lower = (s: string) => s.toLocaleLowerCase(locale).normalize();
+  return OPERATORS[term.operator].test(lower(text), lower(term.value ?? ""));
 }
 
 function textMatches(value: unknown, condition: TextCondition, locale: string | undefined): boolean {

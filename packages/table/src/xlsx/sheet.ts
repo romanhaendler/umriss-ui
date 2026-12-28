@@ -33,6 +33,9 @@ const allDays = (values: Iterable<unknown>, wall: Wall): boolean => {
 const MAX_ROWS = 1048576;
 const MAX_COLUMNS = 16384;
 const MAX_TEXT = 32767;
+/* A column without a width of its own takes one from its head and first values,
+   in characters: at least about Excel's own, at most what still leaves a page. */
+const [LEAST, MOST, SAMPLE] = [9, 60, 100];
 const DAY = 86400000;
 const EPOCH = Date.UTC(1899, 11, 30);
 /* Excel's calendar has a 29 February 1900 that never was; from 1900-03-01 on,
@@ -77,8 +80,18 @@ export function sheetXml(sheet: ExportSheet, wall: Wall = localWall): string {
   /* A column of dates is a day column when its `day` says so, else when no date in it has a time - the CSV's rule. */
   const styles = columns.map((col, c) => (!col.own && (col.day ?? allDays(rows.map((row) => row[c]), wall)) ? 1 : 2));
 
+  /* The characters a cell shows. A date that does not fit is drawn as "#": it has the length of its format. */
+  const chars = (v: unknown, c: number) =>
+    v instanceof Date ? (styles[c] === 1 ? 10 : 19) : v === undefined || v === null ? 0 : Math.max(...String(v).split("\n").map((l) => l.length));
+  const sample = rows.slice(0, SAMPLE);
   const cols = columns
-    .map((c, i) => (c.width === undefined ? "" : `<col min="${i + 1}" max="${i + 1}" width="${c.width / 7 + 1}" customWidth="1"/>`))
+    .map((col, i) => {
+      const width =
+        col.width === undefined
+          ? Math.min(MOST, Math.max(LEAST, ...[col.label.length, ...sample.map((row) => chars(row[i], i))].map((n) => n + 1)))
+          : col.width / 7 + 1;
+      return `<col min="${i + 1}" max="${i + 1}" width="${width}" customWidth="1"/>`;
+    })
     .join("");
 
   const head = `<row r="1">${columns.map((c, i) => inline(`${letters(i)}1`, c.label)).join("")}</row>`;

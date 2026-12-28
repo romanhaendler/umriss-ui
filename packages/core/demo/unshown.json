@@ -1,4 +1,5 @@
 {
+  "DateTimePickerProps.onDraftChange": "(b) escape hatch: for a caller that keeps a draft of its own, as the table's cell editor does; a picture shows nothing of it",
   "NumberInputProps.form": "(a) pass-through: the native form attribute, the id of the form the field posts with; nothing is visible",
   "RadioGroupProps.form": "(a) pass-through: the native form attribute, the id of the form the field posts with; nothing is visible",
   "SegmentedControlProps.form": "(a) pass-through: the native form attribute, the id of the form the field posts with; nothing is visible",
