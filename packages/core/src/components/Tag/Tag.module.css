@@ -142,6 +142,8 @@
   @media (forced-colors: active) {
     .tag {
       outline: 1px solid CanvasText;
+      /* Inside, so that a parent that cuts what leaves it does not take the edge. */
+      outline-offset: -1px;
     }
   }
 

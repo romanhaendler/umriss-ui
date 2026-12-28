@@ -95,6 +95,8 @@
   @media (forced-colors: active) {
     .badge {
       outline: 1px solid CanvasText;
+      /* Inside, so that a parent that cuts what leaves it does not take the edge. */
+      outline-offset: -1px;
     }
 
     /* The dot keeps the text colour instead of vanishing into the ground. */
