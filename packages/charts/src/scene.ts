@@ -711,9 +711,15 @@ export class ChartScene {
     markSeriesDirty(this);
   }
 
-  pointerMove(x: number, y: number): void {
-    // Only for new material: a pan is laid out and reported once per frame, however many movements come.
+  /** Every input asks first: new rows that wait for their frame are laid out
+      now. Only new rows - a view that moved is laid out and reported once per
+      frame, however many inputs come. */
+  private meetRows(): void {
     if (this.materialsDirty) settle(this);
+  }
+
+  pointerMove(x: number, y: number): void {
+    this.meetRows();
     pointerMove(this, x, y);
   }
 
@@ -753,7 +759,7 @@ export class ChartScene {
       pointer already stands somewhere. A pointer's focus - a click - does
       not start it. */
   focus(byKeyboard: boolean): void {
-    settle(this);
+    this.meetRows();
     focus(this, byKeyboard);
   }
 
@@ -793,7 +799,7 @@ export class ChartScene {
   /** A click on the plot: reports the hit under the pointer, once. The second
       click of a double click does not (that one resets the zoom). */
   click(event: MouseEvent): void {
-    settle(this);
+    this.meetRows();
     click(this, event);
   }
 
@@ -804,7 +810,7 @@ export class ChartScene {
 
   /** A key on the plot area; true where the chart took it. */
   key(event: KeyboardEvent): boolean {
-    settle(this);
+    this.meetRows();
     return key(this, event);
   }
 
@@ -992,6 +998,7 @@ export class ChartScene {
   }
 
   wheel(event: WheelEvent): void {
+    this.meetRows();
     wheel(this, event);
   }
 
@@ -1001,10 +1008,12 @@ export class ChartScene {
 
   /** A drag pans, two fingers pinch. */
   drag(event: PointerEvent): void {
+    this.meetRows();
     drag(this, event);
   }
 
   pointerUp(event: PointerEvent): void {
+    this.meetRows();
     pointerUp(this, event);
   }
 
