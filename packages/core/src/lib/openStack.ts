@@ -34,7 +34,7 @@ export function isCovered(surface: OpenSurface): boolean {
   const panel = surface.element();
   if (!dialog || dialog.contains(panel)) return false;
   const around = (panel as Element | null)?.closest?.("dialog");
-  return !around || around.contains(dialog) || stack.some((other) => other.element() === around);
+  return !around || around.contains(dialog) || stack.some((other) => other.element?.() === around);
 }
 
 /** Whether the surface is the one in front: without a dialog the popover opened

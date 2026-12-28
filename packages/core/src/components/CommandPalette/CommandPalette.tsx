@@ -156,7 +156,7 @@ export function CommandPalette({
      here. If the entrance next to it seems too hard, the entrance gets shorter
      and the exit does not get longer. */
   const { dialogRef, isTop, mounted, onDialogClose, onDialogCancel } = useDialogChoreography(open, 0, onClose);
-  useVisualViewportBox(dialogRef, true, open);
+  useVisualViewportBox(dialogRef, mounted);
 
   const fieldRef = useRef<HTMLInputElement>(null);
 
