@@ -37,19 +37,13 @@
   /* A text baseline on the track's line, for a label beside the slider (a
      FormField's `labelPlacement="start"`): without one it lies at the
      control's lower edge. */
-  .lined {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
+  /* A line of no height: it gives the baseline and moves nothing. */
   .lined::before {
     content: "\200b" / "";
-    grid-area: 1 / 1;
-    align-self: center;
-  }
-
-  .lined > .range {
-    grid-area: 1 / 1;
+    display: block;
+    height: 1.25rem;
+    margin-bottom: -1.25rem;
+    line-height: 1.25rem;
   }
 
   /* The track keeps a length a thumb can be set on; a readout that no longer
