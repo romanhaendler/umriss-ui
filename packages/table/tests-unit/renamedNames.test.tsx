@@ -60,6 +60,15 @@ const warned = (spy: { mock: { calls: unknown[][] } }, text: string) => spy.mock
 
 afterEach(() => vi.restoreAllMocks());
 
+describe("reading every own property of the table", () => {
+  it("warns of nothing: React's development build does so with a table handed to a part", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    render(<Grid />);
+    void { ...current! };
+    expect(warned(warn, "t.filter")).toBe(0);
+  });
+});
+
 describe("t.conditions and t.filter", () => {
   it("conditions holds the conditions; filter reads the same and warns once", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
