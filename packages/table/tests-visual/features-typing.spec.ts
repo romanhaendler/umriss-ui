@@ -15,7 +15,7 @@ test.beforeAll(async () => {
 
 const log = (page: Page) => page.evaluate(() => window.log);
 const focusCell = async (page: Page, id: string, column: string) => {
-  await page.evaluate(([i, c]) => window.focusCell(i!, c!), [id, column]);
+  await page.waitForFunction(([i, c]) => (window.focusCell?.(i!, c!), !!window.focusCell), [id, column]);
   await expect(page.locator("td:focus, th:focus")).toBeVisible();
 };
 const cell = (page: Page, id: string, column: number) => page.locator(`tr[data-motion="${id}"] > *`).nth(column);
