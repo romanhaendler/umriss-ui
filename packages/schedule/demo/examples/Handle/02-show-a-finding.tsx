@@ -21,9 +21,9 @@ const STEPS: readonly Subtask[] = STATIONS.map((station, i) => ({
 }));
 
 const FINDINGS = [
-  { subtask: "step-4", text: "Station 04 starts before its material arrives" },
-  { subtask: "step-37", text: "Station 37 overlaps a shift break" },
-  { subtask: "step-58", text: "Station 58 ends after the cut-off" },
+  { subtask: "step-4", text: "Station 04: no stock" },
+  { subtask: "step-37", text: "Station 37: break" },
+  { subtask: "step-58", text: "Station 58: late" },
 ];
 
 export default function ShowAFinding() {

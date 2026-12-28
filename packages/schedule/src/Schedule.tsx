@@ -89,7 +89,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       is above 1, so lane names keep their room in a reader's larger font.
       @default 44 */
   laneHeight?: number;
-  /** Width of the lane headers in pixels - at most 28 % of the schedule
+  /** Width of the lane headers in pixels - at most 28% of the schedule
       (never under 120 pixels), so that on a phone the plot keeps the larger part.
       @default 160 */
   headerWidth?: number;
