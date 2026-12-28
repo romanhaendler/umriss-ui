@@ -1525,3 +1525,39 @@ test("The colour panel names its surfaces whole in German", async ({ page }) => 
   }
   await expect(page.getByRole("dialog").getByText(/^\d+,\d:1$/).first()).toBeVisible();
 });
+
+/* The last removable tag has no removable neighbour, and the list it stands in
+   stays: the focus goes to the stop before the group, not to the page. */
+test("removing the last removable tag keeps the focus", async ({ page }) => {
+  await openExample(page, "tag", "removable");
+  const group = page.getByRole("list", { name: "Drivers on the early tours" });
+  await group.getByRole("listitem").first().focus();
+  for (let n = 0; n < 4; n += 1) {
+    await page.keyboard.press("Delete");
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  }
+  await expect(group.getByRole("listitem")).toHaveCount(1);
+  expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
+});
+
+/* A spinner's words come into a status that already stands empty. */
+test("a spinner's status is filled after it appears", async ({ page }) => {
+  await openExample(page, "spinner", "a-panel-refreshing");
+  await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (!(node instanceof Element)) continue;
+          const status = node.matches('[role="status"]') ? node : node.querySelector('[role="status"]');
+          if (status) seen.push(`appeared:${status.textContent}`);
+          const into = node.parentElement?.closest('[role="status"]');
+          if (into) seen.push(`filled:${into.textContent}`);
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page.getByRole("button", { name: "Refresh" }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(["appeared:", "filled:Loading"]);
+});
