@@ -17,7 +17,7 @@ export default function TonesAndWeights() {
         14 stops, <Text as="span" weight="medium">2 running late</Text>
       </Text>
       <Text size="sm" tone="secondary">
-        Driver Martin Hale · van FP 214 K
+        Driver Owen Carter · truck FP 118 R
       </Text>
       <Text size="xs" tone="muted">
         Position reported 3 minutes ago

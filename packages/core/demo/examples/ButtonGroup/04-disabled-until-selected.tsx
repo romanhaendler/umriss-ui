@@ -5,9 +5,9 @@ export const title = "Disable while nothing is selected";
 export const lead = "Set `disabled` on the split button and both halves lock: the main action and its menu wait for a selection.";
 
 const SHIPMENTS = [
-  { id: "SH-1042", customer: "Holloway Garden Supplies" },
-  { id: "SH-1043", customer: "Marlow & Finch Books" },
-  { id: "SH-1044", customer: "Oakridge Pharmacy" },
+  { id: "SH-1042", customer: "Harlow Bakery" },
+  { id: "SH-1043", customer: "Pine & Oak Florist" },
+  { id: "SH-1044", customer: "Moreau Optics" },
 ];
 
 export default function DisabledUntilSelected() {
