@@ -102,15 +102,37 @@
     font-size: var(--u-text-xs);
   }
 
+  /* The steps stand where the number keeps its room beside them, else they are out altogether: the arrow keys
+     still count. `--_chrome` is their width with its gap; each adornment costs a gap more, however far it gives way. */
+  .wrapper:has(> .adornment) {
+    --_gaps: var(--u-space-2);
+  }
+
+  .wrapper:has(> .adornment ~ .adornment) {
+    --_gaps: calc(2 * var(--u-space-2));
+  }
+
   /* Quiet steppers: two ghost buttons −/+ without dividing lines. Damped at
      rest, fully present on hover or focus of the field – at rest the field
      stays a clean input, its operation shows itself as one approaches. */
   .stepper {
     composes: control from "#own-styles";
+    --_spare: calc(100cqi - var(--_keep, 6) * 1ch - var(--_gaps, 0px) - var(--_chrome) + 1px);
     flex: none;
     display: flex;
     align-items: center;
     gap: 2px;
+    max-width: clamp(0px, var(--_spare) * 1000, var(--_chrome) - var(--u-space-2));
+    margin-inline-start: clamp(-1 * var(--u-space-2), var(--_spare) * 1000, 0px);
+    min-width: 0;
+    /* Out, its boxes stand well inside the frame. */
+    translate: clamp(-1rem, var(--_spare) * 1000, 0px);
+  }
+
+  /* Out altogether is no width at all, keys and glyphs too. */
+  .stepper button,
+  .stepper button svg {
+    min-width: 0;
   }
 
   .stepper button {
@@ -167,13 +189,6 @@
      disappears - below its resting 0.4, so the field's hover cannot bring it
      back - and the cursor stays plain, because a held repeat that runs into the
      bound should not flash a refusal under the finger. */
-  /* Too narrow for a number beside them: the arrow keys still count. */
-  @container (max-width: 3.75rem) {
-    .stepper {
-      display: none;
-    }
-  }
-
   .stepper button:disabled {
     cursor: default;
     opacity: 0.18;
