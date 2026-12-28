@@ -593,3 +593,24 @@ describe("a flood with nothing in the last ten minutes", () => {
     expect(screen.queryByText(DEFAULT_WORDING.alarmFloodHint(0, 10))).toBeNull();
   });
 });
+
+describe("an alarm list that is loading", () => {
+  it("claims neither quiet nor a count before the first answer", () => {
+    const { container, rerender } = render(<AlarmList view={projectionOf([])} loading />);
+    expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("true");
+    expect(screen.queryByText(DEFAULT_WORDING.alarmNone)).toBeNull();
+    expect(container.textContent).not.toContain("active unacknowledged");
+    rerender(<AlarmList view={projectionOf([])} />);
+    expect(screen.getByText(DEFAULT_WORDING.alarmNone)).not.toBeNull();
+    expect(container.textContent).toContain("active unacknowledged");
+  });
+
+  it("keeps the rows that stand", () => {
+    const { container, rerender } = render(<AlarmList view={projectionOf()} />);
+    const rows = container.querySelectorAll("[data-alarm-id]").length;
+    rerender(<AlarmList view={projectionOf()} loading />);
+    expect(container.querySelectorAll("[data-alarm-id]")).toHaveLength(rows);
+    expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("true");
+    expect(container.textContent).toContain("active unacknowledged");
+  });
+});

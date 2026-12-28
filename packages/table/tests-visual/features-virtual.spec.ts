@@ -340,6 +340,20 @@ test.describe("a table fills a pane of fixed height", () => {
     expect(message.y).toBeLessThan(area.y + area.height / 2);
   });
 
+  test("nothing here is one quiet line: small, regular, secondary", async ({ page }) => {
+    await toggle(page, "0 rows").click();
+    const line = pane(page).getByText("No entries");
+    const look = await line.evaluate((el) => {
+      const probe = el.appendChild(document.createElement("i"));
+      probe.style.color = "var(--u-color-text-secondary)";
+      const secondary = getComputedStyle(probe).color;
+      probe.remove();
+      const { color, fontSize, fontWeight } = getComputedStyle(el);
+      return { color: color === secondary, fontSize, fontWeight };
+    });
+    expect(look).toEqual({ color: true, fontSize: "13px", fontWeight: "400" });
+  });
+
   test("the surface under the last row takes no click and is not announced", { tag: "@quick" }, async ({ page }) => {
     await toggle(page, "100 rows").click();
     await pane(page).getByPlaceholder("Stop or dock").fill("ST-0001");

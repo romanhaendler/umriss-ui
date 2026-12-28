@@ -145,4 +145,26 @@ describe("the loading schedule", () => {
     rerender(<Plan lanes loading />);
     expect(lines()).toBe(0);
   });
+
+  it("stands bars in the lanes while loading with no work yet, and dims nothing", () => {
+    function Waiting({ lanes, loading }: { lanes: boolean; loading: boolean }) {
+      const { Schedule, Lane, Subtasks } = useSchedule({ initialView: { domain: [0, 8 * HOUR] } });
+      return (
+        <Schedule aria-label="Plan" loading={loading}>
+          {lanes && <Lane id="press" label="Press" />}
+          <Subtasks data={[]} tasks={[]} />
+        </Schedule>
+      );
+    }
+    const { container, rerender } = render(<Waiting lanes loading />);
+    const bars = () => container.querySelectorAll("[data-schedule-waiting] > *").length;
+    expect(bars()).toBe(1);
+    expect(plot(container).hasAttribute("data-stale")).toBe(false);
+    expect(container.querySelector("[data-schedule-empty]")).toBeNull();
+    rerender(<Waiting lanes={false} loading />);
+    expect(bars()).toBe(4);
+    rerender(<Waiting lanes loading={false} />);
+    expect(bars()).toBe(0);
+    expect(container.querySelector("[data-schedule-empty]")).not.toBeNull();
+  });
 });

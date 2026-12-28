@@ -602,6 +602,18 @@
     color: black;
   }
 
+  /* Loading with nothing drawn yet: a bar's place in each lane. */
+  .waiting {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .waitingLine {
+    display: flex;
+    align-items: center;
+  }
+
   /* A plot with nothing in it says so, as a chart does. */
   .empty {
     position: absolute;
@@ -610,7 +622,8 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    color: var(--u-color-text);
+    font-size: var(--u-text-sm);
+    color: var(--u-color-text-secondary);
     pointer-events: none;
   }
 

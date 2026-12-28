@@ -405,8 +405,8 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    font-size: var(--uc-size-legend);
-    color: var(--uc-color-text);
+    font-size: var(--u-text-sm, var(--uc-size-legend));
+    color: var(--u-color-text-secondary, var(--uc-color-text));
   }
 
   .uc-empty-ground {

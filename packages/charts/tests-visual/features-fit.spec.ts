@@ -117,3 +117,17 @@ test("names cut on a phone keep four characters", async ({ page }) => {
   const all = await page.locator('[data-scenario="hold-the-tile-length-in-control"] .uc-tick-label').allTextContents();
   expect(all.filter((l) => l.endsWith("…") && l.length < 5)).toEqual([]);
 });
+
+test("nothing here is one quiet line: small, regular, secondary", async ({ page }) => {
+  const stage = await example(page, "chart", "empty");
+  const line = stage.locator(".uc-empty").first();
+  const look = await line.evaluate((el) => {
+    const probe = el.appendChild(document.createElement("i"));
+    probe.style.color = "var(--u-color-text-secondary)";
+    const secondary = getComputedStyle(probe).color;
+    probe.remove();
+    const { color, fontSize, fontWeight } = getComputedStyle(el);
+    return { color: color === secondary, fontSize, fontWeight };
+  });
+  expect(look).toEqual({ color: true, fontSize: "13px", fontWeight: "400" });
+});
