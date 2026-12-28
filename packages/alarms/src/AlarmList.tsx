@@ -425,7 +425,9 @@ function Body({
       const row = scroll?.querySelector<HTMLElement>("tbody tr[data-alarm-id]");
       const pager = box.querySelector<HTMLElement>("nav");
       box.style.minHeight =
-        maxHeight === undefined && scroll && head && row
+        /* Only in a pane: on a list that flows, a height of its own would make
+           the table take it for one, and page it. */
+        framed && maxHeight === undefined && scroll && head && row
           ? `${head.offsetHeight + Math.min(3, total) * row.offsetHeight + scroll.offsetHeight - scroll.clientHeight + (pager?.offsetHeight ?? 0)}px`
           : "";
     };
