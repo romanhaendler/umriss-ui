@@ -72,3 +72,28 @@ test("axis lines and ticks are printed without background graphics", async ({ pa
     await expect(page.locator(part).first()).toHaveCSS("print-color-adjust", "exact");
   }
 });
+
+for (const side of ["top", "bottom"]) {
+  test(`a legend ${side} prints every name, and the plot keeps its height`, async ({ page }) => {
+    await open(page, `?case=many-${side}`);
+    const root = page.locator(".uc-root");
+    await expect(page.locator(".uc-tick-label").first()).toBeVisible();
+    const screen = await root.boundingBox();
+    const plot = await page.locator(".uc-plot").boundingBox();
+    await page.evaluate(() => {
+      matchMedia("print").addEventListener("change", (event) => {
+        if (!event.matches) return;
+        const legend = document.querySelector(".uc-legend")!;
+        const height = document.querySelector(".uc-plot")!.getBoundingClientRect().height;
+        (window as unknown as { paper: number[] }).paper = [legend.scrollHeight - legend.clientHeight, height];
+      });
+    });
+    const printed = await sheets(page);
+    expect(new Set(printed.text.join("\n").match(/Station number \d+ of sixty/g)).size).toBe(60);
+    expect(overprinted(printed)).toEqual([]);
+    const [hidden, height] = await page.evaluate(() => (window as unknown as { paper: number[] }).paper);
+    expect(hidden).toBeLessThanOrEqual(0);
+    expect(height).toBeGreaterThanOrEqual(plot!.height - 1);
+    await expect.poll(() => root.boundingBox()).toEqual(screen);
+  });
+}

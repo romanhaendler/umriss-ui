@@ -297,3 +297,15 @@ describe("a folded group opened under a held bar", () => {
     expect(head?.collapsed).toBe(false);
   });
 });
+
+describe("two subtasks with one id", () => {
+  it("moves the one taken in hand", () => {
+    const first: Subtask = { ...BAR };
+    const second: Subtask = { ...BAR, lane: "paint", from: 5 * HOUR, to: 7 * HOUR };
+    const { scene, intents } = sceneWith({}, [first, second], ["press", "paint"]);
+    scene.pointerDown(pointer("pointerdown", 300));
+    scene.pointerMove(pointer("pointermove", 425));
+    scene.pointerUp(pointer("pointerup", 425));
+    expect(intents).toMatchObject([{ kind: "move", from: 3 * HOUR }]);
+  });
+});

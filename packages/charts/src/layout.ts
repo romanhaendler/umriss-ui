@@ -407,6 +407,17 @@ function signs(text: string): string[] {
 /** A number or a time, which is never cut. */
 const NUMBER = /^[\d\s.,:/+\-−–%]*$/;
 
+/** The most signs from `least` to `most` that still fit, `least` where none does. Bisected: every length tried
+    is a text to measure, and many long names would be more than the measure cache holds. */
+function longestFit(least: number, most: number, fits: (kept: number) => boolean): number {
+  while (least < most) {
+    const mid = Math.ceil((least + most) / 2);
+    if (fits(mid)) least = mid;
+    else most = mid - 1;
+  }
+  return least;
+}
+
 /** A line cut at its end to `max` px: what it keeps before the ellipsis, or
     null where it needs no cut. It keeps `keeps` signs at least. */
 function cutLine(line: string, max: number, width: (text: string) => number, keeps: number): { kept: string; dropped: number } | null {
@@ -414,7 +425,7 @@ function cutLine(line: string, max: number, width: (text: string) => number, kee
   const all = signs(line);
   let n = all.length;
   if (n <= keeps) return null;
-  while (n > keeps && width(`${all.slice(0, n).join("")}…`) > max) n--;
+  n = longestFit(keeps, n - 1, (k) => width(`${all.slice(0, k).join("")}…`) <= max);
   const kept = all.slice(0, n).join("").trimEnd();
   return { kept, dropped: all.length - signs(kept).length };
 }
@@ -452,12 +463,12 @@ export function cutNames(labels: readonly string[], max: number, width: (text: s
 function cutMiddle(line: string, max: number, width: (text: string) => number, share: number): string {
   if (width(line) <= max || NUMBER.test(line)) return line;
   const all = signs(line);
-  let text = line;
-  for (let keep = all.length - 1; keep > 1 && width(text) > max; keep--) {
+  if (all.length <= 2) return line;
+  const text = (keep: number): string => {
     const head = Math.max(1, Math.round(keep * share));
-    text = `${all.slice(0, head).join("").trimEnd()}…${all.slice(all.length - (keep - head)).join("").trimStart()}`;
-  }
-  return text;
+    return `${all.slice(0, head).join("").trimEnd()}…${all.slice(all.length - (keep - head)).join("").trimStart()}`;
+  };
+  return text(longestFit(2, all.length - 1, (keep) => width(text(keep)) <= max));
 }
 
 /** The names of rows within `max` px: cut at their ends where that tells them
@@ -467,8 +478,14 @@ export function rowNames(labels: readonly string[], max: number, width: (text: s
   const room = max >= CUT_STEP ? Math.floor(max / CUT_STEP) * CUT_STEP : max;
   const atEnd = cutNames(labels, room, width);
   if (atEnd !== null) return atEnd;
-  const middle = [0.5, 0.3, 0.15].map((share) => labels.map((l) => cutMiddle(l, room, width, share)));
-  return middle.find((m) => new Set(m).size === new Set(labels).size) ?? (middle[0] as string[]);
+  // One share after the other: the next one is measured only where this one made two names one.
+  let first: string[] | undefined;
+  for (const share of [0.5, 0.3, 0.15]) {
+    const out = labels.map((l) => cutMiddle(l, room, width, share));
+    if (new Set(out).size === new Set(labels).size) return out;
+    first ??= out;
+  }
+  return first as string[];
 }
 
 /** The most of the chart's width a y band may take for its limit labels;

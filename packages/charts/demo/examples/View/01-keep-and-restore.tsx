@@ -138,8 +138,6 @@ export default function KeepAndRestore() {
       </div>
       <div className="demo-actions">
         <Button size="sm"
-         
-         
           onClick={() => {
             keep(view);
             setKept(view);

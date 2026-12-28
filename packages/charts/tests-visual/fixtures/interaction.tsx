@@ -107,7 +107,22 @@ function Bars() {
   );
 }
 
-const Case = { state: State, long: Long, boxes: Boxes, stack: Stack, table: Table, bars: Bars }[which]!;
+const picked: number[] = ((window as unknown as { picked: number[] }).picked = []);
+
+/** Both axes named: the titles take the pointer for their tips. */
+function Titled() {
+  const { Chart, XAxis, YAxis, Line } = useChart(rows, { onSelect: (hit) => picked.push(hit.points[0]!.index) });
+  return (
+    <Chart aria-label="Titled" height={height}>
+      <XAxis value="i" label="Minutes since the start of the shift" />
+      <YAxis label="Pressure in the chamber" />
+      <Line value="v" name="Pressure" />
+      <Tooltip />
+    </Chart>
+  );
+}
+
+const Case = { titled: Titled, state: State, long: Long, boxes: Boxes, stack: Stack, table: Table, bars: Bars }[which]!;
 createRoot(document.getElementById("root")!).render(
   <div style={box}>
     <Case />

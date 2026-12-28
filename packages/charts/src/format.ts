@@ -91,10 +91,16 @@ export function formatTick(v: number, step: number, locale: string): string {
   return tickFn({ useGrouping: true }, locale, step)(v);
 }
 
-/** Tooltip values: up to `places` places (3, more on an axis that steps finer), without padded zeros; a value under a thousandth, which three places
-    would round to zero, in scientific notation. */
+/** Tooltip values: up to `places` places (3, more on an axis that steps finer), without padded zeros; a value
+    under a thousandth, which three places would round to zero, in scientific notation. Where the axis steps finer
+    than 0.01 and its ticks still read in plain decimals, so does every value down to a millionth: one column is
+    written one way. */
 export function formatValue(v: number, locale: string, places = 3): string {
   if (!Number.isFinite(v)) return "–";
-  const small = v !== 0 && Math.abs(v) < 1e-3;
-  return small ? scientificText(v, locale) : build(locale, { maximumFractionDigits: places, useGrouping: true }).format(v);
+  const size = Math.abs(v);
+  const plain = places > 3 && places <= 7;
+  if (v !== 0 && size < (plain ? 1e-6 : 1e-3)) return scientificText(v, locale);
+  // Under what the places can tell, a value keeps its own digits.
+  const digits = v !== 0 && size < 10 ** -places ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: places };
+  return build(locale, { ...digits, useGrouping: true }).format(v);
 }

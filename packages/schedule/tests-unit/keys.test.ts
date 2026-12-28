@@ -543,3 +543,40 @@ describe("a bar shorter than the raster step", () => {
     expect(intents).toEqual([]);
   });
 });
+
+describe("Escape where the caller keeps the selection", () => {
+  it("asks once to clear it, then leaves the key to the plot and whatever is around it", () => {
+    const { scene, selected } = sceneWith();
+    /* One task is always selected: what is asked for with null is ignored. */
+    scene.setControlledTask("a");
+    scene.focus(true);
+    expect(scene.key(key("Escape"))).toBe(true);
+    expect(selected).toEqual([[null, null]]);
+    /* The keys' place goes next, and the press after it is the dialog's. */
+    expect(scene.key(key("Escape"))).toBe(true);
+    expect(active(scene)).toBeNull();
+    expect(scene.key(key("Escape"))).toBe(false);
+    expect(selected).toEqual([[null, null]]);
+  });
+
+  it("asks again after a walk", () => {
+    const { scene, selected } = sceneWith();
+    scene.setControlledTask("a");
+    scene.focus(true);
+    scene.key(key("Escape"));
+    scene.key(key("ArrowRight"));
+    expect(scene.key(key("Escape"))).toBe(true);
+    expect(selected).toEqual([[null, null], [null, null]]);
+  });
+});
+
+describe("a held Enter or Space", () => {
+  it.each(["Enter", " "])("selects once: the repeats of %j change nothing and stay on the plot", (held) => {
+    const { scene, selected } = sceneWith();
+    scene.focus(true);
+    scene.key(key(held));
+    expect(scene.key(key(held, { repeat: true }))).toBe(true);
+    scene.key(key(held, { repeat: true }));
+    expect(selected).toEqual([["a", "p1"]]);
+  });
+});

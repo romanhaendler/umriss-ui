@@ -163,7 +163,7 @@ export function successorOf(dependency: Dependency): string {
   return dependency.to as string;
 }
 
-/** Whether a dependency's ends carry a dot, where it says so itself. */
+/** Whether a dependency's ends are marked, where it says so itself. */
 export function endMarksOf(dependency: Dependency): DependencyEnds | undefined {
   if (dependency.endMarks !== undefined) return dependency.endMarks;
   if (dependency.ends !== undefined) warnDeprecated("Dependency.ends", "Dependency.endMarks");

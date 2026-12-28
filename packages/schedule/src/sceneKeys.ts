@@ -97,6 +97,8 @@ export class SceneKeys {
   private timer: ReturnType<typeof setTimeout> | null = null;
   /** The subtask a key last edited, what was last read of it, and until when a change is read. */
   private edited: { readonly id: string; said: string; readonly until: number } | null = null;
+  /** Escape has asked to clear the selection; a walk or a new selection lets it ask again. */
+  askedToClear = false;
 
   constructor(private readonly host: KeyHost) {}
 
@@ -144,8 +146,10 @@ export class SceneKeys {
     if (!event.altKey && this.zoom(event)) return true;
     if (event.altKey) return this.edit(event);
     if (event.key === "Escape") {
-      /* The selection goes first, the keys' place at the next press. */
-      if (this.host.selection().clearable) {
+      /* The selection goes first, the keys' place at the next press. A caller may keep it: asked once,
+         the key goes on, so that a dialog around the plan still closes. */
+      if (this.host.selection().clearable && !this.askedToClear) {
+        this.askedToClear = true;
         this.host.select(null, null);
         this.sayState();
         return true;
@@ -154,7 +158,8 @@ export class SceneKeys {
       this.blur();
       return true;
     }
-    if (event.key === "Enter" || event.key === " ") return this.select();
+    /* A held key selects once: each repeat would switch the selection off and on again. */
+    if (event.key === "Enter" || event.key === " ") return event.repeat ? this.active() !== null : this.select();
     const move = event.shiftKey ? undefined : MOVES[event.key];
     if (move === undefined) return false;
     this.walk(move);
@@ -178,6 +183,7 @@ export class SceneKeys {
   }
 
   private walk(move: WalkMove): void {
+    this.askedToClear = false;
     const { data, view } = this.host;
     const at = this.active();
     /* From a dependency the walk goes on from the stop it left. */

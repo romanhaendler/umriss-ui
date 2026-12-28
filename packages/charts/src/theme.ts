@@ -32,6 +32,8 @@ export interface ResolvedTheme {
   colorGrid: string;
   colorText: string;
   colorBg: string;
+  /** The page's full text colour: `colorText` is its muted one. */
+  colorInk: string;
   /** Colours of the two limit severities. A limit carries the colour of its
       severity, not that of its series - it belongs to none. */
   colorWarning: string;
@@ -55,6 +57,7 @@ export const FALLBACK_THEME: ResolvedTheme = {
   colorGrid: "rgba(23, 23, 23, 0.06)",
   colorText: "#71717a",
   colorBg: "#ffffff",
+  colorInk: "#18181b",
   colorWarning: "#8a5c00",
   colorAlarm: "#b13636",
   colorOk: "#217a4b",
@@ -133,6 +136,7 @@ function forcedTheme(root: Element, style: CSSStyleDeclaration): ResolvedTheme {
         colorGrid: resolve("GrayText"),
         colorText: text,
         colorBg: resolve("Canvas"),
+        colorInk: text,
         colorWarning: highlight,
         colorAlarm: highlight,
         colorOk: text,
@@ -163,6 +167,7 @@ function readTheme(root: Element): ResolvedTheme {
       series.push(readColour(`--uc-series-${i}`, FALLBACK_THEME.series[i - 1] ?? "#2563eb"));
     }
     return {
+      colorInk: resolve("var(--u-color-text, #18181b)"),
       colorAxis: readColour("--uc-color-axis", FALLBACK_THEME.colorAxis),
       colorGrid: readColour("--uc-color-grid", FALLBACK_THEME.colorGrid),
       colorText: readColour("--uc-color-text", FALLBACK_THEME.colorText),

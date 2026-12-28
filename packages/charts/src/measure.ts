@@ -26,9 +26,18 @@ export function zoomOf(el: unknown): number {
   return (el as { currentCSSZoom?: number } | null)?.currentCSSZoom || 1;
 }
 
-/** A pointer event's place in layout pixels: `offsetX` and `offsetY` already
-    leave a transform out, and still hold the zoom. */
+/** A pointer event's place on the plot in layout pixels: `offsetX` and `offsetY`
+    already leave a transform out, and still hold the zoom. */
 export function pointerAt(event: MouseEvent): { x: number; y: number } {
+  // An axis title takes the pointer for its `title` tip, and its offsets are its own, turned on a y axis:
+  // over it the place is counted from the plot.
+  const title = (event.target as Element | null)?.closest?.(".uc-axis-title");
+  const plot = title?.closest<HTMLElement>(".uc-plot");
+  if (plot) {
+    const rect = plot.getBoundingClientRect();
+    const scale = shownScale(plot);
+    return { x: (event.clientX - rect.left) / scale, y: (event.clientY - rect.top) / scale };
+  }
   const zoom = zoomOf(event.target);
   return { x: event.offsetX / zoom, y: event.offsetY / zoom };
 }
