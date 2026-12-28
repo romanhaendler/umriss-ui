@@ -9,7 +9,7 @@ export default function HeadAndBody() {
       <CardHeader title="Checkout" />
       <CardBody>
         <Text size="sm" tone="secondary">
-          Payments team · tier 1 · 95th percentile below 300 ms, 99.95 % available a month.
+          Payments team · tier 1 · 95th percentile below 300 ms, 99.95% available a month.
         </Text>
       </CardBody>
     </Card>

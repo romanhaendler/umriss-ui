@@ -4,7 +4,7 @@ import type { LimitSet } from "../../../src";
 export const title = "Measure against a target";
 export const lead = "A `target` is missed by an amount, never violated: the tile shows the signed deviation beside its verdict from the limits.";
 
-/** February's spend in k€, against each centre's monthly budget as target; over by 5 % warns, by 15 % alarms. */
+/** February's spend in k€, against each centre's monthly budget as target; over by 5% warns, by 15% alarms. */
 function budget(monthly: number): LimitSet {
   return {
     target: monthly,

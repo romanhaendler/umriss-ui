@@ -7,7 +7,7 @@ export const lead = "At a card's head the stepper shows where a rollout stands; 
 const STEPS = [
   { label: "Build" },
   { label: "Test" },
-  { label: "Canary", description: "5 % of traffic, 15 minutes" },
+  { label: "Canary", description: "5% of traffic, 15 minutes" },
   { label: "Roll out", description: "All regions" },
   { label: "Verify" },
 ];
@@ -41,11 +41,11 @@ export default function ADeployment() {
                 </Button>
               }
             >
-              The error rate on the canary rose to 2.4 %, above the 1 % the rollout allows.
+              The error rate on the canary rose to 2.4%, above the 1% the rollout allows.
             </Alert>
           ) : (
             <Stack gap={2}>
-              <Text size="sm">Canary on 5 % of traffic - 6 of 15 minutes</Text>
+              <Text size="sm">Canary on 5% of traffic - 6 of 15 minutes</Text>
               <ProgressBar value={0.4} label="Canary" valueText="6 of 15 minutes" />
             </Stack>
           )}

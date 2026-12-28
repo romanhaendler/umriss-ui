@@ -88,7 +88,7 @@ export const lead = "A row of tiles per service, each read against its own objec
 const LOADED = Date.now();
 const AGES: FreshnessAges = { stale: 2 * 60_000, lost: 10 * 60_000 };
 
-/** Warn at 80 % of the latency objective, alarm at the objective. */
+/** Warn at 80% of the latency objective, alarm at the objective. */
 function latency(service: Service): LimitSet {
   return {
     limits: [

@@ -4,7 +4,7 @@ import { Button, FormField, Stack, Textarea } from "../../../src";
 export const title = "Grow with the text";
 export const lead = "Set `autoGrow` so the field grows with its text, and `maxRows` where it should start to scroll instead.";
 
-const LONG = Array.from({ length: 12 }, (_, i) => `10:${String(10 + i * 2).padStart(2, "0")} Update ${i + 1}: error rate back under 1 %.`).join("\n");
+const LONG = Array.from({ length: 12 }, (_, i) => `10:${String(10 + i * 2).padStart(2, "0")} Update ${i + 1}: error rate back under 1%.`).join("\n");
 
 export default function GrowWithTheText() {
   const [notes, setNotes] = useState("09:41 Alert fired.\n09:44 Priya Raman acknowledged.\n09:52 Rolled back release 4.18.");

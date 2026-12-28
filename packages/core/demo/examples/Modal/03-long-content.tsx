@@ -15,7 +15,7 @@ const RULES = [
   "Training needs the approval of People (CC-4200) before booking.",
   "Mileage is paid at €0.30 a kilometre for a private car.",
   "Claims in another currency use the rate on the day of payment.",
-  "Tips are reimbursed up to 10 % of the bill.",
+  "Tips are reimbursed up to 10% of the bill.",
   "A claim is signed off by the cost-centre owner, then by Finance.",
 ];
 

@@ -102,7 +102,7 @@ const DOWNTIME_MINUTES: Readonly<Record<string, number>> = {
 export const title = "Open a service's detail from its list";
 export const lead = "The list stays in sight behind the backdrop; which service is open is your state, and the drawer only shows it.";
 
-/** The latency objective as a rule: warn at 80 %, alarm at the objective itself. */
+/** The latency objective as a rule: warn at 80%, alarm at the objective itself. */
 function latencyLimits(service: Service): LimitSet {
   return {
     limits: [
@@ -158,7 +158,7 @@ export default function BesideAServiceList() {
                     label={`Downtime budget of ${service.name}`}
                   />
                   <Text size="xs" tone="muted">
-                    {DOWNTIME_MINUTES[service.id]} min down, target {service.availabilityTarget} %
+                    {DOWNTIME_MINUTES[service.id]} min down, target {service.availabilityTarget}%
                   </Text>
                 </Stack>
                 <Stack gap={1} align="flex-start">

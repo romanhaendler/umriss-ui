@@ -4,7 +4,7 @@ import type { MeterTone } from "../../../src";
 export const title = "Compare a team's capacity";
 export const lead = "In a table, one rule turns each share into a tone, and the hours beside the bar carry the value in words.";
 
-/** The rule: fully booked is fine, over 100 % warns, over 120 % is a problem. */
+/** The rule: fully booked is fine, over 100% warns, over 120% is a problem. */
 function toneOf(share: number): MeterTone {
   if (share > 1.2) return "danger";
   if (share > 1) return "warning";

@@ -1,7 +1,7 @@
 /* The limit model (ADR-0006).
 
    The rule that says what a number is: on a data-dense screen no number
-   stands for itself - 82 % is above target or below it.
+   stands for itself - 82% is above target or below it.
 
    The same rule stands a second time in @umriss-ui/charts, deliberately:
    charts may import nothing from ui, and ui must not depend on charts. A

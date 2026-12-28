@@ -13,7 +13,7 @@ export default function KeepAValueInRange() {
       <FormField label="Capacity, Kofi Mensah" hint="0 to 48 hours a week; arrows count, Shift ×10.">
         <NumberInput value={capacity} onValueChange={setCapacity} min={0} max={48} decimals={0} suffix="h" />
       </FormField>
-      <FormField label="Share for project work" hint="0 to 100 %, step 5.">
+      <FormField label="Share for project work" hint="0 to 100%, step 5.">
         <NumberInput value={focus} onValueChange={setFocus} min={0} max={100} step={5} decimals={0} suffix="%" />
       </FormField>
     </Grid>

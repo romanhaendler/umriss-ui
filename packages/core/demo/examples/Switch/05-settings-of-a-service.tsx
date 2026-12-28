@@ -13,7 +13,7 @@ interface Setting {
 
 const SETTINGS: Setting[] = [
   { id: "deploys", label: "Deployments", description: "Lets the pipeline release to production." },
-  { id: "canary", label: "Canary releases", description: "Sends a new release to 5 % of traffic for 15 minutes first." },
+  { id: "canary", label: "Canary releases", description: "Sends a new release to 5% of traffic for 15 minutes first." },
   { id: "flags", label: "Feature flag changes", description: "Only while no incident is open on this service.", lockedDuringIncident: true },
   { id: "page", label: "Page on-call", description: "Pages the primary when the latency objective is breached." },
   { id: "digest", label: "Weekly digest", description: "Mails the team the week's latency and error budget." },

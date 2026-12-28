@@ -17,7 +17,7 @@ export default function KeepTheShare() {
           Half and half
         </Button>
         <Text size="xs" tone="muted" style={{ fontVariantNumeric: "tabular-nums" }}>
-          People: {share.toFixed(1)} %
+          People: {share.toFixed(1)}%
         </Text>
       </Stack>
       <Card style={{ height: 180 }}>

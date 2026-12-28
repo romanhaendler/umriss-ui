@@ -103,7 +103,7 @@ export default function OneAboveTheOther() {
           </Stack>
           <Stack direction="row" gap={2} align="center">
             <Badge>Resolved</Badge>
-            <Text size="sm">Error rate above 2 %, 09:43 to 10:11</Text>
+            <Text size="sm">Error rate above 2%, 09:43 to 10:11</Text>
           </Stack>
         </Stack>
       </Splitter>

@@ -63,7 +63,7 @@ export interface Formats {
    * right for it and wrong for a measurement.
    */
   count: (n: number) => string;
-  /** A share from 0 to 1 as whole per cent: 74 % */
+  /** A share from 0 to 1 as whole per cent: 74% */
   percent: (share: number) => string;
   /** The ordering of two texts by the set's collation. */
   compareText: (a: string, b: string) => number;

@@ -119,7 +119,7 @@ export default function AnInvoiceInTabs() {
                   <Text size="sm">{line.description}</Text>
                   <Text size="sm" tone="secondary">
                     {line.quantity} × {euro(line.unitPrice)}
-                    {line.discount > 0 ? `, ${line.discount * 100} % off` : ""}
+                    {line.discount > 0 ? `, ${line.discount * 100}% off` : ""}
                   </Text>
                   <Text size="sm" style={{ textAlign: "right", fontVariantNumeric: "tabular-nums" }}>
                     {euro(net(line))}

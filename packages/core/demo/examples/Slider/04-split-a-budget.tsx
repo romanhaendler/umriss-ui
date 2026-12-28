@@ -22,7 +22,7 @@ export default function SplitABudget() {
       <CardHeader
         eyebrow="CC-1200 Marketing · April"
         title={`Budget €${formats.number(BUDGET, 0)}`}
-        actions={<Badge tone={sum === 100 ? "success" : "warning"}>{sum === 100 ? "Adds up to 100 %" : `Sum ${sum} %`}</Badge>}
+        actions={<Badge tone={sum === 100 ? "success" : "warning"}>{sum === 100 ? "Adds up to 100%" : `Sum ${sum}%`}</Badge>}
       />
       <CardBody>
         <Stack gap={5}>
@@ -32,7 +32,7 @@ export default function SplitABudget() {
                 step={5}
                 value={shares[c.id] ?? 0}
                 onValueChange={(v) => setShares((previous) => ({ ...previous, [c.id]: v }))}
-                format={(v) => `${v} % · €${formats.number((BUDGET * v) / 100, 0)}`}
+                format={(v) => `${v}% · €${formats.number((BUDGET * v) / 100, 0)}`}
                 marks={[0, 50, 100, { value: c.plan, label: "Plan" }]}
               />
             </FormField>

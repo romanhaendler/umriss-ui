@@ -220,7 +220,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         alternatives: [{ when: "Views the user switches between rather than sees together", use: "tabs" }],
         keys: [
-          { key: "Arrow Left / Arrow Right", action: "Side by side: moves the line by one step, 5 % unless set otherwise." },
+          { key: "Arrow Left / Arrow Right", action: "Side by side: moves the line by one step, 5% unless set otherwise." },
           { key: "Arrow Up / Arrow Down", action: "One above the other: moves the line by one step." },
           { key: "Home / End", action: "Moves the line to the smallest or the largest share." },
           { key: "Enter", action: "Folds the first pane to its smallest share; again, brings it back." },
@@ -823,7 +823,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "A bar that shows how far a job has come, or that it runs while nobody knows how far (also called a progress indicator). Reach for it for imports, uploads and anything else that counts towards an end.",
         about: [
           "`value` runs from 0 to 1; values outside are clamped. A screen reader hears the percentage, or `valueText` where a count says it better.",
-          "It has no tone: progress is neither good nor bad, and a job at 90 % is not a warning.",
+          "It has no tone: progress is neither good nor bad, and a job at 90% is not a warning.",
         ],
         alternatives: [
           { when: "A measured share read against a bound: utilisation, budget used", use: "meter" },
@@ -1378,8 +1378,8 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Meter",
         sentence: "A bar that shows a measured share, such as capacity booked or budget used, coloured by your verdict on it (also called a gauge bar or level indicator). Reach for it in lists and tables where a percentage alone is hard to compare.",
         about: [
-          "`value` runs from 0 to 1 and is clamped outside; say the true figure beside the bar where it can pass 100 %.",
-          "The `tone` is your assessment, since only you know whether 90 % is good or bad; the bar never colours itself by height. Keep the number or a word beside it so the colour is never alone.",
+          "`value` runs from 0 to 1 and is clamped outside; say the true figure beside the bar where it can pass 100%.",
+          "The `tone` is your assessment, since only you know whether 90% is good or bad; the bar never colours itself by height. Keep the number or a word beside it so the colour is never alone.",
           "The role `meter` needs a name from you: `label` says what is measured, and neither the percentage nor a column heading counts as one.",
         ],
         alternatives: [
