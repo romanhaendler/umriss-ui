@@ -127,3 +127,38 @@ describe("useContextMenuTrigger", () => {
     expect(out()).toBe("none");
   });
 });
+
+/* The browser derives mousedown, mouseup and click from the lift unless its
+   `touchend` is cancelled; fireEvent answers false for a cancelled event. */
+describe("the lift of a held press", () => {
+  const setup = () => {
+    render(
+      <Tooltip content="Hint">
+        <button>Target</button>
+      </Tooltip>,
+    );
+    return screen.getByText("Target");
+  };
+
+  it("is cancelled, so no mouse event comes of it, also when the finger rolled", () => {
+    const target = setup();
+    fireEvent.pointerDown(target, touch);
+    wait(500);
+    fireEvent.pointerMove(target, { ...touch, clientX: 58, clientY: 68 });
+    fireEvent.pointerUp(target, touch);
+    expect(fireEvent.touchEnd(target)).toBe(false);
+  });
+
+  it("a tap after it is left alone, also when the held press was taken over by the browser", () => {
+    const target = setup();
+    fireEvent.pointerDown(target, touch);
+    wait(500);
+    fireEvent.pointerCancel(target, touch);
+    fireEvent.touchCancel(target);
+    expect(fireEvent.touchEnd(target)).toBe(true);
+    fireEvent.pointerDown(target, touch);
+    wait(100);
+    fireEvent.pointerUp(target, touch);
+    expect(fireEvent.touchEnd(target)).toBe(true);
+  });
+});

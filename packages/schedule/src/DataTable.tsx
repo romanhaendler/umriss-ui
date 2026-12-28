@@ -54,7 +54,7 @@ export function DataTable(): ReactNode {
     const { from: spanFrom, to: spanTo } = snapshot.summary;
     const { data } = scene;
     const date = dateIn(formats, data.extent, [spanFrom, spanTo]);
-    const instant = (at: number) => (Number.isFinite(at) ? `${date(new Date(at))} ${timeText(formats, at)}` : wording.scheduleOpenEnd);
+    const instant = (at: number, open = wording.scheduleOpenEnd) => (Number.isFinite(at) ? `${date(new Date(at))} ${timeText(formats, at)}` : open);
     const laneOrder = new Map(data.lanes.map((lane, index) => [lane.id, index] as const));
     const taskName = (id: string) => data.tasks.get(id)?.name ?? id;
     const groups = new Map(data.groups.map((group) => [group.id, group] as const));
@@ -105,7 +105,7 @@ export function DataTable(): ReactNode {
         from: instant(subtask.from),
         to: instant(subtask.to),
         duration: [
-          duration(subtask.to - subtask.from),
+          ...(subtask.to >= subtask.from ? [duration(subtask.to - subtask.from)] : []),
           ...((subtask.leadIn ?? 0) > 0 ? [`${wording.scheduleLeadIn} ${duration(subtask.leadIn!)}`] : []),
           ...((subtask.leadOut ?? 0) > 0 ? [`${wording.scheduleLeadOut} ${duration(subtask.leadOut!)}`] : []),
         ].join(", "),
@@ -128,7 +128,7 @@ export function DataTable(): ReactNode {
         lane: blocked.lane,
         at: blocked.from,
         name: [wording.scheduleBlockedTime, blocked.label].filter(Boolean).join(", "),
-        from: instant(blocked.from),
+        from: instant(blocked.from, wording.scheduleOpenStart),
         to: instant(blocked.to),
         duration: Number.isFinite(blocked.to - blocked.from) ? duration(blocked.to - blocked.from) : "",
       }));

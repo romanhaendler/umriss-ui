@@ -174,7 +174,7 @@ export function Textarea(props: TextareaProps) {
         aria-describedby={rest["aria-describedby"] ?? field?.describedBy}
         aria-required={field?.required || undefined}
         aria-invalid={isInvalid || undefined}
-        className={cx(styles.textarea, size === "sm" && styles.sm, isInvalid && styles.invalid)}
+        className={cx(styles.textarea, size === "sm" && styles.sm, rowsGiven === 1 && styles.single, isInvalid && styles.invalid)}
         /* Rows asked for are rows shown: the stylesheet's least height would make one row two and a half. */
         style={{ resize: resize ?? (autoGrow ? "none" : "vertical"), minHeight: rowsGiven === undefined && !maxRows ? undefined : 0 }}
         /* Composed, not overridden by `...rest`: first the caller, then the

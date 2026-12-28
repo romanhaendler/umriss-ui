@@ -3,9 +3,9 @@
    Functions over what they are given, like the rest of the drawing. */
 
 import { slotAt, xOf, type Viewport } from "./geometry";
-import { successorOf, type BlockedTime } from "./model";
+import { successorOf } from "./model";
 import { rowAt } from "./rows";
-import type { DrawInput } from "./sceneDraw";
+import { WASH, type DrawInput } from "./sceneDraw";
 
 /** The distance between two lines of the hatch, in pixels. */
 const REFUSED_HATCH_STEP = 6;
@@ -18,16 +18,18 @@ function hatch(
   width: number,
   height: number,
   colour: string,
+  alpha = 0.35,
 ): void {
   ctx.save();
   ctx.beginPath();
   ctx.rect(from, top, width, height);
   ctx.clip();
-  ctx.globalAlpha = 0.35;
+  ctx.globalAlpha = alpha;
   ctx.strokeStyle = colour;
   ctx.lineWidth = 1;
   ctx.beginPath();
-  for (let x = from - height; x < from + width + height; x += REFUSED_HATCH_STEP) {
+  /* One phase for all of the plot, so that two areas side by side are one hatch. */
+  for (let x = Math.floor((from - height) / REFUSED_HATCH_STEP) * REFUSED_HATCH_STEP; x < from + width + height; x += REFUSED_HATCH_STEP) {
     ctx.moveTo(x, top + height);
     ctx.lineTo(x + height, top);
   }
@@ -109,21 +111,40 @@ function findingBand(ctx: CanvasRenderingContext2D, input: DrawInput, x0: number
   ctx.setLineDash([]);
 }
 
-/** A lane's blocked time: a band of the muted ink under the hatch, across the
-    lane for its interval, behind all the work. The hatch says "not available"
-    of a place, as it does on a refused lane - here of a place in time. Under
-    forced colours both are GrayText on Canvas, and the hatch alone carries it. */
-export function drawBlocked(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Viewport, blocked: BlockedTime): void {
-  const slot = slotAt(viewport, blocked.lane);
-  if (slot === null || slot.top + slot.height < 0 || slot.top > input.view.height) return;
-  const x0 = Math.max(0, xOf(viewport, blocked.from));
-  const x1 = Math.min(input.view.width, xOf(viewport, blocked.to));
-  if (x1 <= x0) return;
-  ctx.globalAlpha = 0.1;
-  ctx.fillStyle = input.colours.muted;
-  ctx.fillRect(x0, slot.top, x1 - x0, slot.height);
-  ctx.globalAlpha = 1;
-  hatch(ctx, x0, slot.top, x1 - x0, slot.height, input.colours.muted);
+/** The blocked times: per lane a band of the muted ink under the hatch, behind
+    all the work; times that touch or cross are one band, so nothing doubles.
+    The hatch says "not available" of a place, as it does on a refused lane -
+    here of a place in time, and in ink strong enough to be read on its own.
+    Under forced colours both are GrayText on Canvas, and the hatch alone
+    carries it. */
+export function drawBlocked(ctx: CanvasRenderingContext2D, input: DrawInput): void {
+  const byLane = new Map<string, { x0: number; x1: number; y0: number; y1: number }[]>();
+  for (const blocked of input.data.blocked) {
+    const rect = input.view.blockedRect(blocked);
+    if (rect === null || rect.y1 < 0 || rect.y0 > input.view.height) continue;
+    const lane = byLane.get(blocked.lane) ?? [];
+    lane.push(rect);
+    byLane.set(blocked.lane, lane);
+  }
+  for (const rects of byLane.values()) {
+    rects.sort((a, b) => a.x0 - b.x0);
+    const bands = [{ ...rects[0]! }];
+    for (const rect of rects) {
+      const last = bands.at(-1)!;
+      if (rect.x0 <= last.x1) last.x1 = Math.max(last.x1, rect.x1);
+      else bands.push({ ...rect });
+    }
+    for (const { x0: from, x1: to, y0, y1 } of bands) {
+      const x0 = Math.max(0, from);
+      const x1 = Math.min(input.view.width, to);
+      if (x1 <= x0) continue;
+      ctx.globalAlpha = 0.1;
+      ctx.fillStyle = input.colours.muted;
+      ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.globalAlpha = 1;
+      hatch(ctx, x0, y0, x1 - x0, y1 - y0, input.colours.muted, 0.75);
+    }
+  }
 }
 
 /** The mark of a finding on a lane - two subtasks overlapping, or a subtask in
@@ -140,7 +161,7 @@ export function drawOverlap(
   const x0 = xOf(viewport, overlap.from);
   const x1 = Math.max(x0 + 2, xOf(viewport, overlap.to));
   ctx.fillStyle = input.colours.alarm;
-  ctx.globalAlpha = 0.14;
+  ctx.globalAlpha = WASH;
   ctx.fillRect(x0, slot.top + 1, x1 - x0, Math.max(1, slot.height - 2));
   ctx.globalAlpha = 1;
   findingBand(ctx, input, x0, x1, slot.top + 1, Math.min(3, Math.max(1, slot.height - 1)));

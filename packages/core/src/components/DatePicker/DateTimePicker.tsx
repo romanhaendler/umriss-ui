@@ -187,7 +187,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
   return (
     <>
       {/* ISO 8601 with the offset the formats' zone has at that instant. */}
-      <FormPost entries={[[name, posted(value, (date) => isoWithOffset(date, timeZone), formValue)]]} disabled={disabled} />
+      <FormPost entries={[[name, posted(value, (date) => isoWithOffset(date, timeZone), formValue)]]} disabled={disabled} form={props.form} />
       <RangeTrigger
         rootRef={ref}
         formRef={formRef}

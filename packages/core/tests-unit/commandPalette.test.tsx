@@ -454,7 +454,7 @@ describe("Command palette - a long list of candidates", () => {
     type("pa");
     expect(rows()).toHaveLength(5);
     expect(rows()[0]!.textContent).toBe("Pager");
-    expect(screen.getByText("26 more finds")).toBeTruthy();
+    expect(screen.getByText("26 more results")).toBeTruthy();
   });
 
   it("says nothing more when every find stands", () => {
