@@ -529,6 +529,11 @@
     color: var(--u-color-text-muted);
   }
 
+  /* Named elsewhere only inside `:where`, which the build's own-box step does not read. */
+  .virtualBody {
+    box-sizing: border-box;
+  }
+
   /* `:where` keeps the stripe below hover, selection and an open draft, and
      above a pinned cell's own surface. A detail's line is not counted, so no
      row changes its shade when one opens. A virtual window says itself which
