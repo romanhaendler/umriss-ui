@@ -38,6 +38,8 @@ export interface Viewport {
       of a lane index by a lane height is gone, because a folded group is one
       row and its lanes are strips inside it (ADR-0025). */
   readonly rows: Rows;
+  /** How much larger than the default the root font size is; marks grow by it. */
+  readonly fontScale?: number;
 }
 
 /** Distance of a bar from the edges of its lane, before any offset. */
@@ -94,7 +96,7 @@ export function slotAt(view: Viewport, lane: string): Slot | null {
 export function milestoneMark(view: Viewport, milestone: Milestone): { x: number; y: number; half: number } | null {
   const slot = slotAt(view, milestone.lane);
   if (slot === null) return null;
-  return { x: xOf(view, milestone.at), y: slot.top + slot.height / 2, half: Math.max(2, Math.min(7, slot.height * 0.3)) };
+  return { x: xOf(view, milestone.at), y: slot.top + slot.height / 2, half: Math.max(2, Math.min(7 * (view.fontScale ?? 1), slot.height * 0.3)) };
 }
 
 /** The lane under a y, or null off every lane - a group's head and the inset
@@ -129,8 +131,11 @@ export function subtaskBox(view: Viewport, subtask: Subtask, slot: Slot, depth: 
     pixels is widened for the pointer, or a short subtask could not be hit. */
 export function partAt(box: SubtaskBox, x: number, y: number): "leadIn" | "main" | "leadOut" | null {
   if (y < box.y || y > box.y + box.height) return null;
-  const slack = Math.max(0, (6 - (box.outerTo - box.outerFrom)) / 2);
-  if (x < box.outerFrom - slack || x > box.outerTo + slack) return null;
+  /* A bar that ends before it starts is drawn as a hairline at its start, and
+     is pointed at like any other sliver. */
+  const end = Math.max(box.outerFrom, box.outerTo);
+  const slack = Math.max(0, (6 - (end - box.outerFrom)) / 2);
+  if (x < box.outerFrom - slack || x > end + slack) return null;
   if (x < box.mainFrom) return "leadIn";
   if (x > box.mainTo) return "leadOut";
   return "main";
@@ -217,7 +222,7 @@ export function barLabelBox(
      the reader cannot see the shape of. */
   if (box.miniature) return null;
   /* A label stands above the rail, whole or not at all. */
-  const height = box.height - (box.subtask.progress === undefined ? 0 : railHeight(box.height) + RAIL_INSET);
+  const height = box.height - (!Number.isFinite(box.subtask.progress) ? 0 : railHeight(box.height) + RAIL_INSET);
   if (height < line) return null;
   /* Fixed work is capped at both ends, and a word must not lie on a mark - the
      hatch across a bar's face was taken away for exactly that reason. So the

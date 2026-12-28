@@ -1373,7 +1373,7 @@ _Avoid_: style, variant, state, Zustand, status
 **Route**:
 How a **Dependency** is drawn between its two ends — a curve, a straight line or
 orthogonal segments — together with where its line attaches to the bars and
-whether its ends carry a dot. It is the picture and nothing else: what a
+whether its ends are marked (a dot, an arrowhead). It is the picture and nothing else: what a
 dependency connects, and therefore whether it is a **Violated dependency**, is said by
 its two anchors alone.
 _Avoid_: path as the API word, shape, style, Linienführung

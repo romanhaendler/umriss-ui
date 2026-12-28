@@ -11,7 +11,7 @@ import { formatsFor } from "@umriss-ui/core";
 import { DAY, HOUR, MINUTE, type CalendarInput } from "@umriss-ui/charts";
 import { SceneData } from "../src/sceneData";
 import { SceneView } from "../src/sceneView";
-import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, tickLabelSides, TICK_SPACING, MONTH_ROOM, SHORT_DAY, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
+import { coarseUnit, DATE_ROOM, dayRun, days, fineStep, fineTicks, gridLines, LINE_SPACING, timedTicks, tickLabelsShown, TICK_SPACING, MONTH_ROOM, SHORT_DAY, monthRun, months, monthText, namedDays, runPosition, panDomain, zoomDomain } from "../src/timeAxis";
 
 const t = (iso: string) => Date.parse(iso);
 
@@ -180,21 +180,21 @@ describe("timedTicks", () => {
   });
 });
 
-describe("tickLabelSides", () => {
+describe("tickLabelsShown", () => {
   const labels = (...xs: number[]) => xs.map((x) => ({ x, width: 35 }));
 
-  it("turns a label at an edge inwards instead of dropping it", () => {
-    expect([...tickLabelSides(labels(0, 75, 150), 150)]).toEqual([[75, "mid"], [0, "start"], [150, "end"]]);
-    expect([...tickLabelSides(labels(5, 130), 150)]).toEqual([[130, "mid"], [5, "start"]]);
+  it("keeps a label at an edge instead of dropping it", () => {
+    expect([...tickLabelsShown(labels(0, 75, 150), 150)]).toEqual([75, 0, 150]);
+    expect([...tickLabelsShown(labels(5, 130), 150)]).toEqual([130, 5]);
   });
 
-  it("drops a turned label that would run into its neighbour", () => {
-    expect([...tickLabelSides(labels(2, 50), 300).keys()]).toEqual([50]);
-    expect([...tickLabelSides(labels(0, 50), 50).keys()]).toEqual([0]);
+  it("drops a label pushed in from an edge where it would run into its neighbour", () => {
+    expect([...tickLabelsShown(labels(2, 50), 300)]).toEqual([50]);
+    expect([...tickLabelsShown(labels(0, 50), 50)]).toEqual([0]);
   });
 
   it("leaves out what lies outside the band", () => {
-    expect([...tickLabelSides(labels(-4, 75, 160), 150).keys()]).toEqual([75]);
+    expect([...tickLabelsShown(labels(-4, 75, 160), 150)]).toEqual([75]);
   });
 });
 

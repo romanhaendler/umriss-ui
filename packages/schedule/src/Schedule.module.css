@@ -4,7 +4,7 @@
   .root {
     composes: text from "#own-styles";
     display: grid;
-    grid-template-rows: 28px minmax(0, 1fr) 28px;
+    grid-template-rows: max(28px, 1.75rem) minmax(0, 1fr) max(28px, 1.75rem);
     width: 100%;
     font-size: var(--u-text-sm);
     background: var(--u-color-surface);
@@ -17,8 +17,13 @@
     user-select: none;
   }
 
+  /* The one pixel where the header column's line meets a band's. */
   .corner {
-    background: var(--u-color-surface);
+    background: linear-gradient(var(--u-hairline-strong), var(--u-hairline-strong)) right bottom / 1px 1px no-repeat var(--u-color-surface);
+  }
+
+  .cornerBottom {
+    background-position: right top;
   }
 
   /* The corner centres the zone's label and the year on the day band's height. */
@@ -30,7 +35,7 @@
   .zoneLabel {
     display: block;
     min-width: 0;
-    padding: 0 var(--u-space-2);
+    padding: 0 var(--u-space-2) 0 var(--u-space-3);
     overflow: hidden;
     color: var(--u-color-text-muted);
     font-size: var(--u-text-xs);
@@ -85,14 +90,16 @@
     grid-row: 3;
     justify-self: start;
     align-self: center;
-    margin: 0 var(--u-space-2);
+    /* Its words stand on the lane names' inset, and on the line of the times
+       beside them, which the band's hairline moves down. */
+    margin: 1px var(--u-space-1) 0;
     padding: 0 var(--u-space-2);
-    max-width: calc(100% - 2 * var(--u-space-2));
+    max-width: calc(100% - 2 * var(--u-space-1));
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     font: inherit;
     font-size: var(--u-text-xs);
+    line-height: var(--u-leading-tight);
+    text-align: start;
     color: var(--u-color-text-muted);
     background: transparent;
     border: 0;
@@ -229,17 +236,13 @@
     position: absolute;
     top: 50%;
     left: 0;
-    transform: translate(-50%, -50%);
+    /* Centred on its tick at `--_schedule-x` and pushed in no further than the band's
+       edges need: it stops there without a step. On the band's own ground, or
+       its tick's line would strike it through. */
+    transform: translate(clamp(2px - var(--_schedule-x), -50%, var(--_schedule-band) - var(--_schedule-x) - 100% - 2px), -50%);
+    padding: 0 2px;
+    background: var(--u-color-surface);
     white-space: nowrap;
-  }
-
-  /* At an edge of the band the label turns inwards instead of being cut. */
-  .tickLabel[data-side="start"] {
-    transform: translate(2px, -50%);
-  }
-
-  .tickLabel[data-side="end"] {
-    transform: translate(calc(-100% - 2px), -50%);
   }
 
   /* Size containment: neither the lane headers nor the plot size the root,
@@ -321,8 +324,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: max(16px, 1rem);
+    height: max(16px, 1rem);
     padding: 0;
     border: none;
     border-radius: var(--u-radius-xs);
@@ -462,8 +465,8 @@
 
   .grip {
     position: absolute;
-    width: 9px;
-    margin-left: -4px;
+    width: max(9px, 0.5625rem);
+    margin-left: min(-4px, -0.25rem);
     border-radius: var(--u-radius-xs);
     background: var(--u-color-surface);
     box-shadow: inset 0 0 0 1.5px var(--u-color-text);
@@ -479,7 +482,12 @@
     background: var(--u-color-text);
     color: var(--u-color-surface);
     font-size: var(--u-text-xs);
-    white-space: nowrap;
+    /* In one line while the plot holds it; in a narrow one the reason takes a
+       second rather than being cut. */
+    flex-wrap: wrap;
+    width: max-content;
+    max-width: calc(100% - 4px);
+    box-sizing: border-box;
     pointer-events: none;
   }
 
@@ -509,7 +517,7 @@
     flex-direction: column;
     gap: 1px;
     width: max-content;
-    max-width: 260px;
+    max-width: min(16.25rem, calc(100vw - 8px));
     padding: var(--u-space-2) var(--u-space-3);
     border-radius: var(--u-radius-sm);
     background: var(--u-color-surface);
@@ -541,15 +549,16 @@
   }
 
   /* The present, in the time band: where the line on the plot meets the axis. */
+  /* A triangle cut out of a ground, not drawn from borders: forced colours
+     paint transparent borders, and it became a rectangle. */
   .now {
     position: absolute;
     top: 0;
-    width: 0;
-    height: 0;
-    margin-left: -4px;
-    border-left: 5px solid transparent;
-    border-right: 5px solid transparent;
-    border-top: 6px solid var(--u-color-accent);
+    width: max(10px, 0.625rem);
+    height: max(6px, 0.375rem);
+    margin-left: min(-4px, -0.25rem);
+    background: var(--u-color-accent);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
   }
 
   /* A label in a bar: it is the bar's width, so it can only be cut off, never
@@ -583,6 +592,34 @@
     color: var(--u-color-text);
   }
 
+  /* Where neither of the two reads on the caller's colour (`labelInk`): the
+     ends of the scale, which no theme's token stands for. */
+  .barLabel[data-on="white"] {
+    color: white;
+  }
+
+  .barLabel[data-on="black"] {
+    color: black;
+  }
+
+  /* A plot with nothing in it says so, as a chart does. */
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: var(--u-color-text);
+    pointer-events: none;
+  }
+
+  .empty > span {
+    padding: 2px 6px;
+    border-radius: var(--u-radius-sm);
+    background: var(--u-color-surface);
+  }
+
   /* Forced colours repaint every ground with the page's and drop every
      box-shadow: a grip's edge is an inset shadow and the
      ghost's label an inked ground, and both would be gone from a plot that
@@ -596,6 +633,11 @@
 
     .ghostLabel {
       outline: 1px solid CanvasText;
+    }
+
+    .now {
+      forced-color-adjust: none;
+      background: CanvasText;
     }
 
     .dataTable > tbody > tr[aria-current] > * {

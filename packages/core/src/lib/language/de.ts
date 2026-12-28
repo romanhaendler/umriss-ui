@@ -387,6 +387,8 @@ export const GERMAN_WORDING: Wording = {
   scheduleVisibleRange: (from, to) => `Von ${from} bis ${to}.`,
   scheduleKeyHelp:
     "Pfeil links und rechts gehen die Bahn entlang, Pfeil hoch und runter wechseln die Bahn, Pos1 und Ende springen zur ersten und letzten Teilaufgabe, Bild auf und Bild ab springen ein Zehntel der Ansicht und blättern durch die Bahnen, wo es nichts mehr anzuspringen gibt. Plus zoomt hinein, Minus zoomt heraus, Null zeigt die gesamte Arbeit. Schließende eckige Klammer oder T folgt einer Abhängigkeit hinaus, öffnende eckige Klammer oder Umschalt und T geht zurück. Leertaste oder Eingabe wählt aus und hebt die Auswahl der gewählten Teilaufgabe auf. Alt mit Pfeil links oder rechts schlägt eine Verschiebung vor, Alt und Umschalt ein neues Ende, Alt mit Pfeil hoch oder runter eine andere Bahn, Alt mit I einen längeren Vorlauf, Alt mit O einen längeren Nachlauf, mit Umschalt einen kürzeren. Escape hebt die Auswahl auf, noch einmal gedrückt lässt es die aktive Teilaufgabe los.",
+  scheduleKeyHelpReadOnly:
+    "Pfeil links und rechts gehen die Bahn entlang, Pfeil hoch und runter wechseln die Bahn, Pos1 und Ende springen zur ersten und letzten Teilaufgabe, Bild auf und Bild ab springen ein Zehntel der Ansicht und blättern durch die Bahnen, wo es nichts mehr anzuspringen gibt. Plus zoomt hinein, Minus zoomt heraus, Null zeigt die gesamte Arbeit. Schließende eckige Klammer oder T folgt einer Abhängigkeit hinaus, öffnende eckige Klammer oder Umschalt und T geht zurück. Leertaste oder Eingabe wählt aus und hebt die Auswahl der gewählten Teilaufgabe auf. Escape hebt die Auswahl auf, noch einmal gedrückt lässt es die aktive Teilaufgabe los.",
   scheduleSelected: "ausgewählt",
   scheduleNotSelected: "nicht ausgewählt",
   scheduleDragGone: "Ziehen beendet: Die Teilaufgabe ist nicht mehr im Plan.",
@@ -410,6 +412,9 @@ export const GERMAN_WORDING: Wording = {
   scheduleMuted: "zurückgenommen",
   scheduleOpenEnd: "offenes Ende",
   scheduleProgress: (percent) => `${percent} % erledigt`,
+  scheduleOpenStart: "ohne Anfang",
+  scheduleMore: (count, formatted) => `+ ${formatted ?? count} weitere`,
+  scheduleEmpty: "Keine Daten",
   dashboardEdit: "Bearbeiten",
   dashboardEditing: "Dashboard wird bearbeitet",
   dashboardCancel: "Abbrechen",

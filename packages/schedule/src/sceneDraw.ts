@@ -216,7 +216,7 @@ export function drawData(ctx: CanvasRenderingContext2D, input: DrawInput): void 
   const { data, view } = input;
   const viewport = view.viewport();
   drawGrid(ctx, input, viewport);
-  for (const blocked of data.blocked) drawBlocked(ctx, input, viewport, blocked);
+  drawBlocked(ctx, input);
   /* Where each lane has a bar end. */
   const ends = new Set(view.boxes.map((box) => `${box.outerTo} ${box.subtask.lane}`));
   drawNow(ctx, input);
@@ -238,6 +238,9 @@ export function drawData(ctx: CanvasRenderingContext2D, input: DrawInput): void 
   for (const overlap of data.overlaps) drawOverlap(ctx, input, viewport, overlap);
   for (const found of data.inBlocked) drawOverlap(ctx, input, viewport, found);
   drawViolatedInFolds(ctx, input, viewport);
+  /* Above the work, whatever the order of the layers: a bar beside its
+     successor must not hide which way a dependency runs. */
+  for (const path of view.paths) if (pathInView(path, view.width, view.height)) drawArrow(ctx, input, path);
   for (const milestone of data.milestones) drawMilestone(ctx, input, viewport, milestone, false);
   drawSelection(ctx, input);
 }
@@ -335,8 +338,9 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
   ctx.lineWidth = 1;
   ctx.strokeStyle = colours.line;
   ctx.beginPath();
+  /* A line at the plot's very edge would double the header column's. */
   for (const tick of bands.ticks) {
-    if (!tick.line) continue;
+    if (!tick.line || tick.x <= 0) continue;
     ctx.moveTo(tick.x + 0.5, 0);
     ctx.lineTo(tick.x + 0.5, height);
   }
@@ -363,6 +367,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
   ctx.strokeStyle = colours.lineStrong;
   ctx.beginPath();
   for (const day of [...bands.days.filter((day) => day.line), ...bands.months]) {
+    if (day.x <= 0) continue;
     ctx.moveTo(day.x + 0.5, 0);
     ctx.lineTo(day.x + 0.5, height);
   }
@@ -375,6 +380,7 @@ function drawGrid(ctx: CanvasRenderingContext2D, input: DrawInput, viewport: Vie
     ctx.setLineDash([2, 3]);
     ctx.beginPath();
     for (const x of bands.seams) {
+      if (x <= 0) continue;
       ctx.moveTo(x + 0.5, 0);
       ctx.lineTo(x + 0.5, height);
     }
@@ -486,6 +492,27 @@ export function towardsGrey(colour: string, t: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+/** How much of the danger tone one finding washes over the time it concerns. */
+export const WASH = 0.14;
+
+/** The most washes lying on one another between two pixels. */
+export function washesAt(washes: readonly { x0: number; x1: number }[], from: number, to: number): number {
+  const within = washes.filter((wash) => wash.x0 < to && wash.x1 > from);
+  /* The stack is highest where one of them begins. */
+  return within.reduce((most, { x0 }) => Math.max(most, within.filter((wash) => wash.x0 <= x0 && wash.x1 > x0).length), 0);
+}
+
+/** The colour of a bar's label, over the bare fill and over the fill under
+    `washes` findings: the better of the page's two if it reads on both, else
+    white or black. */
+export function labelInk(fill: string, colours: Pick<Colours, "alarm" | "onAccent" | "text">, washes: number): "dark" | "light" | "white" | "black" {
+  const grounds = washes === 0 ? [fill] : [fill, mix(fill, colours.alarm, 1 - (1 - WASH) ** washes)];
+  const reads = (ink: string) => Math.min(...grounds.map((ground) => contrast(ground, ink)));
+  const [dark, light] = [reads(colours.onAccent), reads(colours.text)];
+  if (Math.max(dark, light) >= 4.5) return dark > light ? "dark" : "light";
+  return reads("rgb(255, 255, 255)") > reads("rgb(0, 0, 0)") ? "white" : "black";
+}
+
 /** What the planner has selected, as the colours need it. */
 export interface SelectionColouring {
   readonly selectedTask: string | null;
@@ -579,7 +606,7 @@ function drawSubtask(ctx: CanvasRenderingContext2D, input: DrawInput, box: Subta
         the clearing away as well. It sits in from the bottom edge, so that it
         is a mark ON the bar and not the bar's own lower edge. */
   const share = box.subtask.progress;
-  if (share !== undefined) {
+  if (share !== undefined && Number.isFinite(share)) {
     const rail = railHeight(height);
     const y = top + height - rail - RAIL_INSET;
     const done = Math.round(width * Math.max(0, Math.min(1, share)));
@@ -720,15 +747,46 @@ function drawDependency(ctx: CanvasRenderingContext2D, input: DrawInput, path: D
   ctx.stroke();
   ctx.setLineDash([]);
   if (path.ends === "dot") {
-    for (const [x, y] of [
-      [path.x1, path.y1],
-      [path.x2, path.y2],
-    ] as const) {
-      ctx.beginPath();
-      ctx.arc(x, y, isViolated ? 3 : 2.5, 0, Math.PI * 2);
-      ctx.fill();
+    ctx.beginPath();
+    ctx.arc(path.x1, path.y1, (isViolated ? 3 : 2.5) * (input.view.fontScale ?? 1), 0, Math.PI * 2);
+    ctx.fill();
+    if (emphasised) drawArrow(ctx, input, path, violated);
+  }
+}
+
+/** The arrowhead at the successor's end, pointing the way the line arrives,
+    ringed in the surface colour so that it reads on a bar too. */
+function drawArrow(ctx: CanvasRenderingContext2D, input: DrawInput, path: DependencyPath, violated?: boolean): void {
+  if (path.ends !== "dot") return;
+  const { data, colours } = input;
+  const isViolated = violated ?? data.violatedById.has(path.dependency.id);
+  const selected = data.joins(path.dependency, input.selectedTask);
+  /* A curve arrives level from its control point; a polyline from its last
+     corner that is not the end itself. */
+  let from: readonly [number, number] = [path.c2x, path.y2];
+  if (path.kind !== "curve") {
+    const points = path.points;
+    for (let i = points.length - 4; i >= 0; i -= 2) {
+      from = [points[i]!, points[i + 1]!];
+      if (from[0] !== path.x2 || from[1] !== path.y2) break;
     }
   }
+  const angle = Math.atan2(path.y2 - from[1], path.x2 - from[0]);
+  const size = 7 * (input.view.fontScale ?? 1);
+  ctx.save();
+  ctx.translate(path.x2, path.y2);
+  ctx.rotate(angle);
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(-size, -size * 0.6);
+  ctx.lineTo(-size, size * 0.6);
+  ctx.closePath();
+  ctx.strokeStyle = colours.surface;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.fillStyle = isViolated ? colours.alarm : workColour(colours, selected ? { selectedTask: null, selectedSubtask: null } : input, data.taskOfDependency(path.dependency), null);
+  ctx.fill();
+  ctx.restore();
 }
 
 /** A milestone: a diamond in the text ink on its lane's middle, ringed in the
@@ -796,12 +854,25 @@ const HOVER_WASH = 0.2;
 function drawSelection(ctx: CanvasRenderingContext2D, input: DrawInput): void {
   const task = input.selectedTask;
   if (task === null) return;
+  const { boxes, width, height } = input.view;
   ctx.strokeStyle = input.colours.text;
-  for (const box of input.view.boxes) {
-    if (box.subtask.task !== task) continue;
+  boxes.forEach((box, index) => {
+    if (box.subtask.task !== task || !inView(box, width, height)) return;
     const clicked = box.subtask.id === input.selectedSubtask;
     ctx.lineWidth = clicked ? 2 : 1;
     const out = clicked ? 1 : 0.5;
+    ctx.save();
+    /* A later bar that covers this one lies over its outline too. One that only
+       meets it does not. */
+    for (let i = index + 1; i < boxes.length; i++) {
+      const over = boxes[i]!;
+      if (over.subtask.lane !== box.subtask.lane || over.outerFrom >= box.outerTo || over.outerTo <= box.outerFrom) continue;
+      ctx.beginPath();
+      ctx.rect(0, 0, width, height);
+      ctx.rect(over.outerFrom, over.y, over.outerTo - over.outerFrom, over.height);
+      ctx.clip("evenodd");
+    }
     ctx.strokeRect(box.outerFrom - out, box.y - out, box.outerTo - box.outerFrom + 2 * out, box.height + 2 * out);
-  }
+    ctx.restore();
+  });
 }
