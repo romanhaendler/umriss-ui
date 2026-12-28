@@ -146,9 +146,11 @@ const measure = (root: Locator): Promise<Head[]> =>
           const p = n.parentElement!;
           const pr = p.getBoundingClientRect();
           if (!n.textContent!.trim() || pr.width <= 1 || pr.height <= 1 || p.closest("table") !== e.closest("table") || p.closest('[aria-hidden="true"]')) continue;
+          /* A value cut short ends before the room WebKit keeps for its focus ring as padding. */
+          const pad = getComputedStyle(p).textOverflow === "ellipsis" ? parseFloat(getComputedStyle(p).paddingRight) : 0;
           const rg = document.createRange();
           rg.selectNodeContents(n);
-          for (const q of Array.from(rg.getClientRects())) if (q.width > 0) rs.push({ left: Math.max(q.left, pr.left), right: Math.min(q.right, pr.right) });
+          for (const q of Array.from(rg.getClientRects())) if (q.width > 0) rs.push({ left: Math.max(q.left, pr.left), right: Math.min(q.right, pr.right - pad) });
         }
         return rs.length ? { left: Math.min(...rs.map((q) => q.left)), right: Math.max(...rs.map((q) => q.right)) } : null;
       };

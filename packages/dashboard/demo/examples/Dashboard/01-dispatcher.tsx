@@ -88,6 +88,8 @@ function Rows({ rows }: { rows: ReadonlyArray<{ verdict: Verdict; text: string; 
 /** A table with a muted head and a hairline between the rows; `numeric` columns stand right. */
 function DataTable({ head, rows, numeric = [] }: { head: readonly string[]; rows: ReadonlyArray<readonly ReactNode[]>; numeric?: readonly number[] }) {
   const align = (i: number): CSSProperties => ({ textAlign: numeric.includes(i) ? "right" : "left", paddingBlock: 5, paddingInline: numeric.includes(i) ? "0 var(--u-space-4)" : "0 var(--u-space-2)", whiteSpace: "nowrap" });
+  /* The name takes what the other columns leave, and is cut where that is too little. */
+  const name: CSSProperties = { width: "100%", maxWidth: 0, overflow: "hidden", textOverflow: "ellipsis" };
   return (
     <table aria-label="Orders" style={{ width: "100%", borderCollapse: "collapse", fontSize: "var(--u-text-sm)", fontVariantNumeric: "tabular-nums" }}>
       <thead>
@@ -101,7 +103,7 @@ function DataTable({ head, rows, numeric = [] }: { head: readonly string[]; rows
         {rows.map((cells, r) => (
           <tr key={r}>
             {cells.map((cell, i) => (
-              <td key={i} style={{ ...align(i), borderTop: hairline }}>{cell}</td>
+              <td key={i} style={{ ...align(i), ...(i === 1 && name), borderTop: hairline }}>{cell}</td>
             ))}
           </tr>
         ))}

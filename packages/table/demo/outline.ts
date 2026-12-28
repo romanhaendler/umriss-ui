@@ -287,6 +287,9 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "→ / ←", action: "On a fold: opens or closes its branch; ← on a closed one goes to the parent's fold." },
           { key: "Alt + → / Alt + ←", action: "On a fold: opens or closes the branch and all its siblings." },
         ],
+        accessibility: [
+          "A branch that was opened and waits for its rows says so in a polite region, “Loading rows under North”, and “Rows under North loaded” when they are there; opening a branch that has its rows is told by the fold's own state.",
+        ],
         limits: [
           "Not with grouping or pagination: both would build or cut levels a second way. A large tree uses virtualisation.",
           "Not in [server mode](#/server-mode).",
@@ -491,6 +494,9 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         alternatives: [{ when: "Thousands of rows the user scrolls through without pages", use: "virtualisation" }],
         keysOf: ["first-table", core("Input"), core("Select"), core("Button")],
+        accessibility: [
+          "The bar is a navigation landmark named “Pagination”. After a step a polite region says the rows now shown, “11–20 of 70”; a new page size, a search or a filter does not speak there.",
+        ],
         limits: ["In [server mode](#/server-mode) the page goes to the server in the request, and `rowCount` decides how many pages there are."],
         types: ["PaginationProps"],
         exports: ["Pagination"],

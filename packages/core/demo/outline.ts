@@ -179,6 +179,7 @@ export const OUTLINE: readonly Rubric[] = [
           "A gap is a step of the 4 px scale from 1 to 8, the same steps every component spaces itself by, so a screen keeps its proportions. `align` and `justify` pass `alignItems` and `justifyContent` through unchanged; for the rest of flexbox and grid, set `style`.",
         ],
         limits: ["No breakpoints and no responsive props: a grid follows the width through `minItemWidth`, anything else is your stylesheet's.", "Tiles are not arranged by the user: for a dashboard the reader arranges, see `@umriss-ui/dashboard` (ADR-0064)."],
+        keysOf: ["button"],
         types: ["StackProps", "GridProps"],
         exports: ["Stack", "Grid"],
       },
@@ -187,6 +188,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Divider",
         sentence: "A line between two groups of content, across or upright, that may name the part after it (also called a separator or rule).",
         alternatives: [{ when: "A group that needs a surface and a heading of its own", use: "card" }],
+        keysOf: ["button"],
         types: ["DividerProps"],
         exports: ["Divider"],
       },
@@ -809,6 +811,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "You know the shape of the content that is coming", use: "skeleton" },
           { when: "A button waiting for the action it started", use: "`loading` on [Button](#/button)" },
         ],
+        keysOf: ["button"],
         accessibility: [
           "An `svg` with the role `status`, named “Loading” by the wording or by your `aria-label`; the role stays whatever you pass. It draws no text, so its name is all a screen reader hears of it. Where a word beside it already says what runs, as in a loading toast, hide it with `aria-hidden`.",
           "With reduced motion it turns at less than half its speed instead of stopping, so it still says that something runs.",
@@ -829,6 +832,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "A measured share read against a bound: utilisation, budget used", use: "meter" },
           { when: "A short wait with nothing to count", use: "spinner" },
         ],
+        keysOf: ["button"],
         accessibility: [
           "The role `progressbar`, named by `label` – “Progress” if you give none – or by your `aria-labelledby`. With a `value` it carries the whole percentage as `aria-valuenow`, and `valueText` as `aria-valuetext`; without one it carries no value, the state a screen reader knows as indeterminate.",
           "It is no live region: a screen reader reads the value when it reaches the bar, and a job that finishes announces nothing. Say the end in words, in an [Alert](#/alert) or a [Toast](#/toast).",
@@ -849,6 +853,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "The layout of what is coming is unknown", use: "spinner" },
           { when: "You can say how far the loading has come", use: "progressbar" },
         ],
+        keysOf: ["button"],
         accessibility: [
           "Every skeleton is `aria-hidden`: a screen reader meets nothing where it stands, and nothing is announced when the content replaces it. The region that loads carries `aria-busy` from you, and a word where the wait matters.",
           "With reduced motion the shimmer stops, and the shape stands in a still, faint grey.",
@@ -1320,6 +1325,7 @@ export const OUTLINE: readonly Rubric[] = [
           "It cannot be clicked or removed; a label the user acts on is a [Tag](#/tag).",
           "It counts nothing itself: capping at “99+” is yours.",
         ],
+        keysOf: ["button"],
         types: ["BadgeProps"],
         exports: ["Badge"],
       },
