@@ -547,6 +547,8 @@ export class ScheduleScene {
   };
 
   unbind(): void {
+    /* Unmounted while printing: no `afterprint` will reach this scene. */
+    this.endPrint();
     /* A drag cut short by an unmount: its auto-pan frames and the timer of a
        fold it rests over would otherwise run on without a plot. */
     this.gestures.reset();

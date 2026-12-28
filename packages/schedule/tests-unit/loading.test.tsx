@@ -167,4 +167,20 @@ describe("the loading schedule", () => {
     expect(bars()).toBe(0);
     expect(container.querySelector("[data-schedule-empty]")).not.toBeNull();
   });
+
+  it("stands bars over blocked time with no work yet, and dims nothing", () => {
+    function Blocked() {
+      const { Schedule, Lane, Subtasks, BlockedTimes } = useSchedule({ initialView: { domain: [0, 8 * HOUR] } });
+      return (
+        <Schedule aria-label="Plan" loading>
+          <Lane id="press" label="Press" />
+          <BlockedTimes data={[{ id: "b", lane: "press", from: HOUR, to: 2 * HOUR }]} />
+          <Subtasks data={[]} tasks={[]} />
+        </Schedule>
+      );
+    }
+    const { container } = render(<Blocked />);
+    expect(container.querySelectorAll("[data-schedule-waiting] > *")).toHaveLength(1);
+    expect(plot(container).hasAttribute("data-stale")).toBe(false);
+  });
 });
