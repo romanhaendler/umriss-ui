@@ -294,6 +294,7 @@
     .control {
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
+      display: flex;
       flex-wrap: wrap;
       height: auto;
       break-inside: avoid;
