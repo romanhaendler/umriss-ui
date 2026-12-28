@@ -9,7 +9,7 @@
      ------------------------------------------------------------------ */
 
   .wrapper {
-    composes: text extent fieldRoot from "#own-styles";
+    composes: text extent fieldRoot fieldFrame from "#own-styles";
     /* The input's padding on both sides. */
     --_chrome: calc(2 * var(--u-space-3));
     display: flex;
