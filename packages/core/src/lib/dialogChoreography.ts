@@ -116,7 +116,8 @@ export function useDialogChoreography(
   /* This dialog's place among the open surfaces, and what takes it off. */
   const surface = useRef<OpenSurface>({ element: () => dialogRef.current, modal: true });
   const leaveStack = useRef<(() => void) | null>(null);
-  const locked = useRef(false);
+  /* The document locked, told at opening: a dialog that unmounts has left it. */
+  const locked = useRef<Document | null>(null);
   /* Counts the closings by the browser: `open` may still be true afterwards,
      and the effect below then shows the dialog again. */
   const [closedByBrowser, setClosedByBrowser] = useState(0);
@@ -125,8 +126,8 @@ export function useDialogChoreography(
     leaveStack.current?.();
     leaveStack.current = null;
     if (locked.current) {
-      locked.current = false;
-      unlockScroll();
+      unlockScroll(locked.current);
+      locked.current = null;
     }
   };
   /* The focus goes back when the close left it on the body, in the dialog, or
@@ -204,8 +205,8 @@ export function useDialogChoreography(
     }
     leaveStack.current ??= openSurface(surface.current);
     if (!locked.current) {
-      locked.current = true;
-      lockScroll();
+      locked.current = dialog.ownerDocument;
+      lockScroll(locked.current);
     }
   };
 
