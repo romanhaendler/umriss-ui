@@ -200,7 +200,7 @@ describe("Escape in a cell's editor", () => {
 });
 
 describe("A click that opens an editor", () => {
-  it("selects the value, so that typing replaces it", () => {
+  it("marks none of the value; a click without a pointer leaves the caret at its end", () => {
     render(<Editable rows={PUMPS} />);
     const cell = cellOf("12");
     fireEvent.focus(cell);
@@ -208,7 +208,7 @@ describe("A click that opens an editor", () => {
     fireEvent.click(cell);
     const input = active() as HTMLInputElement;
     expect(input.tagName).toBe("INPUT");
-    expect(input.selectionStart).toBe(0);
+    expect(input.selectionStart).toBe(input.value.length);
     expect(input.selectionEnd).toBe(input.value.length);
   });
 });

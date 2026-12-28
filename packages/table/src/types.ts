@@ -153,7 +153,10 @@ export interface CellEditorProps<W, Z> {
 /** The props a column carries for editing in grid mode (`<Table grid>`). */
 export interface EditOptions<W, Z> {
   /** Edits the column's cells in place in grid mode: Enter, F2 or typing
-      starts it, Enter or Tab commits, Escape cancels. The table applies
+      starts it; Enter commits and goes one row down (Shift+Enter: up), Tab
+      commits and goes to the next cell that edits, Escape cancels. A click
+      opens it with the caret where the click was; Delete or Backspace on the
+      cell empties it. The table applies
       nothing - the edit is reported through the table's `onCellEdit`. */
   edit?: EditFor<W, Z>;
   /** What `edit="select"` offers.

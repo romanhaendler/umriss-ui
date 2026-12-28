@@ -570,8 +570,9 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Home / End", action: "The first or last cell of the row." },
           { key: "Ctrl + Home / Ctrl + End", action: "The first cell of the head, the last cell of the footer." },
           { key: "Page Up / Page Down", action: "Moves by the rows in view." },
-          { key: "Click", action: "Opens the editor of a cell that edits; a select shows its list, a day its calendar." },
+          { key: "Click", action: "Opens the editor of a cell that edits, the caret where the click was; a select shows its list, a day its calendar." },
           { key: "Enter / F2", action: "Starts an edit, or reaches the cell's own controls." },
+          { key: "Delete / Backspace", action: "Empties a cell that edits and reports it; a `validate` that refuses the empty value opens the editor with its message." },
           { key: "Escape", action: "Cancels an edit, or goes back from a control to its cell." },
           { key: "Ctrl / Cmd + C", action: "Copies the selected rows, or the active cell; its cell flashes. In an open editor with nothing marked it copies the field's value." },
           { key: "Space", action: "Selects the row of the active cell." },
@@ -592,6 +593,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         keys: [
           { key: "Tab (while editing)", action: "Commits the edit and moves to the next cell that edits; in a row draft, walks its fields and buttons." },
+          { key: "Enter / Shift + Enter (while editing)", action: "Commits the edit and goes one row down, or up, in the same column; on the last row, or the first, it stays." },
           { key: "Enter (row draft)", action: "Saves the row." },
           { key: "Escape (row draft)", action: "Discards the row's changes." },
         ],
