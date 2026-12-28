@@ -635,7 +635,7 @@ describe("The brand file of the README", () => {
   });
 
   it("names a colour with one value only", () => {
-    expect(brandProblems(README.replace("light-dark(#db2777, #f472b6)", "#db2777"))).toEqual([
+    expect(brandProblems(README.replace("light-dark(#b65086, #ed8fb6)", "#b65086"))).toEqual([
       "--u-chart-2 has no light and dark value",
     ]);
   });
