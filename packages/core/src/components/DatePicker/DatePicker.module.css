@@ -359,6 +359,7 @@
      hairline separation. Clipping is harmless: the children have no shadow, and
      the wrapper's edge stays untouched. */
   .timeFieldWrap {
+    composes: fieldFrame from "#own-styles";
     display: inline-flex;
     align-items: stretch;
     height: var(--_time-height, var(--u-control-height-sm));
@@ -396,6 +397,10 @@
     font-size: var(--u-text-mono);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text);
+  }
+
+  .timeField[readonly]:not(:disabled) ~ .timeStepper {
+    display: none;
   }
 
   .timeField::placeholder {

@@ -59,7 +59,7 @@ export interface ComboboxProps<T extends string | number = string>
   chars?: number;
   /** Locks field and panel. */
   disabled?: boolean;
-  /** Shows the choice and lets nothing change it: no panel, no typing, no cross. */
+  /** Shows the choice and lets nothing change it: no panel, no typing, no cross, no chevron. */
   readOnly?: boolean;
   /** Marks the field as invalid. `FormField` sets it itself as soon as it
       carries an `error` - by hand only necessary without `FormField`. */
