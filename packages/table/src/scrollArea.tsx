@@ -52,12 +52,14 @@ export function PinPlacement({
     const scale = layoutScale(table);
     /* Widths are fractions, each cell is snapped to the screen's pixels on its
        own, and what scrolls showed through the seam between two pins: a pin
-       starts on a whole pixel, rounded down, under the one before it. */
+       starts on a whole pixel, rounded down, under the one before it. At a
+       fractional screen scale a scroll position ends within a pixel as well and
+       the edges are softened: there it starts two pixels further in. */
     const device = (window.devicePixelRatio || 1) * scale;
-    const under = (at: number) => Math.floor(at * device + 1e-6) / device;
+    const under = (at: number) => (Math.floor(at * device + 1e-3) - (Number.isInteger(device) ? 0 : 2)) / device;
     let startWidth = 0;
     for (let i = 0; i < start; i++) {
-      const at = under(startWidth);
+      const at = i ? under(startWidth) : 0;
       table.style.setProperty(`--_table-pin-start-${i}`, `${at}px`);
       startWidth = at + (cells[i]?.getBoundingClientRect().width ?? 0) / scale;
     }

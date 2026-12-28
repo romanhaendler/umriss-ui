@@ -88,6 +88,9 @@ The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes the
 - **Funnel, box and chevron** keep their size without a CSS reset and grow with the reader's font size.
 - **On a narrow table** the page steps are centred and wrap to two lines, and a toolbar that wraps starts where the search starts.
 - **In Safari** focus rings and marks at the edge of a cell are whole.
+- **In Safari a number column with a width** is exactly that wide; it was 3 px wider, a centred one 6 px.
+- **Nothing shows through between two pinned columns** while the table scrolls sideways at a display scale of 125, 150 or 175 %.
+- **The checkbox of a row** stands in the middle of its row; it stood up to 1.6 px low.
 
 **Data and reports**
 

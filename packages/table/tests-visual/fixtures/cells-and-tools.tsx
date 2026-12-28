@@ -10,7 +10,7 @@ import { ColumnGroup, ColumnMenu, Export, Search, Toolbar, useTable } from "../.
 const ROWS = [
   { id: "FP-1000", name: "North", load: 512.5, gain: -12 },
   { id: "FP-1001", name: "South", load: 182, gain: 4 },
-  { id: "FP-1002", name: "East", load: 98765.5, gain: 7 },
+  { id: "FP-1002", name: "East", load: 1098765.5, gain: 7 },
 ];
 const LIMITS: LimitSet = { limits: [{ value: 300, side: "upper", severity: "alarm" }] };
 const FLOOR: LimitSet = { limits: [{ value: 0, side: "lower", severity: "alarm" }] };

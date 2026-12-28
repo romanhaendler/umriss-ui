@@ -78,7 +78,7 @@ test("a footer without room cuts its figure the same way", async ({ page }) => {
   const at = await total.evaluate((mark) => ({ right: mark.getBoundingClientRect().right, edge: mark.closest("td")!.getBoundingClientRect().right }));
   expect(at.right).toBeLessThan(at.edge);
   await total.hover();
-  await expect(page.getByRole("tooltip")).toHaveText("Worst 98,765.5 +98,465.5");
+  await expect(page.getByRole("tooltip")).toHaveText("Worst 1,098,765.5 +1,098,465.5");
 });
 
 test("a negative figure has a true minus, as its excess has", async ({ page }) => {

@@ -75,7 +75,7 @@ test("the head's line of a column stays under the pinned cells, one shadow from 
   expect(await z(pins.locator("thead th").nth(3))).toBeGreaterThan(await z(pins.locator("tbody tr").first().locator("> *").nth(2)));
 });
 
-for (const scale of [1.25, 1.5]) {
+for (const scale of [1.1, 1.25, 1.5, 1.75]) {
   test.describe(`at a screen scale of ${scale}`, () => {
     test.use({ deviceScaleFactor: scale });
 
@@ -84,32 +84,38 @@ for (const scale of [1.25, 1.5]) {
       /* What scrolls is painted red, so that any of it between pins is told apart. */
       await page.addStyleTag({ content: "td:not([class*=pinned]):not([class*=control]), th:not([class*=pinned]) { background: #f00 !important; color: #f00 !important } [class*=pinned]::before { display: none !important } * { transition: none !important }" });
       const scroller = table(page, "Pins").locator("..");
-      for (const left of [33, 77.5, 121]) {
+      for (const left of [33, 77.5, 100, 121, 140]) {
         await scroller.evaluate((el, left) => (el.scrollLeft = left), left);
         const cells = table(page, "Pins").locator("tbody tr").first().locator("> *");
         const view = await box(scroller);
         const ends = [await box(cells.nth(0)), await box(cells.nth(1)), await box(cells.last())];
         const row = ends[0]!.y;
-        /* The start block from its edge to its end, and the last pixel before the view's end. */
+        /* The whole page, measured inside: a clip that ends within a pixel is softened itself, and a tint of every
+           layer stands at its edge. */
+        const shot = (await page.screenshot()).toString("base64");
+        /* The start block from its edge into its third cell, and the last pixel before the view's end. */
         for (const [x, width] of [
-          [view.x, ends[1]!.x + ends[1]!.width - view.x - 1],
+          [view.x, ends[1]!.x + ends[1]!.width - view.x + 1],
           [view.x + view.width - 3, 3],
         ]) {
-          const shot = await page.screenshot({ clip: { x: x!, y: row + 6, width: width!, height: 22 } });
-          const red = await page.evaluate(async (data) => {
-            const image = new Image();
-            image.src = `data:image/png;base64,${data}`;
-            await image.decode();
-            const canvas = document.createElement("canvas");
-            canvas.width = image.width;
-            canvas.height = image.height;
-            const context = canvas.getContext("2d")!;
-            context.drawImage(image, 0, 0);
-            const pixels = context.getImageData(0, 0, image.width, image.height).data;
-            let count = 0;
-            for (let i = 0; i < pixels.length; i += 4) if (pixels[i]! - pixels[i + 1]! > 12) count++;
-            return count;
-          }, shot.toString("base64"));
+          const red = await page.evaluate(
+            async ([data, x, y, width]) => {
+              const image = new Image();
+              image.src = `data:image/png;base64,${data}`;
+              await image.decode();
+              const canvas = document.createElement("canvas");
+              canvas.width = image.width;
+              canvas.height = image.height;
+              const context = canvas.getContext("2d")!;
+              context.drawImage(image, 0, 0);
+              const [from, to] = [Math.ceil(x * devicePixelRatio), Math.floor((x + width) * devicePixelRatio)];
+              const pixels = context.getImageData(from, Math.ceil(y * devicePixelRatio), to - from, Math.floor(22 * devicePixelRatio)).data;
+              let count = 0;
+              for (let i = 0; i < pixels.length; i += 4) if (pixels[i]! - pixels[i + 1]! > 12) count++;
+              return count;
+            },
+            [shot, x!, row + 6, width!] as const,
+          );
           expect(red, `scrolled ${left}, from ${x}`).toBe(0);
         }
       }
@@ -153,7 +159,7 @@ test("the box, the chevron and the funnel grow with the reader's type", { tag: "
   expect(await sizes()).toEqual([32, 26]);
   const row = await box(table(page, "Head").locator("tbody tr").first());
   const check = await box(table(page, "Head").getByRole("checkbox").nth(1));
-  expect(Math.abs(check.y + check.height / 2 - (row.y + row.height / 2))).toBeLessThanOrEqual(1);
+  expect(Math.abs(check.y + check.height / 2 - (row.y + row.height / 2))).toBeLessThanOrEqual(0.5);
 });
 
 test.describe("under a finger", () => {
@@ -163,7 +169,7 @@ test.describe("under a finger", () => {
     await open(page, "?case=head");
     const row = await box(table(page, "Head").locator("tbody tr").first());
     const check = await box(table(page, "Head").getByRole("checkbox").nth(1));
-    expect(Math.abs(check.y + check.height / 2 - (row.y + row.height / 2))).toBeLessThanOrEqual(1);
+    expect(Math.abs(check.y + check.height / 2 - (row.y + row.height / 2))).toBeLessThanOrEqual(0.5);
   });
 });
 

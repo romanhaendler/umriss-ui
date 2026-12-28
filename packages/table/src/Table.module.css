@@ -471,14 +471,15 @@
   }
 
   /* The value stands in the cell itself, or in the row header's button or link
-     or beside a tree's fold. */
-  .alignEnd > .value,
-  .alignEnd :is(.rowButton, .rowLink, .treeText) > .value {
+     or beside a tree's fold. A value in a column with a width fills it, and
+     an auto margin would undo the room WebKit takes back. */
+  .alignEnd > .value:not(.sized),
+  .alignEnd :is(.rowButton, .rowLink, .treeText) > .value:not(.sized) {
     margin-left: auto;
   }
 
-  .alignCenter > .value,
-  .alignCenter :is(.rowButton, .rowLink, .treeText) > .value {
+  .alignCenter > .value:not(.sized),
+  .alignCenter :is(.rowButton, .rowLink, .treeText) > .value:not(.sized) {
     margin-inline: auto;
   }
 
@@ -559,6 +560,13 @@
     /* Room for the edge a box draws around itself: with type that widens the
        padding before it, the box fills the cell to its end. */
     padding-right: 2px;
+  }
+
+  /* A block of its own, in the middle of the row: in the line it would hang
+     from the baseline, a pixel below. */
+  .control > label {
+    display: flex;
+    width: fit-content;
   }
 
   /* ---- Pinned columns --------------------------- */

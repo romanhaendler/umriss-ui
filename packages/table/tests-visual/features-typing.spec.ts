@@ -22,6 +22,11 @@ const cell = (page: Page, id: string, column: number) => page.locator(`tr[data-m
 const frames = (page: Page) => page.evaluate(() => new Promise<void>((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
 const focusedRow = (page: Page) => page.evaluate(() => document.activeElement!.closest("tr")?.dataset.motion);
 
+/* In ticks: Firefox takes a single one no further than a page. */
+const wheelAway = async (page: Page) => {
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, 200);
+};
+
 for (const delay of [0, 30, 100]) {
   test(`entry down a column while the server reloads after every save, ${delay} ms a key`, { tag: "@quick" }, async ({ page }) => {
     await open(page, "?case=server");
@@ -58,7 +63,7 @@ for (const delay of [0, 30, 100]) {
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.type("half", { delay });
     await page.mouse.move(300, 150);
-    await page.mouse.wheel(0, 2000);
+    await wheelAway(page);
     await expect.poll(() => focusedRow(page)).not.toBe("R3");
     await expect.poll(() => log(page)).toEqual([["R3", "name", "half"]]);
     const rested = (await focusedRow(page))!;
@@ -114,7 +119,7 @@ test("an invalid draft scrolled out of a virtual window: a click elsewhere scrol
     await page.keyboard.press("ControlOrMeta+a");
     await page.keyboard.type("a");
     await page.mouse.move(300, 150);
-    await page.mouse.wheel(0, 2000);
+    await wheelAway(page);
     await expect(page.locator('tr[data-motion="R3"]')).toHaveCount(0);
     await page.locator("tbody tr[data-motion]").nth(6).locator("td").first().click();
     await expect(page.locator('tr[data-motion="R3"] input').first()).toBeFocused();
