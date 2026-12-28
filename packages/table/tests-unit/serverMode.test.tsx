@@ -254,7 +254,7 @@ describe("Server mode - list filters (M4)", () => {
     settle();
     act(() => current!.setFilter("line", ["L3"]));
     settle();
-    fireEvent.click(screen.getByRole("button", { name: "Filter Line" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter Line, active" }));
     const panel = screen.getByRole("dialog", { name: "Filter Line" });
     expect(within(panel).getAllByRole("checkbox").map((c) => c.getAttribute("aria-label") ?? c.parentElement!.textContent)).toEqual([
       "L1",
