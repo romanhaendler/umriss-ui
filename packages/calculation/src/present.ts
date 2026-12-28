@@ -20,7 +20,7 @@ export interface LineText {
   /** "= Error requests ÷ Total requests", or "15 operands" where there
       are more than can be written out; absent on a given or reference. */
   names?: string;
-  /** "below target 85 %", where a target is set and the number known. */
+  /** "below target 85%", where a target is set and the number known. */
   target?: string;
   /** Why there is no number. */
   reason?: string;
@@ -124,7 +124,7 @@ function write(formats: Formats, shown: number, decimals: number | undefined): s
   return Math.abs(shown) >= 1e15 ? formats.numberWith(shown, { notation: "scientific", maximumFractionDigits: 3 }) : formats.number(shown, decimals);
 }
 
-/** A number of this quantity with its unit - "91.6 %" shown, "91.6 percent"
+/** A number of this quantity with its unit - "91.6%" shown, "91.6 percent"
     spoken. Padded only where the caller fixed the places. */
 function withUnit(quantity: Quantity, shown: number, formats: Formats, percent: string): string {
   const unit = quantity.format === "percent" ? percent : quantity.unit;
