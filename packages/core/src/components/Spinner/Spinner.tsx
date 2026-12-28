@@ -13,6 +13,9 @@ export interface SpinnerProps extends SVGAttributes<SVGSVGElement>, RefProp<SVGS
 /** Restrained loading indicator; inherits the text colour of its context. */
 export function Spinner({ ref, size = 14, className, style, ...rest }: SpinnerProps) {
   const wording = useWording();
+  /* The stylesheet beats an SVG attribute: a given `width` or `height` is said
+     in the style too. A number as a string has no unit a style would take. */
+  const length = (value: number | string | undefined) => Number(value) || value;
   return (
     <svg
       ref={ref}
@@ -20,7 +23,7 @@ export function Spinner({ ref, size = 14, className, style, ...rest }: SpinnerPr
       width={size}
       height={size}
       // In rem, so that it grows with the type.
-      style={{ "--_edge": `${size / 16}rem`, ...style } as CSSProperties}
+      style={{ "--_edge": `${size / 16}rem`, width: length(rest.width), height: length(rest.height), ...style } as CSSProperties}
       viewBox="0 0 16 16"
       fill="none"
       /* The name is a default a caller may say better; the role is what the
