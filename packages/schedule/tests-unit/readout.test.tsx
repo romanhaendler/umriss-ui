@@ -134,7 +134,7 @@ describe("the summary", () => {
       </LanguageProvider>,
     );
     expect(summary(container)).toMatch(
-      /^2 Bahnen, 3 Teilaufgaben im Blick von 17\.03\. 06:00 bis 17\.03\. 14:00\. 1 Überschneidung, 1 verletzte Abhängigkeit\. Pfeil links/,
+      /^2 Bahnen, 3 Teilaufgaben in der Ansicht von 17\.03\. 06:00 bis 17\.03\. 14:00\. 1 Überschneidung, 1 verletzte Abhängigkeit\. Pfeil links/,
     );
   });
 });

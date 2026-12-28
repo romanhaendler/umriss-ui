@@ -4,7 +4,7 @@ import type { ScheduleParts, Subtask, Task } from "../../../src";
 
 export const title = "Keep two schedules in step";
 
-export const lead = "Send what `onViewChange` reports to the other schedule's `setView`: pan or zoom either one and the other follows - no `key`, no remount.";
+export const lead = "Send what `onViewChange` reports to the other schedule's `setView`: pan or zoom either one and the other follows – no `key`, no remount.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;

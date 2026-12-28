@@ -76,7 +76,7 @@ const MOVES: readonly Dependency[] = [
 export const title = "Replan the day on the line";
 
 export const lead =
-  "A production planner at the tile works moves orders between machines during the day, lets the cascade follow and reads the findings before committing.";
+  "A production planner in the machine shop moves orders between machines during the day, lets the cascade follow and reads the findings before committing.";
 
 export const callouts = [
   "Whether moving a step pushes the steps after it along, when their dependency no longer fits.",

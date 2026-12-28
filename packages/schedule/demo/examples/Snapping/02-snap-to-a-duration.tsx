@@ -4,7 +4,7 @@ import type { Subtask, Task } from "../../../src";
 
 export const title = "Snap to a duration";
 
-export const lead = "Give `snap` a number of milliseconds - here half a day - and every drag lands on that raster, whatever the zoom.";
+export const lead = "Give `snap` a number of milliseconds – here half a day – and every drag lands on that raster, whatever the zoom.";
 
 const day = (d: number, hours = 0) => new Date(2026, 2, d, hours).getTime();
 const HALF_DAY = 12 * 60 * 60_000;

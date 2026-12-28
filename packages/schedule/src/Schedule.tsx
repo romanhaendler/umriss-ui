@@ -176,7 +176,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       would say nothing; a bar that began before the view keeps its text at the
       view's edge. */
   barLabel?: (subtask: Subtask) => string;
-  /** The tooltip on a hovered subtask, milestone or dependency: its order, its times, its
+  /** The tooltip on a hovered subtask, milestone or dependency: its task, its times, its
       parts and its findings. `false` switches it off; a function receives
       what the pointer rests on and returns content of the application's own. */
   tooltip?: false | ((target: ScheduleTooltipTarget) => ReactNode);

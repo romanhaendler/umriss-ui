@@ -27,7 +27,7 @@ export default function NothingToFix() {
         <Lane id="kofi" label="Kofi Mensah" />
         <Subtasks data={WORK} tasks={PROJECTS} />
       </Schedule>
-      {count === 0 && <EmptyState title="Nothing to fix" description="Nobody is double-booked, every hand-over fits, and no work falls into leave." />}
+      {count === 0 && <EmptyState title="Nothing to fix" description="Nobody is double-booked, every handover fits, and no work falls into leave." />}
     </Stack>
   );
 }

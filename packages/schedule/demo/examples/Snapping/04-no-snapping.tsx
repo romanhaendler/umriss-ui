@@ -4,7 +4,7 @@ import type { Subtask, Task } from "../../../src";
 
 export const title = "Place without snapping";
 
-export const lead = "`snap={false}` lets a drag land on any minute - for times that follow the pointer rather than a raster.";
+export const lead = "`snap={false}` lets a drag land on any minute – for times that follow the pointer rather than a raster.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 

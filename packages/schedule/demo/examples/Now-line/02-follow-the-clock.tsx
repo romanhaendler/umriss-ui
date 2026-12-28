@@ -16,7 +16,7 @@ const TASKS: Task[] = [
   { id: "secondary", name: "Secondary", color: "light-dark(#0d9488, #3cc7b8)" },
 ];
 
-/* Today's on-call hand-over at 09:00. */
+/* Today's on-call handover at 09:00. */
 const DUTIES: Subtask[] = [
   { id: "p-1", task: "primary", lane: "ada", from: at(-15), to: at(9) },
   { id: "p-2", task: "primary", lane: "tomasz", from: at(9), to: at(33) },

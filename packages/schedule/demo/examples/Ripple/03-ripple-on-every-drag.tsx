@@ -16,7 +16,7 @@ const START: readonly Subtask[] = [
   { id: "test", task: "shop", lane: "eva", from: day(20), to: day(20, 17), name: "Search regression run" },
 ];
 
-/* Each step waits for the one before it; a hand-over takes a morning. */
+/* Each step waits for the one before it; a handover takes a morning. */
 const HANDOVERS: readonly Dependency[] = [
   { id: "to-build", predecessor: "design", successor: "build", lag: 4 * 60 * 60_000 },
   { id: "to-test", predecessor: "build", successor: "test", lag: 4 * 60 * 60_000 },

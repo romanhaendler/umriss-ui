@@ -5,7 +5,7 @@ import type { Dependency, ScheduleInteraction, Subtask, Task } from "../../../sr
 
 export const title = "Report what the pointer is on";
 
-export const lead = "`onInteraction` hears hover, click and right-click with the target, its part, the time and the lane - here written into a status line.";
+export const lead = "`onInteraction` hears hover, click and right-click with the target, its part, the time and the lane – here written into a status line.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;
