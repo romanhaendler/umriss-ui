@@ -167,7 +167,7 @@ export function colorFor(s: ChartScene, entry: SeriesEntry): string {
   // Before the theme has been read for the first time, the built-in palette
   // carries, so that series never all briefly get the same colour.
   const palette = s.theme?.series ?? FALLBACK_THEME.series;
-  return palette[paletteSlot(s, entry) % Math.max(1, palette.length)] ?? FALLBACK_THEME.series[0] ?? "#2563eb";
+  return palette[paletteSlot(s, entry) % Math.max(1, palette.length)] ?? FALLBACK_THEME.series[0] ?? "#2563d9";
 }
 
 /** Named: the place of the name. Nameless: the position among the series that

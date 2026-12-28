@@ -135,7 +135,7 @@ test("two thousand bars are one even surface", async ({ page }) => {
     for (let i = 0; i < row.length; i += 4) seen.add(row.slice(i, i + 4).join(","));
     return [...seen];
   });
-  expect(colours).toEqual(["37,99,235,255"]);
+  expect(colours).toEqual(["37,99,217,255"]);
 });
 
 test("loading bars stand on the base line, and a matrix waits as a field of cells", async ({ page }) => {
@@ -155,7 +155,7 @@ test("the fifth series colour is lighter on a dark ground", async ({ page }) => 
       return getComputedStyle(probe).color;
     });
   await open(page, "?case=bars");
-  await expect.poll(fifth).toBe("rgb(124, 58, 237)");
+  await expect.poll(fifth).toBe("rgb(80, 38, 140)");
   await open(page, "?case=bars&dark");
-  await expect.poll(fifth).toBe("rgb(139, 92, 246)");
+  await expect.poll(fifth).toBe("rgb(191, 167, 251)");
 });
