@@ -106,6 +106,23 @@ export function editingActions(input: GridInput) {
     }));
   };
 
+  /** Delete and Backspace: the cell is emptied and that reported. Where the column refuses the empty
+      value, the editor opens on it with the message, and Escape keeps what stands. In row mode the
+      row's draft opens with the cell emptied. */
+  const clear = (p: GridPosition) => {
+    const { key, row } = lines[p.line]!;
+    const { spec, read } = columnById(ids[p.column] ?? "")!;
+    const empty = spec.edit === "text" ? "" : spec.edit === "boolean" ? false : null;
+    const message = spec.validate?.(empty as never, row as never);
+    if (!rowMode && !message) {
+      if (!same(read(row), empty)) onCellEdit?.({ rowKey: rowKey(row), columnId: spec.id, value: empty as CellEdit<never>["value"], row });
+      return;
+    }
+    startEdit(p, empty);
+    /* The line is asked: a Row draft open elsewhere refuses, and keeps its own messages. */
+    if (message) setState((s) => (s.editing?.line === key ? { ...s, editing: { ...s.editing, errors: { ...s.editing.errors, [spec.id]: message } } } : s));
+  };
+
   /** Ends the edit: every open draft validated, then reported - a cell's
       edit through `onCellEdit`, a Row draft's changes through `onRowSave`, a
       new row whole through `onRowAdd`. Where a draft does not validate, the
@@ -246,5 +263,5 @@ export function editingActions(input: GridInput) {
     }));
   };
 
-  return { rowAt, editable, startEdit, save, commit, discard, refuse, setDraft, addRow, away, drop };
+  return { rowAt, editable, startEdit, clear, save, commit, discard, refuse, setDraft, addRow, away, drop };
 }

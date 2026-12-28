@@ -1,6 +1,6 @@
 # The table becomes a grid only on request
 
-Status: accepted, amended by ADR-0036 (the first click edits)
+Status: accepted, amended by ADR-0036 (the first click edits), and 2026-12 (Enter goes down, Delete empties)
 Date:   2026-09
 
 `@umriss-ui/table` renders a native `<table>`: every control in it is a stop
@@ -64,8 +64,9 @@ check the application makes after the report is its own.
 - A column declares `edit` - `"text"`, `"number"`, `"select"`, `"date"` or an
   editor of its own - and gets the core field for it (`Input`, `NumberInput`,
   `Select`, `DatePicker`; ADR-0016). Enter, F2 or typing starts an edit,
-  Enter commits, Escape cancels, Tab commits and moves on to the next cell
-  that edits.
+  Enter commits and goes one row down (Shift+Enter up), as in a spreadsheet,
+  Escape cancels, Tab commits and moves on to the next cell that edits.
+  Delete and Backspace empty the Active cell and report it.
 - Range selection, a clipboard and undo stay out (ADR-0032): the grid walks
   cells, it does not select them.
 - The cells' tab stops are written onto the DOM after every render rather

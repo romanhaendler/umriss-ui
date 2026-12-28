@@ -269,11 +269,10 @@ export function GridFocus({
           field.dispatchEvent(new Event("input", { bubbles: true }));
         });
       }
-      /* A click that opens the editor selects the value, so that typing
-         replaces it; a key that opens it leaves the caret at the end. */
+      /* A click that opens the editor puts the caret where it was; a key leaves it at the end. */
       if (field instanceof HTMLInputElement && field.type === "text") {
-        if (wish === "open") field.select();
-        else field.setSelectionRange(field.value.length, field.value.length);
+        const at = wish === "open" && grid.focus.clickedAt !== null ? caretAt(field, grid.focus.clickedAt) : field.value.length;
+        field.setSelectionRange(at, at);
       }
       /* Clicked open, a select shows its list and a day its calendar at once:
          the click was the choice to edit (ADR-0036). The picker needs the
@@ -322,6 +321,37 @@ function resolve(active: Active | null, lines: readonly GridLine[], ids: readonl
 }
 
 /* --- The editor ------------------------------------------------------------------- */
+
+/** The place in a field's text nearest to where the click was in the cell's - counted from the end
+    the field aligns its text to. No browser says it for an input alike, so the text is
+    laid out once more beside it and measured. */
+function caretAt(input: HTMLInputElement, { fromLeft, fromRight }: { fromLeft: number; fromRight: number }): number {
+  const style = getComputedStyle(input);
+  const probe = document.createElement("span");
+  for (const name of ["fontFamily", "fontSize", "fontWeight", "fontStyle", "fontVariantNumeric", "fontFeatureSettings", "letterSpacing", "textTransform"] as const)
+    probe.style[name] = style[name];
+  Object.assign(probe.style, { position: "absolute", visibility: "hidden", whiteSpace: "pre" });
+  document.body.append(probe);
+  const width = (end: number) => {
+    probe.textContent = input.value.slice(0, end);
+    return probe.getBoundingClientRect().width;
+  };
+  const box = input.getBoundingClientRect();
+  const px = (value: string) => parseFloat(value) || 0;
+  const left = box.left + px(style.borderLeftWidth) + px(style.paddingLeft);
+  const right = box.right - px(style.borderRightWidth) - px(style.paddingRight);
+  const full = width(input.value.length);
+  const atEnd = (style.textAlign === "right" || style.textAlign === "end") && full < right - left;
+  const from = atEnd ? right - full : left - input.scrollLeft;
+  const x = atEnd ? right - fromRight : from + fromLeft;
+  let at = 0;
+  for (let i = 1, best = Math.abs(x - from); i <= input.value.length; i++) {
+    const distance = Math.abs(x - from - width(i));
+    if (distance < best) [at, best] = [i, distance];
+  }
+  probe.remove();
+  return at;
+}
 
 /** Where the value does not fit the cell, the editor grows over its neighbour
     to the width the value needs - towards the end, or towards the start where
