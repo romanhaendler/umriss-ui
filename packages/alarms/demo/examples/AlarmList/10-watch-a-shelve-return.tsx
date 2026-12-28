@@ -11,7 +11,7 @@ const MIN = 60_000;
 
 const ALERT_TYPES: readonly AlarmType[] = [
   { id: "checkout-latency", label: "Checkout · p95 latency above 300 ms", priority: "critical" },
-  { id: "images-disk", label: "Image service · disk 85 % full", priority: "low" },
+  { id: "images-disk", label: "Image service · disk 85% full", priority: "low" },
 ];
 
 /* The disk alert was acknowledged, then shelved until 10:45 for a clean-up that has not happened. */

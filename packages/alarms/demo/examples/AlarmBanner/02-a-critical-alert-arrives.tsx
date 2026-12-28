@@ -9,7 +9,7 @@ const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes)
 const ALERT_TYPES: readonly AlarmType[] = [
   { id: "checkout-latency", label: "Checkout · p95 latency above 300 ms", priority: "critical" },
   { id: "search-latency", label: "Search · p95 latency above 250 ms", priority: "medium" },
-  { id: "images-disk", label: "Image service · disk 85 % full", priority: "low" },
+  { id: "images-disk", label: "Image service · disk 85% full", priority: "low" },
 ];
 
 const START: readonly Alarm[] = [
