@@ -31,7 +31,10 @@ describe("rows along y", () => {
   it("cuts long names at their share of the width", () => {
     const l = layout(340, 600, { position: "left", ...named(rows.slice(0, 4)) });
     expect(l.plot.width).toBeGreaterThan(170);
-    expect(l.axes[0]!.ticks[0]!.label).toMatch(/…$/);
+    // Cut in the middle: at their ends the four would read alike.
+    const labels = l.axes[0]!.ticks.map((t) => t.label);
+    for (const label of labels) expect(label).toContain("…");
+    expect(new Set(labels).size).toBe(4);
   });
 
   it("writes every k-th name where a row is lower than a line", () => {

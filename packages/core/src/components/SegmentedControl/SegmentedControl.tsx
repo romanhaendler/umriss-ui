@@ -67,6 +67,8 @@ export interface SegmentedControlProps<T extends string | number>
   /** Name of the radio group within the form.
       @default a generated one */
   name?: string;
+  /** The `id` of the form the group belongs to, where it does not stand inside it. */
+  form?: string;
 }
 
 /** One choice out of a few short possibilities, drawn as one field with a
@@ -82,6 +84,7 @@ export function SegmentedControl<T extends string | number>(props: SegmentedCont
     fill = false,
     disabled = false,
     name,
+    form,
     className,
     onKeyDown,
     ...fieldRest
@@ -96,6 +99,7 @@ export function SegmentedControl<T extends string | number>(props: SegmentedCont
     component: "SegmentedControl",
     disabled,
     name,
+    form,
     onKeyDown,
     describedBy: rest["aria-describedby"],
     label: rest["aria-label"],

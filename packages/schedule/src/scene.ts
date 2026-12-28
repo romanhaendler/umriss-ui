@@ -25,7 +25,7 @@ import { resolveAppearance } from "./appearance";
 import { barLabelBox, LABEL_LINE, inView, milestoneMark, slotAt, xOf, axisTime } from "./geometry";
 import { SceneData, type GroupConfig, type LaneConfig, type LayerConfig, type ScheduleTooltipTarget } from "./sceneData";
 import type { Subtask } from "./model";
-import { barFace, drawData, drawOverlay, prepareCanvas, resolveSceneColours, sameColours, workColour, type Colours } from "./sceneDraw";
+import { barFace, labelInk, washesAt, drawData, drawOverlay, prepareCanvas, resolveSceneColours, sameColours, workColour, type Colours } from "./sceneDraw";
 import { SceneGestures, type GhostSummary, type PlacingItem, type SceneHandlers } from "./sceneGestures";
 import { SceneKeys, type Spoken } from "./sceneKeys";
 import { SceneView, type SceneOptions, type Bands } from "./sceneView";
@@ -96,9 +96,11 @@ export interface ScheduleSnapshot extends Bands {
     readonly width: number;
     readonly y: number;
     readonly height: number;
-    /** Whether the bar's colour is dark, so its label needs light text. */
-    readonly dark: boolean;
+    /** Which colour reads on the bar under it (`labelInk`). */
+    readonly on: "dark" | "light" | "white" | "black";
   }[];
+  /** Whether the plan holds nothing to draw: no subtask, milestone or blocked time. */
+  readonly empty: boolean;
   /** The plan's table, once a `DataTable` is declared: the id its panel
       carries and whether it is open. */
   readonly dataTable: { readonly id: string; readonly open: boolean } | null;
@@ -143,6 +145,7 @@ const EMPTY_SNAPSHOT: ScheduleSnapshot = {
   loading: false,
   now: null,
   bars: [],
+  empty: false,
   dataTable: null,
   spoken: null,
   summary: { lanes: 0, subtasks: 0, from: 0, to: 0, overlaps: 0, violated: 0, blocked: 0, milestones: 0, blockedTimes: 0 },
@@ -221,6 +224,7 @@ export class ScheduleScene {
       select: (task, subtask) => this.select(task, subtask),
       viewChanged: () => this.viewChanged(),
       viewMoved: (time) => this.viewMoved(time),
+      subtaskGone: () => this.keys.sayGone(),
       interactionChanged: () => this.interactionChanged(),
       hoverChanged: () => this.hoverChanged(),
     });
@@ -231,6 +235,12 @@ export class ScheduleScene {
       handlers: () => this.handlersNow,
       visibleDomain: () => this.visibleDomain(),
       select: (task, subtask) => this.select(task, subtask),
+      selection: () => ({
+        task: this.selectedTask,
+        subtask: this.selectedSubtask,
+        /* A selection the caller holds and hears nothing about cannot be cleared from here. */
+        clearable: this.selectedTask !== null && (this.controlledTask === undefined || this.handlersNow.onSelectedTaskChange !== undefined),
+      }),
       viewMoved: (time) => this.viewMoved(time),
       zoomBy: (x, factor) => {
         if (this.view.zoomAt(x, factor)) this.viewMoved(true);
@@ -543,12 +553,14 @@ export class ScheduleScene {
 
   private viewChanged(): void {
     this.view.collapsed = new Set(this.folded);
-    if (this.data.rebuild()) {
+    const rebuilt = this.data.rebuild();
+    if (rebuilt) {
       this.coloursStale = true;
       if (this.selected !== null && !this.data.subtaskById.has(this.selected)) this.selected = null;
     }
     if (this.domainInView === null && !this.fitted) this.fit();
     this.view.layout();
+    if (rebuilt) this.gestures.dataChanged();
     /* The browser decides `touch-action` when a touch begins, so a gesture
        cannot be handed to the page halfway: the plot leaves the vertical swipe
        to the page only while it has no lanes to scroll. */
@@ -607,6 +619,7 @@ export class ScheduleScene {
       loading: this.gestures.loading,
       now: view.nowX(),
       bars: this.bars(),
+      empty: view.boxes.length === 0 && this.data.milestones.length === 0 && view.shownBlocked().length === 0,
       dataTable: this.dataTable,
       spoken: this.keys.spoken,
       summary: this.summary(),
@@ -630,7 +643,8 @@ export class ScheduleScene {
       depth: row.depth,
       within: row.within,
       lanes: row.lanes,
-      collapsed: row.group === undefined ? undefined : collapsed.has(row.group),
+      /* As the rows are drawn: a drag may hold a folded group open. */
+      collapsed: row.group === undefined ? undefined : collapsed.has(row.group) && !this.view.openForGesture.has(row.group),
       top: row.top,
       height: row.height,
     }));
@@ -654,6 +668,13 @@ export class ScheduleScene {
       }
       return marks;
     };
+    const washesByLane = new Map<string, { x0: number; x1: number }[]>();
+    for (const found of [...this.data.overlaps, ...this.data.inBlocked]) {
+      const lane = washesByLane.get(found.lane) ?? [];
+      lane.push({ x0: xOf(viewport, found.from), x1: xOf(viewport, found.to) });
+      washesByLane.set(found.lane, lane);
+    }
+    const washesOf = (lane: string) => washesByLane.get(lane) ?? [];
     const visible = view.boxes.filter((box) => inView(box, view.width, view.height));
     /* Only a bar moved down by an overlap is drawn over another: few of thousands. */
     const lowered = new Map<string, typeof visible>();
@@ -663,23 +684,31 @@ export class ScheduleScene {
       if (lane === undefined) lowered.set(box.subtask.lane, [box]);
       else lane.push(box);
     }
-    return visible.flatMap((box) => {
-      const above = lowered.get(box.subtask.lane)?.filter((other) => other.depth > box.depth);
+    /* A bar lies over every earlier one it covers, whatever their offsets. */
+    const order = new Map(visible.map((box, index) => [box, index]));
+    return visible.flatMap((box, index) => {
+      const above = lowered.get(box.subtask.lane)?.filter((other) => order.get(other)! > index);
       const place = barLabelBox(box, view.width, marksOf(box.subtask.lane), above, LABEL_LINE * view.fontScale);
       if (place === null) return [];
       /* What the label lies on, asked of the drawing itself: a hollow bar is
-         the surface and takes the text colour, a muted one is the mix and not
-         the task colour. One answer, so the label and the caps beside it can
-         never disagree (`barFace`). */
-      const dark =
-        colours === null
-          ? true
-          : barFace(
-              resolveAppearance(box.subtask.appearance),
-              workColour(colours, { selectedTask: this.selectedTask, selectedSubtask: this.selectedSubtask }, box.subtask.task, box.subtask.id),
+         the surface, a muted one is the mix and not the task colour, and the
+         washes of findings lie over either (`labelInk`). */
+      /* Faded under a drag, a bar is nearly the surface and takes the text colour. */
+      const on =
+        box.subtask.id === this.gestures.heldId
+          ? "light"
+          : colours === null
+          ? "dark"
+          : labelInk(
+              barFace(
+                resolveAppearance(box.subtask.appearance),
+                workColour(colours, { selectedTask: this.selectedTask, selectedSubtask: this.selectedSubtask }, box.subtask.task, box.subtask.id),
+                colours,
+              ).fill ?? colours.surface,
               colours,
-            ).onDark;
-      return [{ subtask: box.subtask, ...place, dark }];
+              washesAt(washesOf(box.subtask.lane), place.x, place.x + place.width),
+            );
+      return [{ subtask: box.subtask, ...place, on }];
     });
   }
 
@@ -695,7 +724,7 @@ export class ScheduleScene {
       to,
       overlaps: this.data.overlaps.length,
       violated: this.data.violatedById.size,
-      blocked: this.data.inBlocked.length,
+      blocked: new Set(this.data.inBlocked.map((found) => found.subtask)).size,
       milestones: this.data.milestones.length,
       blockedTimes: view.shownBlocked().length,
     };
@@ -703,9 +732,15 @@ export class ScheduleScene {
 
   private tooltip(): ScheduleSnapshot["tooltip"] {
     if (!this.gestures.idle || this.gestures.tooltipDropped) return null;
-    const target = this.data.tooltipTargetFor(this.gestures.hover);
+    let target = this.data.tooltipTargetFor(this.gestures.hover);
     if (target === null) return null;
     const { x, y } = this.gestures.hoverPoint;
+    /* Marks cover each other: the pointer gets every one it is on, the keys walk each by itself. */
+    if (target.kind === "milestone" && !this.gestures.byKeyboard) {
+      const { milestone } = target;
+      const also = this.view.milestonesAt(x, y).filter((m) => m !== milestone);
+      if (also.length > 0) target = { ...target, also };
+    }
     /* A dependency joins two bars that may lie far apart: its tooltip stays at the point. */
     const at = this.keys.active();
     const bar = at === null || at.kind === "dependency" ? null : this.keys.bounds(at);

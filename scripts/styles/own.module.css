@@ -187,6 +187,15 @@
     caret-color: var(--u-color-accent);
   }
 
+  /* An input's frame belongs to its wrapper: the fill alone, in the wrapper's corners, or a second
+     frame would stand inside the first. */
+  input.field:-webkit-autofill,
+  input.field:-webkit-autofill:hover,
+  input.field:-webkit-autofill:focus {
+    -webkit-box-shadow: inset 0 0 0 1000px var(--u-color-surface);
+    border-radius: inherit;
+  }
+
   /* Paper is white whatever the screen was: a dark application would print its
      light text on it. Every surface that takes the text context prints in the
      light theme, and its tokens resolve to the light values. */

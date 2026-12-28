@@ -82,7 +82,7 @@ describe("the keys beside a blocked time without an end or a start", () => {
 
   it("do not throw the view off for one without a start", async () => {
     const { container } = render(<Plan blocked={[{ id: "b", lane: "press", from: -Infinity, to: at(7) }]} />);
-    expect(await key(container, "Home")).toBe("Press, Blocked time, open end–17/03 07:00");
+    expect(await key(container, "Home")).toBe("Press, Blocked time, no start–17/03 07:00");
     expect(summary(container)).toContain("from 17/03 06:00 to 17/03 14:00");
   });
 });

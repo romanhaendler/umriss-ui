@@ -7,8 +7,9 @@
      that a character is about one figure. */
   .wrapper {
     composes: text extent fieldRoot from "#own-styles";
+    container-type: inline-size;
     --_chars: 10;
-    --_chrome: calc(var(--u-space-2) + 42px);
+    --_chrome: calc(var(--u-space-2) + 2.625rem);
     display: flex;
     align-items: center;
     gap: var(--u-space-2);
@@ -32,7 +33,7 @@
   }
 
   .sm {
-    --_chrome: calc(var(--u-space-2) + 38px);
+    --_chrome: calc(var(--u-space-2) + 2.375rem);
     height: var(--u-control-height-sm);
     border-radius: var(--u-radius-sm);
     font-size: var(--u-text-xs);
@@ -55,7 +56,9 @@
 
   .input {
     composes: field from "#own-styles";
-    flex: 1;
+    /* Room for six characters (`--_keep`: fewer where `chars` asks for fewer):
+       a long unit gives way first. */
+    flex: 1 1 calc(var(--_keep, 6) * 1ch);
     min-width: 0;
     border: none;
     background: none;
@@ -84,6 +87,7 @@
   }
 
   .adornment {
+    flex: 0 1000 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -113,8 +117,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 22px;
+    width: 1.25rem;
+    height: 1.375rem;
     padding: 0;
     border: none;
     border-radius: var(--u-radius-sm);
@@ -136,8 +140,8 @@
   /* Never taller than the field: on a dense surface the small field is
      18 px (own styles, `dense`). */
   .sm .stepper button {
-    width: 18px;
-    height: min(19px, calc(var(--u-control-height-sm) - 2px));
+    width: 1.125rem;
+    height: min(1.1875rem, calc(var(--u-control-height-sm) - 0.125rem));
   }
 
   .wrapper:hover .stepper button:not(:disabled),
@@ -163,6 +167,13 @@
      disappears - below its resting 0.4, so the field's hover cannot bring it
      back - and the cursor stays plain, because a held repeat that runs into the
      bound should not flash a refusal under the finger. */
+  /* Too narrow for a number beside them: the arrow keys still count. */
+  @container (max-width: 3.75rem) {
+    .stepper {
+      display: none;
+    }
+  }
+
   .stepper button:disabled {
     cursor: default;
     opacity: 0.18;
@@ -189,16 +200,23 @@
   @media (pointer: coarse) {
     .wrapper,
     .sm {
-      --_chrome: calc(var(--u-space-2) + 50px);
+      --_chrome: calc(var(--u-space-2) + 3.125rem);
     }
 
     .stepper button,
     .sm .stepper button {
-      width: 24px;
+      width: 1.5rem;
     }
 
     .input {
       align-self: stretch;
     }
+  }
+
+
+  /* The glyphs grow with the type, as the box around them does. */
+  .stepper button svg {
+    width: 0.625rem;
+    height: 0.625rem;
   }
 }

@@ -20,7 +20,7 @@ import { fieldsAt, fieldTicks, floorFields, inDoubledHour, instantOf, offsetAt, 
 /** A readable step: `n` of a calendar unit. `ms` is its nominal length - a
     month as 30 days - which is all the choice of a step needs. */
 export interface TimeStep {
-  readonly unit: "second" | "minute" | "hour" | "day" | "month" | "year";
+  readonly unit: "millisecond" | "second" | "minute" | "hour" | "day" | "month" | "year";
   readonly n: number;
   readonly ms: number;
 }
@@ -28,6 +28,7 @@ export interface TimeStep {
 const YEAR = 365 * DAY;
 
 /* Only for a span under a minute: a longer one is labelled from the minute up. */
+const MILLIS: readonly TimeStep[] = [1, 2, 5, 10, 20, 50, 100, 200, 500].map((n) => ({ unit: "millisecond", n, ms: n }));
 const SECONDS: readonly TimeStep[] = [1, 2, 5, 10, 15, 30].map((n) => ({ unit: "second", n, ms: n * SECOND }));
 
 const STEPS: readonly TimeStep[] = [
@@ -44,7 +45,7 @@ const STEPS: readonly TimeStep[] = [
     tolerance. */
 export function timeStepFor(span: number, count: number, atLeast = 0): TimeStep {
   const raw = Math.max(span / Math.max(1, Math.floor(count)), atLeast);
-  for (const step of span < MINUTE ? [...SECONDS, ...STEPS] : STEPS) if (step.ms >= raw) return step;
+  for (const step of span < MINUTE ? [...MILLIS, ...SECONDS, ...STEPS] : STEPS) if (step.ms >= raw) return step;
   const n = Math.max(1, tickStep(raw / YEAR, 1));
   return { unit: "year", n, ms: n * YEAR };
 }
@@ -55,14 +56,14 @@ export function timeStepFor(span: number, count: number, atLeast = 0): TimeStep 
     on the zone's calendar fields. */
 export function timeTicks(from: number, to: number, step: TimeStep, zone?: string): number[] {
   if (!Number.isFinite(from) || !Number.isFinite(to)) return [];
-  return step.unit === "second" || step.unit === "minute" || step.unit === "hour"
+  return step.unit === "millisecond" || step.unit === "second" || step.unit === "minute" || step.unit === "hour"
     ? wallMultipleTicks(from, to, step.ms, zone)
     : fieldTicks(from, to, step.unit, step.n, zone);
 }
 
 /** A domain widened to the step boundaries around it - "nice" on a time axis. */
 export function timeDomain(min: number, max: number, step: TimeStep, zone?: string): [number, number] {
-  if (step.unit === "second" || step.unit === "minute") {
+  if (step.unit === "millisecond" || step.unit === "second" || step.unit === "minute") {
     // In real time with each end's own offset: the wall clock of a doubled hour
     // names its first occurrence, which may lie before both ends.
     const bound = (t: number, round: (v: number) => number) => {
@@ -146,6 +147,10 @@ export function timeLabels(ticks: readonly number[], step: TimeStep, locale = "e
   return ticks.map((t, i) => {
     const previous = i === 0 ? undefined : (ticks[i - 1] as number);
     switch (step.unit) {
+      case "millisecond":
+        return previous === undefined || dayOf(previous) !== dayOf(t)
+          ? timeText(t, "ms", locale, zone)
+          : clockText(t, f.clockMillis, locale, zone);
       case "second":
       case "minute":
       case "hour":

@@ -3,7 +3,7 @@
    Every word from the wording and every number from the formats of
    @umriss-ui/core, so one provider switches it with everything else. */
 
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { DAY, HOUR, MINUTE } from "@umriss-ui/charts";
 import { formatDuration, useFormats, useWording } from "@umriss-ui/core";
 import { timeText } from "./timeAxis";
@@ -19,8 +19,11 @@ export function useDuration(): (ms: number) => string {
   const wording = useWording();
   const { count } = useFormats();
   /* Two weeks over the spring clock change are an hour short of them. */
-  return (ms) =>
-    Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true, count }) : formatDuration(ms, wording, { count });
+  return (ms) => {
+    /* "0 min" is for no length at all. */
+    if (ms > 0 && ms < MINUTE) return `< ${formatDuration(MINUTE, wording, { count })}`;
+    return Math.abs(ms) >= 14 * DAY - HOUR ? formatDuration(Math.round(ms / DAY) * DAY, wording, { days: true, count }) : formatDuration(ms, wording, { count });
+  };
 }
 
 /** A span as one reading: the times on one day under that day's date,
@@ -33,8 +36,8 @@ export function useSpanText(): (from: number, to: number, date?: (date: Date) =>
   return (from, to, date = formats.date) => {
     /* A blocked time without an end - or a start - says so. */
     if (!Number.isFinite(from) || !Number.isFinite(to)) {
-      const one = (at: number) => (Number.isFinite(at) ? `${date(new Date(at))} ${timeText(formats, at)}` : wording.scheduleOpenEnd);
-      return wording.scheduleGhostTimes(one(from), one(to));
+      const one = (at: number, open: string) => (Number.isFinite(at) ? `${date(new Date(at))} ${timeText(formats, at)}` : open);
+      return wording.scheduleGhostTimes(one(from, wording.scheduleOpenStart), one(to, wording.scheduleOpenEnd));
     }
     const [a, b] = [new Date(from), new Date(to)];
     if (formats.date(a) === formats.date(b)) return `${date(a)} ${wording.scheduleGhostTimes(timeText(formats, from), timeText(formats, to))}`;
@@ -89,7 +92,7 @@ function dependencyHead(wording: { scheduleRoute: (from: string, to: string) => 
     by its name - the findings are spoken, never only coloured. The lane's
     label is the header's own node, so an application's label is read as it
     is shown. */
-export function ScheduleReadout({ target, lane, lead, date }: { target: ScheduleTooltipTarget; lane: ReactNode; lead?: { side: "leadIn" | "leadOut"; length: number } | undefined; date: (date: Date) => string }): ReactNode {
+export function ScheduleReadout({ target, lane, lead, selected, date }: { target: ScheduleTooltipTarget; lane: ReactNode; selected?: boolean | undefined; lead?: { side: "leadIn" | "leadOut"; length: number } | undefined; date: (date: Date) => string }): ReactNode {
   const formats = useFormats();
   const wording = useWording();
   const duration = useDuration();
@@ -104,6 +107,7 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
       spanText(subtask.from, subtask.to, date),
       ...stateText(subtask),
       ...findingsText(target),
+      ...(selected === undefined ? [] : [selected ? wording.scheduleSelected : wording.scheduleNotSelected]),
       ...(lead === undefined ? [] : [`${lead.side === "leadIn" ? wording.scheduleLeadIn : wording.scheduleLeadOut} ${duration(lead.length)}`]),
     ];
     return (
@@ -138,8 +142,12 @@ export function ScheduleReadout({ target, lane, lead, date }: { target: Schedule
     lagText(wording, duration, dependency.lag),
     wording.scheduleRoute(from?.name ?? predecessorOf(dependency), to?.name ?? successorOf(dependency)),
     ...(violated === undefined ? [] : [wording.scheduleViolatedBy(duration(violated.shortBy))]),
+    ...(selected === undefined ? [] : [selected ? wording.scheduleSelected : wording.scheduleNotSelected]),
   ].join(", ");
 }
+
+/** How many findings a tooltip writes out before it counts the rest. */
+const TOOLTIP_FINDINGS = 4;
 
 export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarget }): ReactNode {
   const formats = useFormats();
@@ -149,41 +157,38 @@ export function ScheduleTooltipContent({ target }: { target: ScheduleTooltipTarg
 
   if (target.kind === "subtask") {
     const { subtask, task } = target;
+    /* The ones that stop the work first; an overlap stands on the plot too. */
+    const findings = [
+      ...target.violatedDependencies.map((violated) => wording.scheduleViolatedBy(duration(violated.shortBy))),
+      ...target.blocked.map((blocked) => wording.scheduleInBlockedTime(blocked.label)),
+      ...target.overlapping.map((other) => wording.scheduleOverlapWith(other.name ?? other.id)),
+    ];
+    const listed = findings.length > TOOLTIP_FINDINGS + 1 ? TOOLTIP_FINDINGS : findings.length;
     return (
       <>
         <span className={styles.tooltipHead}>{task?.name ?? subtask.task}</span>
         <span>{subtask.name ?? subtask.id}</span>
         <span className={styles.tooltipTimes}>{spanText(subtask.from, subtask.to)}</span>
-        <span>{duration(subtask.to - subtask.from)}</span>
+        {subtask.to >= subtask.from && <span>{duration(subtask.to - subtask.from)}</span>}
         {(subtask.leadIn ?? 0) > 0 && <span>{`${wording.scheduleLeadIn} ${duration(subtask.leadIn!)}`}</span>}
         {(subtask.leadOut ?? 0) > 0 && <span>{`${wording.scheduleLeadOut} ${duration(subtask.leadOut!)}`}</span>}
-        {target.overlapping.map((other, index) => (
+        {findings.slice(0, listed).map((finding, index) => (
           <span key={index} className={styles.finding}>
-            {wording.scheduleOverlapWith(other.name ?? other.id)}
+            {finding}
           </span>
         ))}
-        {target.violatedDependencies.map((violated, index) => (
-          <span key={index} className={styles.finding}>
-            {wording.scheduleViolatedBy(duration(violated.shortBy))}
-          </span>
-        ))}
-        {target.blocked.map((blocked, index) => (
-          <span key={index} className={styles.finding}>
-            {wording.scheduleInBlockedTime(blocked.label)}
-          </span>
-        ))}
+        {findings.length > listed && <span className={styles.finding}>{wording.scheduleMore(findings.length - listed, formats.count(findings.length - listed))}</span>}
       </>
     );
   }
 
   if (target.kind === "milestone") {
-    const { milestone } = target;
-    return (
-      <>
+    return [target.milestone, ...(target.also ?? [])].map((milestone) => (
+      <Fragment key={milestone.id}>
         <span className={styles.tooltipHead}>{wording.scheduleMilestone(milestone.label ?? milestone.id)}</span>
         <span className={styles.tooltipTimes}>{`${formats.date(new Date(milestone.at))} ${timeText(formats, milestone.at)}`}</span>
-      </>
-    );
+      </Fragment>
+    ));
   }
 
   if (target.kind === "blocked") {

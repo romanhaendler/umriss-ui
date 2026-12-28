@@ -34,10 +34,14 @@
     height: auto;
   }
 
-  /* A printout is as tall as its page, not as the frame. */
+  /* A printout is as tall as its page, not as the frame - and no flex box: the
+     head a sheet repeats makes the table longer than a flex box allows for,
+     and what follows would be printed over the last rows. */
   @media print {
     .frame {
+      display: block;
       height: auto;
+      max-height: none;
     }
   }
 
@@ -71,6 +75,8 @@
   @media print {
     .scroll {
       height: auto;
+      /* `maxHeight` stands inline. */
+      max-height: none !important;
       overflow: visible;
     }
   }
@@ -2465,19 +2471,29 @@
 
   /* ---- On paper --------------------------------------------------------- */
 
+  /* The words that say which rows a virtualised table printed. */
+  .printedRange {
+    display: none;
+  }
+
   /* What a printed table is: the rows it holds, as they stand. Everything that
-     answers a pointer is left off - toolbar, search offer, pager, the selection
-     and expander column, the row actions and the width grips - and so is
-     everything that holds a row in place while it scrolls, because on paper
-     nothing scrolls. A paged or fitted table holds one page of rows and
-     prints that page; a virtualised one prints the rows it has rendered. The
-     head is a header group, which a sheet repeats on every page it breaks
-     across, and a row is not broken in two. The sticky rules above are
-     repeated here with their own selectors: a print rule has to outweigh them
-     to put the cells back into the flow. */
+     answers a pointer is left off - toolbar, search offer, the pager's
+     controls, the selection and expander column, the chevrons, the row actions
+     and the width grips - and so is everything that holds a row in place while
+     it scrolls, because on paper nothing scrolls. A paged or fitted table
+     holds one page of rows and prints that page; a virtualised one prints the
+     rows it has rendered; both say which rows those are. The columns give up
+     their widths and their cells wrap, so that every column is on the sheet.
+     The head is a header group, which a sheet repeats on every page it breaks
+     across; the totals stand once, after the last row. A row is not broken in
+     two, nor parted from the group or detail below it. The sticky rules above
+     are repeated here with their own selectors: a print rule has to outweigh
+     them to put the cells back into the flow. */
   @media print {
     .toolbar,
-    .pagination,
+    .paginationControls,
+    .pagination [role="status"],
+    .fillerRow,
     .matchOffer,
     .control,
     .actionsCell,
@@ -2554,11 +2570,69 @@
     }
 
     .table tfoot {
-      display: table-footer-group;
+      display: table-row-group;
     }
 
     .table tr {
       break-inside: avoid;
+    }
+
+    .table tr.groupHeader,
+    .table tr:has(+ .detailRow) {
+      break-after: avoid;
+    }
+
+    .fold {
+      visibility: hidden;
+    }
+
+    .printedRange {
+      display: table-row;
+    }
+
+    .printedRange td {
+      padding: var(--u-space-2) var(--u-space-3);
+      font-size: var(--u-text-sm);
+      color: var(--u-color-text-secondary);
+    }
+
+    .empty {
+      width: auto;
+    }
+
+    /* Widths are the screen's, given, dragged or fitted - inline, hence
+       `!important`. */
+    .table {
+      width: 100% !important;
+      table-layout: auto;
+    }
+
+    .table :is(.th, .td) {
+      width: auto !important;
+      min-width: 0 !important;
+      white-space: normal;
+    }
+
+    .table .value {
+      max-width: none;
+      max-height: none;
+      overflow: visible;
+      white-space: normal;
+      contain: none;
+    }
+
+    /* A figure does not break. */
+    .table .td.numeric .value {
+      white-space: nowrap;
+    }
+
+    /* A head is at least as wide as its longest word. */
+    .sized .headLine {
+      grid-template-columns: minmax(min-content, max-content);
+    }
+
+    .sized .headLabel {
+      overflow: visible;
     }
   }
 }

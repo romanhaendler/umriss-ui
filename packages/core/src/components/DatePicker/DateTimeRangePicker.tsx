@@ -1,6 +1,7 @@
 import { fieldBlur } from "../../lib/fieldBlur";
 import { activeIn } from "../../lib/activeIn";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
+import { flushSync } from "react-dom";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { cx } from "../../lib/cx";
@@ -12,8 +13,9 @@ import { useFieldValue, withoutFieldProps } from "../../lib/useFieldValue";
 import { FormPost, isoWithOffset, rangeEntries, type FormPostRangeProps } from "../../lib/FormPost";
 import { startOfMonth, sameDay, dayOnly } from "./Calendar";
 import { rangeDays, defaultPresets } from "./range";
+import { useNarrow } from "./useNarrow";
 import { MonthPair, PresetColumn } from "./RangePanel";
-import { RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
+import { RangeText, RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
 import type { DateRange, RangePreset } from "./range";
 import { dstChoiceFor, resolveFields, pad2 } from "./time";
 import type { DstStatus, DstChoice } from "./time";
@@ -186,6 +188,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
   const [open, setOpen] = useState(false);
   // Disabled with its panel open: forgotten, or the panel would come back with the field.
   if (open && disabled) setOpen(false);
+  const narrow = useNarrow(open);
   const [view, setView] = useState<Date>(() => startOfMonth(value ? gridDay(value.from, timeZone) : zoneToday(timeZone)));
   const [active, setActive] = useState<Date>(() => (value ? gridDay(value.from, timeZone) : zoneToday(timeZone)));
   const [dateFrom, setDateFrom] = useState<Date | null>(null);
@@ -242,19 +245,16 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
     // The second click: apply in order, then straight on to the time or - for
     // the whole day - to the Apply button.
     const [from, to] = orderByDay(dateFrom, day);
-    setDateFrom(dayOnly(from));
-    setDateTo(dayOnly(to));
-    setActive(day);
-    // The choice between two identical wall-clock times holds per day.
-    setChoiceFrom("earlier");
-    setChoiceTo("earlier");
-    requestAnimationFrame(() => {
-      if (allDay) {
-        applyRef.current?.focus();
-      } else {
-        fromHourRef.current?.focus();
-      }
+    flushSync(() => {
+      setDateFrom(dayOnly(from));
+      setDateTo(dayOnly(to));
+      setActive(day);
+      // The choice between two identical wall-clock times holds per day.
+      setChoiceFrom("earlier");
+      setChoiceTo("earlier");
     });
+    // At once, so that no typed key is lost.
+    (allDay ? applyRef : fromHourRef).current?.focus();
   };
 
   // The keyboard: the focus follows the active day across both months - but only
@@ -337,6 +337,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
     nextRow?: React.RefObject<HTMLInputElement | null>,
   ) => {
     const [hourRef, minuteRef, secondRef] = refs;
+    const fill = (hour: string, minute: string, second: string) => setTime({ hour, minute, second: withSeconds ? second : "00" });
     return (
       <div className={styles.timeHalf}>
         <span className={styles.timeHalfHead}>
@@ -347,17 +348,18 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         </span>
         <div className={styles.timeGroup}>
           <TimeField
+            onTime={fill}
             own={hourRef}
             value={time.hour}
             onValue={(v) => setTime({ ...time, hour: v })}
             max={23}
             label={side === "from" ? wording.startHour : wording.endHour}
             next={minuteRef}
-            pasteTakes="first"
             disabled={allDay}
           />
           <span className={styles.timeSeparator}>:</span>
           <TimeField
+            onTime={fill}
             own={minuteRef}
             value={time.minute}
             onValue={(v) => setTime({ ...time, minute: v })}
@@ -370,6 +372,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
             <>
               <span className={styles.timeSeparator}>:</span>
               <TimeField
+                onTime={fill}
                 own={secondRef}
                 value={time.second}
                 onValue={(v) => setTime({ ...time, second: v })}
@@ -396,12 +399,14 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
     }
     return (
       <div className={styles.dstChoice}>
-        <p className={styles.dstHint}>{wording.timeAmbiguousHintSide(side)}</p>
+        <p role="status" className={styles.dstHint}>
+          {wording.timeAmbiguousHintSide(side)}
+        </p>
         <div className={styles.dstButtons}>
-          <Button size="sm" variant={choice === "earlier" ? "primary" : "secondary"} onClick={() => setChoice("earlier")}>
+          <Button size="sm" variant={choice === "earlier" ? "primary" : "secondary"} aria-pressed={choice === "earlier"} onClick={() => setChoice("earlier")}>
             {wording.timeEarlier(formats.offset(status.earlier))}
           </Button>
-          <Button size="sm" variant={choice === "later" ? "primary" : "secondary"} onClick={() => setChoice("later")}>
+          <Button size="sm" variant={choice === "later" ? "primary" : "secondary"} aria-pressed={choice === "later"} onClick={() => setChoice("later")}>
             {wording.timeLater(formats.offset(status.later))}
           </Button>
         </div>
@@ -411,7 +416,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
 
   return (
     <>
-      <FormPost entries={rangeEntries({ name, startName, endName, formValue }, value, (date) => isoWithOffset(date, timeZone))} disabled={disabled} />
+      <FormPost entries={rangeEntries({ name, startName, endName, formValue }, value, (date) => isoWithOffset(date, timeZone))} disabled={disabled} form={props.form} />
       <RangeTrigger
         rootRef={ref}
         formRef={formRef}
@@ -424,20 +429,16 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         state={{ disabled, invalid: isInvalid, clearable, size }}
         hasValue={!!value}
         display={
-          value &&
-          (sameDay(gridDay(value.from, timeZone), gridDay(value.to, timeZone)) ? (
-            <>
-              {formats.date(value.from)}, {formats.time(value.from, withSeconds)}
-              <span className={styles.rangeDash}>–</span>
-              {formats.time(value.to, withSeconds)}
-            </>
-          ) : (
-            <>
-              {formats.date(value.from)}, {formats.time(value.from, withSeconds)}
-              <span className={styles.rangeDash}>–</span>
-              {formats.date(value.to)}, {formats.time(value.to, withSeconds)}
-            </>
-          ))
+          value && (
+            <RangeText
+              from={`${formats.date(value.from)}, ${formats.time(value.from, withSeconds)}`}
+              to={
+                sameDay(gridDay(value.from, timeZone), gridDay(value.to, timeZone))
+                  ? formats.time(value.to, withSeconds)
+                  : `${formats.date(value.to)}, ${formats.time(value.to, withSeconds)}`
+              }
+            />
+          )
         }
         icon={
           <ClockGlyph className={styles.icon} />
@@ -463,7 +464,7 @@ export function DateTimeRangePicker(props: DateTimeRangePickerProps) {
         /* Named after its field; the wording's name where the field has none. */
         aria-label={rest["aria-label"] || field ? undefined : wording.dateTimeRangePanel}
         id={panelId}
-        className={cx(styles.panel, styles.rangePanel)}
+        className={cx(styles.panel, styles.rangePanel, narrow.presetsAbove && styles.presetsAbove, narrow.stacked && styles.stacked)}
         closeOnTabOut
       >
           <div ref={panelRef}>

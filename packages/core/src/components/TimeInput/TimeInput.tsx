@@ -95,6 +95,14 @@ export function TimeInput(props: TimeInputProps) {
   // erased part stands until the field is left.
   const parts = draft && (erased(draft) || compose(draft) === value) ? draft : shown;
 
+  // Whether the field was empty when the focus came: a refused number then leaves it empty again.
+  const cameEmpty = useRef(false);
+  const fill = (hour: string, minute: string, second: string) => {
+    const next: Parts = [hour, minute, second];
+    setDraft(next);
+    if (compose(next) !== value) report(compose(next));
+  };
+
   const change = (at: 0 | 1 | 2) => (text: string) => {
     // The first field set on an empty time brings the others to zero.
     const next: Parts = value === null && draft === null ? ["00", "00", "00"] : [...parts];
@@ -105,7 +113,7 @@ export function TimeInput(props: TimeInputProps) {
   };
 
   const blank = (at: 0 | 1 | 2) => (parts[at] === "" ? "--" : undefined);
-  const common = { disabled, readOnly, takesEmpty: true, invalid: isInvalid, required: field?.required } as const;
+  const common = { disabled, readOnly, onTime: fill, takesEmpty: true, invalid: isInvalid, required: field?.required } as const;
 
   return (
     <span
@@ -118,16 +126,19 @@ export function TimeInput(props: TimeInputProps) {
       id={id}
       className={cx(styles.group, size === "sm" && styles.sm, isInvalid && styles.invalid, className)}
       style={style}
+      onFocus={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) cameEmpty.current = value === null;
+      }}
       onBlur={(event: FocusEvent<HTMLSpanElement>) =>
         fieldBlur(event, (e) => {
-          if (value !== null && draft?.slice(0, count).every((part) => part === "")) report(null);
+          if (value !== null && draft && (draft.slice(0, count).every((part) => part === "") || (cameEmpty.current && erased(draft)))) report(null);
           setDraft(null);
           onBlur?.(e as never);
         })
       }
     >
-      <FormPost entries={[[name, posted(value, (text) => text, formValue)]]} disabled={disabled} />
-      <TimeField {...common} own={hourRef} inputProps={{ ...rest, id: id ? undefined : field?.id }} placeholder={blank(0)} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
+      <FormPost entries={[[name, posted(value, (text) => text, formValue)]]} disabled={disabled} form={props.form} />
+      <TimeField {...common} own={hourRef} inputProps={{ ...rest, id: id ? undefined : field?.id }} placeholder={blank(0)} value={parts[0]} onValue={change(0)} max={23} label={wording.hour} next={minuteRef} />
       <span className={styles.separator} aria-hidden="true">:</span>
       <TimeField {...common} own={minuteRef} placeholder={blank(1)} value={parts[1]} onValue={change(1)} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
       {withSeconds && (

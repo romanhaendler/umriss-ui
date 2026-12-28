@@ -1,6 +1,6 @@
 @layer umriss.tokens, umriss.base, umriss.components;
 
-/* A zone with a dashed edge - the one edge in the library drawn as a border
+/* A zone with a dashed edge - the one edge in the library drawn as an outline
    and not as a shadow, because a shadow cannot be dashed. Inside it the key,
    drawn as a secondary button over the transparent native input, the words
    that say it takes a drop, and beneath them the chosen files, one per line.
@@ -17,29 +17,32 @@
     flex-wrap: wrap;
     align-items: center;
     gap: var(--u-space-2) var(--u-space-3);
-    padding: var(--u-space-4);
-    border: 1px dashed var(--u-edge-color-strong);
+    /* The frame is an outline: it stands outside the box, where the other fields draw their edge. */
+    padding: calc(var(--u-space-4) + 1px);
+    outline: 1px dashed var(--u-edge-color-strong);
     border-radius: var(--u-radius-md);
     background: var(--u-color-surface);
     transition:
       background-color var(--u-transition),
-      border-color var(--u-transition);
+      outline-color var(--u-transition);
   }
 
   .dragging {
-    border-color: var(--u-color-accent);
+    outline-color: var(--u-color-accent);
     background: var(--u-color-accent-subtle);
   }
 
   /* Invalid keeps its colour as a field's edge does; the word is the form
      field's error message. */
   .invalidZone {
-    border-color: var(--u-color-danger);
+    outline-color: var(--u-color-danger);
   }
 
   .key {
     position: relative;
     display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .input {
@@ -55,7 +58,8 @@
   .face {
     display: inline-flex;
     align-items: center;
-    height: var(--u-control-height-sm);
+    min-height: var(--u-control-height-sm);
+    min-width: 0;
     padding: 0 var(--u-space-3);
     border-radius: var(--u-radius-sm);
     background: var(--u-color-surface);
@@ -63,9 +67,11 @@
     box-shadow: var(--u-edge-strong);
     font-size: var(--u-text-sm);
     font-weight: var(--u-weight-medium);
-    line-height: var(--u-leading-none);
+    line-height: var(--u-leading-tight);
     color: var(--u-color-text);
-    white-space: nowrap;
+    /* In a narrow column the words take a second line rather than leave the zone. */
+    text-align: center;
+    overflow-wrap: anywhere;
     transition:
       background-color var(--u-transition),
       box-shadow var(--u-transition);
@@ -152,8 +158,8 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
     padding: 0;
     border: none;
     border-radius: var(--u-radius-xs);
@@ -188,7 +194,7 @@
      drag takes the selection colour on its dashes. */
   @media (forced-colors: active) {
     .dragging {
-      border-color: Highlight;
+      outline-color: Highlight;
     }
   }
 
@@ -208,5 +214,12 @@
       position: absolute;
       inset: -2px;
     }
+  }
+
+
+  /* The glyphs grow with the type, as the box around them does. */
+  .remove svg {
+    width: 0.5625rem;
+    height: 0.5625rem;
   }
 }

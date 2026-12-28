@@ -3,6 +3,7 @@
 
 import { createContext, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { useFormats, useWording } from "@umriss-ui/core";
 import type { VirtualRows } from "@umriss-ui/core";
 import { cx, sideClass } from "./cx";
 import styles from "./Table.module.css";
@@ -56,6 +57,10 @@ export function VirtualBody({
   const { count, fillerBefore, fillerAfter, showRow } = virtual;
   const wanted = useRef<number | null>(null);
   const [tabStop, setTabStop] = useState(0);
+  const wording = useWording();
+  const formats = useFormats();
+  /* Paper gets the rows in the document alone, and says which they are. */
+  const partial = virtual.from > 0 || virtual.to < count;
 
   const focusRow = (body: HTMLTableSectionElement, index: number) => {
     wanted.current = index;
@@ -100,6 +105,13 @@ export function VirtualBody({
         <FillerRow height={fillerBefore} colSpan={colSpan} />
         {children}
         <FillerRow height={fillerAfter} colSpan={colSpan} />
+        {partial && (
+          <tr aria-hidden="true" data-filler="" className={styles.printedRange}>
+            <td colSpan={colSpan}>
+              {wording.pageRange(virtual.from + 1, virtual.to, count, { from: formats.count(virtual.from + 1), to: formats.count(virtual.to), total: formats.count(count) })}
+            </td>
+          </tr>
+        )}
       </TabStopContext>
     </tbody>
   );

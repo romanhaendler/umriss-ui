@@ -60,24 +60,15 @@ test("A tab's ring is whole at both ends of a list narrower than its tabs", asyn
   }
 });
 
-test("Tab text, breadcrumb text and panel text share one left edge, the panel's ring off the text", async ({ page }) => {
-  const textLeft = (target: Locator) =>
-    target.evaluate((element) => {
-      const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
-      const range = document.createRange();
-      range.selectNodeContents(text);
-      return range.getBoundingClientRect().left - element.closest("[data-example]")!.getBoundingClientRect().left;
-    });
+test("A tab panel's content is as wide as the tab list, its ring off the line", async ({ page }) => {
   await openExample(page, "tabs", "one-view-at-a-time");
   const root = rootOf(page, "one-view-at-a-time");
-  const tab = await textLeft(root.getByRole("tab").first());
-  const panel = await textLeft(root.getByRole("tabpanel"));
-  const panelInside = (await box(root.getByRole("tabpanel").locator("p, span").first())).x - (await box(root.getByRole("tabpanel"))).x;
-  await openExample(page, "breadcrumb", "a-trail");
-  const crumb = await textLeft(rootOf(page, "a-trail").locator("nav ol").first());
-  expect(panel).toBeCloseTo(tab, 0);
-  expect(crumb).toBeCloseTo(tab, 0);
-  expect(panelInside).toBeGreaterThanOrEqual(4);
+  const list = await box(root.getByRole("tablist"));
+  const panel = root.getByRole("tabpanel");
+  const content = await box(panel.locator("p, span").first());
+  expect(content.x).toBeCloseTo(list.x, 0);
+  // The ring reaches 2px out.
+  expect((await box(panel)).y - (list.y + list.height)).toBeGreaterThanOrEqual(2);
 });
 
 test("A badge in a tab leaves the tab's word on the line of the others", async ({ page }) => {

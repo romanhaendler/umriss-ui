@@ -18,13 +18,13 @@ afterEach(() => {
 const labels = (host: HTMLElement) => [...host.querySelectorAll(".uc-axis-y .uc-tick")].map((t) => t.textContent);
 
 describe("The decades example", () => {
-  it("labels a decade 10^3 and leaves a minor tick without a label", async () => {
+  it("labels a decade 10³ and leaves a minor tick without a label", async () => {
     const r = await renderChart(<Decades />);
     unmount = r.unmount;
     const shown = labels(r.host);
-    expect(shown).toContain("10^3");
+    expect(shown).toContain("10³");
     expect(shown).toContain("");
-    expect(shown.filter((l) => l !== "")).toEqual(["10^0", "10^1", "10^2", "10^3", "10^4", "10^5", "10^6"]);
+    expect(shown.filter((l) => l !== "")).toEqual(["10⁰", "10¹", "10²", "10³", "10⁴", "10⁵", "10⁶"]);
   });
 
   it("writes the reading in the tooltip, not its logarithm", async () => {

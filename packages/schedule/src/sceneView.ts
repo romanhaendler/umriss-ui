@@ -35,7 +35,7 @@ import { effectiveCollapsed, GROUP_HEAD_HEIGHT, layOutRows, rowAt, slotOf, type 
 import { predecessorOf, successorOf, type BlockedTime, type IntentKind, type Milestone, type Subtask, type Dependency, type DependencyAttachment, type DependencyEnds, type DependencyRoute } from "./model";
 import type { SceneData } from "./sceneData";
 import type { SnapRaster } from "./snap";
-import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, namedDays, timedTicks, tickLabelSides, DOUBLED_ROOM, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
+import { coarseUnit, DATE_ROOM, fineStep, gridLines, LINE_SPACING, namedDays, timedTicks, DOUBLED_ROOM, TICK_SPACING, wallClockWithin, fineTicks, panDomain, zoomDomain, type ZoomLimits, type Day } from "./timeAxis";
 
 /** The three parts of a subtask's bar: the lead-in before the main time, the
     main time, and the lead-out after it. */
@@ -221,6 +221,7 @@ export class SceneView {
       calendar: this.options.calendar,
       scrollY: this.scrollY,
       rows: this.rows,
+      fontScale: this.fontScale,
     };
   }
 
@@ -302,14 +303,13 @@ export class SceneView {
         const timed = timedTicks(found, room);
         return found.map((tick) => ({ ...tick, named: timed.has(tick.x) }));
       };
+      /* A narrow plot can lack room for two ticks of the step: a finer one
+         then, so that a length can be read. Judged on width and step alone, so
+         that the grid keeps its step under a pan; no closer than a time needs,
+         or the named ticks would change places. */
+      const span = this.domain[1] - this.domain[0];
+      if (2 * step > span) step = fineStep(span / this.width, room);
       ticks = timedAt(step);
-      /* A narrow plot can hold two times where the step leaves it one: a finer
-         step then, so that a length can be read. */
-      const labels = ticks.filter((tick) => tick.named).map((tick) => ({ x: tick.x, width: room }));
-      if (tickLabelSides(labels, this.width).size < 2) {
-        step = fineStep((this.domain[1] - this.domain[0]) / this.width, (TICK_SPACING * this.fontScale) / 2);
-        ticks = timedAt(step);
-      }
     } else {
       /* From a day on the ticks are the days: a calendar leaves no midnight in
          removed time to tick, or puts it on the day that follows. */
@@ -369,21 +369,29 @@ export class SceneView {
     return this.shown;
   }
 
+  /** The milestones whose mark a point is on, in the order they are drawn. */
+  milestonesAt(x: number, y: number): Milestone[] {
+    const viewport = this.viewport();
+    return this.data.milestones.filter((milestone) => {
+      const mark = milestoneMark(viewport, milestone);
+      return mark !== null && Math.abs(x - mark.x) + Math.abs(y - mark.y) <= mark.half + 2;
+    });
+  }
+
   /** Where a blocked time lies on the plot, across its lane; null without one. */
   blockedRect(blocked: BlockedTime): { x0: number; x1: number; y0: number; y1: number } | null {
     const viewport = this.viewport();
     const slot = slotAt(viewport, blocked.lane);
-    return slot === null ? null : { x0: xOf(viewport, blocked.from), x1: xOf(viewport, blocked.to), y0: slot.top, y1: slot.top + slot.height };
+    if (slot === null) return null;
+    const x0 = xOf(viewport, blocked.from);
+    /* A block of a minute is still to be seen and pointed at. */
+    return { x0, x1: Math.max(x0 + 3, xOf(viewport, blocked.to)), y0: slot.top, y1: slot.top + slot.height };
   }
 
   hitAt(x: number, y: number): ScheduleHit {
     /* A milestone is drawn above the work, so it is hit before it. */
-    const viewport = this.viewport();
-    for (let i = this.data.milestones.length - 1; i >= 0; i--) {
-      const milestone = this.data.milestones[i]!;
-      const mark = milestoneMark(viewport, milestone);
-      if (mark !== null && Math.abs(x - mark.x) + Math.abs(y - mark.y) <= mark.half + 2) return { kind: "milestone", milestone };
-    }
+    const mark = this.milestonesAt(x, y).at(-1);
+    if (mark !== undefined) return { kind: "milestone", milestone: mark };
     for (let i = this.boxes.length - 1; i >= 0; i--) {
       const box = this.boxes[i]!;
       const part = partAt(box, x, y);

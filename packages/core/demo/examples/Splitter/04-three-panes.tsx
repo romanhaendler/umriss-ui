@@ -137,8 +137,8 @@ export default function ThreePanes() {
 
   return (
     <Card style={{ height: 340 }}>
-      <Splitter defaultValue={26} min={20} max={45} separatorLabel="Services" style={{ height: "100%" }}>
-        <Stack gap={1} style={{ padding: 12 }}>
+      <Splitter defaultValue={32} min={28} max={45} separatorLabel="Services" style={{ height: "100%" }}>
+        <Stack gap={1} style={{ padding: "12px 8px" }}>
           <Text size="xs" tone="muted" style={{ padding: "0 8px 4px" }}>
             Tier 1
           </Text>

@@ -134,7 +134,11 @@ test("a split button and a button group stay in a narrow place, their labels end
 
 test("a disabled secondary button keeps its edge in a group", async ({ page }) => {
   await openExample(page, "buttongroup", "disabled-until-selected");
-  expect(await style(page.getByRole("button", { name: "Rebook", exact: true }), "box-shadow")).not.toBe("none");
+  const rebook = page.getByRole("button", { name: "Rebook", exact: true });
+  // Nothing in the group to press: no edge, as a disabled button on its own has none.
+  expect(await style(rebook, "box-shadow")).toBe("none");
+  await rebook.evaluate((node) => node.parentElement!.querySelectorAll("button")[1]!.removeAttribute("disabled"));
+  expect(await style(rebook, "box-shadow")).not.toBe("none");
 });
 
 test("slider: the labels at the ends stay inside, the track keeps its length, a long readout goes below", async ({ page }) => {

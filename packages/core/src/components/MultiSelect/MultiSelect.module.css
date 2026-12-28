@@ -533,6 +533,28 @@
   }
 
   /* Paper has no screen to float over: what opens above the page does not print. */
+
+  /* The glyphs grow with the type, as the box around them does. */
+  .chevron {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .clear svg {
+    width: 0.5625rem;
+    height: 0.5625rem;
+  }
+
+  .tick {
+    width: 0.625rem;
+    height: 0.5rem;
+  }
+
+  .chipX svg {
+    width: 0.5rem;
+    height: 0.5rem;
+  }
+
   @media print {
     .panel {
       display: none;

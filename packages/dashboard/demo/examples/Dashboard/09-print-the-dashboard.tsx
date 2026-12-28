@@ -3,7 +3,7 @@ import { HeadingType, useDashboard } from "../../../src";
 import type { DashboardView, HeadingOptions } from "../../../src";
 
 export const title = "Print the dashboard";
-export const lead = "Nothing to set: a printed dashboard is its widgets. The edit bar and the heads' buttons stay off the sheet, and a widget is not broken across two sheets.";
+export const lead = "Nothing to set: a printed dashboard is its widgets. The edit bar and the heads' buttons stay off the sheet, and a widget prints all it holds.";
 
 const VIEW: DashboardView = {
   widgets: [
