@@ -1,6 +1,7 @@
 /* Tree rows and row details: the setup the frame builds once per render, the
    fold that carries a tree cell, and the open details the grid's walk needs. */
 
+import { createContext } from "react";
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
 import { VisuallyHidden } from "@umriss-ui/core";
 import type { FlatteningEntry, Wording } from "@umriss-ui/core";
@@ -9,6 +10,10 @@ import type { HookSnapshot, Registry, ColumnEntry } from "./registry";
 import type { RowKey, TableSnapshot } from "./types";
 import { FoldMark } from "./groupLines";
 import styles from "./Table.module.css";
+
+/** Where a row says that its branch is loading or has arrived: a region of the
+    table's that stands from the start. */
+export const BranchSpeech = /* @__PURE__ */ createContext<(words: string) => void>(() => {});
 
 /** A row's detail as it stands, or null where it comes to nothing - a
     branch whose records hang only from its leaves gets no expander and no

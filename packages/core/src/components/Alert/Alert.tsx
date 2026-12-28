@@ -5,7 +5,7 @@
 import { useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { activeIn } from "../../lib/activeIn";
-import { focusNearest, stopsAfter, stopsBefore } from "../../lib/firstTabStop";
+import { firstTabStop, focusNearest, stopsAfter, stopsBefore } from "../../lib/firstTabStop";
 import { givingBack } from "../../lib/focusReturn";
 import { cx } from "../../lib/cx";
 import type { RefProp } from "../../lib/refProp";
@@ -52,11 +52,19 @@ export function Alert({ ref, tone = "neutral", title, actions, onDismiss, dismis
     () => () => {
       const alert = dismissed.current;
       if (!alert || !alert.contains(activeIn(alert))) return;
-      const stops = [...stopsBefore(alert), ...stopsAfter(alert)];
+      const before = stopsBefore(alert);
+      const after = stopsAfter(alert);
+      const parent = alert.parentElement;
       // After the commit has taken the alert out of the document.
       queueMicrotask(() => {
-        const active = activeIn(stops[0]);
-        if (!alert.isConnected && (!active || active === document.body)) givingBack(() => focusNearest(stops));
+        const active = activeIn(parent);
+        if (alert.isConnected || (active && active !== document.body)) return;
+        /* What follows the alert's old place is read now: a button that took
+           its place was not there before. */
+        const anchor = [...before].reverse().find((stop) => stop.isConnected);
+        const taken = parent?.isConnected ? firstTabStop(parent) : null;
+        const stops = [...before, ...(anchor ? stopsAfter(anchor) : [...after, ...(taken ? [taken] : [])])];
+        givingBack(() => focusNearest(stops));
       });
     },
     [],

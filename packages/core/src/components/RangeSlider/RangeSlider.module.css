@@ -121,8 +121,20 @@
   }
 
   @media (pointer: coarse) {
+    /* A 14 px disc is no target for a finger: the whole line takes the press
+       and moves the nearer thumb. A finger along it drags, one moving down
+       still scrolls the page. */
     .control {
       height: 24px;
+      touch-action: pan-y;
+    }
+
+    .rangeSlider .thumb::-webkit-slider-thumb {
+      pointer-events: none;
+    }
+
+    .rangeSlider .thumb::-moz-range-thumb {
+      pointer-events: none;
     }
 
     .rail {

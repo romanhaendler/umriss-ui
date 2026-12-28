@@ -165,6 +165,7 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
   const connection = useConnection(of, "ColumnMenu");
   const size = useToolbarSize(own);
   const wording = useWording();
+  const formats = useFormats();
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
   // The caller's ref reaches the trigger; the panel anchors to the same element.
@@ -242,9 +243,24 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
     const target = index + step;
     if (!movable(index, step)) return;
     [ids[index], ids[target]] = [ids[target]!, ids[index]!];
-    snapshot.setOrder(ids);
+    reorder(ids, index, target);
     const [key, otherwise] = step < 0 ? ["forward", "backward"] : ["backward", "forward"];
     setFocusAfter({ id: ordered[index]!.id, key: `[data-direction="${key}"]`, otherwise: `[data-direction="${otherwise}"]` });
+  };
+
+  /* The order as it is now, and the moved column's place in it, said aloud. */
+  const reorder = (ids: string[], from: number, to: number) => {
+    snapshot.setOrder(ids);
+    const column = ordered[from]!;
+    const places = { from: from + 1, to: to + 1, of: ids.length };
+    announce(
+      wording.columnMoved(column.label ?? column.id, places.from, places.to, places.of, {
+        from: formats.count(places.from),
+        to: formats.count(places.to),
+        of: formats.count(places.of),
+      }),
+      button.current,
+    );
   };
 
   const pointerAt = (d: NonNullable<typeof dragging.current>) =>
@@ -298,7 +314,7 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
     if (to === d.from) return;
     const ids = ordered.map((s) => s.id);
     ids.splice(to, 0, ids.splice(d.from, 1)[0]!);
-    snapshot.setOrder(ids);
+    reorder(ids, d.from, to);
   };
 
   /* Where an entry stands while the drag runs: the dragged one follows the
@@ -325,6 +341,8 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
           aria-label={on ? wording.unpinColumn(label) : side === "start" ? wording.pinColumnToStart(label) : wording.pinColumnToEnd(label)}
           onClick={() => {
             snapshot.setPin(id, on ? null : side);
+            const said = on ? wording.columnUnpinned : side === "start" ? wording.columnPinnedToStart : wording.columnPinnedToEnd;
+            announce(said(label), button.current);
             setFocusAfter({ id, key: `[data-pin="${side}"]` });
           }}
         >
@@ -400,7 +418,10 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
                   checked={!snapshot.hidden.includes(column.id)}
                   /* The row header names the row and stays. */
                   disabled={column.hideable === false}
-                  onCheckedChange={() => snapshot.toggleColumn(column.id)}
+                  onCheckedChange={() => {
+                    snapshot.toggleColumn(column.id);
+                    announce((snapshot.hidden.includes(column.id) ? wording.columnShown : wording.columnHidden)(label), button.current);
+                  }}
                 />
                 <Tooltip content={wording.columnForwardHint}>
                   <button
@@ -605,9 +626,9 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
     : "";
   /* Set by a step of the pager: the new range is spoken once the page has
      changed. A page size change or a resize moves the page too, and says nothing.
-     The region mounts empty with the first step and takes the words a render
-     later - a region that appears with its text is often not heard - and it
-     stays in the bar, so that it is gone with the table, and then shows the
+     The region stands in the bar from the start and empty - a region that
+     appears with its text is often not heard - and is a status once a step is
+     near: the focus on a step, or the step itself. After that it shows the
      range the bar shows - after a shrink of the data too. */
   const stepped = useRef(false);
   const [spoken, setSpoken] = useState<string | null>(null);
@@ -660,7 +681,9 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
   const bar = (
     <nav {...rest} aria-label={wording.pagination} className={cx(styles.pagination, className)}>
       <span>{rangeText}</span>
-      {spoken !== null && <VisuallyHidden role="status">{spoken && rangeText}</VisuallyHidden>}
+      <VisuallyHidden role={spoken === null ? undefined : "status"} aria-live="polite" aria-atomic="true">
+        {spoken && rangeText}
+      </VisuallyHidden>
       <div className={styles.paginationControls}>
         <label className={styles.pageSize}>
           {wording.rows}
@@ -687,6 +710,7 @@ export function Pagination({ pageSizes = [10, 25, 50], className, of, ...rest }:
           ref={steps}
           onFocus={(event) => {
             focused.current = event.target;
+            setSpoken((words) => words ?? "");
           }}
           onBlur={({ target }) => {
             if (!(target as HTMLButtonElement).disabled && document.activeElement !== target) focused.current = null;

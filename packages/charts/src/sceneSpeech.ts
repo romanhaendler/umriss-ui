@@ -81,6 +81,26 @@ export function rangeTexts(s: ChartScene, xAxisId: string, from: number, to: num
   return [s.xLabel(xAxisId, from, seconds, !seconds), s.xLabel(xAxisId, to, seconds, !seconds)];
 }
 
+/** A visible stretch as it is spoken: where bars, boxes or cells pad the
+    domain by half of themselves, it ends on the first and last value inside;
+    any other domain is the chart's or the caller's, and is said as it is. */
+export function dataRange(s: ChartScene, xAxisId: string, [from, to]: readonly [number, number]): [number, number] {
+  const on = s.walkable().filter((e) => e.config.xAxisId === xAxisId);
+  if (!on.some((e) => e.halfX !== undefined)) return [from, to];
+  let first = Number.POSITIVE_INFINITY;
+  let last = Number.NEGATIVE_INFINITY;
+  for (const { materialized: mat } of on) {
+    if (mat === null) continue;
+    for (let i = 0; i < mat.length; i++) {
+      const x = mat.x[i] as number;
+      if (x < from || x > to) continue;
+      if (x < first) first = x;
+      if (x > last) last = x;
+    }
+  }
+  return first <= last ? [first, last] : [from, to];
+}
+
 /** The labelled limits with their value in their own axis' format, a band's
     two edges as one value; only those on the axes in `on` where given, each
     named as `x:id` or `y:id`. */
@@ -162,8 +182,7 @@ export function summaryText(s: ChartScene): string {
   const first = series[0];
   const xAxis = first === undefined ? null : s.findAxis("x", first.config.xAxisId);
   if (first !== undefined && xAxis !== null) {
-    const [from, to] = xAxis.scale.domain;
-    parts.push(w.visibleRange(...rangeTexts(s, first.config.xAxisId, from, to)));
+    parts.push(w.visibleRange(...rangeTexts(s, first.config.xAxisId, ...dataRange(s, first.config.xAxisId, xAxis.scale.domain))));
   }
   for (const entry of series) {
     if (entry.config.kind === "state") continue;

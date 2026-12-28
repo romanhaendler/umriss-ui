@@ -203,3 +203,38 @@ describe("Small texts", () => {
     expect(container.textContent!.split(W.freshnessDisconnected)).toHaveLength(2);
   });
 });
+
+/* The list's own action is no news from outside: its figure is spoken at once,
+   with the view's clock standing still. */
+describe("The spoken figure after the list's own action", () => {
+  const two = [alarm("a"), alarm("b")];
+
+  it("follows the button at once", () => {
+    const { container } = render(<Live initial={two} />);
+    fireEvent.click(screen.getAllByRole("checkbox")[0]!);
+    fireEvent.click(screen.getByRole("button", { name: W.alarmAcknowledgeMany(2) }));
+    expect(spoken(container)).toBe(W.alarmActiveUnacknowledged(0));
+  });
+
+  it("follows the single key at once", () => {
+    const { container } = render(<Live initial={two} />);
+    const cell = screen.getAllByRole("rowheader")[0]!;
+    cell.focus();
+    fireEvent.keyDown(cell, { key: "a" });
+    expect(spoken(container)).toBe(W.alarmActiveUnacknowledged(1));
+  });
+
+  it("follows a host that applies the action later, and keeps its pace for the rest", () => {
+    const view = (alarms: readonly Alarm[]) => <AlarmList view={viewOf(alarms)} onAcknowledge={() => {}} />;
+    const { container, rerender } = render(view(two));
+    const cell = screen.getAllByRole("rowheader")[0]!;
+    cell.focus();
+    fireEvent.keyDown(cell, { key: "a" });
+    const id = cell.closest<HTMLElement>("tr")!.dataset.alarmId!;
+    const done = acknowledge(two, [id], NOW).alarms;
+    rerender(view(done));
+    expect(spoken(container)).toBe(W.alarmActiveUnacknowledged(1));
+    rerender(view([...done, alarm("c"), alarm("d")]));
+    expect(spoken(container)).toBe(W.alarmActiveUnacknowledged(1));
+  });
+});

@@ -1057,9 +1057,11 @@ export function useTable<Z>(given: readonly Z[], options: TableOptions<Z, RowKey
       return exportAs(csv);
     },
   };
-  /* A getter, so that the warning comes with the read and not with a spread of the hook's result. */
+  /* A getter, so that the warning comes with the read; not enumerable, so that
+     whatever walks the result's properties reads nothing: a spread, and React's
+     development build with a table handed to a part as a prop. */
   Object.defineProperty(returned, "filter", {
-    enumerable: true,
+    enumerable: false,
     get: () => {
       warnDeprecated("t.filter", "t.conditions");
       return snapshot.conditions;

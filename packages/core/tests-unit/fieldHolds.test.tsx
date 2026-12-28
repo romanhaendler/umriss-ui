@@ -173,8 +173,8 @@ describe("steppers", () => {
     vi.useFakeTimers();
     const changed = vi.fn();
     const { rerender } = render(<TimeInput aria-label="f" defaultValue="07:05" onValueChange={changed} />);
-    fireEvent.pointerDown(stepper("Increase Hour"), { button: 0 });
-    fireEvent.pointerDown(stepper("Increase Hour"), { button: 0 });
+    fireEvent.pointerDown(stepper("Increase hour"), { button: 0 });
+    fireEvent.pointerDown(stepper("Increase hour"), { button: 0 });
     rerender(<TimeInput aria-label="f" defaultValue="07:05" disabled onValueChange={changed} />);
     for (let i = 0; i < 30; i++) tick(100);
     expect(changed).toHaveBeenCalledTimes(2);
@@ -185,7 +185,7 @@ describe("steppers", () => {
     const changed = vi.fn();
     const field = (disabled: boolean) => <TimeInput aria-label="f" defaultValue="07:05" disabled={disabled} onValueChange={changed} />;
     const { rerender } = render(field(false));
-    fireEvent.pointerDown(stepper("Increase Hour"), { button: 0 });
+    fireEvent.pointerDown(stepper("Increase hour"), { button: 0 });
     rerender(field(true));
     tick(500);
     rerender(field(false));
@@ -203,7 +203,7 @@ describe("steppers", () => {
       </>
     );
     const { rerender } = render(fields(false));
-    fireEvent.pointerDown(stepper("Increase Hour"), { button: 0 });
+    fireEvent.pointerDown(stepper("Increase hour"), { button: 0 });
     fireEvent.pointerDown(stepper("Increase value"), { button: 0 });
     rerender(fields(true));
     tick(200);
@@ -220,9 +220,9 @@ describe("steppers", () => {
       </>,
     );
     fireEvent.click(stepper("Increase value"));
-    fireEvent.click(stepper("Increase Hour"));
+    fireEvent.click(stepper("Increase hour"));
     expect([textbox().value, spin("Hour").value]).toEqual(["2", "08"]);
-    for (const name of ["Increase value", "Increase Hour"]) {
+    for (const name of ["Increase value", "Increase hour"]) {
       fireEvent.pointerDown(stepper(name), { button: 0 });
       fireEvent.pointerUp(stepper(name));
       fireEvent.click(stepper(name), { detail: 1 });

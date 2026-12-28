@@ -1,7 +1,7 @@
 /* A head cell: its label, the sort button, the filter button and the grip
    that drags or fits the column's width. */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
 import { useTimeZoneLabel } from "@umriss-ui/core";
 import { isCut } from "./cutValueTip";
@@ -144,6 +144,9 @@ export function HeaderCell({
      the keyboard could not call up the tip that shows it whole. The grid
      walks its heads itself. */
   const labelRef = useRef<HTMLSpanElement>(null);
+  /* The head is named by its label: left to its content it would carry the
+     filter button's name too, read before every cell of the column. */
+  const labelId = useId();
   const [cut, setCut] = useState(false);
   const still = !sortable && !spec.resizable && !gridMode;
   useEffect(() => {
@@ -163,7 +166,7 @@ export function HeaderCell({
         snapshot.toggleSort(id, event.shiftKey || event.metaKey);
       }}
     >
-      <span className={styles.headLabel}>{text}</span>
+      <span id={labelId} className={styles.headLabel}>{text}</span>
       {rank !== undefined && (
         <span className={styles.sortRank} aria-hidden="true">
           {rank}
@@ -185,7 +188,7 @@ export function HeaderCell({
     </button>
   ) : (
     <span className={styles.headLine}>
-      <span ref={labelRef} className={styles.headLabel}>{text}</span>
+      <span ref={labelRef} id={labelId} className={styles.headLabel}>{text}</span>
     </span>
   );
 
@@ -198,6 +201,7 @@ export function HeaderCell({
     <th
       scope="col"
       data-column={id}
+      aria-labelledby={labelId}
       aria-sort={sortable ? ariaSort : undefined}
       tabIndex={(spec.resizable && !sortable) || (still && cut) ? 0 : undefined}
       onKeyDown={handleKeyDown}

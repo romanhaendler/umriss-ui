@@ -304,12 +304,12 @@ function WithFreshness({
 function Body({
   view: projection,
   selection,
-  onAcknowledge,
-  onSnooze,
+  onAcknowledge: acknowledgeAlarms,
+  onSnooze: snoozeAlarms,
   snoozeDurations,
   snoozeReason,
   snoozeReasons,
-  onUnsnooze,
+  onUnsnooze: unsnoozeAlarms,
   density: ownDensity,
   maxHeight,
   className,
@@ -326,6 +326,25 @@ function Body({
   const formats = useFormats();
   const showsAsOf = freshness !== null;
   const disconnected = freshness?.freshness === "lost";
+
+  /* What the list reported last and how those alarms stood then: once they
+     stand otherwise, the action has landed. */
+  const [acted, setActed] = useState<{ ids: readonly string[]; was: string } | null>(null);
+  const standing = (ids: readonly string[]) =>
+    ids.map((id) => {
+      const row = projection.filtered.find((r) => r.id === id);
+      return row === undefined ? "" : `${row.lifecycle} ${row.availability}`;
+    }).join();
+  /* Handed on as called: a host may count its arguments. */
+  const noting = <A extends [readonly string[], ...unknown[]]>(report: ((...args: A) => void) | undefined) =>
+    report &&
+    ((...args: A) => {
+      setActed({ ids: args[0], was: standing(args[0]) });
+      report(...args);
+    });
+  const onAcknowledge = noting(acknowledgeAlarms);
+  const onSnooze = noting(snoozeAlarms);
+  const onUnsnooze = noting(unsnoozeAlarms);
 
   const [keyedId, setKeyedId] = useState<string | null>(null);
   /* A bounded scroll area windows its rows: a flood of thousands stays a
@@ -437,7 +456,8 @@ function Body({
     const seen = new ResizeObserver(hold);
     seen.observe(pager);
     return () => seen.disconnect();
-  });
+    /* The density sets the height of a row. */
+  }, [framed, maxHeight, total, density]);
 
   /* A pressed button of the bar disables itself once the host has applied what
      it reported, and the focus would fall to the page. It goes on to the next
@@ -512,13 +532,16 @@ function Body({
   const figure = (count: number) =>
     disconnected && count === 0 ? "" : filtering ? wording.alarmActiveBehindFilter(count, formats.count(count)) : wording.alarmActiveUnacknowledged(count, formats.count(count));
 
-  /* The live region speaks one number and changes at most once per two seconds
-     of the view's as-of time; the host's next tick delivers the last change.
-     There is no timer: a host that stops ticking also stops the speech, which
-     is right for a list whose data has stopped. */
+  /* The live region speaks one number. What comes from outside changes it at
+     most once per two seconds of the view's as-of time; the host's next tick
+     delivers the last change. There is no timer: a host that stops ticking also
+     stops the speech, which is right for a list whose data has stopped. What
+     the list's own action changed is spoken at once. */
   const [spoken, setSpoken] = useState({ at: viewAsOf, count: waiting });
+  const landed = acted !== null && standing(acted.ids) !== acted.was;
+  if (landed) setActed(null);
   /* With no row shown there is no time to read, so the change is spoken at once. */
-  if (spoken.count !== waiting && (first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
+  if (spoken.count !== waiting && (landed || first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
     setSpoken({ at: viewAsOf, count: waiting });
   }
 
@@ -552,7 +575,16 @@ function Body({
           )
         )}
         {selection !== undefined && (onAcknowledge !== undefined || onUnsnooze !== undefined || (onSnooze !== undefined && canShelve)) && (
-        <div ref={actions} className={styles.actions}>
+        <div
+          ref={actions}
+          className={styles.actions}
+          /* The reader who leaves a button that still stands has moved on: data
+             that disable it later move no focus. */
+          onBlur={({ target }) => {
+            const button = (target as Element) as HTMLButtonElement;
+            if (button === pressed.current && !button.disabled) pressed.current = null;
+          }}
+        >
         {selection !== undefined && onUnsnooze !== undefined && (
           <Button
             size="sm"
@@ -642,8 +674,8 @@ function Body({
             size="sm"
             disabled={affected.length > 0 ? acknowledgeable === 0 : anyAcknowledgeable === 0}
             /* Only what was seen is acknowledged: the second click of a double
-               click and a held key find other alarms than the first did. */
-            onKeyDown={(event) => event.repeat && event.preventDefault()}
+               click and a held Enter find other alarms than the first did. */
+            onKeyDown={(event) => event.repeat && event.key === "Enter" && event.preventDefault()}
             onClick={(event) => {
               if (event.detail > 1) return;
               if (affected.length === 0) return openAsk();

@@ -299,6 +299,14 @@ export interface Wording {
   pinColumnToStart: (column: string) => string;
   pinColumnToEnd: (column: string) => string;
   unpinColumn: (column: string) => string;
+  /** Said after the column menu moved a column: its place in the menu's list. */
+  columnMoved: (column: string, from: number, to: number, of: number, formatted?: { from: string; to: string; of: string }) => string;
+  /** Said after the column menu hid, showed or pinned a column. */
+  columnHidden: (column: string) => string;
+  columnShown: (column: string) => string;
+  columnPinnedToStart: (column: string) => string;
+  columnPinnedToEnd: (column: string) => string;
+  columnUnpinned: (column: string) => string;
   /** The tooltips over those four keys: short, without the column, which
       stands in the same line. The keys' names above keep it for a screen
       reader. */
@@ -411,6 +419,8 @@ export interface Wording {
   unfoldBranch: (row: string) => string;
   /** The line under a branch whose rows are being loaded - also announced. */
   branchLoading: (row: string) => string;
+  /** Said when the rows of a branch that was loading have arrived. */
+  branchLoaded: (row: string) => string;
   /** The first column of a tree's export. */
   levelColumn: string;
   /** A row shown only because a descendant matches the search or a filter. */
@@ -1001,8 +1011,8 @@ export const DEFAULT_WORDING: Wording = {
   endHour: "End hour",
   endMinute: "End minute",
   endSecond: "End second",
-  timeFieldIncrease: (field) => `Increase ${field}`,
-  timeFieldDecrease: (field) => `Decrease ${field}`,
+  timeFieldIncrease: (field) => `Increase ${field.toLowerCase()}`,
+  timeFieldDecrease: (field) => `Decrease ${field.toLowerCase()}`,
   pickerPicked: (value) => `Selected ${value}`,
   chooseStartDate: "Select start date",
   chooseEndDate: "Select end date – backwards is allowed",
@@ -1059,6 +1069,12 @@ export const DEFAULT_WORDING: Wording = {
   pinColumnToStart: (column) => `Pin ${column} to start`,
   pinColumnToEnd: (column) => `Pin ${column} to end`,
   unpinColumn: (column) => `Unpin ${column}`,
+  columnMoved: (column, from, to, of, formatted) => `${column}: moved from place ${formatted?.from ?? from} to place ${formatted?.to ?? to} of ${formatted?.of ?? of}`,
+  columnHidden: (column) => `${column} hidden`,
+  columnShown: (column) => `${column} shown`,
+  columnPinnedToStart: (column) => `${column} pinned at the start`,
+  columnPinnedToEnd: (column) => `${column} pinned at the end`,
+  columnUnpinned: (column) => `${column} no longer pinned`,
   columnForwardHint: "Move forward",
   columnBackwardHint: "Move backward",
   pinToStartHint: "Pin to start",
@@ -1124,6 +1140,7 @@ export const DEFAULT_WORDING: Wording = {
   foldBranch: (row) => `Fold rows under ${row}`,
   unfoldBranch: (row) => `Unfold rows under ${row}`,
   branchLoading: (row) => `Loading rows under ${row}`,
+  branchLoaded: (row) => `Rows under ${row} loaded`,
   levelColumn: "Level",
   pathRow: "on the path to a match",
   footerTopLevel: "Top level only",

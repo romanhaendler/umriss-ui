@@ -1,7 +1,7 @@
 /* A body row and its cells: the selection box, the expander, a grouped row's
    span, the value cells, the actions cell and the detail line beneath. */
 
-import { useContext, useLayoutEffect, useRef } from "react";
+import { useContext, useEffect, useLayoutEffect, useRef } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { AngleGlyph, Button, Checkbox, Spinner } from "@umriss-ui/core";
 import type { FlatteningEntry, Formats, Wording } from "@umriss-ui/core";
@@ -21,7 +21,7 @@ import type { PinBlocks } from "./model/pinning";
 import { rowLine } from "./model/gridWalk";
 import { CellEditor, GridContext, NEW_LINE, useCellEditor } from "./grid";
 import { RowActionsCell, RowDraftButtons } from "./rowActions";
-import { TreeCellContent, detailOf } from "./tree";
+import { BranchSpeech, TreeCellContent, detailOf } from "./tree";
 import type { TreeDetail, TreeSetup } from "./tree";
 import { TabStopContext } from "./virtualBody";
 import { CurrentRowContext, rowOfElement } from "./currentRow";
@@ -131,6 +131,20 @@ export function Row({
   const opens = entry !== undefined && entry.branch && !entry.empty;
   /* A branch being loaded (null) or whose loading failed (the message). */
   const branchState = opens && entry.expanded && entry.unloaded ? hook.branchStatus.get(key) : undefined;
+  const sayBranch = useContext(BranchSpeech);
+  const awaited = useRef(false);
+  const unloaded = entry?.unloaded;
+  useEffect(() => {
+    if (branchState === null) {
+      awaited.current = true;
+      sayBranch(wording.branchLoading(name));
+    } else if (typeof branchState === "string") awaited.current = false;
+    else if (awaited.current && !unloaded) {
+      awaited.current = false;
+      sayBranch(wording.branchLoaded(name));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change of the branch's loading
+  }, [branchState, unloaded]);
 
   return (
     <>
@@ -268,7 +282,7 @@ export function Row({
         >
           <div className={styles.branchLine}>
             {branchState === null ? (
-              <span role="status" className={styles.branchLoading}>
+              <span role="status" aria-live="off" className={styles.branchLoading}>
                 <Spinner size={14} aria-hidden="true" />
                 {wording.branchLoading(name)}
               </span>
