@@ -154,7 +154,7 @@ export function hitTest(
       segment: hit.segment,
       box: hit.box,
       markX:
-        config.kind === "box"
+        config.kind === "box" || config.kind === "bar"
           ? hit.px + centreOf(s, (placed ??= placements(s)).get(entry.order), xAxis)
           : undefined,
     });
@@ -172,7 +172,7 @@ export function hitTest(
     let best = Number.POSITIVE_INFINITY;
     const covering = pointLike.filter((k) => k.covers);
     for (const k of covering.length > 0 ? covering : pointLike) {
-      // A grouped box is near where it is drawn, not at its x value.
+      // A grouped box or bar is near where it is drawn, not at its x value.
       const dx = (k.markX ?? k.px) - along;
       const dy = k.py - across;
       const d = dx * dx + dy * dy; // Euclidean comparison in pixel space
@@ -244,7 +244,7 @@ export function hitTest(
     hit,
     marker: chosen
       .filter((k) => k.marked)
-      .map((k) => (s.turned ? { x: k.py, y: k.px, color: k.color } : { x: k.markX ?? k.px, y: k.py, color: k.color })),
+      .map((k) => (s.turned ? { x: k.py, y: k.markX ?? k.px, color: k.color } : { x: k.markX ?? k.px, y: k.py, color: k.color })),
     mouseX,
     mouseY,
   };

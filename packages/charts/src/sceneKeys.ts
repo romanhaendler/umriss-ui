@@ -284,8 +284,8 @@ export function showPosition(s: ChartScene, emph: SeriesEntry, x: number, speak 
     const plot = s.layout.plot;
     py = !Number.isNaN(v) ? yAxis.scale.toPx(v) : s.turned ? plot.x + plot.width / 2 : plot.y + plot.height / 2;
   }
-  // A grouped box is asked for at its own centre, so that "nearest" picks it.
-  const centre = emph.config.kind === "box" ? centreOf(s, s.placements().get(emph.order), xAxis) : 0;
+  // A grouped box or bar is asked for at its own centre, so that "nearest" picks it.
+  const centre = emph.config.kind === "box" || emph.config.kind === "bar" ? centreOf(s, s.placements().get(emph.order), xAxis) : 0;
   moveKey(s, x, xAxis.scale.toPx(x) + centre, py, speak);
 }
 

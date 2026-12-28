@@ -129,38 +129,58 @@ export function tooltipChip(s: ChartScene, k: Candidate, theme: ResolvedTheme): 
   return { color, mark: { ...mark, swatches: [{ color, hatch: paintHatch(s, k.entry, paintIndex) }] } };
 }
 
-/** Hides the rows of the built-in tooltip that do not fit into the chart, those
-    farthest from the pointer first, and counts them in its last line. */
+/** Hides what of the built-in tooltip does not fit into the chart: series
+    first, those farthest from the pointer before the others, then the limits,
+    then the total, and last the nearest series' further rows from the bottom.
+    Hidden series and rows are counted in a line of their own. */
 function fitRows(s: ChartScene, el: HTMLElement, pointer: number): void {
   const more = el.querySelector<HTMLElement>(".uc-tooltip-more");
   if (more === null) return; // a tooltip of the caller's own
   const rows = [...el.querySelectorAll<HTMLElement>("[data-point]")];
-  for (const row of rows) row.hidden = false;
+  const limits = [...el.querySelectorAll<HTMLElement>("[data-limit]")];
+  const totals = [...el.querySelectorAll<HTMLElement>("[data-total]")];
+  for (const row of [...rows, ...limits, ...totals]) row.hidden = false;
   more.hidden = true;
+  if (el.offsetHeight <= s.cssHeight) return;
   const far = s.hoverRows.map((row, i) => [Math.abs(row.at - pointer), i] as const).sort((a, b) => b[0] - a[0]);
-  if (far.length < 2 || el.offsetHeight <= s.cssHeight) return;
+  const nearest = String(far.pop()?.[1]);
+  const further = far.map(([, i]) => rows.filter((row) => row.dataset.point === String(i)));
+  const own = rows.filter((row) => row.dataset.point === nearest).slice(1).reverse();
   const count = (n: number) => s.wording.moreRows(n, formatValue(n, s.wording.locale));
-  more.textContent = count(far.length - 1);
+  // Measured with the line there, at its widest.
+  more.textContent = count(far.length + own.length);
   more.hidden = false;
   // Read once, then counted: hiding a row and measuring again would lay the page out for every row.
   let height = el.offsetHeight;
   const gap = more.parentElement === null ? 0 : parseFloat(getComputedStyle(more.parentElement).rowGap) || 0;
   // A row is `display: contents`: its height is its tallest cell's.
-  const tall = rows.map((row) => gap + Math.max(0, ...Array.from(row.children, (c) => (c as HTMLElement).offsetHeight)));
+  const tall = new Map([...rows, ...limits, ...totals].map((row) => [row, gap + Math.max(0, ...Array.from(row.children, (c) => (c as HTMLElement).offsetHeight))]));
   let n = 0;
-  while (n < far.length - 1 && height > s.cssHeight) {
-    const point = String(far[n++]?.[1]);
-    rows.forEach((row, i) => {
-      if (row.dataset.point !== point) return;
+  // Each step hides one thing; `counted` says whether the line names it.
+  const steps = [
+    ...further.map((group) => ({ group, counted: true })),
+    ...[...limits.reverse(), ...totals].map((row) => ({ group: [row], counted: false })),
+    ...own.map((row) => ({ group: [row], counted: true })),
+  ];
+  for (const { group, counted } of steps) {
+    if (height <= s.cssHeight) break;
+    for (const row of group) {
       row.hidden = true;
-      height -= tall[i] as number;
-    });
+      height -= tall.get(row) as number;
+    }
+    if (counted) n++;
   }
   more.textContent = count(n);
+  more.hidden = n === 0;
 }
 
-/** 12 px to the right of the crosshair, flipping at the right edge,
-    clamped vertically. */
+/** The stretch the crosshair and the markers take up along the place. */
+function span(at: number, markers: readonly number[]): [number, number] {
+  return [Math.min(at, ...markers), Math.max(at, ...markers)];
+}
+
+/** 12 px to the right of the crosshair and of every marker - grouped bars
+    mark beside it -, flipping at the right edge, clamped vertically. */
 export function positionTooltip(s: ChartScene): void {
   const el = s.tooltipEl;
   if (el === null) return;
@@ -175,14 +195,16 @@ export function positionTooltip(s: ChartScene): void {
   if (s.turned) {
     // The same, turned: 12 px under the crosshair, flipping at the bottom.
     const left = Math.min(Math.max(hover.mouseX - width / 2, 0), Math.max(0, s.cssWidth - width));
-    let top = hover.hit.yPx + 12;
-    if (top + height > s.cssHeight) top = Math.max(0, hover.hit.yPx - 12 - height);
+    const [low, high] = span(hover.hit.yPx, hover.marker.map((m) => m.y));
+    let top = high + 12;
+    if (top + height > s.cssHeight) top = Math.max(0, low - 12 - height);
     el.style.transform = `translate3d(${Math.round(left)}px, ${Math.round(top)}px, 0)`;
     el.style.opacity = "1";
     return;
   }
-  let x = hover.hit.xPx + 12;
-  if (x + width > s.cssWidth) x = hover.hit.xPx - 12 - width;
+  const [low, high] = span(hover.hit.xPx, hover.marker.map((m) => m.x));
+  let x = high + 12;
+  if (x + width > s.cssWidth) x = low - 12 - width;
   if (x < 0) x = 0;
   let y = hover.mouseY - height / 2;
   y = Math.min(Math.max(y, 0), Math.max(0, s.cssHeight - height));

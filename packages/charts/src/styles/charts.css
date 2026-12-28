@@ -836,7 +836,8 @@
 
   .uc-tooltip-list {
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    /* The name keeps six characters; a long value takes at most its share and wraps. */
+    grid-template-columns: auto minmax(6ch, 1fr) fit-content(60%);
     gap: 3px 8px;
     align-items: center;
   }
@@ -879,13 +880,6 @@
   .uc-tooltip-value {
     font-family: var(--uc-font-mono);
     text-align: right;
-    white-space: nowrap;
-  }
-
-  /* A box's list of outliers breaks between its numbers. */
-  .uc-tooltip-part + .uc-tooltip-value {
-    white-space: normal;
-    overflow-wrap: normal;
   }
 
   /* Under a finger no target is smaller than 24 x 24 px (WCAG 2.5.8). A legend

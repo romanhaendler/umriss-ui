@@ -75,11 +75,13 @@ export function TooltipHtml({ scene }: { scene: ChartScene }): ReactNode {
                             <span className="uc-tooltip-value">{part.value}</span>
                           </div>
                         ))}
+                        {/* Written and shown by the scene, where the rows do not all fit: after the last series, above its total. */}
+                        {k === hover.hit.points.length - 1 && <div className="uc-tooltip-more" hidden />}
                         {/* A stack's total follows its last member. */}
                         {snapshot.totals
                           .filter((t) => t.after === k)
                           .map((t) => (
-                            <div className="uc-tooltip-row" key="total">
+                            <div className="uc-tooltip-row" data-total="" key="total">
                               <span className="uc-tooltip-name uc-tooltip-total">{t.name}</span>
                               <span className="uc-tooltip-value">{t.value}</span>
                             </div>
@@ -87,11 +89,9 @@ export function TooltipHtml({ scene }: { scene: ChartScene }): ReactNode {
                       </Fragment>
                     );
                   })}
-                  {/* Written and shown by the scene, where the rows do not all fit. */}
-                  <div className="uc-tooltip-more" hidden />
                   {/* The limits of the hit's y axis, when asked for: no chip, a limit is no series. */}
                   {snapshot.limits.map((l, i) => (
-                    <div className="uc-tooltip-row" key={`limit-${i}`}>
+                    <div className="uc-tooltip-row" data-limit="" key={`limit-${i}`}>
                       <span className="uc-tooltip-name uc-tooltip-total">{l.name}</span>
                       <span className="uc-tooltip-value">{l.value}</span>
                     </div>
