@@ -29,6 +29,19 @@ function Series() {
   );
 }
 
+function Pair() {
+  const { Chart, XAxis, YAxis, Line } = useChart(rows);
+  return (
+    <Chart aria-label="Two series" height={height}>
+      <XAxis value="i" />
+      <YAxis />
+      <Line value="v" name="Length" />
+      <Line value="low" name="Low" />
+      <Legend placement="bottom" />
+    </Chart>
+  );
+}
+
 function Limits() {
   const { Chart, XAxis, YAxis, Line } = useChart(rows);
   return (
@@ -97,7 +110,7 @@ function Bar() {
   );
 }
 
-const CASES: Record<string, ComponentType> = { series: Series, limits: Limits, ends: Ends, empty: Empty, table: Table, bar: Bar };
+const CASES: Record<string, ComponentType> = { series: Series, limits: Limits, ends: Ends, empty: Empty, table: Table, bar: Bar, pair: Pair };
 const Case = CASES[which]!;
 
 createRoot(document.getElementById("root")!).render(

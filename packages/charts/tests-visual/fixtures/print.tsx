@@ -9,6 +9,23 @@ const SERIES = Array.from({ length: 18 }, (_, s) => `Line ${s + 1} of eighteen`)
 
 const name = new URLSearchParams(location.search).get("case")!;
 
+/** Sixty names above or below the plot: more than the two fifths of the chart the legend takes on screen. */
+const MANY = Array.from({ length: 60 }, (_, s) => `Station number ${s + 1} of sixty`);
+
+function Many() {
+  const { Chart, XAxis, YAxis, Line } = useChart(ROWS);
+  return (
+    <Chart height={300} aria-label="Units per hour">
+      <XAxis value="hour" />
+      <YAxis />
+      {MANY.map((series) => (
+        <Line key={series} value="units" name={series} />
+      ))}
+      <Legend placement={name === "many-top" ? "top" : "bottom"} />
+    </Chart>
+  );
+}
+
 function Case() {
   const { Chart, XAxis, YAxis, Line } = useChart(ROWS);
   return (
@@ -29,7 +46,7 @@ function Case() {
 
 createRoot(document.getElementById("root")!).render(
   <>
-    <Case />
+    {name.startsWith("many") ? <Many /> : <Case />}
     <p>After the chart.</p>
   </>,
 );
