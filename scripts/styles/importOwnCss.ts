@@ -11,10 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
-
-/** The stylesheet in ASCII alone. The minifier writes an escaped character raw, and without an `@charset`
-    a page in another encoding would read `content: "\200b"` as three letters. */
-export const asciiCss = (css: string): string => css.replace(/[^\x00-\x7f]/gu, (c) => `\\${c.codePointAt(0)!.toString(16)} `);
+import { asciiCss } from "./rules.ts";
 
 export function importOwnCss(entry: string, stylesheet: string): Plugin {
   return {

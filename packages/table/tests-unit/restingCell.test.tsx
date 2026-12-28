@@ -2,6 +2,7 @@
 /* The focus of a removed row rests on another cell, which ignores what was being typed - until the reader comes to it. */
 
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { useEffect } from "react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useTable } from "../src";
 import type { Table } from "../src";
@@ -10,8 +11,11 @@ const ROWS = ["r1", "r2", "r3", "r4"].map((id) => ({ id, name: `Name ${id}` }));
 let table: Table<(typeof ROWS)[number]>;
 
 function Names({ rows }: { rows: typeof ROWS }) {
-  table = useTable(rows, { rowKey: (r) => r.id });
-  const { Table: Frame, Column } = table;
+  const t = useTable(rows, { rowKey: (r) => r.id });
+  useEffect(() => {
+    table = t;
+  });
+  const { Table: Frame, Column } = t;
   return (
     <>
       <button type="button">Elsewhere</button>

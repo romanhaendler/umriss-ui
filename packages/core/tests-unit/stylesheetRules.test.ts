@@ -8,8 +8,7 @@
 import postcss from "postcss";
 import { describe, expect, it } from "vitest";
 import { ownBox, ownCorners } from "../../../scripts/styles/ownBox.ts";
-import { LAYER_ORDER, beginsWithLayerOrder, offendersIn } from "../../../scripts/styles/rules.ts";
-import { asciiCss } from "../../../scripts/styles/importOwnCss.ts";
+import { LAYER_ORDER, asciiCss, beginsWithLayerOrder, offendersIn } from "../../../scripts/styles/rules.ts";
 
 const layered = (body: string) => `${LAYER_ORDER}\n@layer umriss.components {\n${body}\n}`;
 
