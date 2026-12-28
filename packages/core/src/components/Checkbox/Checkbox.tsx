@@ -12,6 +12,9 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
   label?: ReactNode;
   /** Partially checked (e.g. "select all" with a mixed selection). */
   indeterminate?: boolean;
+  /** `sm` for a toolbar and dense forms, `md` otherwise.
+      @default the size of a `ControlSizeProvider` around it, else `"md"` */
+  size?: "sm" | "md";
   /** Marks the checkbox as invalid. `FormField` sets it itself as soon as it
       carries an `error` - by hand only necessary without `FormField`. */
   invalid?: boolean;
@@ -22,7 +25,7 @@ export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement
 
 /** A native checkbox with its label beside it; `indeterminate` shows the mixed
     state. Inside a `FormField` it takes the field's id and description. */
-export function Checkbox({ ref, label, indeterminate = false, invalid, className, style, id, onChange, onCheckedChange, ...rest }: CheckboxProps) {
+export function Checkbox({ ref, label, indeterminate = false, size: ownSize, invalid, className, style, id, onChange, onCheckedChange, ...rest }: CheckboxProps) {
   const innerRef = useRef<HTMLInputElement>(null);
   useImperativeHandle(ref, () => innerRef.current as HTMLInputElement);
 
@@ -40,12 +43,10 @@ export function Checkbox({ ref, label, indeterminate = false, invalid, className
      a screen reader would read both joined. The checkbox's own words name it. */
   const labelId = useId();
   const ownName = field && label && !rest["aria-label"] && !rest["aria-labelledby"] ? labelId : undefined;
-  /* The checkbox has one look; the size of its place says only how tall a
-     field it stands in is. */
-  const size = useControlSize(undefined);
+  const size = useControlSize(ownSize);
 
   return (
-    <label className={cx(styles.wrapper, field && styles.field, field && size === "sm" && styles.sm, className)} style={style} htmlFor={inputId}>
+    <label className={cx(styles.wrapper, field && styles.field, size === "sm" && styles.sm, className)} style={style} htmlFor={inputId}>
       <input
         ref={innerRef}
         type="checkbox"

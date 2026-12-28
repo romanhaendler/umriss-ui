@@ -516,3 +516,14 @@ test("A bar with a search keeps its fields on a phone", async ({ page }) => {
     expect(rect.x + rect.width).toBeLessThanOrEqual(320);
   }
 });
+
+test("A small checkbox's label takes the small type, as a switch's and a radio's do", { tag: "@quick" }, async ({ page }) => {
+  const size = (locator: Locator) => locator.evaluate((node) => getComputedStyle(node).fontSize);
+  await openExample(page, "sizes", "a-row-of-fields");
+  const row = example(page, "a-row-of-fields").getByRole("group", { name: "Small" });
+  for (const word of ["Show archived", "Raw", "Live"]) expect(await size(row.getByText(word, { exact: true })), word).toBe("11px");
+
+  await openExample(page, "checkbox", "states");
+  const own = example(page, "states").getByText("Small, for a dense list", { exact: true });
+  expect(await size(own)).toBe("11px");
+});
