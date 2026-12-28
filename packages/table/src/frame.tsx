@@ -279,8 +279,11 @@ export function Frame({
 
   /* Once the reader has set every column's width, the table is as wide as they
      add up to: stretched over the frame, no edge would stay where it was put.
-     Declared widths alone still share the frame. */
+     Declared widths alone still share the frame, and so do the others while the
+     column that takes up the room is hidden. */
+  const roomHidden = registry.columns.ordered().some((e) => e.spec.flex !== undefined && snapshot.widths[e.spec.id] === undefined && !dataColumns.includes(e));
   const held =
+    !roomHidden &&
     dataColumns.every((e) => snapshot.widths[e.spec.id] !== undefined) && dataColumns.some((e) => snapshot.widths[e.spec.id] !== e.spec.width);
 
   return (

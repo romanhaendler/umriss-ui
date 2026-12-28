@@ -155,6 +155,8 @@ it("DatePicker does not take the typed date on the way to the month's list", () 
 it("a loading button's text stays the caller's, and a spinner by itself says its word", async () => {
   render(<Button loading>Save</Button>);
   render(<Spinner />);
+  // The status stands empty first: what is put into it then is spoken.
+  expect(screen.getAllByRole("status").map((one) => one.textContent)).toEqual(screen.getAllByRole("status").map(() => ""));
   await act(() => new Promise((done) => setTimeout(done, 200)));
   const button = screen.getByRole("button", { name: "Loading Save" });
   expect(button.textContent).toBe("Save");

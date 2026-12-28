@@ -95,10 +95,10 @@ describe("a flex column", () => {
 });
 
 describe("Fit all columns", () => {
-  const measure = () => {
+  const measure = (frame = 600) => {
     vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(73);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
-      return this.scrollWidth;
+      return this.querySelector(":scope > table") ? frame : this.scrollWidth;
     });
   };
 
@@ -110,6 +110,13 @@ describe("Fit all columns", () => {
     expect(container.querySelector<HTMLElement>('th[data-column="c"]')!.dataset.flex).toBe("2");
   });
 
+  it("fits the last flex column too where the frame leaves it less than its content", () => {
+    render(<Grid />);
+    measure(200);
+    act(() => current!.autoSizeColumns());
+    expect(current!.widths).toEqual({ a: 74, b: 74, c: 74 });
+  });
+
   it("the column menu does the same", () => {
     render(<Grid />);
     measure();
@@ -117,4 +124,17 @@ describe("Fit all columns", () => {
     fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Fit all columns" }));
     expect(current!.widths).toEqual({ a: 74, b: 74 });
   });
+});
+
+it("the other columns share the frame while the one that takes up the room is hidden", () => {
+  const { container } = render(<Grid />);
+  const own = () => /ownWidth/.test(container.querySelector("table")!.className);
+  act(() => ["a", "b"].forEach((column) => current!.setWidth(column, 90)));
+  act(() => current!.toggleColumn("c"));
+  expect(own()).toBe(false);
+  act(() => {
+    current!.toggleColumn("c");
+    current!.setWidth("c", 90);
+  });
+  expect(own()).toBe(true);
 });

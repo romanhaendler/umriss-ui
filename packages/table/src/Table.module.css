@@ -584,9 +584,9 @@
 
   /* Chromium paints the line of a cell clipped to its padding box - pinned, at
      a group's edge, being edited - over the frame's surface, not over the row's
-     ground: a selected row's line takes the colour it has on that ground, the
-     same in every cell. */
-  .table > tbody > tr[data-selected] > .td:is(.pinned, .groupEdge, .editing) {
+     ground. Which ground lies under the other cells' line depends on the row
+     below: a selected row names the line's colour in every cell. */
+  .table > tbody > tr[data-selected] > .td {
     border-bottom-color: color-mix(in srgb, var(--u-color-text) 8%, var(--u-color-accent-subtle));
   }
 
@@ -597,7 +597,7 @@
 
   /* Where the token is an opaque line, at high contrast and on paper, these cells take it as the others do. */
   @media print, (prefers-contrast: more) {
-    .table > tbody > tr[data-selected] > .td:is(.pinned, .groupEdge, .editing),
+    .table > tbody > tr[data-selected] > .td,
     .table > tbody > tr:has(+ tr:hover) > .td:is(.pinned, .groupEdge) {
       border-bottom-color: var(--_table-rule, var(--u-hairline));
     }

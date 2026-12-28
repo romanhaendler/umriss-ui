@@ -39,19 +39,15 @@ export function scrollToRow(registry: Registry, key: RowKey, column?: string): b
   const at = list.findIndex((item) => (lines ? (item as { kind: string }).kind === "row" : true) && same(item));
   if (at < 0) return false;
 
-  let moves = false;
   if (state.virtual) {
     state.virtual.showRow(at);
-    moves = true;
   } else if (!registry.server && !registry.tree && registry.paginates() && state.pageSize > 0) {
     const page = lines ? pageStarts(lines, state.pageSize).filter((start) => start <= at).length : Math.floor(at / state.pageSize) + 1;
-    if (page !== state.page) {
-      state.setPage(page);
-      moves = true;
-    }
+    if (page !== state.page) state.setPage(page);
   }
   registry.setReveal({ key, column });
-  if (!moves) showPending(registry);
+  /* A row that already stands causes no render that would do it. */
+  showPending(registry);
   return true;
 }
 

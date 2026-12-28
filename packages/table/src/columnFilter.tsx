@@ -252,25 +252,29 @@ function ListInput({
      could no longer be deselected here. */
   const options = useMemo(() => {
     const env = { formats, wording, format };
-    /* One box per key: 10 and "10" are one choice, ticked and matched alike. */
-    const present = [...new Map(values.map((value) => [choiceKey(value), { key: choiceKey(value), text: valueText(value, env), value }])).values()];
+    /* One box per key: 10 and "10" are one choice, ticked and matched alike. It
+       stands for every value of its key: a server compares exactly. */
+    const choices = (list: readonly unknown[]) => {
+      const byKey = new Map<string, unknown[]>();
+      for (const value of list) byKey.set(choiceKey(value), [...(byKey.get(choiceKey(value)) ?? []), value]);
+      return Array.from(byKey, ([key, of]) => ({ key, text: valueText(of[0], env), value: of[0], values: of }));
+    };
+    const present = choices(values);
     present.sort(byValueOrText(formats));
     const known = new Set(present.map((o) => o.key));
-    const foreign = selected
-      .filter((value) => !isAbsent(value) && !known.has(choiceKey(value)))
-      .map((value) => ({ key: choiceKey(value), text: valueText(value, env), value }));
+    const foreign = choices(selected.filter((value) => !isAbsent(value) && !known.has(choiceKey(value))));
     const withoutValue =
       absentOccurs || selected.some(isAbsent)
-        ? [{ key: ABSENT_KEY, text: wording.cellAbsentValue, value: null }]
+        ? [{ key: ABSENT_KEY, text: wording.cellAbsentValue, values: [null] }]
         : [];
     return [...present, ...foreign, ...withoutValue];
   }, [values, selected, absentOccurs, format, formats, wording]);
 
   const keys = keysOf(selected);
-  const toggle = (option: { key: string; value: unknown }) => {
+  const toggle = (option: { key: string; values: readonly unknown[] }) => {
     const next = keys.has(option.key)
       ? selected.filter((value) => choiceKey(value) !== option.key)
-      : [...selected, option.value];
+      : [...selected, ...option.values];
     setCondition(next.length > 0 ? next : null);
   };
 
@@ -301,7 +305,7 @@ const LIST = /* @__PURE__ */ builtIn<readonly unknown[]>(
     /* From three values on the first two and how many more: a condition is one
        line in the table toolbar, not a list. */
     describeIn: (condition, env) => {
-      const texts = condition.map((value) => valueText(value, env));
+      const texts = [...new Set(condition.map((value) => valueText(value, env)))];
       if (texts.length <= 2) return texts.join(", ");
       const rest = texts.length - 2;
       return `${texts.slice(0, 2).join(", ")} ${env.wording.moreValues(rest, env.formats.count(rest))}`;
