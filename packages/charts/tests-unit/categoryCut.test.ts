@@ -2,7 +2,7 @@
    short with an ellipsis where that drops three letters or more - before any is left out. */
 
 import { describe, expect, it } from "vitest";
-import { CLASS_TICK, apart, computeLayout, shortened } from "../src/layout";
+import { CLASS_TICK, apart, computeLayout, rowNames, shortened } from "../src/layout";
 
 const names = ["Start", "New customers", "Upselling", "Churn", "Price cut", "Renewals", "End"];
 
@@ -42,5 +42,21 @@ describe("category names that do not fit", () => {
   it("shortened cuts each line and leaves a short one", () => {
     const w = (t: string) => t.length * 7;
     expect(shortened("Customers\nok", 30, w)).toBe("Cus…\nok");
+  });
+});
+
+describe("many long row names that differ only late", () => {
+  it("are cut without measuring every length of every name", () => {
+    let calls = 0;
+    const width = (text: string) => {
+      calls++;
+      return text.length * 7;
+    };
+    const rows = Array.from({ length: 100 }, (_, i) => `Assembly line in the northern hall, station number ${i + 1} (backup)`);
+    const out = rowNames(rows, 180, width);
+    expect(new Set(out).size).toBe(rows.length);
+    expect(out.every((name) => name.length * 7 <= 180)).toBe(true);
+    // Under a dozen per name and way of cutting: the measure cache holds them all.
+    expect(calls).toBeLessThan(4000);
   });
 });
