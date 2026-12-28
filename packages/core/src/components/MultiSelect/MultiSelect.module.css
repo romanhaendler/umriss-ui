@@ -560,7 +560,10 @@
   /* Paper has no screen to float over: what opens above the page does not print. The chips are
      counted for the screen's width and "+2" cannot be opened: paper names every chosen value. */
   @media print {
-    .panel,
+    .panel {
+      display: none;
+    }
+
     .summary,
     .clear {
       display: none;

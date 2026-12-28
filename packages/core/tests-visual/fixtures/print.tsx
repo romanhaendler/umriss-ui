@@ -17,7 +17,6 @@ if (query.has("dark")) document.documentElement.style.cssText = "color-scheme: d
 const numbers = (count: number) => Array.from({ length: count }, (_, i) => i + 1);
 const people = ["Marta Lindqvist", "Arjun Rao", "Chloe Ferreira", "Noor Haddad", "Ines Kowalski", "Tom Brandt"];
 const lines = (count: number) => numbers(count).map((n) => <div key={n}>Line {n} of the pane</div>);
-const spacer = <div style={{ height: 700 }}>Before</div>;
 
 const breaks = (
   <div style={{ display: "grid", gap: 12 }}>
