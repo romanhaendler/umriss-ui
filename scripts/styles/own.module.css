@@ -147,6 +147,27 @@
     box-shadow: var(--u-focus-ring);
   }
 
+  /* A read-only field: the sunken surface as a quiet ground and the weak edge at
+     rest and under the pointer; the text stays at full strength. On the element that draws a field's frame -
+     the input itself or the wrapper around it. Only tokens are turned, so the
+     ring and the red edge of an error stand as they are. A disabled field looks
+     disabled and nothing else. */
+  .fieldFrame[readonly]:not(:disabled),
+  .fieldFrame:has(> [readonly]:not(:disabled)) {
+    --u-color-surface: var(--u-color-surface-sunken);
+    --u-edge-strong: var(--u-edge);
+    --u-color-edge-hover: var(--u-edge-color);
+  }
+
+  /* Forced colours drop edge and ground: the frame's outline is dashed
+     instead, until the focus draws its ring there. */
+  @media (forced-colors: active) {
+    .fieldFrame[readonly]:not(:disabled, :focus),
+    .fieldFrame:has(> [readonly]:not(:disabled)):not(:focus-within) {
+      outline-style: dashed;
+    }
+  }
+
   /* A tap on a control is a click, not the first half of a double tap that
      zooms the page: steppers and calendar days would otherwise zoom under a
      quick finger. Pinching still zooms. */

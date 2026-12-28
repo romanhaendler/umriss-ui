@@ -134,7 +134,7 @@ function moveTo({ grid, lines, ids, virtual }: GridInput, table: HTMLTableElemen
 /* The handlers stand on the <table>: the element they are heard on is the grid. */
 export function onKeyDown(input: GridInput, actions: EditingActions, event: ReactKeyboardEvent<HTMLTableElement>) {
   const { grid, lines, ids, columnById, select, report } = input;
-  const { rowAt, editable, startEdit, save, discard } = actions;
+  const { rowAt, editable, startEdit, clear, save, discard } = actions;
   const editing = grid.state.editing;
   const table = event.currentTarget;
   if (event.defaultPrevented) return;
@@ -170,8 +170,8 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     return;
   }
 
-  /* In the editor: Enter commits, Escape cancels, Tab commits and moves on
-     to the next cell that edits. A button in an editor - the date picker's
+  /* In the editor: Enter commits and goes one row down (Shift: up), Escape
+     cancels, Tab commits and moves on to the next cell that edits. A button in an editor - the date picker's
      trigger - keeps its Enter. */
   if (editing && editing.line === place.line && editing.column === ids[place.column]) {
     if (event.key === "Escape") {
@@ -179,7 +179,15 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
       discard();
     } else if (event.key === "Enter" && !(event.target instanceof HTMLButtonElement)) {
       event.preventDefault();
-      save();
+      /* The row below as it stands now: a report that re-sorts does not change where Enter goes. */
+      const step = event.shiftKey ? -1 : 1;
+      let line = here.line + step;
+      while (lines[line] && !editable({ line, column: here.column })) line += step;
+      if (save() && lines[line]) {
+        moveTo(input, table, { line, column: here.column });
+        /* The focus just moved withdrew the wish: the cell is asked for again, where its row is by the next render. */
+        grid.focus.want("cell");
+      }
     } else if (event.key === "Tab") {
       const next = nextCell(lines, here, event.shiftKey, editable);
       /* Past the last cell that edits, Tab leaves the grid as it would
@@ -228,6 +236,11 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
     return;
   }
   if ((event.ctrlKey || event.metaKey) && !composed) return;
+  if ((event.key === "Delete" || event.key === "Backspace") && editable(here)) {
+    event.preventDefault();
+    clear(here);
+    return;
+  }
   /* Space selects the row, as in AG Grid and MUI - the key its checkbox
      answers to, from any of its cells. Without a selection it does
      nothing, and never starts an edit: it would open editors on the way
@@ -280,6 +293,13 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
   }
 }
 
+function inText(cell: HTMLElement, x: number) {
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  const text = range.getBoundingClientRect?.();
+  return text ? { fromLeft: x - text.left, fromRight: text.right - x } : null;
+}
+
 /* A click on a cell that edits opens its editor (ADR-0036) - a click on
    the cell itself, not on a control a presentation put into it. The focus
    the click brought has already run: an edit it could not end is still
@@ -299,7 +319,10 @@ export function onClick({ grid, lines }: GridInput, { editable, startEdit, away,
   const place = placeOfCell(event.currentTarget, event.target);
   if (!place || (event.target as Element).closest(FOCUSABLE) !== place.cell) return;
   const here: GridPosition = { line: lines.findIndex((l) => l.key === place.line), column: place.column };
-  if (here.line >= 0 && editable(here)) startEdit(here, undefined, true);
+  if (here.line < 0 || !editable(here)) return;
+  /* A click without a pointer (`detail` 0) points at no place in the value. */
+  grid.focus.clickedAt = event.detail > 0 ? inText(place.cell, event.clientX) : null;
+  startEdit(here, undefined, true);
 }
 
 /* A focus in the grid - by key, by click, by Tab - makes its cell the

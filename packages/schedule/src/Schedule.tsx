@@ -332,6 +332,11 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     scene.setPlacing(placing ?? null);
   }, [scene, placing]);
 
+  /* Above 0 while the sheets for paper stand; each drawing of them gets canvases
+     of its own. */
+  const [paper, setPaper] = useState(0);
+  const sheetsRef = useRef<HTMLTableElement | null>(null);
+
   useEffect(() => {
     const root = rootRef.current;
     const plot = plotRef.current;
@@ -348,16 +353,43 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     observer.observe(plot);
     /* The page's print layout is not a resize the observer reports, and it
        prints light: inside the media query's change the layout can be measured
-       and the plot drawn anew, with the HTML labels in the DOM (`flushSync`).
-       The same change on the way back restores the screen; observing anew has
-       the observer report a size that had not settled yet. */
+       and everything drawn anew, with the HTML in the DOM (`flushSync`). Paper
+       takes the whole plan: a table with one row per lane, under a head and a
+       foot the browser repeats on every sheet. The browser counts the sheets
+       before that change, so the table is built at `beforeprint`, still at the
+       screen's width; the rows' heights are the same on both. The way back
+       restores the screen; observing anew has the observer report a size that
+       had not settled yet. */
     const printMedia = typeof matchMedia === "function" ? matchMedia("print") : null;
-    const onPrint = () => {
+    const sheetWidth = () => sheetsRef.current?.querySelector("[data-schedule-row]")?.clientWidth || plot.clientWidth || scene.getSnapshot().width;
+    const toSheets = () => {
+      let rows = false;
+      flushSync(() => {
+        rows = scene.beginPrint(sheetWidth());
+        if (rows) setPaper((drawing) => drawing + 1);
+      });
+      if (!rows) return false;
+      /* Now that the sheets stand, their own width can be measured. */
+      flushSync(() => scene.beginPrint(sheetWidth()));
+      const headers = scene.getSnapshot().headers;
+      sheetsRef.current?.querySelectorAll("canvas").forEach((canvas, row) => scene.drawRow(canvas, headers[row]!));
+      return true;
+    };
+    const toScreen = () => {
+      flushSync(() => {
+        setPaper(0);
+        scene.endPrint();
+      });
       flushSync(() => scene.redraw(plot.clientWidth, plot.clientHeight));
       observer.unobserve(plot);
       observer.observe(plot);
     };
+    const onPrint = () => {
+      if (!printMedia?.matches || !toSheets()) toScreen();
+    };
     printMedia?.addEventListener?.("change", onPrint);
+    window.addEventListener("beforeprint", toSheets);
+    window.addEventListener("afterprint", toScreen);
     /* The reader's root font size: a probe of 1rem resizes exactly when it
        changes, which the document element's own box does not. */
     const probe = document.createElement("div");
@@ -387,6 +419,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       root.removeEventListener("wheel", onWheel);
       root.removeEventListener("touchmove", onTouchMove);
       printMedia?.removeEventListener?.("change", onPrint);
+      window.removeEventListener("beforeprint", toSheets);
+      window.removeEventListener("afterprint", toScreen);
       observer.disconnect();
       fontWatch.disconnect();
       probe.remove();
@@ -605,6 +639,93 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     };
   });
 
+  const corner = (
+    <div className={styles.corner}>
+      {zoneLabel !== null && (
+        <span className={styles.zoneLabel} data-schedule-overlay="zone label">
+          {zoneLabel}
+        </span>
+      )}
+      {yearless && (
+        <span className={styles.yearLabel} data-schedule-year="" data-schedule-overlay="year label" aria-hidden="true">
+          {yearsText(formats, [summary.from, summary.to])}
+        </span>
+      )}
+    </div>
+  );
+  const dayBand = (
+    <div className={styles.dayBand} aria-hidden="true" data-schedule-days="" data-schedule-clip="day band">
+      {months.map((month, index) => (
+        <span key={month.start} className={styles.day} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
+          <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
+            {monthShown(month) >= roomPerMonth ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
+          </span>
+        </span>
+      ))}
+      {dayCells.map(({ day, end, labelled, holds }) => {
+        const hidden = Math.max(0, -day.x);
+        return (
+          <span key={day.start} className={styles.day} data-line={day.line && day.x > 0 ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
+            <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
+              {labelled && holds(formRoom) ? form(new Date(day.start)) : ""}
+            </span>
+          </span>
+        );
+      })}
+    </div>
+  );
+  const tickBand = (
+    <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band" style={{ "--_schedule-band": `${snapshot.width}px` } as CSSProperties}>
+      {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
+      {months.map((month) => (
+        <span key={month.start} className={styles.tick} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, "--_schedule-x": `${month.x}px` } as CSSProperties}>
+          {month.width >= roomPerMonth && monthsShown.has(month.x) && (
+            <span className={styles.tickLabel} data-schedule-overlay="time label">
+              {monthText(formats, month.start, monthRun)}
+            </span>
+          )}
+        </span>
+      ))}
+      {snapshot.ticks.map((tick) => (
+        <span key={tick.wallClock} className={styles.tick} data-line={tick.line && tick.x > 0 ? "" : undefined} style={{ left: `${tick.x}px`, "--_schedule-x": `${tick.x}px` } as CSSProperties}>
+          {/* A label is left out inside another date's run, too close to the
+              next time, and at an edge where pushed inwards it would still
+              run into its neighbour. Its line is a question of its own
+              (`gridLines`). */}
+          {tick.named && timeShown.has(tick.x) && (
+            <span className={styles.tickLabel} data-schedule-overlay="time label">
+              {timeLabel(tick.wallClock)}
+            </span>
+          )}
+        </span>
+      ))}
+    </div>
+  );
+  /* `above` is where the label's own box begins, in the plot; `across` how a
+     place along it is written: in pixels, and on paper as a share of the row,
+     which holds at whatever width the sheets are counted. */
+  const px = (x: number) => `${x}px`;
+  const share = (x: number) => `${(100 * x) / snapshot.width}%`;
+  const barSpan = (bar: (typeof snapshot.bars)[number], index: number, above: number, across = px) => (
+    <span
+      /* Not the id: the data may hold it twice. */
+      key={index}
+      className={styles.barLabel}
+      data-bar-label={bar.subtask.id}
+      data-schedule-overlay="bar label"
+      /* A label is its bar: two of them intersect exactly when two
+         bars do, and that is an overlap - a finding, drawn on
+         purpose (CONTEXT.md, **Overlap**). */
+      data-schedule-may-cover=""
+      data-on={bar.on}
+      style={{ left: across(bar.x), top: `${bar.y - above}px`, width: across(bar.width), height: `${bar.height}px` }}
+    >
+      <span className={styles.barLabelText}>{label!(bar.subtask)}</span>
+    </span>
+  );
+
+  const column = `min(${headerWidth}px, max(120px, 28%))`;
+
   return (
     <ScheduleContext value={scene}>
       <div
@@ -614,39 +735,10 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
         data-schedule-clip="schedule"
         {...name}
         className={className ? `${styles.root} ${className}` : styles.root}
-        style={{ ...(height === undefined ? { height: "100%", minHeight: 400 } : { height: `${height}px` }), gridTemplateColumns: `min(${headerWidth}px, max(120px, 28%)) minmax(0, 1fr)`, ...style }}
+        style={{ ...(height === undefined ? { height: "100%", minHeight: 400 } : { height: `${height}px` }), gridTemplateColumns: `${column} minmax(0, 1fr)`, ...style }}
       >
-        <div className={styles.corner}>
-          {zoneLabel !== null && (
-            <span className={styles.zoneLabel} data-schedule-overlay="zone label">
-              {zoneLabel}
-            </span>
-          )}
-          {yearless && (
-            <span className={styles.yearLabel} data-schedule-year="" data-schedule-overlay="year label" aria-hidden="true">
-              {yearsText(formats, [summary.from, summary.to])}
-            </span>
-          )}
-        </div>
-        <div className={styles.dayBand} aria-hidden="true" data-schedule-days="" data-schedule-clip="day band">
-          {months.map((month, index) => (
-            <span key={month.start} className={styles.day} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, width: `${month.width}px` }}>
-              <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${Math.max(0, -month.x)}px` }}>
-                {monthShown(month) >= roomPerMonth ? monthText(formats, month.start, monthRun, index === firstMonth) : ""}
-              </span>
-            </span>
-          ))}
-          {dayCells.map(({ day, end, labelled, holds }) => {
-            const hidden = Math.max(0, -day.x);
-            return (
-              <span key={day.start} className={styles.day} data-line={day.line && day.x > 0 ? "" : undefined} style={{ left: `${day.x}px`, width: `${labelled ? end - day.x : day.width}px` }}>
-                <span className={styles.dayLabel} data-schedule-overlay="day label" style={{ marginLeft: `${hidden}px` }}>
-                  {labelled && holds(formRoom) ? form(new Date(day.start)) : ""}
-                </span>
-              </span>
-            );
-          })}
-        </div>
+        {corner}
+        {dayBand}
         <div
           ref={headersRef}
           className={styles.headers}
@@ -803,24 +895,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
               style={{ left: `${grip.x}px`, top: `${grip.y}px`, height: `${grip.height}px` }}
             />
           ))}
-          {label !== undefined &&
-            snapshot.bars.map((bar, index) => (
-              <span
-                /* Not the id: the data may hold it twice. */
-                key={index}
-                className={styles.barLabel}
-                data-bar-label={bar.subtask.id}
-                data-schedule-overlay="bar label"
-                /* A label is its bar: two of them intersect exactly when two
-                   bars do, and that is an overlap - a finding, drawn on
-                   purpose (CONTEXT.md, **Overlap**). */
-                data-schedule-may-cover=""
-                data-on={bar.on}
-                style={{ left: `${bar.x}px`, top: `${bar.y}px`, width: `${bar.width}px`, height: `${bar.height}px` }}
-              >
-                <span className={styles.barLabelText}>{label(bar.subtask)}</span>
-              </span>
-            ))}
+          {label !== undefined && snapshot.bars.map((bar, index) => barSpan(bar, index, 0))}
           {tooltip !== false && snapshot.tooltip !== null && (
             <span
               ref={tooltipRef}
@@ -864,31 +939,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           <span className={styles.focusRing} aria-hidden="true" />
         </div>
         <div className={`${styles.corner} ${styles.cornerBottom}`} />
-        <div className={styles.tickBand} aria-hidden="true" data-schedule-ticks="" data-schedule-clip="time band" style={{ "--_schedule-band": `${snapshot.width}px` } as CSSProperties}>
-          {snapshot.now !== null && <span className={styles.now} data-now="" data-schedule-overlay="now mark" style={{ left: `${snapshot.now}px` }} />}
-          {months.map((month) => (
-            <span key={month.start} className={styles.tick} data-line={month.x > 0 ? "" : undefined} style={{ left: `${month.x}px`, "--_schedule-x": `${month.x}px` } as CSSProperties}>
-              {month.width >= roomPerMonth && monthsShown.has(month.x) && (
-                <span className={styles.tickLabel} data-schedule-overlay="time label">
-                  {monthText(formats, month.start, monthRun)}
-                </span>
-              )}
-            </span>
-          ))}
-          {snapshot.ticks.map((tick) => (
-            <span key={tick.wallClock} className={styles.tick} data-line={tick.line && tick.x > 0 ? "" : undefined} style={{ left: `${tick.x}px`, "--_schedule-x": `${tick.x}px` } as CSSProperties}>
-              {/* A label is left out inside another date's run, too close to the
-                  next time, and at an edge where pushed inwards it would still
-                  run into its neighbour. Its line is a question of its own
-                  (`gridLines`). */}
-              {tick.named && timeShown.has(tick.x) && (
-                <span className={styles.tickLabel} data-schedule-overlay="time label">
-                  {timeLabel(tick.wallClock)}
-                </span>
-              )}
-            </span>
-          ))}
-        </div>
+        {tickBand}
         {/* Beside the plot and out of the grid's flow (absolutely placed). */}
         <VisuallyHidden aria-live="polite">
           {spoken?.refused !== undefined && (
@@ -938,6 +989,49 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
             order; the parts that declare render nothing, the table lays
             itself over the grid. */}
         {children}
+        {paper > 0 && (
+          <table ref={sheetsRef} className={styles.sheets} role="presentation" data-schedule-sheets="" style={{ "--_schedule-column": column } as CSSProperties}>
+            <thead>
+              <tr>
+                <td>
+                  <div className={styles.sheetLine}>
+                    {corner}
+                    {dayBand}
+                  </div>
+                </td>
+              </tr>
+            </thead>
+            <tbody>
+              {snapshot.headers.map((header) => (
+                <tr key={header.key} data-row={header.kind}>
+                  <td>
+                    <div className={styles.sheetLine} style={{ height: `${header.height}px` }}>
+                      <div className={styles.header} style={{ paddingLeft: `${12 + header.depth * 12}px` }} data-row={header.kind}>
+                        <span className={styles.headerLabel}>{header.label}</span>
+                        {header.kind !== "lane" && <span className={styles.headerCount}>{wording.scheduleLaneCount(header.lanes, formats.count(header.lanes))}</span>}
+                      </div>
+                      <div className={styles.sheetRow} data-schedule-row="">
+                        <canvas key={paper} aria-hidden="true" />
+                        {label !== undefined &&
+                          snapshot.bars.map((bar, index) => (bar.y >= header.top && bar.y < header.top + header.height ? barSpan(bar, index, header.top, share) : null))}
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+            <tfoot>
+              <tr>
+                <td>
+                  <div className={styles.sheetLine}>
+                    <div className={`${styles.corner} ${styles.cornerBottom}`} />
+                    {tickBand}
+                  </div>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        )}
       </div>
     </ScheduleContext>
   );

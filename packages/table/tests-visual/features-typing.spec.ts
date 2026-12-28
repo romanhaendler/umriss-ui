@@ -34,7 +34,6 @@ for (const delay of [0, 30, 100]) {
     for (const value of ["11", "22", "33", "44", "55"]) {
       await page.keyboard.type(value, { delay });
       await page.keyboard.press("Enter", { delay });
-      await page.keyboard.press("ArrowDown", { delay });
     }
     await expect.poll(() => log(page)).toEqual([11, 22, 33, 44, 55].map((v, i) => [`R${i + 1}`, "qty", v]));
     for (const [i, v] of [11, 22, 33, 44, 55].entries()) await expect(cell(page, `R${i + 1}`, 2)).toHaveText(String(v));
@@ -98,6 +97,50 @@ for (const delay of [0, 30, 100]) {
       await expect.poll(() => log(page)).toEqual([query === "?row" ? ["R3", { qty: value }] : ["R3", "qty", value]]);
     });
   }
+}
+
+for (const mode of ["", "&row"] as const) {
+  test(`a click puts the caret where it was, and marks nothing ${mode}`, { tag: "@quick" }, async ({ page }) => {
+    await open(page, `?case=plain${mode}`);
+    for (const [column, before] of [[1, "na"], [2, "3"]] as const) {
+      /* Where the text of the cell ends after `before`: the place a person aims at. */
+      const point = await cell(page, "R3", column).evaluate((td, n) => {
+        const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        range.setStart(walker.nextNode()!, 0);
+        range.setEnd(walker.currentNode, n);
+        const box = range.getBoundingClientRect();
+        return { x: box.right, y: box.top + box.height / 2 };
+      }, before.length);
+      await page.mouse.click(point.x, point.y);
+      const field = page.locator("td input:focus");
+      expect(await field.evaluate((i: HTMLInputElement) => [i.selectionStart, i.selectionEnd])).toEqual([before.length, before.length]);
+      await page.keyboard.press("Escape");
+    }
+  });
+}
+
+/* Enter goes to the row that stood below when it was pressed, wherever a report puts the edited one. */
+for (const delay of [0, 30]) {
+  test(`Enter goes below in a virtual table although the report re-sorts the row away, ${delay} ms a key`, { tag: "@quick" }, async ({ page }) => {
+    await open(page, "?case=virtual");
+    await focusCell(page, "R3", "qty");
+    await page.keyboard.type("2995", { delay });
+    await page.keyboard.press("Enter", { delay });
+    await expect.poll(() => focusedRow(page)).toBe("R4");
+    await page.keyboard.type("2996", { delay });
+    await page.keyboard.press("Enter", { delay });
+    await expect.poll(() => focusedRow(page)).toBe("R5");
+    await expect(page.locator("td:focus")).toBeInViewport();
+    await page.keyboard.press("Shift+Enter");
+    await expect(page.locator("td input:focus")).toBeVisible();
+    await page.keyboard.press("Shift+Enter");
+    await expect.poll(() => focusedRow(page)).toBe("R2");
+    expect(await log(page)).toEqual([
+      ["R3", "qty", 2995],
+      ["R4", "qty", 2996],
+    ]);
+  });
 }
 
 test("a sign alone, a letter alone: nothing is reported over a number", { tag: "@quick" }, async ({ page }) => {

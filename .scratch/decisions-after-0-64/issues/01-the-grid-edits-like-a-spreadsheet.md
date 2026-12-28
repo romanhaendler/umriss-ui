@@ -1,6 +1,6 @@
 # The grid edits like a spreadsheet
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 
 Decided by the user: as in Excel.

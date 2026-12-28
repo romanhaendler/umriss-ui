@@ -69,10 +69,11 @@ test("typing starts an edit, Enter commits, and the cell shows what the applicat
   await page.keyboard.type("Van loaded late");
   await expect(focused(page)).toHaveValue("Van loaded late");
   await page.keyboard.press("Enter");
-  await expect(focused(page)).toHaveText("Van loaded late");
+  /* One row down, and what was typed shows above. */
+  await expect(focused(page)).toHaveText("Van swapped at 10:40");
   expect(await focused(page).evaluate((el) => el.tagName)).toBe("TD");
+  await expect(example(page, "comments-column").locator("td", { hasText: "Van loaded late" })).toBeVisible();
   /* Escape drops a draft. */
-  await page.keyboard.press("ArrowDown");
   await page.keyboard.press("F2");
   await page.keyboard.type(" - no");
   await page.keyboard.press("Escape");

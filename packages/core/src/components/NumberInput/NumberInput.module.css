@@ -6,7 +6,7 @@
      length (`--_extra`, NumberInput.tsx). The type size is the field's, so
      that a character is about one figure. */
   .wrapper {
-    composes: text extent fieldRoot from "#own-styles";
+    composes: text extent fieldRoot fieldFrame from "#own-styles";
     container-type: inline-size;
     --_chars: 10;
     --_chrome: calc(var(--u-space-2) + 2.625rem);
@@ -80,6 +80,15 @@
 
   .input:disabled {
     cursor: not-allowed;
+  }
+
+  /* Read-only there is nothing to step: the number takes the steppers' place. */
+  .wrapper:has(> .input[readonly]:not(:disabled)) {
+    padding-right: var(--u-space-3);
+  }
+
+  .wrapper > .input[readonly]:not(:disabled) ~ .stepper {
+    display: none;
   }
 
   .sm .input {
