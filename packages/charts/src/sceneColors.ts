@@ -379,6 +379,8 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
     out.push({
       id: order,
       axisKey: axis.key,
+      value,
+      at: px,
       px,
       labelLeft: insideContainer(px, width, s.cssWidth),
       width,
@@ -398,7 +400,10 @@ export function limitLabels(s: ChartScene): readonly LimitLabel[] {
     const labels = out.filter((l) => l.axisKey === key);
     if (labels.length === 0) continue;
     const height = Math.max(...labels.map((l) => l.height));
-    spread(labels.map((l) => l.px), height).forEach((px, i) => ((labels[i] as LimitLabel).px = px));
+    const values = labels.map((l) => l.value);
+    spread(labels.map((l) => l.px), height, height / 2, s.cssHeight - height / 2, values).forEach(
+      (px, i) => ((labels[i] as LimitLabel).px = px),
+    );
   }
   // Along x a label starts at its limit; one that would cover its neighbour moves on.
   for (const { key } of s.layout.axes.filter((a) => sideOf(a) === "x")) {

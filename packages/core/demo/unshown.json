@@ -1,5 +1,4 @@
 {
-  "DatePickerProps.onDraftChange": "(b) escape hatch: for a caller that keeps a draft of its own, as the table's cell editor does; a picture shows nothing of it",
   "DateTimePickerProps.onDraftChange": "(b) escape hatch: for a caller that keeps a draft of its own, as the table's cell editor does; a picture shows nothing of it",
   "SplitButtonProps.menuLabel": "(a) pass-through: sets only the trigger's aria-label over \"More actions\"; nothing is visible",
   "RadioGroupProps.name": "(a) pass-through: the native radio name for form posts; the default is generated, and nothing is visible",

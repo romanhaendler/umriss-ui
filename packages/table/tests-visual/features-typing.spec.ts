@@ -1,7 +1,9 @@
 /* A keystroke goes into the record and field it was meant for, while the data move - typed with real keys. */
 
 import { test, expect, type Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
+
+const fixture = fixtures(import.meta.url);
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Behaviour only once (light)");
 
@@ -163,4 +165,13 @@ test("a time typed into a date-time cell is reported on a click elsewhere, Escap
   await set();
   await cell(page, "R4", 0).click();
   await expect.poll(async () => (await log(page)).map(([id, column, v]) => [id, column, new Date(v as string).getHours()])).toEqual([["R2", "at", 11]]);
+});
+
+test("a date typed into a date cell is reported on a click elsewhere", { tag: "@quick" }, async ({ page }) => {
+  await open(page);
+  await cell(page, "R2", 4).click();
+  await page.getByRole("textbox").click();
+  await page.keyboard.type("05/03/2026");
+  await cell(page, "R4", 0).click();
+  await expect.poll(async () => (await log(page)).map(([id, column, v]) => [id, column, new Date(v as string).getDate()])).toEqual([["R2", "day", 5]]);
 });

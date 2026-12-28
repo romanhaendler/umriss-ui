@@ -279,8 +279,7 @@
   }
 
   /* On paper the dashboard is its widgets: the edit bar and the buttons of a
-     head (menu, grip) are left off, and a widget is not broken across two
-     sheets. */
+     head (menu, grip) are left off, and every widget prints all it holds. */
   @media print {
     .bar,
     .grip,
@@ -292,8 +291,38 @@
       color-scheme: light;
     }
 
+    /* Paper cannot scroll: a row of the grid is as tall as what its widgets
+       hold, never less than on the screen. A widget is not broken across two
+       sheets, unless it is longer than one. */
+    .grid {
+      grid-auto-rows: minmax(var(--_dashboard-row-unit), auto);
+    }
+
     .item {
       break-inside: avoid;
+    }
+
+    /* The list's fixed height (the narrow form, which paper in portrait is). */
+    .grid > .item:not(.headingRow) {
+      height: auto;
+      min-height: calc(var(--_dashboard-rows) * var(--_dashboard-row-unit) + (var(--_dashboard-rows) - 1) * var(--_dashboard-gap));
+    }
+
+    .body {
+      overflow: visible;
+    }
+
+    /* A flex column hands a chart its height. A card with a table must be a
+       plain block: the head a sheet repeats makes the table longer than a flex
+       box allows for, and the last rows were dropped. Nothing is clipped, so a
+       row a break pushes down is not lost below the card's edge. */
+    .grid > .item:not(.headingRow) {
+      display: flex;
+      overflow: visible;
+    }
+
+    .grid > .item:not(.headingRow):has(thead) {
+      display: block;
     }
   }
 }

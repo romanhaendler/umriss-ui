@@ -17,7 +17,7 @@ const DEVIATION = [
   { costCentre: "Facilities", euros: -2_240 },
 ];
 
-const signed = (v: number) => (v > 0 ? `+${(v / 1000).toFixed(0)}k` : `${(v / 1000).toFixed(0)}k`);
+const signed = (v: number) => (v === 0 ? "0" : `${v > 0 ? "+" : ""}${(v / 1000).toFixed(0)}k`);
 
 export default function Deviation() {
   const { Chart, XAxis, YAxis, Bar } = useChart(DEVIATION);

@@ -11,8 +11,9 @@ import { useFieldValue, withoutFieldProps } from "../../lib/useFieldValue";
 import { FormPost, isoDay, rangeEntries, type FormPostRangeProps } from "../../lib/FormPost";
 import { startOfMonth, sameDay, dayOnly } from "./Calendar";
 import { rangeDays, defaultPresets } from "./range";
+import { useNarrow } from "./useNarrow";
 import { MonthPair, PresetColumn } from "./RangePanel";
-import { RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
+import { RangeText, RangeTrigger, usePicked, naturalChars } from "./RangeTrigger";
 import type { DateRange, RangePreset } from "./range";
 import { rangeFromDays } from "./contract";
 import { dayShown, gridDay, spanDate, zoneToday } from "./zoned";
@@ -138,6 +139,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const [open, setOpen] = useState(false);
   // Disabled with its panel open: forgotten, or the panel would come back with the field.
   if (open && disabled) setOpen(false);
+  const narrow = useNarrow(open);
   const [view, setView] = useState<Date>(() => startOfMonth(days?.from ?? zoneToday(timeZone)));
   const [active, setActive] = useState<Date>(() => days?.from ?? zoneToday(timeZone));
   const [draftFrom, setDraftFrom] = useState<Date | null>(null);
@@ -227,11 +229,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         hasValue={!!value}
         display={
           value && (
-            <>
-              {formats.date(value.from)}
-              <span className={styles.rangeDash}>–</span>
-              {formats.date(value.to)}
-            </>
+            <RangeText from={formats.date(value.from)} to={formats.date(value.to)} />
           )
         }
         icon={
@@ -258,7 +256,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         /* Named after its field; the wording's name where the field has none. */
         aria-label={rest["aria-label"] || field ? undefined : wording.dateRangePanel}
         id={panelId}
-        className={cx(styles.panel, styles.rangePanel)}
+        className={cx(styles.panel, styles.rangePanel, narrow.presetsAbove && styles.presetsAbove, narrow.stacked && styles.stacked)}
         closeOnTabOut
       >
           <div ref={panelRef}>

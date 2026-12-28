@@ -377,7 +377,7 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
   const draft = editing.drafts[id];
   const error = editing.errors[id] ?? null;
   const setDraft = (value: unknown) => grid.setDraft(id, value);
-  /* A picker's change that it has not handed on yet - a time typed, a date typed: a click elsewhere
+  /* A change the date-time picker has not handed on yet - a day picked, a time typed: a click elsewhere
      reports it, as it does a text. None, or the value the row had, leaves the field untouched. */
   const pickerDraft = (date: Date | null) => {
     const opened = entry.read(editing.line === NEW_LINE ? editing.fresh : editing.source) ?? null;
@@ -424,7 +424,7 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
     field = withTime ? (
       <DateTimePicker size="sm" withSeconds={typeof format === "string" && format.endsWith("Seconds")} value={draft instanceof Date ? draft : null} onValueChange={done} onDraftChange={pickerDraft} />
     ) : (
-      <DatePicker size="sm" value={draft instanceof Date ? draft : null} onValueChange={done} onDraftChange={pickerDraft} />
+      <DatePicker size="sm" value={draft instanceof Date ? draft : null} onValueChange={done} />
     );
   } else if (spec.edit === "select") {
     let options: readonly unknown[] = spec.editOptions ?? occurringValues(grid.hook.admitted, entry.read, formats).values;

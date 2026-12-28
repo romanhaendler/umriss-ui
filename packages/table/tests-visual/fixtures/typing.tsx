@@ -80,6 +80,7 @@ function Typing() {
       <Column value="name" label="Name" edit="text" validate={query.has("validate") ? (v) => (String(v ?? "").length < 3 ? "Too short" : null) : undefined} />
       <Column value="qty" label="Quantity" edit="number" />
       <Column value="at" label="At" edit="dateTime" format="dateTime" />
+      <Column id="day" value={(r) => r.at} label="Day" edit="date" format="date" />
       {kind === "pages" && <Pagination />}
     </Table>
   );

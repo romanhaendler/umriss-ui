@@ -9,7 +9,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import { useLayoutPart } from "./useLayoutPart";
 import type { ChartScene, LimitLabel } from "./scene";
 import { Silhouette, type SilhouetteState } from "./Silhouette";
-import { TICK_GAP, TICK_LEN, coversTick, sideOf, type AxisLayout } from "./layout";
+import { TICK_GAP, TICK_LEN, coversRow, coversTick, sideOf, type AxisLayout } from "./layout";
 import type { Rect } from "./types";
 
 function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect, ticksShown: boolean): ReactNode {
@@ -41,7 +41,7 @@ function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect,
           const anchor = Math.round(tick.px - band.y);
           // A limit's label is the weightier statement and covers the tick's;
           // half a number showing beside it would be read as part of it.
-          const covered = limits.some((g) => !g.inside && Math.abs(g.px - tick.px) < g.height);
+          const covered = limits.some((g) => coversRow(g, tick));
           return (
             <span key={tick.value} className="uc-tick" style={{ top: `${anchor}px` }}>
               <span className="uc-tick-mark" />
@@ -89,6 +89,31 @@ function renderAxis(axis: AxisLayout, limits: readonly LimitLabel[], plot: Rect,
           <i />
         </span>
       ))}
+      {/* A label pushed further than a line from its limit is tied to it: from the
+          line's end at the plot's edge to the label. */}
+      {orientation === "y" &&
+        limits
+          .filter((g) => Math.abs(g.px - g.at) > g.height)
+          .map((g) => {
+            // The edge the label stands at, and how far it is from there to the text.
+            const fromLeft = position === "left";
+            const edge = g.inside ? (fromLeft ? plot.x + plot.width : plot.x) - band.x : fromLeft ? band.width : 0;
+            const reach = (g.inside ? 4 : offset) * (fromLeft ? -1 : 1);
+            const dy = g.px - g.at;
+            return (
+              <span
+                key={`leader-${g.id}`}
+                className="uc-limit-leader"
+                aria-hidden="true"
+                style={{
+                  left: `${edge}px`,
+                  top: `${g.at - band.y}px`,
+                  width: `${Math.hypot(reach, dy)}px`,
+                  transform: `rotate(${Math.atan2(dy, reach)}rad)`,
+                }}
+              />
+            );
+          })}
       {/* The label of a limit says what the number means: a line at 90 does not
           explain what 90 is. */}
       {limits.map((g) =>

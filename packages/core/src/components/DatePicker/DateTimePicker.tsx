@@ -1,5 +1,6 @@
 import { fieldBlur } from "../../lib/fieldBlur";
 import { useShapeWarning, isDate } from "../../lib/useShapeWarning";
+import { flushSync } from "react-dom";
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes } from "react";
 import { Button } from "../Button";
@@ -174,6 +175,13 @@ export function DateTimePicker(props: DateTimePickerProps) {
     return status.date;
   }, [status, dstChoice]);
 
+  const fillTime = (h: string, m: string, s: string) => {
+    changed.current = true;
+    setHour(h);
+    setMinute(m);
+    setSecond(withSeconds ? s : "00");
+  };
+
   const draft = useRef(onDraftChange);
   useLayoutEffect(() => {
     draft.current = onDraftChange;
@@ -252,13 +260,15 @@ export function DateTimePicker(props: DateTimePickerProps) {
               bounds={bounds}
               onPick={(chosen) => {
                 changed.current = true;
-                setDay(chosen);
-                setActive(chosen);
+                flushSync(() => {
+                  setDay(chosen);
+                  setActive(chosen);
                 // The choice between two identical wall-clock times holds for
                 // exactly one day; another day must be asked afresh.
-                setDstChoice("earlier");
-                // After choosing the day, straight on to the time.
-                requestAnimationFrame(() => hourRef.current?.focus());
+                  setDstChoice("earlier");
+                });
+                // After choosing the day, straight on to the time - at once, so that no typed key is lost.
+                hourRef.current?.focus();
               }}
             />
 
@@ -275,13 +285,13 @@ export function DateTimePicker(props: DateTimePickerProps) {
             >
               <span className={styles.timeLabel}>{wording.timeOfDay}</span>
               <div className={styles.timeGroup}>
-                <TimeField own={hourRef} value={hour} onValue={(next) => { changed.current = true; setHour(next); }} max={23} label={wording.hour} next={minuteRef} pasteTakes="first" />
+                <TimeField onTime={fillTime} own={hourRef} value={hour} onValue={(next) => { changed.current = true; setHour(next); }} max={23} label={wording.hour} next={minuteRef} />
                 <span className={styles.timeSeparator}>:</span>
-                <TimeField own={minuteRef} value={minute} onValue={(next) => { changed.current = true; setMinute(next); }} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
+                <TimeField onTime={fillTime} own={minuteRef} value={minute} onValue={(next) => { changed.current = true; setMinute(next); }} max={59} label={wording.minute} next={withSeconds ? secondRef : undefined} />
                 {withSeconds && (
                   <>
                     <span className={styles.timeSeparator}>:</span>
-                    <TimeField own={secondRef} value={second} onValue={(next) => { changed.current = true; setSecond(next); }} max={59} label={wording.second} />
+                    <TimeField onTime={fillTime} own={secondRef} value={second} onValue={(next) => { changed.current = true; setSecond(next); }} max={59} label={wording.second} />
                   </>
                 )}
               </div>
@@ -295,11 +305,14 @@ export function DateTimePicker(props: DateTimePickerProps) {
 
             {status?.kind === "ambiguous" && (
               <div className={styles.dstChoice}>
-                <p className={styles.dstHint}>{wording.timeAmbiguousHint}</p>
+                <p role="status" className={styles.dstHint}>
+                  {wording.timeAmbiguousHint}
+                </p>
                 <div className={styles.dstButtons}>
                   <Button
                     size="sm"
                     variant={dstChoice === "earlier" ? "primary" : "secondary"}
+                    aria-pressed={dstChoice === "earlier"}
                     onClick={() => { changed.current = true; setDstChoice("earlier"); }}
                   >
                     {wording.timeEarlier(formats.offset(status.earlier))}
@@ -307,6 +320,7 @@ export function DateTimePicker(props: DateTimePickerProps) {
                   <Button
                     size="sm"
                     variant={dstChoice === "later" ? "primary" : "secondary"}
+                    aria-pressed={dstChoice === "later"}
                     onClick={() => { changed.current = true; setDstChoice("later"); }}
                   >
                     {wording.timeLater(formats.offset(status.later))}
