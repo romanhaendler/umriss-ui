@@ -661,11 +661,11 @@
       --_calculation-indent: min(calc(var(--_calculation-depth, 0) * var(--u-space-5)), 15cqi);
     }
 
-    /* A long unit wraps between its words rather than being cut by the frame's
-       edge; its column is at least its longest word, and keeps no more free. */
+    /* A long unit wraps rather than being cut by the frame's edge; `anywhere`,
+       as only that lowers what a word without a space asks of its column. */
     .unit {
       white-space: normal;
-      overflow-wrap: break-word;
+      overflow-wrap: anywhere;
     }
 
     .unit::after {
@@ -730,11 +730,6 @@
   .frame[data-two-lines] .line > .unit {
     grid-row: 2;
     padding-top: var(--_calculation-line-gap);
-  }
-
-  .frame[data-two-lines] .line[data-kind="interim"]::before,
-  .frame[data-two-lines] .line[data-closing]::before {
-    grid-row: 2;
   }
 
   .frame[data-two-lines] .assessment:not(:empty) {
