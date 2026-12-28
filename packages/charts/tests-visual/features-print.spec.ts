@@ -97,3 +97,16 @@ for (const side of ["top", "bottom"]) {
     await expect.poll(() => root.boundingBox()).toEqual(screen);
   });
 }
+
+test("two charts side by side print at one height", async ({ page }) => {
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await open(page, "?case=pair");
+  await expect(page.locator(".uc-tick-label").first()).toBeVisible();
+  const heights = (part: string) => page.locator(part).evaluateAll((all) => all.map((element) => (element as HTMLElement).offsetHeight));
+  await expect.poll(async () => (await heights(".uc-plot"))[1]).toBeGreaterThan(0);
+  const legend = (await heights(".uc-legend"))[1]!;
+  const plot = (await heights(".uc-plot"))[1]!;
+  await page.emulateMedia({ media: "print" });
+  await expect.poll(async () => (await heights(".uc-legend"))[1]).toBeGreaterThan(legend);
+  await expect.poll(async () => (await heights(".uc-plot")).map((height) => Math.abs(height - plot) <= 1)).toEqual([true, true]);
+});

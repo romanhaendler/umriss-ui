@@ -10,7 +10,7 @@ import styles from "./AlarmBanner.module.css";
 /** What `onAnnunciate` reports: an alarm that was not waiting before now is (with the highest priority among those), or the last waiting alarm is gone. */
 export type AlarmAnnunciation = { kind: "new"; priority: Priority } | { kind: "cleared" };
 
-/* For so long after another alarm came under the button, a key acknowledges nothing. */
+/* For so long after an acknowledgement put another alarm under the button, a key acknowledges nothing. */
 const SETTLE_MS = 500;
 
 /** Props of `AlarmBanner`; the rest go to its root `<section>`. */
@@ -66,19 +66,22 @@ function Body({
   const worst = rows.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
   const lost = reading?.freshness === "lost";
 
-
   const id = useId();
   /* The alarm acknowledged from this banner's button, until another stands in
      its place: that one, or that none waits, is then said. */
   const acknowledged = useRef<{ id: string; at: Element | null } | null>(null);
-  const shown = useRef<string | undefined>(undefined);
+  /* Only this button's own press starts it: in a flood another alarm is the
+     worst every moment, and no key would ever count. */
   const movedAt = useRef(-Infinity);
+  /* The alarm a Space went down on: it presses when it comes up. */
+  const spaceOn = useRef<string | null>(null);
   useLayoutEffect(() => {
-    if (shown.current !== undefined && shown.current !== worst?.id) movedAt.current = performance.now();
-    shown.current = worst?.id;
     const own = acknowledged.current;
     if (own === null || own.id === worst?.id) return;
     acknowledged.current = null;
+    movedAt.current = performance.now();
+    /* It still waits: the host has not taken it, and the worse one that came is the alert's to say. */
+    if (rows.some((row) => row.id === own.id)) return;
     /* Named as its mark and row name it: it is no new alarm. */
     const next = worst && `${wording.alarmPriorityName(PRIORITIES.indexOf(worst.priority) + 1, priorityWord(worst.priority, wording))}: ${worst.type.label} ${raisedText(worst, formats)}`;
     announce(next ?? (lost ? wording.alarmBannerDisconnected : wording.alarmBannerNone), own.at);
@@ -177,7 +180,9 @@ function Body({
               onKeyDown={(event) => {
                 const early = (event.key === "Enter" || event.key === " ") && performance.now() - movedAt.current < SETTLE_MS;
                 if ((event.repeat && event.key === "Enter") || early) event.preventDefault();
+                if (event.key === " " && !event.repeat) spaceOn.current = early ? null : worst.id;
               }}
+              onKeyUp={(event) => event.key === " " && spaceOn.current !== worst.id && event.preventDefault()}
               onClick={(event) => {
                 if (event.detail > 1) return;
                 const banner = event.currentTarget.closest("section");

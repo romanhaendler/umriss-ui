@@ -69,4 +69,26 @@ describe("The banner's Acknowledge", () => {
     now += 200;
     expect(fireEvent.keyDown(button(), { key: "Enter" })).toBe(true);
   });
+
+  const view = (...ids: string[]) => <AlarmBanner view={alarmModel({ alarms: ids.map(alarm), types: TYPES, asOf: NOW })} onAcknowledge={() => {}} />;
+
+  it("takes every Enter while a flood puts another alarm there, and a Space only on the alarm it went down on", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    const { rerender } = render(view("l"));
+    expect(fireEvent.keyDown(button(), { key: " " })).toBe(true);
+    rerender(view("c", "l"));
+    expect(fireEvent.keyUp(button(), { key: " " })).toBe(false);
+    expect(fireEvent.keyDown(button(), { key: "Enter" })).toBe(true);
+    expect(fireEvent.keyDown(button(), { key: " " })).toBe(true);
+    expect(fireEvent.keyUp(button(), { key: " " })).toBe(true);
+  });
+
+  it("leaves a worse alarm to the alert where the host did not take the acknowledgement", async () => {
+    const { rerender } = render(view("l"));
+    fireEvent.click(button());
+    rerender(view("c", "l"));
+    await vi.waitFor(() => expect(screen.getByRole("alert").textContent).toContain("Temperature high"));
+    await new Promise((done) => setTimeout(done, 200));
+    expect(said()).toBe("");
+  });
 });

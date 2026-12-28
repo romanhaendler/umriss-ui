@@ -9,7 +9,7 @@ import { lowerBound, nearestIndex, nearestPoint, valuedAt } from "./hit";
 import { type AxisLayout } from "./layout";
 import type { ChartScene } from "./scene";
 import { matrixColors, matrixBuckets, nameFor } from "./sceneColors";
-import { boxAt } from "./sceneConfig";
+import { boxAt, widthOf } from "./sceneConfig";
 import { ascends, placements, lastEnd, lanePx } from "./sceneDraw";
 import { centreOf, releaseKey } from "./sceneKeys";
 import { type SeriesEntry, type Candidate } from "./sceneModel";
@@ -384,7 +384,7 @@ export function hitIn(
   const min = Math.min(start, end) - nudge;
   const max = Math.max(start, end) + nudge;
   // A bar or a box centred just outside still shows its half, as `showsAPoint` counts it.
-  const half = config.kind === "bar" || config.kind === "box" ? (entry.step ?? 0) / 2 : 0;
+  const half = ((entry.step ?? 0) / 2) * widthOf(config);
   const low = min - half;
   const high = max + half;
   // A series whose x does not ascend has no window to bisect; its pick is checked below.
