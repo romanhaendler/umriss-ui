@@ -28,7 +28,8 @@ test("a whole name is no tab stop", async ({ page }) => {
 
 test("a cut lane name and group name show their whole text by pointer and by key", async ({ page }) => {
   await page.addStyleTag({ content: "html { font-size: 250% }" });
-  for (const [row, text] of [["lane", "Arjun Mehta"], ["groupHead", "Developers"]] as const) {
+  /* The group's head first: showing the lane below it pans the head out of the column. */
+  for (const [row, text] of [["groupHead", "Developers"], ["lane", "Arjun Mehta"]] as const) {
     const name = names(page).and(page.locator(`[data-row="${row}"] > *`)).first();
     await expect.poll(() => isCut(name)).toBe(true);
     await expect(name).toHaveAttribute("data-cut");
