@@ -79,6 +79,23 @@ function probe(target: Element | ShadowRoot, position: "fixed" | "absolute"): Or
   return { x: rect.left, y: rect.top, scale: rect.width / 100 || 1 };
 }
 
+/* The CSS `zoom` on and around an element, never a transform. Read off the
+   computed style: `currentCSSZoom` is above the browser floors. */
+export function cssZoom(element: Element): number {
+  const view = element.ownerDocument.defaultView!;
+  let zoom = 1;
+  for (let node: Element | undefined = element; node; node = node.parentElement ?? (node.getRootNode() as Partial<ShadowRoot>).host) {
+    zoom *= Number(view.getComputedStyle(node).zoom) || 1;
+  }
+  return zoom;
+}
+
+/** The viewport pixels of one CSS pixel written on a surface in `target`. In
+    the top layer only `zoom` reaches it, not the dialog's `transform`. */
+export function surfaceScale(target: PortalTarget): number {
+  return topLayerPopover(target) ? cssZoom(target as Element) : fixedOrigin(target).scale;
+}
+
 /**
  * Where the fixed box of a surface in `target` starts, and its scale. A fixed
  * box is laid out against the viewport unless an ancestor has a `transform`,

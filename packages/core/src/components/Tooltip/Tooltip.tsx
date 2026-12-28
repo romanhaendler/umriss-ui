@@ -1,11 +1,11 @@
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref } from "react";
+import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent, ReactElement, ReactNode, Ref, RefObject } from "react";
 import { useLongPress } from "../../lib/longPress";
 import { followAnchor } from "../../lib/followAnchor";
 import { isFocusReturn } from "../../lib/focusReturn";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "../../lib/provider";
-import { fixedOrigin, portalTargetFor, schemeFor, topLayerPopover, useShownInTopLayer } from "../../lib/portalTarget";
+import { cssZoom, fixedOrigin, portalTargetFor, schemeFor, topLayerPopover, useShownInTopLayer } from "../../lib/portalTarget";
 import type { PortalTarget } from "../../lib/portalTarget";
 import { computePosition, motionOrigin, visibleViewport } from "../Popover/position";
 import { usePresence } from "../../lib/motion";
@@ -14,9 +14,11 @@ import { elementRef } from "../../lib/elementRef";
 import styles from "./Tooltip.module.css";
 import { SurfaceSizeReset } from "../../lib/controlSize";
 
-/* Set around a trigger whose tooltip stands: a tooltip the trigger brings
-   along (`IconButton`'s own) stays silent, so that one tip shows. */
-const Tipped = /* @__PURE__ */ createContext(false);
+/* The trigger of the tooltip around, where that tooltip has a tip: a tooltip of
+   the same element (`IconButton`'s own) stays silent, so that one tip shows.
+   One of another element - in the row, or in the dialog the trigger opens - is
+   its own. */
+const Tipped = /* @__PURE__ */ createContext<RefObject<HTMLElement | null> | null>(null);
 
 /* How long the tip outlives the pointer's leaving: the way across to the tip. */
 const GRACE = 150;
@@ -38,8 +40,8 @@ const isEmpty = (content: ReactNode) => content == null || content === "" || typ
 
 /** Appears on hover and keyboard focus and can itself be hovered; purely
     descriptive (role="tooltip"). */
-export function Tooltip({ content: given, children, delay = 300 }: TooltipProps) {
-  const content = useContext(Tipped) ? null : given;
+export function Tooltip({ content, children, delay = 300 }: TooltipProps) {
+  const around = useContext(Tipped);
   const [wanted, setWanted] = useState(false);
   /* A trigger whose own panel is open says so with `aria-expanded`: the tip
      would stand over that panel, so it gives way for as long as it is open. */
@@ -57,7 +59,10 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
   /* Closed, it stays for its exit; the description goes with `open` at once. */
   const present = usePresence(open, panelRef, "--u-duration-exit-fast");
 
+  const silenced = () => !!around?.current && around.current === targetRef.current;
+
   const show = () => {
+    if (silenced()) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => setWanted(true), delay);
   };
@@ -76,6 +81,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
      the finger is held and for a while after it lifts. */
   const press = useLongPress(
     () => {
+      if (silenced()) return;
       if (timer.current) clearTimeout(timer.current);
       setWanted(true);
     },
@@ -104,8 +110,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
     /* A surface in the top layer counts from the window; one in a transformed
        foreign dialog from the dialog. Both take the scale of CSS `zoom`: the
        geometry is in viewport pixels, what is written and `offsetWidth` are not. */
-    const { x, y, scale } = fixedOrigin(target);
-    const origin = topLayerPopover(target) ? { x: 0, y: 0 } : { x, y };
+    const { x, y, scale } = topLayerPopover(target) ? { x: 0, y: 0, scale: cssZoom(target as Element) } : fixedOrigin(target);
     const pos = computePosition(
       rect,
       { width: panel.offsetWidth * scale, height: panel.offsetHeight * scale },
@@ -114,7 +119,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
     );
     /* The motion origin travels with the position: above its trigger it
        grows from its bottom edge, flipped below from its top. */
-    setPosition({ top: (pos.top - origin.y) / scale, left: (pos.left - origin.x) / scale, "--_origin": motionOrigin(pos.side, "center") } as CSSProperties);
+    setPosition({ top: (pos.top - y) / scale, left: (pos.left - x) / scale, "--_origin": motionOrigin(pos.side, "center") } as CSSProperties);
   }, [target]);
 
   useLayoutEffect(() => {
@@ -162,7 +167,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
     <>
       {/* The child keeps its own ref beside the tooltip's. The rule takes a ref
           handed on as one read during render; nothing here reads `.current`. */}
-      <Tipped.Provider value={!isEmpty(content)}>
+      <Tipped.Provider value={isEmpty(content) ? around : targetRef}>
       {/* eslint-disable-next-line react-hooks/refs */}
       {cloneElement(children, {
         // eslint-disable-next-line react-hooks/refs
@@ -181,7 +186,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
            arms the long press, which shows it. */
         onPointerDown: (event: ReactPointerEvent<HTMLElement>) => {
           (childProps.onPointerDown as ((e: ReactPointerEvent<HTMLElement>) => void) | undefined)?.(event);
-          if (!isEmpty(content)) press.handlers.onPointerDown(event);
+          if (!isEmpty(content) && !silenced()) press.handlers.onPointerDown(event);
           if (event.pointerType !== "touch") hide();
           else if (timer.current) clearTimeout(timer.current);
         },
