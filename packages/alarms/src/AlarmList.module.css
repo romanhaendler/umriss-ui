@@ -74,6 +74,8 @@
   .alarm {
     display: flex;
     align-items: baseline;
+    /* A gap, not a margin of the badges: one that wraps stands flush under the name. */
+    column-gap: var(--u-space-2);
     min-width: 10rem;
   }
 
@@ -96,7 +98,6 @@
   /* A badge is taller than the line and must not move it. */
   .counter {
     flex: none;
-    margin-left: var(--u-space-2);
     margin-block: -0.125rem;
   }
 
@@ -152,9 +153,11 @@
     display: inline-flex;
     align-items: baseline;
     gap: var(--u-space-2);
+    /* The room the mark's margin gives back, above and below alike: the words
+       keep their line and nothing hangs below the cell's value. */
+    padding-block: 0.0625rem;
   }
 
-  /* The mark is taller than the line it stands in and must not move it. */
   .priority > [role="img"] {
     align-self: center;
     margin-block: -0.125rem;
@@ -235,6 +238,17 @@
     /* Paper has no tip: the name stands whole. */
     .alarm {
       flex-wrap: wrap;
+      row-gap: var(--u-space-1);
+    }
+
+    /* Nothing hangs below its line: on paper it lay over the table's edge. */
+    .counter {
+      margin-block: 0;
+    }
+
+    /* A row of two lines keeps air above and below. */
+    .row :is(td, th) {
+      padding-block: var(--u-space-1);
     }
 
     .label {
