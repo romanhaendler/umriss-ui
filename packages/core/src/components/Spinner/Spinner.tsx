@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, SVGAttributes } from "react";
 import { cx } from "../../lib/cx";
+import { mergeRefs } from "../../lib/mergeRefs";
 import type { RefProp } from "../../lib/refProp";
 import { ANNOUNCE_REST } from "../../lib/announce";
 import styles from "./Spinner.module.css";
@@ -21,13 +22,16 @@ export function Spinner({ ref, size = 14, className, style, ...rest }: SpinnerPr
   /* A status is read out when its content changes, not when it appears: the
      name comes into it a moment after it stands. */
   const [said, setSaid] = useState(false);
+  const own = useRef<SVGSVGElement>(null);
   useEffect(() => {
+    // In a button it is part of the name, and never read out by itself: the button's text stays the caller's.
+    if (own.current?.closest("button, a, [role^=menuitem]")) return;
     const later = setTimeout(() => setSaid(true), ANNOUNCE_REST);
     return () => clearTimeout(later);
   }, []);
   return (
     <svg
-      ref={ref}
+      ref={mergeRefs(ref, own)}
       className={cx(styles.spinner, className)}
       width={size}
       height={size}

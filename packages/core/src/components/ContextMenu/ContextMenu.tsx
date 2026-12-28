@@ -78,6 +78,14 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
      moves: another point while it stands is another panel. Only while open, or a
      caller resetting the point on closing would cut the exit off. */
   const [point, setPoint] = useState(position);
+  /* Each opening is a panel of its own as well: in a transformed place the anchor has moved with the page
+     since, and a panel that stands already would measure before it is put back. */
+  const [wasOpen, setWasOpen] = useState(open);
+  const [opening, setOpening] = useState(0);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setOpening(opening + 1);
+  }
   // `Object.is`: a NaN is never equal to itself, and the render would set the point for ever.
   if (open && !(Object.is(point.x, position.x) && Object.is(point.y, position.y))) setPoint(position);
 
@@ -108,7 +116,7 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
         style={{ position: "fixed", width: 0, height: 0, pointerEvents: "none" }}
       />
       <Popover
-        key={`${point.x},${point.y}`}
+        key={`${opening},${point.x},${point.y}`}
         open={open}
         onOpenChange={onOpenChange}
         anchorRef={anchorRef}

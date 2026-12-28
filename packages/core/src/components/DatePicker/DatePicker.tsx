@@ -113,6 +113,8 @@ export function DatePicker(props: DatePickerProps) {
   const [typed, setTyped] = useState("");
   const [notADate, setNotADate] = useState(false);
   const typedRef = useRef<HTMLInputElement>(null);
+  // The focus goes from the typed field to the month's or the year's list.
+  const toList = useRef(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const wrapRef = useRef<HTMLSpanElement>(null);
   const panelId = useId();
@@ -229,9 +231,12 @@ export function DatePicker(props: DatePickerProps) {
           <div
             /* A press on a day or "Today" leaves the focus in the typed field: taken on the way, the typed date
                would be reported before the chosen one, and the foot's keys would move under the pointer. */
-            onMouseDown={(event) => {
+            onMouseDownCapture={(event) => {
               const typedHasFocus = activeIn(event.currentTarget) === typedRef.current;
-              if (typedHasFocus && (event.target as Element).closest("button")) event.preventDefault();
+              if (!typedHasFocus) return;
+              if ((event.target as Element).closest("button")) event.preventDefault();
+              // The month and the year need the focus for their list, and take it on the press itself.
+              else if ((event.target as Element).closest("select")) toList.current = true;
             }}
           >
             <Calendar
@@ -258,7 +263,10 @@ export function DatePicker(props: DatePickerProps) {
                 autoComplete="off"
                 invalid={notADate}
                 value={typed}
-                onBlur={take}
+                onBlur={() => {
+                  if (toList.current) toList.current = false;
+                  else take();
+                }}
                 onChange={(event) => type(event.target.value)}
                 onKeyDown={(event) => {
                   // Marked when the focus goes on, not on every blur: a click on a day must not move the day.

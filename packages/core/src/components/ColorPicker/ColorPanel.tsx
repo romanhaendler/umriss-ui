@@ -113,16 +113,24 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
   const errorId = useId();
   // The colour the field had before the typing: six digits of eight apply on the way and are taken back.
   const beforeTyping = useRef<string | null>(null);
+  // What the typing applied: only that is taken back, not a colour the application has set meanwhile.
+  const byTyping = useRef<string | null>(null);
 
   /* While typing only a whole colour applies: `#256` on the way to `#2563eb` is also one. A shorthand applies when
      the field commits. */
   const type = (text: string) => {
-    if (hexDraft === null) beforeTyping.current = current;
+    if (hexDraft === null) {
+      beforeTyping.current = current;
+      byTyping.current = null;
+    }
     setHexDraft(text);
     setNotAColor(false);
     if (/^(#?([0-9a-f]{6}|[0-9a-f]{8})|rgb\(.*\))$/i.test(text.trim())) {
       const hex = readColor(text);
-      if (hex) apply(hex);
+      if (hex) {
+        byTyping.current = hex;
+        apply(hex);
+      }
     }
   };
   const commit = () => {
@@ -133,7 +141,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
       setHexDraft(null);
       return;
     }
-    if (beforeTyping.current !== current) apply(beforeTyping.current);
+    if (byTyping.current !== null && byTyping.current === current && beforeTyping.current !== current) apply(beforeTyping.current);
     setNotAColor(true);
   };
 
