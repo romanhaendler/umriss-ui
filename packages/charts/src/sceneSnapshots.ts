@@ -5,6 +5,7 @@
 
 import type { ChartScene } from "./scene";
 import { listenEscape } from "./sceneHit";
+import { widthOf } from "./sceneConfig";
 import { legendItems, limitLabels } from "./sceneColors";
 import { lastEnd } from "./sceneDraw";
 import { segmentEnd } from "./state";
@@ -23,7 +24,7 @@ function showsAPoint(s: ChartScene, inSpan = false): boolean {
     const [from, to] = domain === undefined ? [-Infinity, Infinity] : [Math.min(...domain), Math.max(...domain)];
     const { kind } = entry.config;
     // A bar, a box or a cell centred just outside still shows its half.
-    const reach = kind === "bar" || kind === "box" || kind === "matrix" ? (entry.step ?? 0) / 2 : 0;
+    const reach = ((entry.step ?? 0) / 2) * (kind === "matrix" ? 1 : widthOf(entry.config));
     let before = false;
     let after = false;
     for (let i = 0; i < mat.length; i++) {

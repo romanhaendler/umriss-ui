@@ -132,19 +132,31 @@ export function Row({
   /* A branch being loaded (null) or whose loading failed (the message). */
   const branchState = opens && entry.expanded && entry.unloaded ? hook.branchStatus.get(key) : undefined;
   const sayBranch = useContext(BranchSpeech);
-  const awaited = useRef(false);
+  /* The words that a branch is loading, while it is. */
+  const awaited = useRef<string | null>(null);
   const unloaded = entry?.unloaded;
   useEffect(() => {
     if (branchState === null) {
-      awaited.current = true;
-      sayBranch(wording.branchLoading(name));
-    } else if (typeof branchState === "string") awaited.current = false;
-    else if (awaited.current && !unloaded) {
-      awaited.current = false;
+      awaited.current = wording.branchLoading(name);
+      sayBranch(awaited.current);
+    } else if (typeof branchState === "string") {
+      // Failed: the alert says so, and the same words at the next try are to be a change.
+      awaited.current = null;
+      sayBranch("");
+    } else if (awaited.current !== null && !unloaded) {
+      awaited.current = null;
       sayBranch(wording.branchLoaded(name));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per change of the branch's loading
   }, [branchState, unloaded]);
+  /* A row that leaves the window while its branch loads takes its words with it. */
+  useEffect(
+    () => () => {
+      const mine = awaited.current;
+      if (mine !== null) sayBranch((said) => (said === mine ? "" : said));
+    },
+    [sayBranch],
+  );
 
   return (
     <>

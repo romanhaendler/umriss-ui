@@ -2,7 +2,7 @@
    fold that carries a tree cell, and the open details the grid's walk needs. */
 
 import { createContext } from "react";
-import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import type { CSSProperties, Dispatch, KeyboardEvent as ReactKeyboardEvent, ReactNode, SetStateAction } from "react";
 import { VisuallyHidden } from "@umriss-ui/core";
 import type { FlatteningEntry, Wording } from "@umriss-ui/core";
 import { cx } from "./cx";
@@ -13,7 +13,7 @@ import styles from "./Table.module.css";
 
 /** Where a row says that its branch is loading or has arrived: a region of the
     table's that stands from the start. */
-export const BranchSpeech = /* @__PURE__ */ createContext<(words: string) => void>(() => {});
+export const BranchSpeech = /* @__PURE__ */ createContext<Dispatch<SetStateAction<string>>>(() => {});
 
 /** A row's detail as it stands, or null where it comes to nothing - a
     branch whose records hang only from its leaves gets no expander and no

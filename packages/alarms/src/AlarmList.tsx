@@ -330,9 +330,10 @@ function Body({
   /* What the list reported last and how those alarms stood then: once they
      stand otherwise, the action has landed. */
   const [acted, setActed] = useState<{ ids: readonly string[]; was: string } | null>(null);
+  const byId = useMemo(() => new Map(projection.filtered.map((row) => [row.id, row])), [projection.filtered]);
   const standing = (ids: readonly string[]) =>
     ids.map((id) => {
-      const row = projection.filtered.find((r) => r.id === id);
+      const row = byId.get(id);
       return row === undefined ? "" : `${row.lifecycle} ${row.availability}`;
     }).join();
   /* Handed on as called: a host may count its arguments. */
@@ -580,10 +581,11 @@ function Body({
           ref={actions}
           className={styles.actions}
           /* The reader who leaves a button that still stands has moved on: data
-             that disable it later move no focus. */
+             that disable it later move no focus. Leaving the window alone is no
+             moving on: the button is still the page's focused element. */
           onBlur={({ target }) => {
             const button = (target as Element) as HTMLButtonElement;
-            if (button === pressed.current && !button.disabled) pressed.current = null;
+            if (button === pressed.current && !button.disabled && document.activeElement !== button) pressed.current = null;
           }}
         >
         {selection !== undefined && onUnsnooze !== undefined && (

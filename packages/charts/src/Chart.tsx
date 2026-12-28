@@ -246,9 +246,11 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
       const legend = root.querySelector<HTMLElement>(":scope > .uc-legend");
       if (legend === null) return;
       // At the side it still scrolls, in a column as tall as the plot. Above or below, the print sheet has lifted
-      // its cap of two fifths (charts.css): what the chart grows by is what that cap would have hidden.
+      // its cap (charts.css): the chart grows by what the plot has lost to it against the screen. Asked of the
+      // plot, as a neighbour that has grown already may have stretched this chart.
       const side = legend.matches(".uc-legend-left, .uc-legend-right");
-      const cut = Math.ceil(side ? legend.scrollHeight - legend.clientHeight : legend.offsetHeight - 0.4 * root.clientHeight);
+      const plot = root.querySelector(".uc-plot");
+      const cut = Math.ceil(side ? legend.scrollHeight - legend.clientHeight : scene.cssHeight - (plot?.clientHeight ?? 0));
       if (cut <= 0) return;
       screenHeight = root.style.height;
       root.style.height = `${root.offsetHeight + cut}px`;

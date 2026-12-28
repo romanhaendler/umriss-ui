@@ -50,3 +50,16 @@ it("leaves the focus alone when data arrive long after a press the host refused"
   act(() => feed(acknowledge(two, ["a", "b"], NOW).alarms));
   expect(document.activeElement).toBe(document.body);
 });
+
+it("moves the focus on where the window was left between the press and the answer", () => {
+  render(<List />);
+  fireEvent.click(screen.getAllByRole("checkbox")[0]!);
+  const button = screen.getByRole("button", { name: W.alarmAcknowledgeMany(2) });
+  button.focus();
+  fireEvent.click(button);
+  // Another window takes the focus: the button stays the page's focused element.
+  fireEvent.blur(button);
+  act(() => feed(acknowledge(two, ["a", "b"], NOW).alarms));
+  expect(document.activeElement).not.toBe(button);
+  expect(document.activeElement).not.toBe(document.body);
+});

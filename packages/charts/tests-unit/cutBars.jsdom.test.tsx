@@ -18,7 +18,7 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function clickAt(domain: [number, number], x: number): Promise<TooltipHit | undefined> {
+async function clickAt(domain: [number, number], x: number, barWidth?: number): Promise<TooltipHit | undefined> {
   const onSelect = vi.fn();
   function Bars() {
     const { Chart, XAxis, YAxis, Bar } = useChart(ROWS, { onSelect });
@@ -26,7 +26,7 @@ async function clickAt(domain: [number, number], x: number): Promise<TooltipHit 
       <Chart aria-label="Bars">
         <XAxis value="i" domain={domain} />
         <YAxis />
-        <Bar value="v" name="V" />
+        <Bar value="v" name="V" barWidth={barWidth} />
         <Tooltip />
       </Chart>
     );
@@ -55,5 +55,9 @@ describe("a bar cut by the edge of the domain", () => {
 
   it("is named where it fills the plot alone", async () => {
     expect((await clickAt([4.1, 4.4], 200))?.points[0]?.index).toBe(4);
+  });
+
+  it("is not named where the bar itself ends before the plot begins", async () => {
+    expect((await clickAt([4.3, 6.3], 45, 0.3))?.points[0]?.index).toBe(5);
   });
 });
