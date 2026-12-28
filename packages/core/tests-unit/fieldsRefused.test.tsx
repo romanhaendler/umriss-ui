@@ -125,3 +125,15 @@ it("Select's reset returns to a default whose option arrived late", async () => 
   });
   expect(select.value).toBe("b");
 });
+
+it("RangeSlider in a disabled fieldset ignores a press on its track", () => {
+  const onValueChange = vi.fn();
+  render(
+    <fieldset disabled>
+      <RangeSlider defaultValue={[40, 60]} onValueChange={onValueChange} />
+    </fieldset>,
+  );
+  // jsdom has no PointerEvent, and a plain event has no `button`.
+  fireEvent(screen.getAllByRole("slider")[0]!.parentElement!, new MouseEvent("pointerdown", { bubbles: true, button: 0 }));
+  expect(onValueChange).not.toHaveBeenCalled();
+});
