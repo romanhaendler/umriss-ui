@@ -201,6 +201,8 @@ export interface LayoutSnapshot {
   limits: readonly LimitLabel[];
   /** No visible series has a point to show. */
   empty: boolean;
+  /** Points there are, none of them in the span in view. */
+  unseen: boolean;
   /** The rows are on their way, as of this layout: it ends with the frame
       that lays out the answer, not before. */
   loading: boolean;
@@ -221,6 +223,8 @@ export interface DataTableGroup {
   columns: readonly string[];
   /** The first cell of each row is its x - the row's heading. */
   rows: readonly (readonly string[])[];
+  /** Its x is a date or a time. */
+  dated?: boolean;
 }
 
 /** One row of the built-in tooltip, written out once per hit. */
@@ -279,6 +283,7 @@ export const EMPTY_LAYOUT_SNAPSHOT: LayoutSnapshot = {
   limits: [],
   // Unknown before the first frame: saying "No data" there would flash.
   empty: false,
+  unseen: false,
   loading: false,
   silhouette: null,
   dataTable: null,

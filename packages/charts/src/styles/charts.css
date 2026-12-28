@@ -716,7 +716,8 @@
     box-shadow: var(--uc-focus-ring);
   }
 
-  .uc-root:has(> .uc-data-panel) > .uc-plot,
+  /* A picture is of the plot, whatever lies over it (picture.ts). */
+  .uc-root:has(> .uc-data-panel):not([data-picture]) > .uc-plot,
   .uc-root:has(> .uc-data-panel) > .uc-show-all {
     visibility: hidden;
   }
@@ -785,6 +786,18 @@
     max-width: 10rem;
     white-space: normal;
     background: var(--uc-color-bg);
+  }
+
+  /* A date or a time never breaks: the table scrolls instead. */
+  .uc-data-table[data-dated] > tbody th {
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .uc-data-empty {
+    margin: 0;
+    padding: 12px 8px;
+    text-align: center;
   }
 
   /* The heading stays one line: wrapped, a long axis title would fill the panel. */

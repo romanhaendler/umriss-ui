@@ -184,14 +184,14 @@ export function AxesHtml({
   empty: ReactNode;
   silhouette: SilhouetteState | null;
 }): ReactNode {
-  const snapshot = useLayoutPart(scene, (s) => ({ layout: s.layout, limits: s.limits, empty: s.empty, loading: s.loading }));
+  const snapshot = useLayoutPart(scene, (s) => ({ layout: s.layout, limits: s.limits, empty: s.empty, unseen: s.unseen, loading: s.loading }));
   const { layout } = snapshot;
   if (layout.plot.width <= 0 || layout.plot.height <= 0) return null;
   const { plot } = layout;
   return (
     <div className="uc-axes">
       {silhouette && <Silhouette kind={silhouette.kind} plot={plot} leaving={silhouette.leaving} />}
-      {snapshot.empty && !snapshot.loading && (
+      {(snapshot.empty || snapshot.unseen) && !snapshot.loading && (
         <div
           className="uc-empty"
           style={{ left: `${plot.x}px`, top: `${plot.y}px`, width: `${plot.width}px`, height: `${plot.height}px` }}

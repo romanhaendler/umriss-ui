@@ -5,11 +5,12 @@ import { withVerdict } from "./barPaint";
 import { type Course } from "./downsample";
 import { lowerBound, valuedAt } from "./hit";
 import type { ChartScene } from "./scene";
+import { inTime } from "./sceneMaterial";
 import { boxAt, stackOf } from "./sceneConfig";
 import { type SeriesEntry, type DataTableGroup } from "./sceneModel";
 import { totalCell, formatY, limitTexts, rangeTexts } from "./sceneSpeech";
 import { tableRows } from "./table";
-import type { MaterializedSeries } from "./types";
+import type { AxisConfig, MaterializedSeries } from "./types";
 import { MINUTE } from "./workingTime";
 
 
@@ -92,6 +93,7 @@ export function courseTable(s: ChartScene, entries: readonly SeriesEntry[], all:
   };
   return {
     key: `x:${axisId}`,
+    dated: inTime(s, s.findAxisConfig("x", axisId) as AxisConfig),
     // The stretch of the rows themselves: the axis' domain is rounded beyond them.
     caption: captionOf(s, entries, rows.x[0] ?? from, rows.x[rows.x.length - 1] ?? to, rows.thinned ? w.downsampled(rows.readings) : undefined),
     columns: [
@@ -178,6 +180,7 @@ export function matrixTable(s: ChartScene, entry: SeriesEntry, all: readonly Ser
   const w = s.wording;
   return {
     key: `m:${entry.order}`,
+    dated: inTime(s, s.findAxisConfig("x", entry.config.xAxisId) as AxisConfig),
     caption: captionOf(s, [entry], rows.length > 0 ? first : from, rows.length > 0 ? last : to),
     columns: [
       s.findAxisConfig("x", entry.config.xAxisId)?.label ?? w.positionColumn,

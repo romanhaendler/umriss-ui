@@ -51,7 +51,7 @@ function DataTableInner({ scene }: { scene: ChartScene }): ReactNode {
   const state = snapshot.dataTable;
   const open = state?.open === true;
   // Written anew on each render - a layout, new data - and only while open.
-  const groups = open ? scene.dataTableGroups() : [];
+  const groups = open ? scene.dataTableGroups().filter((g) => g.rows.length > 0) : [];
 
   /* The panel covers the plot area: where that stands depends on the legend
      above it, so it is measured after each layout rather than assumed. */
@@ -77,8 +77,9 @@ function DataTableInner({ scene }: { scene: ChartScene }): ReactNode {
         // A tab stop of its own: the panel scrolls, and a keyboard has to be
         // able to scroll it.
         <div ref={panelRef} id={state.id} className="uc-data-panel" style={style} tabIndex={0}>
+          {groups.length === 0 && <p className="uc-data-empty">{scene.emptyText ?? scene.getWording().empty}</p>}
           {groups.map((group) => (
-            <table key={group.key} className="uc-data-table">
+            <table key={group.key} className="uc-data-table" data-dated={group.dated ? "" : undefined}>
               <caption>
                 <span>{group.caption}</span>
               </caption>

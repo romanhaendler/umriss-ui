@@ -12,12 +12,26 @@ import { isHidden, zoomAxes } from "./sceneView";
 /** Does a visible series have a point to show - a y that is no gap, and for
     a cell a value? A chart without one says so rather than draw an empty
     frame on [0, 1]. Stops at the first point found. */
-export function showsAPoint(s: ChartScene): boolean {
+export function showsAPoint(s: ChartScene, inSpan = false): boolean {
   for (const entry of s.series.values()) {
     const mat = entry.materialized;
     if (mat === null || isHidden(s, entry.config)) continue;
+    const domain = inSpan ? s.findAxis("x", entry.config.xAxisId)?.scale.domain : undefined;
+    const [from, to] = domain === undefined ? [-Infinity, Infinity] : [Math.min(...domain), Math.max(...domain)];
+    const { kind } = entry.config;
+    // A bar, a box or a cell centred just outside still shows its half.
+    const reach = kind === "bar" || kind === "box" || kind === "matrix" ? (entry.step ?? 0) / 2 : 0;
+    let before = false;
+    let after = false;
     for (let i = 0; i < mat.length; i++) {
-      if (!Number.isNaN(mat.y[i] as number) && (mat.w === null || Number.isFinite(mat.w[i] as number))) return true;
+      if (Number.isNaN(mat.y[i] as number) || (mat.w !== null && !Number.isFinite(mat.w[i] as number))) continue;
+      const x = mat.x[i] as number;
+      if (x >= from - reach && x <= to + reach) return true;
+      if (x < from) before = true;
+      else after = true;
+      // A course or a band crosses a span that holds none of its readings.
+      // shortcut: a gap inside such a span still counts as crossed.
+      if (before && after && (kind === "line" || kind === "area" || kind === "state")) return true;
     }
   }
   return false;
@@ -40,6 +54,8 @@ export function pushLayoutSnapshot(s: ChartScene): void {
     }
   }
   const empty = !showsAPoint(s);
+  // Points there are, but none in the span a zoomed or a fixed x axis shows.
+  const unseen = !empty && !showsAPoint(s, true);
   s.layoutSnapshot = {
     version: s.layoutSnapshot.version + 1,
     layout: s.layout,
@@ -47,6 +63,7 @@ export function pushLayoutSnapshot(s: ChartScene): void {
     series: legendItems(s),
     limits: limitLabels(s),
     empty,
+    unseen,
     loading: s.loading,
     // The silhouettes stand upright; a turned chart waits without one.
     silhouette: s.loading && empty ? ((s.turned ? undefined : s.seriesInOrder()[0]?.config.kind) ?? "none") : null,
@@ -56,6 +73,7 @@ export function pushLayoutSnapshot(s: ChartScene): void {
 }
 
 export function pushHoverSnapshot(s: ChartScene): void {
+  listenEscape(s, s.hover !== null && s.tooltip !== null);
   s.hoverSnapshot = {
     version: s.hoverSnapshot.version + 1,
     hover: s.hover,
@@ -67,4 +85,3 @@ export function pushHoverSnapshot(s: ChartScene): void {
   };
   for (const notify of s.hoverSubscribers) notify();
 }
-  listenEscape(s, s.hover !== null && s.tooltip !== null);
