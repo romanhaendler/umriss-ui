@@ -162,3 +162,53 @@ describe("leaving and counting", () => {
     expect(onValueChange.mock.calls).toEqual([[9], [10]]);
   });
 });
+
+/* A number the field grouped, with one character more or less: [notation, value, edit, what is reported]. */
+const append = (more: string) => (text: string) => text + more;
+const cut = (text: string) => text.slice(0, -1);
+const EDITS: readonly (readonly [string, number, (text: string) => string, number | null])[] = [
+  ["en-GB", 1234, append("5"), 12345], ["en-GB", 1234, cut, 123], ["en-GB", 12345, cut, 1234], ["en-GB", 1234567, append("8"), 12345678],
+  ["en-GB", 1234567, cut, 123456], ["en-GB", 1234, (t) => `9${t}`, 91234], ["en-GB", 1234, (t) => t.replace("2", "27"), 12734],
+  ["en-GB", 1234, append(".5"), 1234.5], ["en-GB", 1234, () => "0,5", 0.5], ["en-GB", 1234, append(",5"), null],
+  ["de-DE", 1234, append("5"), 12345], ["de-DE", 1234, cut, 123], ["de-DE", 1234, append(",5"), 1234.5], ["de-DE", 1234, () => "0.5", 0.5],
+  ["en-IN", 1234567, append("8"), 12345678], ["en-IN", 1234567, cut, 123456], ["de-CH", 1234, append("5"), 12345], ["fr-FR", 1234567, cut, 123456],
+];
+
+describe("a number the field has grouped itself", () => {
+  for (const [locale, value, edit, reported] of EDITS) {
+    const start = formatsFor(locale).number(value);
+    it(`${locale}: ${start} becomes ${edit(start)}, which is ${reported}`, () => {
+      const { field, onValueChange } = show(locale, { defaultValue: value });
+      fireEvent.change(field, { target: { value: edit(start) } });
+      expect(onValueChange).toHaveBeenLastCalledWith(reported);
+    });
+  }
+
+  it("keeps it over several steps, the notation's decimal sign among them", () => {
+    const { field, onValueChange, formats } = show("en-GB", { defaultValue: 1234 });
+    for (const [text, number] of [["1,234.", 1234], ["1,234.5", 1234.5], ["1,234.", 1234], ["1,234", 1234], ["1,23", 123], ["1,2", 12], ["1,", 1], ["1", 1], ["1,", 1], ["1,5", 1.5]] as const) {
+      fireEvent.change(field, { target: { value: text } });
+      expect(onValueChange.mock.lastCall![0], text).toBe(number);
+    }
+    fireEvent.blur(field);
+    expect(field.value).toBe(formats.number(1.5));
+  });
+
+  it("counts on from it and writes it grouped again", () => {
+    const { field, onValueChange } = show("en-GB", { defaultValue: 1500, decimals: 0 });
+    fireEvent.change(field, { target: { value: "1,50" } });
+    expect(onValueChange).toHaveBeenLastCalledWith(150);
+    fireEvent.keyDown(field, { key: "ArrowUp" });
+    expect(onValueChange).toHaveBeenLastCalledWith(151);
+    fireEvent.change(field, { target: { value: "1514" } });
+    fireEvent.blur(field);
+    expect(field.value).toBe("1,514");
+  });
+
+  it("a pasted sign is the user's, also where the text ends up a part of what stood there", () => {
+    const { field, onValueChange } = show("en-GB", { defaultValue: 5678 });
+    fireEvent.paste(field, { clipboardData: { getData: () => "5,6" } });
+    fireEvent.change(field, { target: { value: "5,6" } });
+    expect(onValueChange).toHaveBeenLastCalledWith(5.6);
+  });
+});
