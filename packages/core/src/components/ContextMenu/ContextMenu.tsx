@@ -1,3 +1,4 @@
+import { fixedOrigin } from "../../lib/portalTarget";
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { activeIn } from "../../lib/activeIn";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
@@ -79,6 +80,16 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
   // `Object.is`: a NaN is never equal to itself, and the render would set the point for ever.
   if (open && !(Object.is(point.x, position.x) && Object.is(point.y, position.y))) setPoint(position);
 
+  /* The point is the window's: where the anchor's surroundings are zoomed or
+     transformed it is written in their pixels. Before the popover measures. */
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    if (!anchor?.parentElement) return;
+    const { x, y, scale } = fixedOrigin(anchor.parentElement);
+    anchor.style.left = `${(position.x - x) / scale}px`;
+    anchor.style.top = `${(position.y - y) / scale}px`;
+  });
+
   const close = () => {
     onOpenChange(false);
     givingBack(() => returnRef.current?.focus({ preventScroll: true }));
@@ -90,7 +101,7 @@ export function ContextMenu({ open, onOpenChange, position, "aria-label": name, 
         ref={anchorRef}
         data-context-menu-anchor=""
         aria-hidden="true"
-        style={{ position: "fixed", left: `${position.x}px`, top: `${position.y}px`, width: 0, height: 0, pointerEvents: "none" }}
+        style={{ position: "fixed", width: 0, height: 0, pointerEvents: "none" }}
       />
       <Popover
         key={`${point.x},${point.y}`}

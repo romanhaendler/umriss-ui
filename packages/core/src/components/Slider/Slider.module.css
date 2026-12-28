@@ -34,13 +34,27 @@
     margin-top: calc((var(--_control) - 1.25rem) / 2);
   }
 
+  /* A text baseline on the track's line, for a label beside the slider (a
+     FormField's `labelPlacement="start"`): without one it lies at the
+     control's lower edge. */
+  /* A line of no height: it gives the baseline and moves nothing. */
+  .lined::before {
+    content: "\200b" / "";
+    display: flex;
+    align-items: center;
+    height: 1.25rem;
+    margin-bottom: -1.25rem;
+  }
+
   /* The track keeps a length a thumb can be set on; a readout that no longer
      fits beside it goes below. */
   .control {
+    composes: lined;
     position: relative;
     flex: 1 1 8rem;
     min-width: 0;
   }
+
 
   .range {
     display: block;

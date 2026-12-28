@@ -49,37 +49,53 @@ export function portalTargetFor(
   return isShadowRoot(root) ? root : (anker?.ownerDocument ?? document).body;
 }
 
-/**
- * Where the fixed box of a surface in `target` starts, in viewport pixels.
- * A fixed box is laid out against the viewport unless an ancestor has a
- * `transform`, `filter` or `contain` - a centred foreign dialog does - and
- * then against that ancestor. The difference is read from a probe at 0,0.
- * Nothing is read for the body, a shadow root or a top-layer popover, whose
- * origin is the viewport.
- */
-export function fixedOrigin(target: PortalTarget | null): { x: number; y: number } {
-  if (!target || isShadowRoot(target) || target === target.ownerDocument.body) return { x: 0, y: 0 };
-  const probe = target.ownerDocument.createElement("span");
-  probe.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none";
-  target.append(probe);
-  const rect = probe.getBoundingClientRect();
-  probe.remove();
-  return { x: rect.left, y: rect.top };
+/** The anchor's `color-scheme` where the target's differs, for the surface to
+    take: a surface opened from a dark part of a light page is dark. */
+export function schemeFor(anchor: Element | null, target: PortalTarget): string | undefined {
+  const view = anchor?.ownerDocument.defaultView;
+  if (!anchor || !view) return undefined;
+  const scheme = view.getComputedStyle(anchor).colorScheme;
+  return scheme === view.getComputedStyle(isShadowRoot(target) ? target.host : target).colorScheme ? undefined : scheme;
+}
+
+/** Where a box at 0,0 of some element is seen, in viewport pixels, and how many
+    of those one CSS pixel written there makes. */
+export interface Origin {
+  x: number;
+  y: number;
+  /** CSS `zoom` around the element, and the scale of a transform it stands in. */
+  scale: number;
+}
+
+/* A probe of 100px: every engine says what it does with a written pixel, so
+   `zoom` and transforms need no case of their own. */
+function probe(target: Element | ShadowRoot, position: "fixed" | "absolute"): Origin {
+  const element = (target.ownerDocument as Document).createElement("span");
+  element.style.cssText = `position:${position};top:0;left:0;width:100px;height:0;margin:0;padding:0;border:0;min-width:0;max-width:none;box-sizing:border-box;visibility:hidden;pointer-events:none`;
+  target.append(element);
+  const rect = element.getBoundingClientRect();
+  element.remove();
+  /* No width is a box that is not drawn (a closed dialog, jsdom). */
+  return { x: rect.left, y: rect.top, scale: rect.width / 100 || 1 };
 }
 
 /**
- * Where the containing block of an absolute box in `body` starts, in viewport
- * pixels: a probe at 0,0 reads it, so a positioned or transformed body or
- * html and the scroll offset come out at once. Read on every measure - the
- * scroll moves it.
+ * Where the fixed box of a surface in `target` starts, and its scale. A fixed
+ * box is laid out against the viewport unless an ancestor has a `transform`,
+ * `filter` or `contain` - a centred foreign dialog does - and then against
+ * that ancestor.
  */
-export function absoluteOrigin(body: HTMLElement): { x: number; y: number } {
-  const probe = body.ownerDocument.createElement("span");
-  probe.style.cssText = "position:absolute;top:0;left:0;width:0;height:0;visibility:hidden;pointer-events:none";
-  body.append(probe);
-  const rect = probe.getBoundingClientRect();
-  probe.remove();
-  return { x: rect.left, y: rect.top };
+export function fixedOrigin(target: PortalTarget): Origin {
+  return probe(target, "fixed");
+}
+
+/**
+ * Where the containing block of an absolute box in `body` starts: a positioned
+ * or transformed body or html and the scroll offset come out at once. Read on
+ * every measure - the scroll moves it.
+ */
+export function absoluteOrigin(body: HTMLElement): Origin {
+  return probe(body, "absolute");
 }
 
 /**
@@ -159,16 +175,29 @@ export function useShownInTopLayer(ref: RefObject<HTMLElement | null>): void {
  * read from the DOM and document order is wrong for nested dialogs, so the
  * order of opening is kept in a list.
  *
+ * Dialogs are looked for where the provider's portal target stands: its shadow
+ * root or its document (an iframe's), else this document. A query does not
+ * cross into either. `items` asks again: a configured target may enter later.
+ *
  * It watches changes of `open` for as long as the caller is mounted. A dialog
  * that leaves the document while open sends no such record, so removed nodes
  * are watched too - but only while a dialog is the answer, not on every DOM
  * change of the page.
  */
-export function useTopmostModalDialog(): HTMLDialogElement | null {
+export function useTopmostModalDialog(configured: () => HTMLElement | null, items: unknown): HTMLDialogElement | null {
   const [topmost, setTopmost] = useState<HTMLDialogElement | null>(null);
+  const [root, setRoot] = useState<Document | ShadowRoot | null>(null);
 
   useEffect(() => {
-    let order = [...document.querySelectorAll("dialog")].filter(isModal);
+    const target = configured();
+    /* Deliberate: where the target stands is read from the DOM, after the commit. */
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setRoot((target?.isConnected ? target.getRootNode() : document) as Document | ShadowRoot);
+  }, [configured, items]);
+
+  useEffect(() => {
+    if (!root) return;
+    let order = [...root.querySelectorAll("dialog")].filter(isModal);
     const observer = new MutationObserver((records) => {
       for (const record of records) {
         const node = record.target;
@@ -179,7 +208,7 @@ export function useTopmostModalDialog(): HTMLDialogElement | null {
       update(true);
     });
     const watch = (hosted: boolean) =>
-      observer.observe(document, { subtree: true, attributes: true, attributeFilter: ["open"], childList: hosted });
+      observer.observe(root, { subtree: true, attributes: true, attributeFilter: ["open"], childList: hosted });
     /* Only a change is passed on: while a dialog is the answer this runs on
        every DOM change of the page. */
     let current: HTMLDialogElement | null = null;
@@ -195,7 +224,7 @@ export function useTopmostModalDialog(): HTMLDialogElement | null {
     watch(false);
     update();
     return () => observer.disconnect();
-  }, []);
+  }, [root]);
 
   return topmost;
 }

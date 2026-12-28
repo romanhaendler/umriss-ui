@@ -141,7 +141,7 @@ function DialogFrame({
   const { dialogRef, isTop, mounted, closing, onDialogClose: handleDialogClose, onDialogCancel: handleDialogCancel, onDialogKeyDown } =
     useDialogChoreography(open, "--u-duration-exit", onClose);
 
-  useVisualViewportBox(dialogRef, true);
+  useVisualViewportBox(dialogRef, true, open);
 
   const handleBackdropClick = (event: MouseEvent<HTMLDialogElement>) => {
     onMouseDown?.(event);
