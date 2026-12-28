@@ -74,7 +74,7 @@ describe("A Row draft", () => {
     fireEvent.change(screen.getByDisplayValue("30"), { target: { value: "31" } });
     rerender(<Grid rows={[PUMPS[0]!, PUMPS[2]!, PUMPS[1]!]} editMode="row" paged onRowSave={onRowSave} />);
     expect(onRowSave).not.toHaveBeenCalled();
-    expect(screen.getByText("Save")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();
   });
 
   it("is not left by the pager", () => {

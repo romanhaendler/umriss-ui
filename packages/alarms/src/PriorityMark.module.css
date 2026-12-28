@@ -76,8 +76,9 @@
   }
 
   @keyframes flash {
+    /* The number is still read in the pale phase. */
     50% {
-      opacity: 0.2;
+      opacity: 0.5;
     }
   }
 

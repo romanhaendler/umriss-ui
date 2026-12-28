@@ -184,3 +184,26 @@ test("a sentence's link on a props section has the library's colour, not the bro
   const link = page.locator(".apiInherited a").first();
   expect(await link.evaluate((el) => getComputedStyle(el).color)).not.toBe("rgb(0, 0, 238)");
 });
+
+test("on a phone the rule above a subtotal lies over its label, not through it", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page, "worked-examples");
+  const rows = await page.locator("[data-two-lines] [class*=_line_]:is([data-kind=interim], [data-closing])").evaluateAll((lines) => lines.map((line) => getComputedStyle(line, "::before").gridRowStart));
+  expect(rows.length).toBeGreaterThan(0);
+  expect(new Set(rows)).toEqual(new Set(["1"]));
+});
+
+test("a long unit without a space keeps the operator off the frame's edge and nothing scrolls sideways", async ({ page }) => {
+  await openExample(page, "calculation", "oee");
+  const frame = frameOf(page, "oee");
+  await frame.evaluate((el) => {
+    for (const unit of el.querySelectorAll("[class*=_unit_]")) if (unit.textContent) unit.textContent = "€/Instandhaltungsstunde";
+  });
+  await setWidth(frame, 312);
+  const { over, inset } = await frame.evaluate((el) => ({
+    over: el.scrollWidth - el.clientWidth,
+    inset: Math.min(...[...el.querySelectorAll("[class*=_operator_]")].filter((one) => one.textContent!.trim() && one.getBoundingClientRect().width > 0).map((one) => one.getBoundingClientRect().left - el.getBoundingClientRect().left)),
+  }));
+  expect(over).toBeLessThanOrEqual(0);
+  expect(inset).toBeGreaterThanOrEqual(8);
+});

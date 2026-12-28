@@ -32,7 +32,8 @@ const plainOf = (raw: string, { group, decimal, indian }: Notation): string | nu
   const [mantissa = "", exponent, ...more] = text.split(/e/i);
   if (more.length > 0 || (exponent !== undefined && !/^[+-]?\d*$/.test(exponent))) return null;
   const sign = mantissa.startsWith("-") ? "-" : "";
-  const body = mantissa.slice(sign.length);
+  /* A typed plus says nothing the digits do not. */
+  const body = mantissa.slice(sign.length || (mantissa.startsWith("+") ? 1 : 0));
 
   const grouping = spaced || apostrophe ? group : "";
   const signs = new Set([".", ",", decimal, grouping ? "" : group]);

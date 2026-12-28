@@ -408,6 +408,17 @@
     white-space: nowrap;
   }
 
+  /* WebKit has no `overflow-clip-margin`: there the room for a ring or a mark
+     is padding the layout takes back. */
+  @supports not (overflow-clip-margin: 3px) {
+    .value {
+      margin: -3px;
+      padding: 3px;
+      max-width: calc(min(20rem, 60vw) + 6px);
+      max-height: calc(var(--_table-pitch) + 5px);
+    }
+  }
+
   /* The ellipsis is text's: a component ends at the edge, where an ellipsis
      beside the next badge's first pixels read as neither. */
   .valueText {
@@ -2319,8 +2330,13 @@
   }
 
   /* The library's own fields keep their column's side, which the cell already
-     computes: the text is inherited from it, a checkbox is placed by it. An
-     editor of the caller's own is left alone. */
+     computes: the text is inherited from it through the form field, which
+     would start at the left again, a checkbox is placed by it. An editor of
+     the caller's own is left alone. */
+  .sidedEditor > .editorField {
+    text-align: inherit;
+  }
+
   .sidedEditor :is(input, select, button[aria-haspopup]) {
     text-align: inherit;
     text-align-last: inherit;
@@ -2390,7 +2406,6 @@
     padding-top: var(--u-space-2);
   }
 
-  /* "Save or discard this row first", beside a Row draft's buttons. */
   /* A Row draft that cannot speak beside its row: a line under the head, in view while it holds. */
   .draftLine > td {
     position: sticky;
@@ -2423,6 +2438,7 @@
     padding-inline: var(--u-space-6);
   }
 
+  /* "Save or discard this row first", beside a Row draft's buttons. */
   .draftMessage {
     padding: var(--u-space-1) var(--u-space-2);
     border-radius: var(--u-radius-sm);

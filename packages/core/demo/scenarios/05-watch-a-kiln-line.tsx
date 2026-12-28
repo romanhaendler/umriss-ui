@@ -19,7 +19,6 @@ import {
   Stat,
   Text,
   useFormats,
-  useLanguage,
   zoneFields,
   zoneInstant,
 } from "../../src";
@@ -372,6 +371,7 @@ const MIN = 60_000;
 /* The shift begins at 06:00 today; everything below counts from there. */
 /** The plant's zone: its shift starts at 06:00 here, whoever reads the page. */
 const PLANT_ZONE = "Europe/Berlin";
+const PLANT_FORMATS = { timeZone: PLANT_ZONE };
 
 /** Today's 06:00 in the plant's zone, as an instant. */
 function plantSix(): number {
@@ -540,10 +540,8 @@ const WORST_FIRST = [
    table, the schedule - follows at once. */
 export default function ControlRoom() {
   const [plantTime, setPlantTime] = useState(true);
-  const parent = useLanguage().formats;
-  const formats = useMemo(() => (plantTime ? { ...parent, timeZone: PLANT_ZONE } : parent), [parent, plantTime]);
   return (
-    <LanguageProvider formats={formats}>
+    <LanguageProvider formats={plantTime ? PLANT_FORMATS : undefined}>
       <Stack gap={4}>
         <SegmentedControl
           data-callout="7"
