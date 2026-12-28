@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
+import { warnOnce } from "../../lib/dev";
 import type { CSSProperties, InputHTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { cx } from "../../lib/cx";
 import { useFormats } from "../../lib/language";
@@ -123,12 +124,48 @@ export function Slider(props: SliderProps) {
   // NaN and ±Infinity are no place on a track: they read as `min`, as `undefined` does.
   const finite = Number.isFinite(given) ? given : min;
   useShapeWarning("Slider", "value", !Number.isFinite(given), "a finite number");
-  const value = controlled ? finite : snap(finite, min, max, step);
+  // A controlled value beyond the ends reads as the end the thumb stands at.
+  const value = controlled ? Math.min(max, Math.max(min, finite)) : snap(finite, min, max, step);
   const show = (x: number) => (format ? format(x) : formats.number(x, decimalsOf(step, min)));
   const text = show(value);
   // The readout's room is its longest value's: the track keeps its length as the figure changes.
   const room = Math.max(show(min).length, show(max).length);
   const share = (x: number) => (max > min ? ((x - min) / (max - min)) * 100 : 0);
+
+  const at = (mark: SliderMark) => (typeof mark === "number" ? mark : mark.value);
+  // A mark outside the ends has no place on the track.
+  const placed = marks?.filter((mark) => at(mark) >= min && at(mark) <= max);
+  if (marks && placed && placed.length < marks.length) {
+    warnOnce("@umriss-ui/core", "slider:marks", "Slider marks outside `min` and `max` are left out.");
+  }
+
+  /* A label that would lie on its neighbour goes to a second line; one that
+     fits on neither is left out, its mark stays. Only the drawn boxes say so. */
+  const strip = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const element = strip.current;
+    if (!element) return;
+    const place = () => {
+      const labels = Array.from(element.querySelectorAll<HTMLElement>("[data-label]"));
+      for (const label of labels) delete label.dataset.row;
+      const ends = [-Infinity, -Infinity];
+      let second = false;
+      for (const { label, box } of labels.map((label) => ({ label, box: label.getBoundingClientRect() })).sort((a, b) => a.box.left - b.box.left)) {
+        const row = ends.findIndex((end) => box.left >= end + 4 || end === -Infinity);
+        label.dataset.row = row === -1 ? "none" : String(row);
+        if (row !== -1) ends[row] = box.right;
+        second ||= row === 1;
+      }
+      element.toggleAttribute("data-rows", second);
+    };
+    place();
+    if (typeof ResizeObserver !== "function") return;
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    // The web font arrives after the first layout and widens the words.
+    void document.fonts?.ready.then(place);
+    return () => observer.disconnect();
+  });
 
   const commit = (next: number) => {
     if (next === value) return;
@@ -174,14 +211,14 @@ export function Slider(props: SliderProps) {
           }}
           onKeyDown={handleKeyDown}
         />
-        {marks && marks.length > 0 && (
-          <div className={styles.marks} aria-hidden="true">
-            {marks.map((mark, index) => {
-              const at = typeof mark === "number" ? mark : mark.value;
+        {placed && placed.length > 0 && (
+          <div ref={strip} className={styles.marks} aria-hidden="true">
+            {placed.map((mark, index) => {
+              const value = at(mark);
               const label = typeof mark === "number" ? undefined : mark.label;
               return (
-                <span key={index} data-mark="" className={styles.mark} style={{ left: `${share(at)}%`, "--_at": share(at) } as CSSProperties}>
-                  {label !== undefined && <span className={styles.markLabel} data-end={at <= min ? "min" : at >= max ? "max" : undefined}>{label}</span>}
+                <span key={index} data-mark="" className={styles.mark} style={{ left: `${share(value)}%`, "--_at": share(value) } as CSSProperties}>
+                  {label !== undefined && <span className={styles.markLabel} data-label="" data-end={value <= min ? "min" : value >= max ? "max" : undefined}>{label}</span>}
                 </span>
               );
             })}

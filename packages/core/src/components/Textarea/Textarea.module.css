@@ -44,9 +44,20 @@
 
   .sm {
     min-height: calc(var(--u-control-height-sm) * 2);
-    padding: var(--u-space-1) var(--u-space-2);
+    padding: var(--u-space-1) var(--u-space-3);
     border-radius: var(--u-radius-sm);
     font-size: var(--u-text-xs);
+  }
+
+  /* One row is a one-line field: as tall as an Input. */
+  .single {
+    min-height: 0;
+    padding-block: calc((var(--u-control-height) - 1em * var(--u-leading-normal)) / 2);
+  }
+
+  .sm.single {
+    min-height: 0;
+    padding-block: calc((var(--u-control-height-sm) - 1em * var(--u-leading-normal)) / 2);
   }
 
   .invalid {
@@ -76,7 +87,6 @@
   }
 
   .wrapperSm {
-    --_chrome: calc(2 * var(--u-space-2));
     font-size: var(--u-text-xs);
   }
 

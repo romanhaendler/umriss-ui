@@ -8,11 +8,13 @@ import { activeIn } from "./activeIn";
 
 /** Watches the items `selector` names inside `container`. Returns what stops
     the watching. `gone` tells an item that has left the data from one a
-    virtualised list has merely scrolled out of the document. */
+    virtualised list has merely scrolled out of the document. With no item
+    left, `otherwise` takes the focus. */
 export function keepFocus(
   container: HTMLElement,
   selector: string,
   gone: (item: Element) => boolean = () => true,
+  otherwise?: () => HTMLElement | null,
 ): () => void {
   const items = () => Array.from(container.querySelectorAll<HTMLElement>(selector));
   let held: { item: Element; index: number } | null = null;
@@ -36,7 +38,7 @@ export function keepFocus(
     const active = activeIn(container);
     if (active && active !== container.ownerDocument.body) return;
     const now = items();
-    now[Math.min(held.index, now.length - 1)]?.focus();
+    (now[Math.min(held.index, now.length - 1)] ?? otherwise?.())?.focus();
   });
   observer.observe(container, { childList: true, subtree: true });
   return () => {
