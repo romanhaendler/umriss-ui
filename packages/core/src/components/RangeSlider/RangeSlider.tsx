@@ -135,17 +135,47 @@ export function RangeSlider(props: RangeSliderProps) {
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => fieldBlur(event, onBlur, wrap);
 
-  // A press on the bare track moves the nearer thumb there and focuses it.
-  const handleTrackPointer = (event: PointerEvent<HTMLDivElement>) => {
-    if (disabled || event.button !== 0 || event.target !== event.currentTarget) return;
+  /* A press beside the thumbs moves the nearer one there, focuses it and drags
+     it from there on; under a coarse pointer every press is one. A finger or a
+     pen within half of 24 px of a thumb's centre takes it where it stands. */
+  const along = useRef<{ end: 0 | 1 | null } | null>(null);
+  const trackAt = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const thumb = 0.875 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
-    const along = Math.min(1, Math.max(0, (event.clientX - box.left - thumb / 2) / Math.max(1, box.width - thumb)));
-    const at = snap(min + along * (max - min), min, max, step);
+    const travel = Math.max(1, box.width - thumb);
+    const share = Math.min(1, Math.max(0, (event.clientX - box.left - thumb / 2) / travel));
+    return { value: snap(min + share * (max - min), min, max, step), off: (end: number) => Math.abs(event.clientX - box.left - thumb / 2 - travel * end) };
+  };
+  const handleTrackPointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (disabled || event.button !== 0 || event.target !== event.currentTarget) return;
+    const { value: at, off } = trackAt(event);
     const end = at <= from ? 0 : at >= to ? 1 : at - from < to - at ? 0 : 1;
+    const finger = event.pointerType === "touch" || event.pointerType === "pen";
+    const near = finger && off(share(end === 0 ? from : to)) <= 12;
     event.preventDefault();
-    commit(end, at);
+    if (!near) commit(end, at);
+    // Of two thumbs on one value, the first movement says which is meant.
+    along.current = { end: near && from === to ? null : end };
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    // A caller that acts on release hears this press as one on the input.
+    rest.onPointerDown?.(event as unknown as PointerEvent<HTMLInputElement>);
     (end === 0 ? lowThumb : highThumb).current?.focus();
+  };
+  const handleTrackMove = (event: PointerEvent<HTMLDivElement>) => {
+    const moving = along.current;
+    if (!moving) return;
+    const { value } = trackAt(event);
+    if (moving.end === null) {
+      if (value === from) return;
+      moving.end = value < from ? 0 : 1;
+      (moving.end === 0 ? lowThumb : highThumb).current?.focus();
+    }
+    commit(moving.end, value);
+  };
+  const leaveTrack = (event: PointerEvent<HTMLDivElement>) => {
+    if (!along.current) return;
+    along.current = null;
+    (event.type === "pointerup" ? rest.onPointerUp : rest.onPointerCancel)?.(event as unknown as PointerEvent<HTMLInputElement>);
   };
 
   const thumb = (end: 0 | 1) => {
@@ -180,7 +210,13 @@ export function RangeSlider(props: RangeSliderProps) {
       /* The natural width holds the readout beside the track, not under it. */
       style={{ "--_extra": showValue ? room : 0, ...style } as CSSProperties}
     >
-      <div className={styles.control} onPointerDown={handleTrackPointer}>
+      <div
+        className={styles.control}
+        onPointerDown={handleTrackPointer}
+        onPointerMove={handleTrackMove}
+        onPointerUp={leaveTrack}
+        onPointerCancel={leaveTrack}
+      >
         {/* The groove, and the stretch of it between the two ends. */}
         <div className={styles.rail} aria-hidden="true" style={{ "--_from": share(from), "--_to": share(to) } as CSSProperties}>
           <div className={styles.fill} />
