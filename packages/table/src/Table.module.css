@@ -921,15 +921,13 @@
 
   /* The selection's line in the tools' place (toolbar.tsx): first without the
      selection, to learn the toolbar's height, then with nothing but it. */
-  .toolbar[data-selection-instead="asked"] [data-selection],
-  .toolbar[data-selection-instead="shown"] > .toolbarGroup:first-child,
-  .toolbar[data-selection-instead="shown"] > .toolbarGroup + .toolbarGroup > :not([data-selection]) {
+  .toolbar[data-selection-instead="asked"] [data-selection] {
     position: absolute;
-    visibility: hidden;
   }
 
-  .toolbar[data-selection-instead="asked"] [data-selection] {
-    visibility: visible;
+  .toolbar[data-selection-instead="shown"] > .toolbarGroup:first-child,
+  .toolbar[data-selection-instead="shown"] > .toolbarGroup + .toolbarGroup > :not([data-selection]) {
+    display: none;
   }
 
   /* `<Search grow />`: the group holding it takes the rest of the toolbar's

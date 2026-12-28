@@ -31,13 +31,14 @@ import styles from "./Table.module.css";
 
 /* Where the selection's line has no room beside the tools, it takes their
    place and the toolbar keeps the height it had without it: a line of its own
-   would move the rows down under the finger that ticks the next one. Tools that
-   hold the focus stay. Asked of the layout: the selection is first taken out of
+   would move the rows down under the finger that ticks the next one. A part
+   that holds the focus stays, with all the others. Asked of the layout: the selection is first taken out of
    the flow (not hidden, which would drop a focus on it) to learn that height. */
 function fitSelection(bar: HTMLElement) {
   bar.removeAttribute("data-selection-instead");
   bar.style.minHeight = "";
-  if (!bar.querySelector("[data-selection]") || bar.firstElementChild!.contains(document.activeElement)) return;
+  const focused = document.activeElement;
+  if (!bar.querySelector("[data-selection]") || (bar.contains(focused) && !focused!.closest("[data-selection]"))) return;
   bar.setAttribute("data-selection-instead", "asked");
   const without = bar.getBoundingClientRect().height;
   bar.removeAttribute("data-selection-instead");

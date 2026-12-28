@@ -52,6 +52,8 @@ export function HeaderCell({
       return { column, before: snapshot.widths[column], width: th.getBoundingClientRect().width / scale };
     });
     /* What has no box is not drawn and keeps what it had: never a width of 0. */
+    /* The resized column first: the view lists it first. */
+    drawn.sort((a, b) => Number(b.column === id) - Number(a.column === id));
     for (const { column, width } of drawn) if (width > 0) snapshot.setWidth(column, width);
     return () => drawn.forEach(({ column, before }) => snapshot.setWidth(column, before));
   };
