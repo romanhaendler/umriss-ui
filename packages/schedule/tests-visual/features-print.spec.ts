@@ -123,13 +123,17 @@ test("every lane prints, each sheet under the axis, and the screen keeps its pla
   await expect.poll(async () => [await plot.boundingBox(), await first.boundingBox()]).toEqual(screen);
 });
 
-/* A grid sizes itself before the sheets are drawn again at the paper's width:
-   anything in them that the browser then measures differently ends up over
-   what follows. */
+/* The browser counts the sheets, and a grid sizes itself, while the sheets
+   still stand at the screen's width: what is placed in screen pixels would
+   stick out of them. */
 test("in a grid, what follows the plan stands after it", async ({ page }) => {
   const open = await fixtures(import.meta.url)("print");
   await open(page, "?grid");
+  await expect(page.locator("[data-bar-label]").first()).toBeVisible();
   const printed = await sheets(page);
+  /* Nothing sticks out of the paper: the page is not shrunk, its own 12 pt text stands at 12 pt. */
+  const [before] = printed.words[0]!;
+  expect(before!.bottom - before!.top).toBeCloseTo(12, 0);
   expect(overprinted(printed)).toEqual([]);
   expect(printed.text.at(-1)).toMatch(/Step 60 of 60[\s\S]*After the plan\./);
 });
