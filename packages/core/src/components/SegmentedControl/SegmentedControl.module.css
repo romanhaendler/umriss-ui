@@ -53,7 +53,9 @@
 
   .segment {
     position: relative;
-    display: flex;
+    /* Important: a host framework's unlayered `label { display: … }` would
+       otherwise win, and the parts, sized as flex items, would collapse. */
+    display: flex !important;
     align-items: center;
     min-inline-size: 0;
     font-size: var(--u-text-sm);
@@ -89,6 +91,13 @@
     flex: 0 1000 auto;
     inline-size: var(--u-space-3);
     min-inline-size: var(--u-space-1);
+  }
+
+  /* The control's text baseline, for a label beside it (a FormField's
+     `labelPlacement="start"`): without a word in the first item it would lie at
+     the control's middle. The empty alternative keeps it out of the name. */
+  .segment:first-child::before {
+    content: "\200b" / "";
   }
 
   /* The seam: a hairline in the edge's colour between two segments, half as

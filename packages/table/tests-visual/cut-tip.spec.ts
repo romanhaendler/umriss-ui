@@ -158,3 +158,19 @@ test("a cut cell walked to out of view has its tip at its new place", { tag: "@q
   await expect.poll(() => areaOf(page, "grid", "Grid").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await standsAt(page, grid.getByRole("gridcell", { name: /^Row 4:/ }), /^Row 4:/);
 });
+
+test("under CSS zoom the tip stands at its cell", { tag: "@quick" }, async ({ page }) => {
+  await page.evaluate(() => (document.body.style.zoom = "1.25"));
+  const cell = note(page, "In the corner", 1);
+  await cell.focus();
+  await cell.hover();
+  await expect(tipOf(page)).toBeVisible();
+  await tipOf(page).evaluate((tip) => Promise.all(tip.getAnimations().map((each) => each.finished)));
+  const [a, b] = [await box(cell), await box(tipOf(page))];
+  const gap = b.y > a.y ? b.y - (a.y + a.height) : a.y - (b.y + b.height);
+  expect(gap).toBeGreaterThanOrEqual(2);
+  expect(gap).toBeLessThanOrEqual(8);
+  /* Inside the window, at its cell's start or pushed in from the right. */
+  expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize()!.width - 7);
+  expect(Math.min(Math.abs(b.x - a.x), Math.abs(b.x + b.width - (page.viewportSize()!.width - 8 * 1)))).toBeLessThanOrEqual(3);
+});

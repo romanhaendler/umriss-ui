@@ -246,7 +246,17 @@ declare it before anything else is read.
   ```
 
 Unlayered CSS always wins. A classic unlayered reset (Bootstrap and the like) is
-not fixed by layer order.
+not fixed by layer order alone: import it into a layer of its own, declared
+before umriss's, as the first CSS the page reads -
+
+```css
+@layer bootstrap, umriss.tokens, umriss.base, umriss.components;
+@import "bootstrap.css" layer(bootstrap);
+```
+
+**The root font size is the unit.** Type and controls are set in `rem`, so a
+page with `html { font-size: 62.5% }` (a 10 px root) shrinks the library to
+62.5 %: keep the root at 100 % and set the page's own text size on `body`.
 
 **Light and dark follow the application's `color-scheme`.** Every token with
 two values is written `light-dark(<light>, <dark>)`. An application that
@@ -399,6 +409,10 @@ import { GERMAN_WORDING } from "@umriss-ui/core/wording/de";
 
 <UmrissProvider language={{ wording: GERMAN_WORDING }}>…</UmrissProvider>;
 ```
+
+`@umriss-ui/charts` depends on nothing and does not hear core's language: an
+application that uses `<Chart>` sets `ChartsWordingProvider` beside
+`UmrissProvider`.
 
 `useToast` needs a `ToastProvider`, and the toasts speak the language of the
 `UmrissProvider` *around* it, so the order is this one:

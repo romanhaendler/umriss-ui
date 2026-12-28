@@ -6,7 +6,7 @@ import { cx } from "../../lib/cx";
 import { isDev } from "../../lib/dev";
 import { durationFrom, prefersReducedMotion } from "../../lib/motion";
 import { useVisualViewportBox } from "../../lib/visualViewport";
-import { isDialog, toastTargetFor, topLayerPopover, useShownInTopLayer, useTopmostModalDialog } from "../../lib/portalTarget";
+import { fixedOrigin, isDialog, toastTargetFor, topLayerPopover, useShownInTopLayer, useTopmostModalDialog } from "../../lib/portalTarget";
 import { roleFromTone } from "../../lib/roleFromTone";
 import { motionOrigin } from "../Popover/position";
 import { Spinner } from "../Spinner";
@@ -24,6 +24,10 @@ import { useFooterLift } from "./useFooterLift";
 import { useHold } from "./useHold";
 import { useRegionFocus } from "./useRegionFocus";
 import { leavesByItself, useCountdowns, useTimerStore } from "./useToastTimers";
+
+/* A press that focused a button of a card would leave the focus on the body
+   when the card goes: it stays where the user was. */
+const keepFocusWhereItIs = (event: { preventDefault: () => void }) => event.preventDefault();
 
 /** How the message turns out; `loading` is a toast still at work. */
 export type ToastTone = "neutral" | "success" | "warning" | "danger" | "loading";
@@ -308,7 +312,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
      DOM, so it runs in the effect; until then nothing is portalled. With
      every change of the toasts too, not only of the dialog: a configured
      target may enter the document later, and the next toast has to find it. */
-  const dialog = useTopmostModalDialog();
+  const dialog = useTopmostModalDialog(portalTarget, items);
   const [target, setTarget] = useState<Element | null>(null);
   const { entered, settled } = useHold(held, items, target);
   /* The age in ms of each card that stood when the region last changed its
@@ -366,7 +370,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
       return;
     }
     const measure = () => {
-      const free = win.innerHeight - parseFloat(win.getComputedStyle(region)[edge]) - 8;
+      const free = win.innerHeight / fixedOrigin(region.parentElement!).scale - parseFloat(win.getComputedStyle(region)[edge]) - 8;
       setRoom(regionHeight > free ? free : null);
     };
     measure();
@@ -422,6 +426,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
                 <button
                   type="button"
                   className={styles.action}
+                  onMouseDown={keepFocusWhereItIs}
                   onClick={() => {
                     item.action?.onClick();
                     beginLeave(item.id, "action");
@@ -448,7 +453,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
                   <button
                     type="button"
                     tabIndex={-1}
-                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseDown={keepFocusWhereItIs}
                     className={styles.count}
                     aria-label={wording.toastDeckCount(count, formats.count(count))}
                     onClick={pinOpen}
@@ -460,6 +465,7 @@ export function ToastProvider({ children, held = false }: ToastProviderProps) {
                   <button
                     type="button"
                     className={styles.close}
+                    onMouseDown={keepFocusWhereItIs}
                     aria-label={`${wording.closeToast}: ${item.title}`}
                     onClick={() => beginLeave(item.id, "dismiss")}
                   >

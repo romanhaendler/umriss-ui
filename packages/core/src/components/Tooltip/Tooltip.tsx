@@ -5,7 +5,7 @@ import { followAnchor } from "../../lib/followAnchor";
 import { isFocusReturn } from "../../lib/focusReturn";
 import { createPortal } from "react-dom";
 import { usePortalTarget } from "../../lib/provider";
-import { fixedOrigin, portalTargetFor, topLayerPopover, useShownInTopLayer } from "../../lib/portalTarget";
+import { fixedOrigin, portalTargetFor, schemeFor, topLayerPopover, useShownInTopLayer } from "../../lib/portalTarget";
 import type { PortalTarget } from "../../lib/portalTarget";
 import { computePosition, motionOrigin, visibleViewport } from "../Popover/position";
 import { usePresence } from "../../lib/motion";
@@ -48,6 +48,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
   const [position, setPosition] = useState<CSSProperties | null>(null);
   // Portal target, set in an effect as in the popover: it reads the trigger's DOM.
   const [target, setTarget] = useState<PortalTarget | null>(null);
+  const [colorScheme, setColorScheme] = useState<string | undefined>();
   const portalTarget = usePortalTarget();
   const targetRef = useRef<HTMLElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -86,7 +87,9 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
   useLayoutEffect(() => {
     if (!open) return;
     // Dialog, then the setting, then the body - the same function as the popover.
-    setTarget(portalTargetFor(targetRef.current, portalTarget));
+    const next = portalTargetFor(targetRef.current, portalTarget);
+    setTarget(next);
+    setColorScheme(schemeFor(targetRef.current, next));
   }, [open, portalTarget]);
 
   /* Shown before the measuring below: a popover has no size until it is shown. */
@@ -98,18 +101,20 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
     const rect = targetRef.current?.getBoundingClientRect();
     const panel = panelRef.current;
     if (!rect || !panel || !target) return;
+    /* A surface in the top layer counts from the window; one in a transformed
+       foreign dialog from the dialog. Both take the scale of CSS `zoom`: the
+       geometry is in viewport pixels, what is written and `offsetWidth` are not. */
+    const { x, y, scale } = fixedOrigin(target);
+    const origin = topLayerPopover(target) ? { x: 0, y: 0 } : { x, y };
     const pos = computePosition(
       rect,
-      { width: panel.offsetWidth, height: panel.offsetHeight },
+      { width: panel.offsetWidth * scale, height: panel.offsetHeight * scale },
       visibleViewport(),
       { align: "center", side: "top", offset: 8 },
     );
     /* The motion origin travels with the position: above its trigger it
        grows from its bottom edge, flipped below from its top. */
-    /* A surface in the top layer counts from the window; one in a transformed
-       foreign dialog from the dialog. */
-    const origin = topLayerPopover(target) ? { x: 0, y: 0 } : fixedOrigin(target);
-    setPosition({ top: pos.top - origin.y, left: pos.left - origin.x, "--_origin": motionOrigin(pos.side, "center") } as CSSProperties);
+    setPosition({ top: (pos.top - origin.y) / scale, left: (pos.left - origin.x) / scale, "--_origin": motionOrigin(pos.side, "center") } as CSSProperties);
   }, [target]);
 
   useLayoutEffect(() => {
@@ -249,7 +254,7 @@ export function Tooltip({ content: given, children, delay = 300 }: TooltipProps)
             // Leaving, it is gone for assistive technology at once; the fade is for the eye.
             aria-hidden={!open || undefined}
             // Do not show before the first measurement, or it flashes in the top left.
-            style={{ ...position, visibility: position ? undefined : "hidden" }}
+            style={{ ...position, colorScheme, visibility: position ? undefined : "hidden" }}
           >
             <SurfaceSizeReset>
               <div className={styles.content}>{content}</div>

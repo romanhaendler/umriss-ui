@@ -20,6 +20,7 @@
   }
 
   .control {
+    composes: lined from "../Slider/Slider.module.css";
     position: relative;
     flex: 1 1 8rem;
     min-width: 0;

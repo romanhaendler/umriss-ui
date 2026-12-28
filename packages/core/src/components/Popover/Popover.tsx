@@ -10,7 +10,7 @@ import { clippedAway, computePosition, motionOrigin, visibleViewport } from "./p
 import type { PopoverAlign, PopoverPosition, Side } from "./position";
 import styles from "./Popover.module.css";
 import { usePortalTarget } from "../../lib/provider";
-import { FOREIGN_MODAL, absoluteOrigin, fixedOrigin, isShadowRoot, portalTargetFor } from "../../lib/portalTarget";
+import { FOREIGN_MODAL, absoluteOrigin, fixedOrigin, isShadowRoot, portalTargetFor, schemeFor } from "../../lib/portalTarget";
 import type { PortalTarget } from "../../lib/portalTarget";
 import { usePresence } from "../../lib/motion";
 import { firstTabStop, focusNearest, lastTabStop, stopsBefore } from "../../lib/firstTabStop";
@@ -165,6 +165,8 @@ export function Popover({
   const [position, setPosition] = useState<(PopoverPosition & { glued: boolean }) | null>(null);
   /* Portal target, set in an effect: no ref may be read during the render. */
   const [target, setTarget] = useState<PortalTarget | null>(null);
+  /* Read once at opening, with the target. */
+  const [colorScheme, setColorScheme] = useState<string | undefined>();
   const portalTarget = usePortalTarget();
   /* In the body the panel is absolute: the browser scrolls it with the page
      and it never trails - unless the anchor stands still under the scroll.
@@ -224,10 +226,21 @@ export function Popover({
     /* Lifting the previous cut below would drop how far the panel is scrolled. */
     const scrolled = panel.scrollTop;
 
+    /* A fixed box counts from an ancestor that transforms (a foreign dialog
+       centred by a translate), not from the window; an absolute one from the
+       body's containing block, scroll included. All geometry here is in
+       viewport pixels; what is written is divided by the box's scale (CSS
+       `zoom`), or it would be scaled a second time. */
+    // shortcut: an anchor in a nested scrolling container still trails that container's scroll, fix by following it per frame.
+    const glued = inBody && !heldByWindow(anchor);
+    const origin = glued ? absoluteOrigin(target as HTMLElement) : fixedOrigin(target!);
+    const px = (value: number) => `${value / origin.scale}px`;
+
     /* Width first and immediately: it influences the wrapping and thereby the
        height that is measured next. */
     if (width === "anchor") {
-      panel.style.width = `${minWidth ? Math.max(anchorRect.width, minWidth) : anchorRect.width}px`;
+      /* `minWidth` is a CSS length already. */
+      panel.style.width = `${minWidth ? Math.max(anchorRect.width / origin.scale, minWidth) : anchorRect.width / origin.scale}px`;
     } else if (typeof width === "number") {
       panel.style.width = `${width}px`;
     }
@@ -236,15 +249,15 @@ export function Popover({
     /* Never wider than the visible part of the window: on a pinch-zoomed
        page that is narrower than the 100vw the stylesheet limits it to. */
     const viewport = visibleViewport();
-    panel.style.setProperty("--_room", `${viewport.width - 16}px`);
+    panel.style.setProperty("--_room", px(viewport.width - 16));
     /* For a stylesheet that grows its panel from the anchor's width on; capped
        as well, because a minimum wins over the maximum. */
-    panel.style.setProperty("--_anchor", `${Math.min(anchorRect.width, viewport.width - 16)}px`);
+    panel.style.setProperty("--_anchor", px(Math.min(anchorRect.width, viewport.width - 16)));
     /* The previous cut goes first, or a panel cut to its room measures as if
        it fitted: back to the visible part of the window (the stylesheet's
        100dvh is the layout viewport's). Set by hand like the width: it must
        hold before the height is read. */
-    panel.style.maxHeight = `${viewport.height - 16}px`;
+    panel.style.maxHeight = px(viewport.height - 16);
 
     // The exact size, not offsetWidth/-Height: those round.
     const size = panel.getBoundingClientRect();
@@ -259,19 +272,15 @@ export function Popover({
       viewport,
       { align, offset, side: sideRef.current },
     );
-    if (next.maxHeight !== undefined) panel.style.maxHeight = `${next.maxHeight}px`;
+    if (next.maxHeight !== undefined) panel.style.maxHeight = px(next.maxHeight);
     panel.scrollTop = scrolled;
     sideRef.current = next.side;
-    /* A fixed box counts from an ancestor that transforms (a foreign dialog
-       centred by a translate), not from the window; an absolute one from the
-       body's containing block, scroll included. */
-    // shortcut: an anchor in a nested scrolling container still trails that container's scroll, fix by following it per frame.
-    const glued = inBody && !heldByWindow(anchor);
-    const origin = glued ? absoluteOrigin(target as HTMLElement) : fixedOrigin(target);
     /* Whole pixels: text in a panel at a fractional place blurs and wavers. */
-    const top = Math.round(next.top - origin.y);
-    const left = Math.round(next.left - origin.x);
+    const top = Math.round(next.top - origin.y) / origin.scale;
+    const left = Math.round(next.left - origin.x) / origin.scale;
     /* The same place keeps the same state: nothing re-renders, nothing moves. */
+    /* `maxHeight` goes on into the panel's style, so in its pixels. */
+    if (next.maxHeight !== undefined) next.maxHeight /= origin.scale;
     setPosition((prev) =>
       prev && prev.top === top && prev.left === left && prev.side === next.side && prev.align === next.align && prev.maxHeight === next.maxHeight && prev.glued === glued
         ? prev
@@ -284,7 +293,9 @@ export function Popover({
     /* Dialog, then the setting, then the body (`portalTargetFor`). It reads
        the DOM, so it runs in the effect. */
     sideRef.current = "bottom";
-    setTarget(portalTargetFor(anchorRef.current, portalTarget));
+    const next = portalTargetFor(anchorRef.current, portalTarget);
+    setTarget(next);
+    setColorScheme(schemeFor(anchorRef.current, next));
   }, [open, anchorRef, portalTarget]);
 
   useLayoutEffect(() => {
@@ -560,6 +571,7 @@ export function Popover({
         position: position?.glued ? "absolute" : undefined,
         top: position?.top ?? 0,
         left: position?.left ?? 0,
+        colorScheme,
         /* The motion origin, computed here and drawn by the stylesheet. */
         "--_origin": position ? motionOrigin(position.side, position.align) : undefined,
         /* Not shown before the first measurement. Transparent and not

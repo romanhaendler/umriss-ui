@@ -9,15 +9,21 @@
 
    `--_vv-x` and `--_vv-y` are where the visible part starts, `--_vv-w` and
    `--_vv-h` its size, `--_vv-r` and `--_vv-b` what the layout viewport has
-   beyond it on the right and at the bottom. All in px. */
+   beyond it on the right and at the bottom. All in the element's own px.
+
+   Under CSS `zoom` the window's units are scaled like every other length, so
+   `100vw` is wider than the window: `--_zoom` says by how much, and the
+   stylesheet divides by it. */
 
 import { useEffect, type RefObject } from "react";
+import { fixedOrigin } from "./portalTarget";
 
-const PROPERTIES = ["--_vv-x", "--_vv-y", "--_vv-w", "--_vv-h", "--_vv-r", "--_vv-b"] as const;
+const PROPERTIES = ["--_vv-x", "--_vv-y", "--_vv-w", "--_vv-h", "--_vv-r", "--_vv-b", "--_zoom"] as const;
 
 /**
  * Keeps `--_vv-*` on the element of `ref` for as long as `active` and the
- * page is pinch-zoomed. `dependency` re-binds when the element is replaced.
+ * page is pinch-zoomed, and `--_zoom` under CSS `zoom`. `dependency` re-binds
+ * when the element is replaced or shown.
  */
 export function useVisualViewportBox(ref: RefObject<HTMLElement | null>, active: boolean, dependency?: unknown): void {
   useEffect(() => {
@@ -26,10 +32,10 @@ export function useVisualViewportBox(ref: RefObject<HTMLElement | null>, active:
     if (!active || !element || !viewport) return;
     const root = element.ownerDocument.documentElement;
     const write = () => {
-      if (Math.abs(viewport.scale - 1) < 0.01) {
-        PROPERTIES.forEach((name) => element.style.removeProperty(name));
-        return;
-      }
+      PROPERTIES.forEach((name) => element.style.removeProperty(name));
+      const zoom = fixedOrigin(element).scale;
+      if (Math.abs(zoom - 1) >= 0.001) element.style.setProperty("--_zoom", `${zoom}`);
+      if (Math.abs(viewport.scale - 1) < 0.01) return;
       const values = [
         viewport.offsetLeft,
         viewport.offsetTop,
@@ -38,7 +44,7 @@ export function useVisualViewportBox(ref: RefObject<HTMLElement | null>, active:
         root.clientWidth - viewport.offsetLeft - viewport.width,
         root.clientHeight - viewport.offsetTop - viewport.height,
       ];
-      PROPERTIES.forEach((name, index) => element.style.setProperty(name, `${values[index]}px`));
+      values.forEach((value, index) => element.style.setProperty(PROPERTIES[index]!, `${value / zoom}px`));
     };
     write();
     viewport.addEventListener("resize", write);

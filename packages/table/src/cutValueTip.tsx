@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { createPortal } from "react-dom";
+import { layoutScale } from "./pinned";
 import { usePortalTarget } from "@umriss-ui/core";
 import styles from "./Table.module.css";
 
@@ -175,9 +176,13 @@ export function CutValueTip({ table: tableRef }: { table: RefObject<HTMLTableEle
     const el = tipRef.current;
     if (!tip || !el) return;
     const gap = 4;
-    const below = tip.cell.bottom + gap + el.offsetHeight <= window.innerHeight;
-    el.style.top = `${below ? tip.cell.bottom + gap : tip.cell.top - gap - el.offsetHeight}px`;
-    el.style.left = `${Math.max(8, Math.min(tip.cell.left, window.innerWidth - 8 - el.offsetWidth))}px`;
+    /* The cell is read in viewport pixels, the tip is written in its own: CSS
+       `zoom` scales what is written, so it is divided back out. */
+    const zoom = (el as { currentCSSZoom?: number }).currentCSSZoom ?? layoutScale(el.parentElement);
+    const height = el.offsetHeight * zoom;
+    const below = tip.cell.bottom + gap + height <= window.innerHeight;
+    el.style.top = `${(below ? tip.cell.bottom + gap : tip.cell.top - gap - height) / zoom}px`;
+    el.style.left = `${Math.max(8, Math.min(tip.cell.left, window.innerWidth - 8 - el.offsetWidth * zoom)) / zoom}px`;
     el.style.visibility = "";
   }, [tip]);
   if (!tip) return null;
