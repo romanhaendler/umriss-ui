@@ -310,6 +310,15 @@
     font-weight: var(--u-weight-medium);
   }
 
+  .header[data-fold] {
+    cursor: pointer;
+  }
+
+  .header[data-fold]:hover .chevron {
+    background: var(--u-color-surface-sunken);
+    color: var(--u-color-text);
+  }
+
   .headerCount {
     flex: none;
     color: var(--u-color-text-muted);

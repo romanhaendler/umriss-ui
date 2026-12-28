@@ -124,6 +124,9 @@ export class SceneGestures {
   tooltipDropped = false;
   /** What the pointer was on then: the plan may have moved another bar under it since. */
   private droppedOn = "nothing";
+  /** The hover is a finger's tap's: it stays after the finger has left, until
+      a press, a scroll or the pointer or keys taking over (`untap`). */
+  tapped = false;
   cursor = "default";
 
   constructor(private readonly host: GestureHost) {}
@@ -223,6 +226,7 @@ export class SceneGestures {
     /* A finger that touches while a mouse or a pen holds the plot is not heard. */
     const held = this.gesture;
     if ("pointerId" in held && held.pointerId !== event.pointerId && event.pointerType === "touch" && !this.touches.has(held.pointerId)) return;
+    this.untap();
     this.dropTooltip();
     const { x, y } = this.local(event.clientX, event.clientY);
     if (event.pointerType === "touch") {
@@ -416,6 +420,7 @@ export class SceneGestures {
     }
     if (current.kind === "none" && !this.loading) {
       this.byKeyboard = false;
+      this.tapped = false;
       this.hoverAt(event.clientX, event.clientY, x, y);
     }
   }
@@ -545,10 +550,12 @@ export class SceneGestures {
     if (gesture.kind === "pending" && gesture.pointerId === event.pointerId) {
       this.gesture = { kind: "none" };
       this.click(event.clientX, event.clientY, x, y);
+      if (event.pointerType === "touch") this.tap(x, y);
     } else if (gesture.kind === "pan" && gesture.pointerId === event.pointerId) {
       this.gesture = { kind: "none" };
       this.setCursor("default");
-      this.hoverAt(event.clientX, event.clientY, x, y);
+      /* A finger that lifts is nowhere: it shows nothing where it was. */
+      if (event.pointerType !== "touch") this.hoverAt(event.clientX, event.clientY, x, y);
     } else if (gesture.kind === "edit" && gesture.pointerId === event.pointerId) {
       /* A grab lifted outside the plot is let go: nothing is reported. */
       if (event.pointerType === "touch" && (x < 0 || y < 0 || x > this.host.view.width || y > this.host.view.height)) {
@@ -649,8 +656,11 @@ export class SceneGestures {
     this.hoverKey = keyOf(hit);
   }
 
-  pointerLeave(): void {
+  pointerLeave(pointerType?: string): void {
     if (this.gesture.kind !== "none" || this.byKeyboard) return;
+    /* A finger leaves as it lifts, the tap's tooltip with it. */
+    if (pointerType === "touch" && this.tapped) return;
+    this.tapped = false;
     this.setHover({ kind: "nothing" }, "nothing");
   }
 
@@ -709,6 +719,7 @@ export class SceneGestures {
       Ctrl -; horizontal or Shift pans through time. */
   wheel(event: WheelEvent): void {
     const view = this.host.view;
+    this.untap();
     /* Over the lane headers too, which lie left of the plot: a zoom there
        holds the plot's first instant still. */
     const x = Math.max(0, Math.min(view.width, this.local(event.clientX, event.clientY).x));
@@ -744,6 +755,26 @@ export class SceneGestures {
     this.report("click", hit, clientX, clientY, x, y);
   }
 
+  /** A tap on a bar shows its tooltip, as a resting pointer would. Reported as
+      the click it is and as no hover. */
+  private tap(x: number, y: number): void {
+    const hit = this.host.view.hitAt(x, y);
+    if (hit.kind !== "subtask") return;
+    this.byKeyboard = false;
+    this.hoverPoint = { x, y };
+    this.setHover(hit, keyOf(hit));
+    this.tapped = true;
+    this.tooltipDropped = false;
+    this.host.hoverChanged();
+  }
+
+  /** Takes a tap's tooltip away. */
+  untap(): void {
+    if (!this.tapped) return;
+    this.tapped = false;
+    this.setHover({ kind: "nothing" }, "nothing");
+  }
+
   private hoverAt(clientX: number, clientY: number, x: number, y: number): void {
     const hit = this.host.view.hitAt(x, y);
     const key = keyOf(hit);
@@ -765,6 +796,7 @@ export class SceneGestures {
       speaks of pointer positions. `nothing` hands the hover back. */
   setKeyboardHover(hit: ScheduleHit, point: { x: number; y: number }): void {
     this.byKeyboard = hit.kind !== "nothing";
+    this.tapped = false;
     this.hoverPoint = point;
     this.hover = hit;
     this.hoverKey = keyOf(hit);

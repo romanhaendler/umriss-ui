@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
 import CHARTS_CSS from "../src/styles/charts.css?raw";
 import TOKENS_CSS from "../../core/src/styles/tokens.css?raw";
 import CORE_README from "../../core/README.md?raw";
+import { limitColor } from "../src/sceneColors";
 import { FALLBACK_THEME } from "../src/theme";
 
 type Triple = [number, number, number];
@@ -144,5 +145,16 @@ describe("The series colours", () => {
 
   it("fall back to the light values where no stylesheet is read", () => {
     expect(FALLBACK_THEME.series).toEqual(PALETTES[0]![1]("light"));
+  });
+});
+
+/* Neutral (ADR-0008), and seen: the grid's faintness is for the grid and the zone lines. */
+describe("A control limit", () => {
+  it.each(SCHEMES)("is 3:1 on every ground in %s", (scheme) => {
+    const muted = declared(TOKENS_CSS, "--u-color-text-muted", scheme);
+    const theme = { ...FALLBACK_THEME, colorText: muted };
+    const colour = limitColor(null!, { kind: "line", role: "control", value: 0, severity: "alarm", orientation: "y", inExtent: true }, theme);
+    expect(colour).toBe(muted);
+    for (const ground of grounds(scheme)) expect(contrast(colour, ground)).toBeGreaterThanOrEqual(3);
   });
 });

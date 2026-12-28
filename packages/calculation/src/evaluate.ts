@@ -29,7 +29,7 @@ export interface Evaluation {
   approximate: boolean;
   /** Where a target or limits are set. */
   assessment?: Assessment;
-  /** The verdict the line shows: with limits, or `unknown` when absent. */
+  /** The verdict the line shows: with limits - none for an `ok` that misses the target - or `unknown` when absent. */
   verdict?: Verdict;
   /** The worst verdict inside the derivation, the quantity's own excluded. */
   worst?: Verdict;
@@ -166,7 +166,12 @@ export function evaluate(model: CalculationModel): ReadonlyMap<string, Evaluatio
     const set = { target: quantity.target, limits: quantity.limits };
     const assessment =
       quantity.target !== undefined || (quantity.limits?.length ?? 0) > 0 ? assess(value, set) : undefined;
-    const verdict = (quantity.limits?.length ?? 0) > 0 ? assessment!.verdict : value === null ? "unknown" : undefined;
+    /* A target is missed on the side the limits guard: "OK" would contradict "below the target" there. */
+    const missed =
+      assessment?.verdict === "ok" &&
+      quantity.limits?.some(({ side }) => (side === "lower" ? assessment.deviation! < 0 : assessment.deviation! > 0));
+    const verdict =
+      (quantity.limits?.length ?? 0) > 0 ? (missed ? undefined : assessment!.verdict) : value === null ? "unknown" : undefined;
 
     const evaluation: Evaluation = {
       value,
