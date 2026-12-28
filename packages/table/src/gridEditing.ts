@@ -23,6 +23,8 @@ export interface GridInput {
   ids: readonly string[];
   /** The data columns by id - the ones an edit can be declared on. */
   columnById: (id: string) => ColumnEntry | undefined;
+  /** The rows a select without `editOptions` takes its options from. */
+  admitted: readonly unknown[];
   rowKey: (row: unknown) => RowKey;
   virtual: VirtualRows | undefined;
   onCellEdit: ((edit: CellEdit<unknown, RowKey>) => void) | undefined;
@@ -112,7 +114,13 @@ export function editingActions(input: GridInput) {
   const clear = (p: GridPosition) => {
     const { key, row } = lines[p.line]!;
     const { spec, read } = columnById(ids[p.column] ?? "")!;
-    const empty = spec.edit === "text" ? "" : spec.edit === "boolean" ? false : null;
+    let empty: "" | false | null | undefined = spec.edit === "text" ? "" : spec.edit === "boolean" ? false : null;
+    if (spec.edit === "select") {
+      /* An empty value that is no option is not reported: the editor opens on what stands. */
+      const offered: unknown = spec.editOptions ?? input.admitted.map(read).filter((value) => !isAbsent(value));
+      empty = ([null, ""] as const).find((value) => Array.isArray(offered) && offered.includes(value));
+      if (empty === undefined) return startEdit(p);
+    }
     const message = spec.validate?.(empty as never, row as never);
     if (!rowMode && !message) {
       if (!same(read(row), empty)) onCellEdit?.({ rowKey: rowKey(row), columnId: spec.id, value: empty as CellEdit<never>["value"], row });

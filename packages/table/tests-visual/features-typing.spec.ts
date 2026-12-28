@@ -120,6 +120,42 @@ for (const mode of ["", "&row"] as const) {
   });
 }
 
+/* The cell writes "3,000.50" over a field that holds "3,000.5": the caret goes behind as many of the field's own characters. */
+for (const [query, before] of [["", "3,00"], ["&de", "3.00"]] as const) {
+  test(`a click in a number written with a group separator puts the caret at that digit ${query}`, { tag: "@quick" }, async ({ page }) => {
+    await open(page, `?case=plain&formatted${query}`);
+    const point = await cell(page, "R3", 2).evaluate((td, n) => {
+      const walker = document.createTreeWalker(td, NodeFilter.SHOW_TEXT);
+      const range = document.createRange();
+      range.setStart(walker.nextNode()!, 0);
+      range.setEnd(walker.currentNode, n);
+      const box = range.getBoundingClientRect();
+      return { x: box.right, y: box.top + box.height / 2 };
+    }, before.length);
+    await page.mouse.click(point.x, point.y);
+    expect(await page.locator("td input:focus").evaluate((i: HTMLInputElement) => i.selectionStart)).toBe(before.length);
+  });
+}
+
+for (const [column, name] of [[3, "Apply"], [4, "day"]] as const) {
+  test(`Enter in the picker's panel commits and goes one row down, by ${name}`, { tag: "@quick" }, async ({ page }) => {
+    await open(page, "?case=plain");
+    await focusCell(page, "R3", column === 3 ? "at" : "day");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Enter");
+    if (name === "Apply") {
+      await page.getByRole("button", { name: "Apply" }).focus();
+      await page.keyboard.press("Enter");
+    }
+    await expect.poll(() => focusedRow(page)).toBe("R4");
+    expect(await log(page)).toHaveLength(1);
+    await expect(cell(page, "R4", column)).toBeFocused();
+  });
+}
+
 /* Enter goes to the row that stood below when it was pressed, wherever a report puts the edited one. */
 for (const delay of [0, 30]) {
   test(`Enter goes below in a virtual table although the report re-sorts the row away, ${delay} ms a key`, { tag: "@quick" }, async ({ page }) => {

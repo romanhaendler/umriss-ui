@@ -321,4 +321,41 @@ describe("Editing like a spreadsheet", () => {
     expect(onCellEdit).not.toHaveBeenCalled();
     expect(active().textContent).toBe("80");
   });
+
+  it.each(["Delete", "Backspace"])("opens a select on %s where neither null nor an empty text is offered", (key) => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("Auto");
+    press(key);
+    expect(onCellEdit).not.toHaveBeenCalled();
+    expect((screen.getByLabelText("Edit Mode: TIC-101") as HTMLSelectElement).value).toBe("0");
+    press("Enter");
+    expect(onCellEdit).not.toHaveBeenCalled();
+  });
+
+  it.each([null, ""])("reports %j on Delete over a select that offers it", (empty) => {
+    const onCellEdit = vi.fn();
+    function Picks() {
+      const { Table, Column } = useTable(LOOPS, { rowKey: (l) => l.id });
+      return (
+        <Table grid onCellEdit={onCellEdit} aria-label="Loops">
+          <Column value="mode" label="Mode" edit="select" editOptions={[empty as string, "Auto"]} />
+        </Table>
+      );
+    }
+    render(<Picks />);
+    focusCell("Auto");
+    press("Delete");
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ columnId: "mode", value: empty }));
+  });
+
+  it("reports a held Delete once", () => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("Valve sticks");
+    press("Delete");
+    press("Delete", { repeat: true });
+    press("Backspace", { repeat: true });
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+  });
 });

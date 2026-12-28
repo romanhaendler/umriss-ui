@@ -64,7 +64,7 @@ class FocusWish {
   typed: string | null = null;
   /** Where in the cell's text the click that opens an editor was, from either end of it: the
       editor's text starts where its own box puts it. */
-  clickedAt: { fromLeft: number; fromRight: number } | null = null;
+  clickedAt: { before: string; text: string } | null = null;
 
   stands(line: number) {
     this.heldAt = line;
