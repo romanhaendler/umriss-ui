@@ -310,6 +310,15 @@
     font-weight: var(--u-weight-medium);
   }
 
+  .header[data-fold] {
+    cursor: pointer;
+  }
+
+  .header[data-fold]:hover .chevron {
+    background: var(--u-color-surface-sunken);
+    color: var(--u-color-text);
+  }
+
   .headerCount {
     flex: none;
     color: var(--u-color-text-muted);
@@ -647,10 +656,15 @@
     }
   }
 
-  /* On paper the schedule is its lanes and bars: the lane chevrons, the resize
+  .sheets {
+    display: none;
+  }
+
+  /* On paper the schedule is its lanes and bars, all of them: the lane chevrons, the resize
      grips, the tooltip, the ghost of a drag, the focus ring and the data
-     table's key answer a pointer or a key and are left off; the plot is not broken across two
-     sheets. Paper shows what the plot shows, or the data table where it is open. */
+     table's key answer a pointer or a key and are left off. Paper shows every
+     row in the span in view, over as many sheets as it takes and no row parted,
+     or the data table where it is open. */
   @media print {
     .chevron,
     .grip,
@@ -667,9 +681,9 @@
       color-scheme: light;
     }
 
-    /* An open table is what is read: it stands alone, as long as its rows. The
+    /* The sheets, or an open data table, stand alone, as long as their rows. The
        panel is a scroll box in a row of the plan's grid, which would cut it. */
-    .root:has(> .dataPanel) {
+    .root:has(> .dataPanel, > .sheets) {
       display: block;
       height: auto !important;
       min-height: 0 !important;
@@ -677,7 +691,7 @@
       break-inside: auto;
     }
 
-    .root:has(> .dataPanel) > :not(.dataPanel) {
+    .root:has(> .dataPanel, > .sheets) > :not(.dataPanel, .sheets) {
       display: none;
     }
 
@@ -685,8 +699,72 @@
       overflow: visible;
     }
 
-    .dataTable tr {
+    .dataTable tr,
+    .sheets tr {
       break-inside: avoid;
+    }
+
+    /* The browser repeats the head and the foot - the two bands - on every sheet. */
+    .sheets {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+    }
+
+    .sheets thead,
+    .sheets tfoot {
+      break-inside: avoid;
+    }
+
+    /* A group's head goes with what follows it. */
+    .sheets tr[data-row="groupHead"] {
+      break-after: avoid;
+    }
+
+    .sheets td {
+      padding: 0;
+      vertical-align: top;
+    }
+
+    .sheets .dayBand,
+    .sheets .tickBand {
+      height: max(28px, 1.75rem);
+    }
+
+    /* Two columns as on the screen, and no grid: Chromium measures a grid in a
+       table cell without the room its page breaks take, and a box around the
+       schedule ends too early. */
+    .sheetLine {
+      position: relative;
+    }
+
+    .sheetLine > :first-child {
+      position: absolute;
+      box-sizing: border-box;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--_schedule-column);
+    }
+
+    .sheetLine > :last-child {
+      margin-left: var(--_schedule-column);
+    }
+
+    .sheets .header {
+      border-right: 1px solid var(--u-hairline-strong);
+    }
+
+    .sheetRow {
+      position: relative;
+      height: 100%;
+    }
+
+    .sheetRow > canvas {
+      position: absolute;
+      width: 100%;
+      height: 100%;
     }
 
     /* The overlay draws what answers a pointer - and Chromium prints it, empty

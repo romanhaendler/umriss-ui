@@ -1,6 +1,6 @@
 # A grid edits on the first click, and saves rows on purpose
 
-Status: accepted
+Status: accepted, amended 2026-12 (the click places the caret; Enter goes down, Delete empties a cell)
 Date:   2026-09
 
 ADR-0034 opened an editor on Enter, F2 or a typed key, and a click only made
@@ -9,7 +9,13 @@ clicks a setpoint and nothing happens. Every edit was also reported the
 moment its cell was left, so a record whose fields belong together - a shift's
 start, end and crew - was written half-changed in between.
 
-**A click on a cell that edits opens its editor.** The arrows and Tab still
+**A click on a cell that edits opens its editor**, with the caret where the
+click was and nothing marked; typing on an Active cell still replaces the
+value. Enter saves and goes one row down in the same column, Shift+Enter up,
+and stays at the end; in a Row draft Enter saves the row. Delete and Backspace
+on an Active cell empty it: reported at once, or, where `validate` refuses the
+empty value, held in the open editor with the message - in row mode in the Row
+draft. The arrows and Tab still
 walk without editing, so the keyboard keeps a pure walk; the mouse gets what
 it asks for. A cell that edits says so under the pointer: a text cursor over a
 text or a number, a pointer over a select, a day or an editor of its own, and
@@ -50,7 +56,7 @@ refused with a word.
 - *Saving on leaving the row.* Undoes the point: the person decides when.
 - *Several drafts at once.* A table of half-saved rows, each with its own
   buttons, and no answer to which is being worked on.
-- *Delete key deletes the row.* In a spreadsheet it clears a cell.
+- *Delete key deletes the row.* In a spreadsheet it clears a cell, as here.
 
 ## Consequences
 

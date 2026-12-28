@@ -202,6 +202,8 @@ export class ScheduleScene {
   /** A pan or zoom whose consequences wait for the frame. */
   private movePending = false;
   private domainFrame = 0;
+  /** While the page is printed: the screen's view, to go back to. */
+  private paper: { width: number; height: number; scrollY: number } | null = null;
   private unsubscribeTheme: (() => void) | null = null;
   private density: MediaQueryList | null = null;
   private snapshot: ScheduleSnapshot = EMPTY_SNAPSHOT;
@@ -493,6 +495,51 @@ export class ScheduleScene {
     this.draw();
   }
 
+  /** The page is being printed: every row is laid out at the given width and
+      published, for the sheets the component builds from it. False where there
+      are no rows to print: none at all, or the data table lies over them. */
+  beginPrint(width: number): boolean {
+    if (this.root === null || this.dataTable?.open === true || this.view.rows.rows.length === 0) return false;
+    this.paper ??= { width: this.view.width, height: this.view.height, scrollY: this.view.scrollY };
+    this.view.width = Math.round(width);
+    this.view.height = this.view.rows.height;
+    this.view.scrollY = 0;
+    /* The page prints light. */
+    this.painted.clear();
+    this.colours = resolveSceneColours(this.root, this.data, this.painted);
+    this.viewChanged();
+    return true;
+  }
+
+  /** One row of the plot on a canvas of its own, which no sheet's end can
+      part and no plan makes too large. The canvas is a new one and is never
+      cleared: in a print, a clear erases what lies below it on the page. */
+  drawRow(canvas: HTMLCanvasElement, row: { top: number; height: number }): void {
+    this.view.height = row.height;
+    this.view.scrollY = row.top;
+    this.view.invalidate();
+    const ratio = window.devicePixelRatio || 1;
+    canvas.width = Math.round(this.view.width * ratio);
+    canvas.height = Math.round(row.height * ratio);
+    const ctx = canvas.getContext("2d");
+    if (ctx !== null && this.colours !== null) {
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      drawData(ctx, this.drawInput(this.colours));
+    }
+    /* Back to the whole plan: an effect still to run may publish it. */
+    this.view.height = this.view.rows.height;
+    this.view.scrollY = 0;
+    this.view.invalidate();
+  }
+
+  /** Back to the screen's view; `redraw` then measures the plot anew. */
+  endPrint(): void {
+    if (this.paper === null) return;
+    Object.assign(this.view, this.paper);
+    this.paper = null;
+    this.viewChanged();
+  }
+
   private onDensity = (): void => {
     this.watchDensity();
     this.dataStale = true;
@@ -516,6 +563,8 @@ export class ScheduleScene {
   }
 
   resize(width: number, height: number): void {
+    /* The screen's plot is off the paper and measures nothing there. */
+    if (this.paper !== null) return;
     const w = Math.max(0, Math.round(width));
     const h = Math.max(0, Math.round(height));
     if (w === this.view.width && h === this.view.height) return;
@@ -852,7 +901,8 @@ export class ScheduleScene {
   }
 
   private draw(): void {
-    if (this.root === null) return;
+    /* The sheets are drawn once (`drawRow`); the screen's canvases wait. */
+    if (this.root === null || this.paper !== null) return;
     if (this.colours === null || this.coloursStale) {
       const before = this.colours;
       this.coloursStale = false;
@@ -871,18 +921,22 @@ export class ScheduleScene {
     const overlay = prepareCanvas(this.overlayCanvas, width, height);
     if (overlay === null || width === 0 || (this.dataStale && data === null)) return;
     this.dataStale = false;
-    const input = {
+    const input = this.drawInput(this.colours);
+    if (data !== null) drawData(data, input);
+    drawOverlay(overlay, input);
+  }
+
+  private drawInput(colours: Colours) {
+    return {
       data: this.data,
       view: this.view,
-      colours: this.colours,
+      colours,
       bands: this.snapshot,
       selectedTask: this.selectedTask,
       selectedSubtask: this.selectedSubtask,
       hover: this.gestures.hover,
       ghost: this.gestures.ghostDrawing(),
     };
-    if (data !== null) drawData(data, input);
-    drawOverlay(overlay, input);
   }
 
   /* ---------------------------------------------------------------- */
@@ -893,7 +947,8 @@ export class ScheduleScene {
   pointerMove = (event: PointerEvent): void => this.gestures.pointerMove(event);
   pointerUp = (event: PointerEvent): void => this.gestures.pointerUp(event);
   pointerCancel = (event: PointerEvent): void => this.gestures.pointerCancel(event);
-  pointerLeave = (): void => this.gestures.pointerLeave();
+  pointerLeave = (pointerType?: string): void => this.gestures.pointerLeave(pointerType);
+  untap = (): void => this.gestures.untap();
   contextMenu = (event: MouseEvent): void => this.gestures.contextMenu(event);
   /** Over the open data table the wheel is the table's: the plot and the lanes
       it would move lie hidden behind it. */

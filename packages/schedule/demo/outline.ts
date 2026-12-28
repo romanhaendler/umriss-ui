@@ -115,6 +115,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "A group is structure, never a lane: nothing sits on it, no finding is reported for it and no intent names it (ADR-0025). The lanes keep the order they were declared in, whatever group they are in.",
           "Folded, a group shows a miniature: every lane in it as a thin strip with its work in the tasks' colours. Dependencies still arrive at the right strip, findings are marked on the row, and a strip can be hovered and selected. Labels, appearances and grips need room and wait for the group to open.",
+          "A click or a tap anywhere on a group's head folds or unfolds it; a control of your own inside its label keeps its click.",
           "Folding is part of the schedule's view and never an intent: `folded` in `initialView` starts with groups folded, `toggleGroup`, `foldAll` and `unfoldAll` fold from outside, and `onViewChange` reports every fold the planner makes – see [View](#/view).",
         ],
         keys: [

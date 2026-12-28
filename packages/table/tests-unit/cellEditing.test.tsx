@@ -76,7 +76,7 @@ describe("Editing a cell", () => {
     expect(screen.queryByLabelText("Edit Comment: TIC-102")).toBeNull();
   });
 
-  it("reports the draft on Enter, applies nothing, and gives the focus back to the cell", () => {
+  it("reports the draft on Enter, applies nothing, and moves on to the cell below", () => {
     const onCellEdit = vi.fn();
     render(<Loops onCellEdit={onCellEdit} />);
     focusCell("80");
@@ -85,8 +85,9 @@ describe("Editing a cell", () => {
     press("Enter");
     expect(onCellEdit).toHaveBeenCalledWith({ rowKey: "l1", columnId: "setpoint", value: 95, row: LOOPS[0] });
     expect(screen.queryByLabelText("Edit Setpoint: TIC-101")).toBeNull();
+    expect(active().textContent).toBe("65");
     /* The table applies nothing: the rows did not change, so neither did the cell. */
-    expect(active().textContent).toBe("80");
+    expect(screen.getByText("80")).toBeTruthy();
   });
 
   it("drops the draft on Escape and reports nothing", () => {
@@ -251,5 +252,73 @@ describe("An editor of one's own", () => {
     fireEvent.change(area, { target: { value: "hello there" } });
     press("Enter");
     expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ columnId: "text", value: "hello there" }));
+  });
+});
+
+describe("Editing like a spreadsheet", () => {
+  const at = () => active().closest("tr")!.textContent;
+
+  it("saves on Enter and goes one row down in the same column, Shift+Enter up", () => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("80");
+    press("Enter");
+    fireEvent.change(active(), { target: { value: "95" } });
+    press("Enter");
+    expect(onCellEdit).toHaveBeenCalledWith(expect.objectContaining({ rowKey: "l1", value: 95 }));
+    expect(active().textContent).toBe("65");
+    press("Enter");
+    press("Enter", { shiftKey: true });
+    expect(active().textContent).toBe("80");
+  });
+
+  it("saves and stays on the last row, and on the first with Shift", () => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("65");
+    press("Enter");
+    fireEvent.change(active(), { target: { value: "70" } });
+    press("Enter");
+    expect(onCellEdit).toHaveBeenCalledTimes(1);
+    expect(active().textContent).toBe("65");
+    expect(at()).toContain("TIC-102");
+    focusCell("80");
+    press("Enter");
+    press("Enter", { shiftKey: true });
+    expect(active().textContent).toBe("80");
+  });
+
+  it.each(["Delete", "Backspace"])("empties the active cell on %s and reports it, without an editor", (key) => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("Valve sticks");
+    press(key);
+    expect(onCellEdit).toHaveBeenCalledWith({ rowKey: "l2", columnId: "comment", value: "", row: LOOPS[1] });
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(active().textContent).toBe("Valve sticks");
+  });
+
+  it("reports nothing on Delete over a cell that is empty, or does not edit", () => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("TIC-101");
+    press("Delete");
+    act(() => (active().closest("tr")!.cells[3] as HTMLElement).focus());
+    press("Delete");
+    expect(onCellEdit).not.toHaveBeenCalled();
+  });
+
+  it("says why a required cell stays, reports nothing, and keeps the value on Escape", () => {
+    const onCellEdit = vi.fn();
+    render(<Loops onCellEdit={onCellEdit} />);
+    focusCell("80");
+    press("Delete");
+    const field = screen.getByLabelText("Edit Setpoint: TIC-101") as HTMLInputElement;
+    expect(document.activeElement).toBe(field);
+    expect(field.value).toBe("");
+    expect(document.getElementById(field.getAttribute("aria-describedby")!)?.textContent).toBe("A setpoint is required");
+    press("Escape");
+    expect(onCellEdit).not.toHaveBeenCalled();
+    expect(active().textContent).toBe("80");
   });
 });

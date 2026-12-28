@@ -299,7 +299,7 @@ export function limitColor(s: ChartScene, config: LimitConfig, theme: ResolvedTh
   if (config.color !== undefined) return paint(s, config.color);
   // A calculated limit carries no severity colour: it does not say "this is
   // bad" but "this is how this process otherwise behaves" (ADR-0008).
-  if (config.role === "control") return theme.colorAxis;
+  if (config.role === "control") return theme.colorText;
   if (config.role === "zone") return theme.colorGrid;
   return config.severity === "alarm" ? theme.colorAlarm : theme.colorWarning;
 }

@@ -1,4 +1,5 @@
-/* The fixture of features-print.spec.ts: a plan longer than a sheet. */
+/* The fixture of features-print.spec.ts: a plan longer than a sheet; with
+   `?grid`, inside a grid, as a widget of a board is. */
 
 import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";
@@ -15,7 +16,7 @@ const STEPS: readonly Subtask[] = LANES.flatMap((lane, i) =>
 function Plan() {
   const { Schedule, Lane, Subtasks, DataTable } = useSchedule({ initialView: { domain: [at(6), at(17)] } });
   return (
-    <Schedule aria-label="Thirty machines" height={340}>
+    <Schedule aria-label="Thirty machines" height={340} barLabel={(step) => step.name ?? ""}>
       {LANES.map((id, i) => (
         <Lane key={id} id={id} label={`Machine ${i + 1}`} />
       ))}
@@ -25,10 +26,20 @@ function Plan() {
   );
 }
 
+const plan = location.search.includes("grid") ? (
+  <div style={{ display: "grid" }}>
+    <div>
+      <Plan />
+    </div>
+  </div>
+) : (
+  <Plan />
+);
+
 createRoot(document.getElementById("root")!).render(
   <>
     <p>Before the plan.</p>
-    <Plan />
+    {plan}
     <p>After the plan.</p>
   </>,
 );

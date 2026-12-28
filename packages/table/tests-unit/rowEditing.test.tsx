@@ -351,3 +351,23 @@ describe("The actions column of a grid", () => {
     expect(actionsHead(container).className).toContain("pinned");
   });
 });
+
+describe("Delete in a Row draft's table", () => {
+  it("opens the row's draft with the cell emptied, and reports it only on Save", () => {
+    const onRowSave = vi.fn();
+    render(<Loops editMode="row" onRowSave={onRowSave} />);
+    act(() => cellOf("Valve sticks").focus());
+    press("Delete");
+    expect(field("Edit Comment: TIC-102").value).toBe("");
+    expect(onRowSave).not.toHaveBeenCalled();
+    press("Enter");
+    expect(onRowSave).toHaveBeenCalledWith({ rowKey: "l2", changes: { comment: "" }, row: LOOPS[1] });
+  });
+
+  it("says at once why a required cell cannot be saved empty", () => {
+    render(<Loops editMode="row" onRowSave={() => undefined} />);
+    act(() => cellOf("80").focus());
+    press("Delete");
+    expect(field("Edit Setpoint: TIC-101").getAttribute("aria-invalid")).toBe("true");
+  });
+});
