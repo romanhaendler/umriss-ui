@@ -43,6 +43,7 @@ export const FEATURES: Feature[] = [
   { names: ["prop:overflow-clip-margin"], raises: false, chrome: 90, firefox: 102, safari: null, source: `${MDN}CSS/Reference/Properties/overflow-clip-margin` },
   { names: ["prop:forced-color-adjust"], raises: false, chrome: 89, firefox: 113, safari: null, source: `${MDN}CSS/Reference/Properties/forced-color-adjust` },
   { names: ["prop:print-color-adjust"], raises: false, chrome: 136, firefox: 97, safari: 15.4, source: `${MDN}CSS/Reference/Properties/print-color-adjust` },
+  { names: ["prop:field-sizing"], raises: false, chrome: 123, firefox: 152, safari: 26.2, source: `${MDN}CSS/Reference/Properties/field-sizing` },
   { names: ["prop:line-clamp"], raises: false, chrome: null, firefox: null, safari: null, source: `${MDN}CSS/Reference/Properties/line-clamp` },
   { names: ["prop:backdrop-filter"], raises: false, chrome: 76, firefox: 103, safari: 18, source: `${MDN}CSS/Reference/Properties/backdrop-filter` },
   { names: ["prop:user-select"], raises: false, chrome: 54, firefox: 69, safari: 27.3, source: `${MDN}CSS/Reference/Properties/user-select` },

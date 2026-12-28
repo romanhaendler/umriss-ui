@@ -222,4 +222,11 @@
     width: 0.5625rem;
     height: 0.5625rem;
   }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .remove {
+      display: none;
+    }
+  }
 }

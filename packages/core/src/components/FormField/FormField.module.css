@@ -68,4 +68,11 @@
     color: var(--u-color-danger-text);
     font-weight: var(--u-weight-medium);
   }
+
+  /* A label is not parted from its field by a page break. */
+  @media print {
+    .field {
+      break-inside: avoid;
+    }
+  }
 }

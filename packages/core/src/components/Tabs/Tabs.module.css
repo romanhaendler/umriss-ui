@@ -112,4 +112,28 @@
       opacity: 1;
     }
   }
+
+  @media print {
+    /* Paper cannot scroll: the tabs wrap. The sliding ink was measured on the screen, so the chosen
+       tab carries its own line; borders print where grounds and soft shadows do not. */
+    .list {
+      flex-wrap: wrap;
+      overflow: visible;
+      box-shadow: none;
+      border-bottom: 1px solid var(--u-hairline-strong);
+    }
+
+    .indicator {
+      display: none;
+    }
+
+    .tab {
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+    }
+
+    .tab[aria-selected="true"] {
+      border-bottom-color: var(--u-color-text);
+    }
+  }
 }
