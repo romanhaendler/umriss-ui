@@ -40,6 +40,11 @@
     outline-offset: -2px;
   }
 
+  /* The mode's chip and last button keep clear of the frame. */
+  .root[data-editing] > .bar {
+    padding-inline: var(--u-space-3);
+  }
+
   .bar {
     display: flex;
     flex-wrap: wrap;
@@ -121,7 +126,7 @@
   }
 
   /* "Small · Locked". */
-  .size + .size::before {
+  [data-fit="0"] > .size + .size::before {
     content: "· ";
   }
 
@@ -131,6 +136,31 @@
     line-height: var(--u-leading-none);
     color: var(--u-color-text-muted);
     white-space: nowrap;
+  }
+
+  .editingHead .title {
+    min-width: min(8ch, var(--_dashboard-title, 8ch));
+  }
+
+  .lockGlyph {
+    display: none;
+    flex: none;
+    color: var(--u-color-text-muted);
+  }
+
+  [data-fit]:not([data-fit="0"]) > .size:not(.lockWord),
+  [data-fit="2"] > .lockWord,
+  [data-fit="3"] > .lockWord {
+    display: none;
+  }
+
+  [data-fit="2"] > .lockGlyph,
+  [data-fit="3"] > .lockGlyph {
+    display: flex;
+  }
+
+  .editingHead[data-fit="3"] .title {
+    min-width: 0;
   }
 
   .item[data-dragging] {

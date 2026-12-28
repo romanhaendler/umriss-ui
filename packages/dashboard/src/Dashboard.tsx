@@ -1,4 +1,4 @@
-import { Children, isValidElement, Suspense, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Children, isValidElement, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { announce, Button, Card, Drawer, GripGlyph, Heading, Menu, MenuItem, MenuSeparator, ModalBody, ModalHeader, Popover, Skeleton, Text, Tooltip, useFormats, useWording } from "@umriss-ui/core";
 import { add, move, newId, remove, resize, setOptions } from "./edit";
@@ -87,19 +87,61 @@ function Body({ title, editing, children }: { title: string; editing: boolean; c
   );
 }
 
-/* A widget's head. A title its box cuts is named in full by a tooltip while the head is pointed at or
-   holds the keyboard's focus: it is measured when asked, since widths and a reader's text spacing
-   change. */
-function CardHead({ title, ...head }: HTMLAttributes<HTMLDivElement> & RefProp<HTMLDivElement> & { title: string }) {
+/* A widget's head. Where the title would get fewer than eight characters, the labels of the
+   editing mode give way, one step of `data-fit` at a time: the size's word, then "Locked" becomes
+   its glyph, then the title's floor. A title its box still cuts is named in full by a tooltip.
+   Measured after every render and on a resize, so that the first long press finds it, and again on
+   pointer and focus, as a reader's text spacing changes no box. */
+function CardHead({ title, ref, ...head }: HTMLAttributes<HTMLDivElement> & { title: string; ref?: (el: HTMLDivElement | null) => void }) {
   const [cut, setCut] = useState(false);
-  const measure = (event: { currentTarget: Element }) => {
-    const heading = event.currentTarget.querySelector(`.${styles.title}`);
-    setCut(!!heading && heading.scrollWidth > heading.clientWidth);
-  };
+  const own = useRef<HTMLDivElement | null>(null);
+  const measure = useCallback(() => {
+    const box = own.current!;
+    const heading = box.querySelector<HTMLElement>(`.${styles.title}`)!;
+    const text = document.createRange();
+    text.selectNodeContents(heading);
+    heading.style.setProperty("--_dashboard-title", `${Math.ceil(text.getBoundingClientRect?.().width ?? 0)}px`);
+    for (const step of ["0", "1", "2", "3"]) {
+      box.dataset.fit = step;
+      if (box.scrollWidth <= box.clientWidth) break;
+    }
+    setCut(heading.scrollWidth > heading.clientWidth);
+  }, []);
+  useLayoutEffect(measure);
+  useEffect(() => {
+    if (typeof ResizeObserver === "undefined") return;
+    const resize = new ResizeObserver(measure);
+    resize.observe(own.current!);
+    return () => resize.disconnect();
+  }, [measure]);
   return (
     <Tooltip content={cut ? title : null}>
-      <div {...head} onPointerEnter={measure} onFocus={measure} />
+      <div
+        {...head}
+        ref={(el) => {
+          own.current = el;
+          ref?.(el);
+        }}
+        onPointerEnter={measure}
+        onFocus={measure}
+      />
     </Tooltip>
+  );
+}
+
+/* The padlock that stands for "Locked" where the word has no room. */
+function Locked({ word }: { word: string }) {
+  return (
+    <>
+      <span className={cx(styles.size, styles.lockWord)}>{word}</span>
+      <Tooltip content={word}>
+        <span className={styles.lockGlyph} role="img" aria-label={word}>
+          <svg viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M1.75 4.5h6.5v4h-6.5zM3.25 4.5V3a1.75 1.75 0 0 1 3.5 0v1.5" />
+          </svg>
+        </span>
+      </Tooltip>
+    </>
   );
 }
 
@@ -394,7 +436,7 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
                 {editing && <GripGlyph className={styles.grip} />}
                 <Title className={styles.title}>{title}</Title>
                 {editing && <span className={styles.size}>{wording.dashboardSizes[widget.size]}</span>}
-                {editing && locked && <span className={styles.size}>{wording.dashboardLocked}</span>}
+                {editing && locked && <Locked word={wording.dashboardLocked} />}
                 {menu}
               </CardHead>
               <Body title={nameOf(title, at)} editing={editing}><Failed size={widget.size} options={widget.options} fallback={<Text tone="secondary">{wording.dashboardFailed}</Text>}><Suspense fallback={<Skeleton width="100%" height="100%" />}><Content render={type.children} size={widget.size} options={widget.options} /></Suspense></Failed></Body>

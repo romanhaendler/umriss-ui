@@ -196,10 +196,10 @@ const OLD = {
 } as unknown as DashboardView;
 
 const CASES = [
-  { value: "monitors", label: "Other monitors" },
-  { value: "rearranging", label: "Rearranging" },
-  { value: "wrong", label: "When something goes wrong" },
-  { value: "governs", label: "What the application governs" },
+  { value: "monitors", label: "Screens" },
+  { value: "rearranging", label: "Editing" },
+  { value: "wrong", label: "Mistakes" },
+  { value: "governs", label: "Your app" },
 ] as const;
 type Case = (typeof CASES)[number]["value"];
 
@@ -379,7 +379,7 @@ export default function ArrangeTheStartScreen() {
   return (
     <Stack gap={4}>
       <div data-callout="1">
-        <SegmentedControl aria-label="Case" options={CASES.map((one) => ({ value: one.value, label: one.label }))} value={current} onValueChange={setCurrent} />
+        <SegmentedControl aria-label="Case" size="sm" options={CASES.map((one) => ({ value: one.value, label: one.label }))} value={current} onValueChange={setCurrent} />
       </div>
       <Stage key={current} shown={current} />
     </Stack>

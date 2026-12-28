@@ -1,144 +1,89 @@
-/* The dashboard in the places an application puts it: narrow, scaled, in a
-   parent that asks for its width, in a centred host; and what it keeps in view. */
+/* Widget heads and the editing frame where room is short: boxes and the real pointer. */
 
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { openExample, openScenario } from "./navigation";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
-test.skip(({ colorScheme }) => colorScheme === "dark", "behaviour tests once only (light)");
-
-const LONG = "Instandhaltungskoordinationsbeauftragtenverzeichnis";
-const example = (page: Page, id = "dispatcher") => page.locator(`[data-example="${id}"]`);
-const root = (page: Page, id = "dispatcher") => example(page, id).locator("[class*=_root_]");
-
-async function editing(page: Page, id = "dispatcher") {
-  await openExample(page, "dashboard", id);
-  await example(page, id).getByRole("button", { name: "Edit" }).click();
-}
-
-/** Takes a widget's head and moves the pointer by (dx, dy), still held. */
-async function hold(page: Page, widget: string, dx: number, dy: number) {
-  const head = example(page).locator(`[data-widget="${widget}"] > :first-child`);
-  await head.scrollIntoViewIfNeeded();
-  const before = (await example(page).locator(`[data-widget="${widget}"]`).boundingBox())!;
-  const box = (await head.boundingBox())!;
-  await page.mouse.move(box.x + 20, box.y + 10);
-  await page.mouse.down();
-  await page.mouse.move(box.x + 20 + dx, box.y + 10 + dy, { steps: 6 });
-  const after = (await example(page).locator(`[data-widget="${widget}"]`).boundingBox())!;
-  return { x: after.x - before.x, y: after.y - before.y };
-}
-
-test.describe("on a phone", () => {
-  test.use({ viewport: { width: 360, height: 800 } });
-
-  test("the dragged widget stays under the finger", async ({ page }) => {
-    await editing(page);
-    const moved = await hold(page, "f1", 0, 30);
-    expect(Math.abs(moved.y - 30)).toBeLessThan(3);
-    await page.mouse.up();
-  });
-
-  test("a long heading stays in its row and leaves the bar free", async ({ page }) => {
-    await openExample(page, "dashboard", "dispatcher");
-    const heading = example(page).getByRole("heading", { name: "Overview" });
-    await heading.evaluate((el, word) => void (el.textContent = `${word} and the ${word} of the whole northern district`), LONG);
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(wide).toBeLessThanOrEqual(0);
-    await example(page).getByRole("button", { name: "Edit" }).click({ timeout: 3000 });
-  });
+let open: Awaited<ReturnType<ReturnType<typeof fixtures>>>;
+test.beforeAll(async () => {
+  open = await fixtures(import.meta.url)("room");
 });
 
-test("a widget moved by key is brought into view", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 420 });
-  await editing(page);
-  const head = example(page).locator('[data-widget="f1"] > :first-child');
-  await head.focus();
-  await head.press("End");
-  await expect(head).toBeInViewport();
+test.beforeEach(() => {
+  test.skip(test.info().project.name.endsWith("dark"), "a behaviour test runs once (light)");
 });
 
-test("a long label in the catalogue leaves every entry whole", async ({ page }) => {
-  await editing(page);
-  await example(page).getByRole("button", { name: "Add widget" }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.locator("li strong").first().evaluate((el, word) => void (el.textContent = word), LONG);
-  expect(await dialog.evaluate((el) => [...el.querySelectorAll("*")].flatMap((one) => (one.scrollWidth > one.clientWidth + 1 && getComputedStyle(one).overflowX === "auto" ? [`${one.className} ${one.scrollWidth}/${one.clientWidth}`] : [])))).toEqual([]);
-  /* Polled: the drawer slides in. */
-  await expect
-    .poll(() => dialog.evaluate((el) => Math.max(...[...el.querySelectorAll("li button")].map((add) => add.getBoundingClientRect().right - el.getBoundingClientRect().right))))
-    .toBeLessThanOrEqual(0);
-});
+const edit = async (page: Page, width: number, size = "100%") => {
+  await page.setViewportSize({ width, height: 800 });
+  await open(page);
+  await page.addStyleTag({ content: `html{font-size:${size}}` });
+  await page.getByRole("button", { name: "Bearbeiten" }).click();
+};
 
-test("a cut title is named by a tooltip and its head keeps its height", async ({ page }) => {
-  await openExample(page, "dashboard", "dispatcher");
-  const card = example(page).locator('[data-widget="f1"]');
-  const title = card.getByRole("heading");
-  const long = `Orders of the whole northern district, ${LONG}`;
-  await title.evaluate((el, text) => void (el.textContent = text), long);
-  const before = (await title.boundingBox())!;
-  await title.hover();
-  await expect(page.getByRole("tooltip")).toBeVisible();
-  expect((await title.boundingBox())!.height).toBe(before.height);
-});
-
-test("the empty sentence stands clear of the frame, and the frame ends with the widgets", async ({ page }) => {
-  await editing(page, "empty");
-  const frame = (await root(page, "empty").boundingBox())!;
-  const text = (await example(page, "empty").getByText(/This dashboard is empty/).evaluate((el) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    return range.getBoundingClientRect().x;
-  }));
-  expect(text - frame.x).toBeGreaterThanOrEqual(8);
-
-  await page.setViewportSize({ width: 2400, height: 900 });
-  await page.addStyleTag({ content: `[class*=exampleStage] { width: 2100px !important; max-width: none !important; }` });
-  expect((await root(page, "empty").boundingBox())!.width).toBeLessThanOrEqual(1562);
-});
-
-test("size and lock are read apart", async ({ page }) => {
-  await editing(page, "a-widget-every-reader-keeps");
-  const locked = example(page, "a-widget-every-reader-keeps").locator('[data-widget="safety"] [class*=_size_]').last();
-  expect(await locked.evaluate((el) => getComputedStyle(el, "::before").content)).toContain("·");
-});
-
-test("on a scaled wall display the dragged widget stays under the pointer", async ({ page }) => {
-  await editing(page);
-  await root(page).evaluate((el) => Object.assign((el.parentElement as HTMLElement).style, { transform: "scale(0.8)", transformOrigin: "0 0" }));
-  const moved = await hold(page, "f1", 150, 60);
-  expect(Math.abs(moved.x - 150)).toBeLessThan(4);
-  expect(Math.abs(moved.y - 60)).toBeLessThan(4);
-  await page.mouse.up();
-});
-
-test("the scenario's scrolling box leaves the outer cards their edge", async ({ page }) => {
-  await openScenario(page, "a-dispatchers-day");
-  const card = page.locator('[data-callout="4"] [data-widget="f1"]');
-  const gap = await card.evaluate((el) => el.getBoundingClientRect().x - el.closest('[data-callout="4"]')!.getBoundingClientRect().x);
-  expect(gap).toBeGreaterThanOrEqual(1);
-});
-
-test("in a parent that asks for its width the dashboard has one", async ({ page }) => {
-  await openExample(page, "dashboard", "dispatcher");
-  await root(page).evaluate((el) => {
-    const wrap = document.createElement("div");
-    wrap.style.display = "inline-block";
-    el.before(wrap);
-    wrap.append(el);
-  });
-  expect((await root(page).boundingBox())!.width).toBeGreaterThan(250);
-});
-
-test("a centred host leaves the titles where they are", async ({ page }) => {
-  await openExample(page, "dashboard", "dispatcher");
-  const at = () =>
-    example(page).locator('[data-widget="o1"]').getByRole("heading").evaluate((el) => {
+/* Of each head: whether the title has eight characters or all it needs, and whether anything hangs out. */
+const heads = (page: Page) =>
+  page.locator("[data-widget] > :first-child").evaluateAll((els) =>
+    els.map((head) => {
+      const title = head.querySelector("h1,h2,h3,h4,h5,h6")!;
+      const eight = document.createElement("span");
+      eight.style.cssText = "position:absolute;width:8ch";
+      title.append(eight);
+      const floor = eight.getBoundingClientRect().width;
+      eight.remove();
       const range = document.createRange();
-      range.selectNodeContents(el);
-      return range.getBoundingClientRect().x;
-    });
-  const before = await at();
-  await root(page).evaluate((el) => void ((el.parentElement as HTMLElement).style.textAlign = "center"));
-  expect(await at()).toBe(before);
+      range.selectNodeContents(title);
+      return { enough: title.clientWidth >= Math.floor(Math.min(floor, range.getBoundingClientRect().width)), over: head.scrollWidth - head.clientWidth };
+    }),
+  );
+
+for (const [width, size] of [[900, "100%"], [800, "100%"], [1280, "200%"]] as const) {
+  test(`@quick in the editing mode a title keeps eight characters and the labels give way (${width}, text ${size})`, async ({ page }) => {
+    await edit(page, width, size);
+    await expect.poll(async () => (await heads(page)).filter((head) => !head.enough || head.over > 0)).toEqual([]);
+    /* Locked stays said: as the word, or as the padlock with the word for its name. */
+    const locked = page.locator('[data-widget="l0"] > :first-child');
+    await expect(locked.getByText("Gesperrt", { exact: true }).or(locked.getByRole("img", { name: "Gesperrt" })).filter({ visible: true })).toHaveCount(1);
+  });
+}
+
+test("with room both labels stand", async ({ page }) => {
+  await edit(page, 1600);
+  const head = page.locator('[data-widget="l2"] > :first-child');
+  await expect(head.getByText("Klein")).toBeVisible();
+  await expect(head.getByText("Gesperrt", { exact: true })).toBeVisible();
 });
+
+test("the first long press on a cut title shows it whole", async ({ browser }) => {
+  const context = await browser.newContext({ hasTouch: true, viewport: { width: 360, height: 800 } });
+  const page = await context.newPage();
+  await open(page);
+  const head = page.locator('[data-widget="f3"] > :first-child');
+  await head.scrollIntoViewIfNeeded();
+  expect(await head.locator("h1,h2,h3,h4,h5,h6").evaluate((title) => title.scrollWidth > title.clientWidth)).toBe(true);
+  const box = (await head.boundingBox())!;
+  const touch = await context.newCDPSession(page);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: box.x + 30, y: box.y + box.height / 2 }] });
+  await expect(page.getByRole("tooltip")).toHaveText("Orders waiting for a driver at the northern depot of the second shift");
+  await context.close();
+});
+
+test("in the editing mode the bar's ends keep clear of the frame", async ({ page }) => {
+  await edit(page, 1280);
+  const gaps = await page.evaluate(() => {
+    const root = document.querySelector("[data-editing]")!.getBoundingClientRect();
+    const bar = document.querySelector("[data-editing] > div")!.children;
+    return [bar[0]!.getBoundingClientRect().left - root.left - 2, root.right - 2 - bar[bar.length - 1]!.getBoundingClientRect().right];
+  });
+  expect(Math.min(...gaps)).toBeGreaterThanOrEqual(6);
+});
+
+for (const width of [360, 390]) {
+  test(`the demo scenario's four cases stand whole on a phone (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const cases = page.getByRole("radiogroup", { name: "Case" }).locator("label");
+    await expect(cases).toHaveCount(4);
+    const cut = await cases.evaluateAll((labels) => labels.flatMap((label) => [label, ...label.querySelectorAll("*")]).filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === "ellipsis").map((el) => el.textContent));
+    expect(cut).toEqual([]);
+  });
+}

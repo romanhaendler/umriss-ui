@@ -226,4 +226,24 @@ describe("a drag by the head", () => {
     await said("Orders: move cancelled");
     vi.unstubAllGlobals();
   });
+
+  it("is one pointer's: a second finger on another head changes nothing", () => {
+    HTMLElement.prototype.setPointerCapture ??= () => {};
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<Harness />);
+    press("Edit");
+    const head = (name: string) => screen.getByRole("group", { name: new RegExp(`^${name}, place`) });
+    const first = head("Orders");
+    const card = first.closest<HTMLElement>("[data-widget]")!;
+    fireEvent.pointerDown(first, { pointerId: 1, button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(first, { pointerId: 1, clientX: 30, clientY: 30 });
+    const other = head("Backlog");
+    fireEvent.pointerDown(other, { pointerId: 2, button: 0, clientX: 200, clientY: 0 });
+    fireEvent.pointerMove(other, { pointerId: 2, clientX: 230, clientY: 30 });
+    fireEvent.pointerUp(other, { pointerId: 2 });
+    expect(card.style.transform).not.toBe("");
+    fireEvent.pointerUp(first, { pointerId: 1 });
+    for (const one of document.querySelectorAll<HTMLElement>("[data-widget]")) expect(one.style.transform).toBe("");
+    vi.unstubAllGlobals();
+  });
 });

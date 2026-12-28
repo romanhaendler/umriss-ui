@@ -33,7 +33,7 @@
    hidden alarm is a decision already taken; that it exists is not. "Not
    absent, only deliberately hidden." */
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ComponentPropsWithRef, KeyboardEvent } from "react";
 import { Badge, Button, Checkbox, ConfirmDialog, FormField, Input, Menu, MenuItem, Modal, ModalFooter, ModalHeader, Popover, RadioGroup, Tooltip, VisuallyHidden, formatDuration, useFreshness, useDensityFor, useFormats, useWording, warnOnce } from "@umriss-ui/core";
 import type { Formats, FreshnessAges, FreshnessReading, Wording } from "@umriss-ui/core";
@@ -239,9 +239,28 @@ function availabilityWords(row: AlarmRow, wording: Wording, formats: Formats): {
     stands whole in a tip. */
 function CutName({ text, className }: { text: string; className: string | undefined }) {
   const [cut, setCut] = useState(false);
+  const span = useRef<HTMLSpanElement>(null);
+  /* Measured before anybody points: a long press is armed by the content the
+     tip had at the press. Again on the pointer, as a reader's text spacing
+     changes no box. */
+  const measure = useCallback(() => {
+    const el = span.current!;
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const width = range.getBoundingClientRect?.().width;
+    if (width) el.style.setProperty("--_alarms-name", `${Math.ceil(width)}px`);
+    setCut(el.scrollWidth > el.clientWidth);
+  }, []);
+  useLayoutEffect(() => {
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(measure);
+    seen.observe(span.current!);
+    return () => seen.disconnect();
+  }, [text, measure]);
   return (
     <Tooltip content={cut ? text : null}>
-      <span className={className} onPointerEnter={(event) => setCut(event.currentTarget.scrollWidth > event.currentTarget.clientWidth)}>
+      <span ref={span} className={className} onPointerEnter={measure}>
         {text}
       </span>
     </Tooltip>
@@ -394,6 +413,32 @@ function Body({
     return box;
   };
 
+  /* In a pane too low for them the head and three alarms keep their height,
+     and what holds the list scrolls. Measured, as the pager takes one line or
+     three; with `maxHeight` the height is the caller's. */
+  const total = projection.filtered.length;
+  useLayoutEffect(() => {
+    const box = tableBox.current!;
+    const hold = () => {
+      const scroll = box.querySelector("table")?.parentElement;
+      const head = scroll?.querySelector("thead");
+      const row = scroll?.querySelector<HTMLElement>("tbody tr[data-alarm-id]");
+      const pager = box.querySelector<HTMLElement>("nav");
+      box.style.minHeight =
+        /* Only in a pane: on a list that flows, a height of its own would make
+           the table take it for one, and page it. */
+        framed && maxHeight === undefined && scroll && head && row
+          ? `${head.offsetHeight + Math.min(3, total) * row.offsetHeight + scroll.offsetHeight - scroll.clientHeight + (pager?.offsetHeight ?? 0)}px`
+          : "";
+    };
+    hold();
+    const pager = box.querySelector("nav");
+    if (pager === null || typeof ResizeObserver === "undefined") return;
+    const seen = new ResizeObserver(hold);
+    seen.observe(pager);
+    return () => seen.disconnect();
+  });
+
   /* A pressed button of the bar disables itself once the host has applied what
      it reported, and the focus would fall to the page. It goes on to the next
      enabled button of the bar, the one before it, or the grid. */
@@ -530,6 +575,7 @@ function Body({
                 aria-haspopup="dialog"
                 aria-expanded={panelOpen}
                 onClick={() => {
+                  if (panelOpen) return closePanel();
                   returnTo.current = snoozeButton.current;
                   setOpenings((n) => n + 1);
                   setPanelOpen(true);
@@ -568,6 +614,7 @@ function Body({
               anchorRef={snoozeButton}
               focusRef={returnTo}
               align="end"
+              closeOnTabOut
               role="dialog"
               aria-label={wording.alarmSnoozeMany(snoozable.length, formats.count(snoozable.length))}
               className={styles.snoozePanel}
