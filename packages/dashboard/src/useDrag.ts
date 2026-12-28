@@ -64,7 +64,7 @@ const idsOf = (shown: ReadonlyArray<Dragged>) => shown.map((one) => one.id).join
 
 /** A drag shows the candidate order; the elements stay in the document in the
     stored order (a move in the DOM would end the pointer's capture), so the
-    order the list form draws is the CSS `order`. */
+    list form draws the order through each widget's grid row. */
 export function useDrag({ grid, cards, shown, drop, cancelled, active }: DragOptions) {
   const [drag, setDrag] = useState<{ id: string; target: number } | null>(null);
   const gesture = useRef<Gesture | null>(null);
