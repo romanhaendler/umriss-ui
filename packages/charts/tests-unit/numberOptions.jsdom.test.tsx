@@ -90,7 +90,7 @@ describe("An options format", () => {
   it("writes no negative zero", () => {
     expect(formatTick(-0.0004, 0.1, "en")).toBe("0.0");
     expect(tickFn({ decimals: 1 }, "en", 1)(-0.0004)).toBe("0.0");
-    expect(tickFn({ decimals: 1, signDisplay: "auto" }, "en", 1)(-0.0004)).toBe("−0.0");
+    expect(tickFn({ decimals: 1, signDisplay: "auto" }, "en", 1)(-0.0004)).toBe("-0.0");
   });
 
   it("registers by value: an equal inline object stays, a changed one relabels", () => {

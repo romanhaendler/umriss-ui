@@ -1,7 +1,7 @@
 /* The reading of a typed date: a pure function of the text and the formats in use. */
 
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FORMATS } from "../src/lib/language/formats";
+import { DEFAULT_FORMATS, formatsFor } from "../src/lib/language/formats";
 import { GERMAN_FORMATS } from "../src/lib/language/de";
 import { readTypedDate, sampleDate } from "../src/components/DatePicker/typed";
 
@@ -62,5 +62,32 @@ describe("sampleDate", () => {
   it("is written in the formats in use", () => {
     expect(sampleDate(DEFAULT_FORMATS)).toBe("25/12/2031");
     expect(sampleDate(GERMAN_FORMATS)).toBe("25.12.2031");
+  });
+});
+
+describe("readTypedDate – a month written as a word", () => {
+  const feb1 = [2026, 2, 1];
+
+  it("reads it short and long, day or month first, with a dot or a leading weekday", () => {
+    for (const text of ["1 Feb 2026", "1 February 2026", "1. Feb. 2026", "Feb 1, 2026", "February 1 2026", "Mon, 1 Feb 2026", "Sunday, 1 February 2026", "2026 Feb 1", "1 FEB 26", "1-Feb-2026"]) {
+      expect(ymd(read(text)), text).toEqual(feb1);
+    }
+  });
+
+  it("reads the words of the formats' locale, and English beside them", () => {
+    for (const text of ["1. Februar 2026", "1. Feb. 2026", "Sonntag, 1. Februar 2026", "So., 1. Februar 2026", "1 February 2026"]) {
+      expect(ymd(read(text, GERMAN_FORMATS)), text).toEqual(feb1);
+    }
+    for (const text of ["1. Mai 2026", "1 May 2026"]) expect(ymd(read(text, GERMAN_FORMATS)), text).toEqual([2026, 5, 1]);
+    for (const text of ["1. März 2026", "1. Mär 2026", "1. Mrz 2026"]) expect(ymd(read(text, GERMAN_FORMATS)), text).toEqual([2026, 3, 1]);
+    for (const text of ["1. Sep 2026", "1. Sept. 2026", "1. Okt 2026"]) expect(read(text, GERMAN_FORMATS), text).not.toBeNull();
+    expect(ymd(read("lundi 2 février 2026", formatsFor("fr-FR")))).toEqual([2026, 2, 2]);
+    expect(ymd(read("mar. 3 mars 2026", formatsFor("fr-FR")))).toEqual([2026, 3, 3]);
+  });
+
+  it("still refuses a word it does not know, a second month and a day the month has not", () => {
+    for (const text of ["1 Foo 2026", "1st Feb 2026", "1 Feb Mar 2026", "Feb 2026", "30 Feb 2026", "1 Feb 2026 Mon", "Februar 1 2026"]) {
+      expect(read(text), text).toBeNull();
+    }
   });
 });

@@ -161,7 +161,6 @@ export function ColorPicker(props: ColorPickerProps) {
         aria-label={wording.colorPanel}
         id={panelId}
         className={styles.panel}
-        closeOnTabOut
       >
         <ColorPanel
           start={start}

@@ -101,8 +101,10 @@ export interface PopoverProps {
   /** Additional class on the surface. */
   className?: string;
   /** A Tab past the last control of the panel, or a Shift+Tab before its first, closes it and
-      moves on from the anchor, so that the focus never falls to the page's end.
-      @experimental for builders of composite fields; a minor release may change it. */
+      moves on from the anchor, so that the focus never falls to the page's end. A surface
+      opened from inside the panel belongs to it: tabbing into or back from it is not out.
+      `false` keeps the panel open.
+      @default true */
   closeOnTabOut?: boolean;
   /** Runs when the focus leaves any element of the surface (it bubbles from
       the panel and from what is portalled out of it).
@@ -143,7 +145,7 @@ export function Popover({
   "aria-label": name,
   id,
   className,
-  closeOnTabOut = false,
+  closeOnTabOut = true,
   onBlur,
   children,
 }: PopoverProps) {
@@ -187,6 +189,8 @@ export function Popover({
     if (open) setPosition(null);
   }
 
+  /* The way of the Tab under way, 0 for none or for one already dealt with. */
+  const tabbed = useRef(0);
   /* The tab stops before the anchor, read while it stands: for one that has left the page. */
   const stopsRef = useRef<HTMLElement[]>([]);
   /* The anchor's element beside them: React empties `anchorRef` before an unmounting popover can look. */
@@ -395,20 +399,22 @@ export function Popover({
        from the anchor: forward to the next field, back to the trigger. */
     /* Where the Tab was pressed is noted with it: on the way past the page's
        end the focus reports no element it came from. */
-    let tabbed = 0;
+    tabbed.current = 0;
     let left = false;
     const noteTab = (event: Event) => {
       const key = event as KeyboardEvent;
-      tabbed = key.key !== "Tab" ? 0 : key.shiftKey ? -1 : 1;
+      tabbed.current = key.key !== "Tab" ? 0 : key.shiftKey ? -1 : 1;
       const from = event.composedPath()[0] as Node;
       /* From the body it is the same way on. */
-      if (from !== doc.body) left = !!panelRef.current?.contains(from);
+      if (from !== doc.body) {
+        left = !!panelRef.current?.contains(from) || [...nested.current].some((contains) => contains(from));
+      }
     };
     const handleFocusOut = (event: globalThis.FocusEvent) => {
       const anchor = anchorRef.current;
-      if (!tabbed || !anchor || isInside(event.composedPath()[0] as Node) || isCovered(self)) return;
-      const way = tabbed;
-      tabbed = 0;
+      if (!tabbed.current || !anchor || isInside(event.composedPath()[0] as Node) || isCovered(self)) return;
+      const way = tabbed.current;
+      tabbed.current = 0;
       closeRef.current(false, "tab");
       if (!left) return;
       const trigger = (focusRef ?? anchorRef).current;
@@ -548,12 +554,18 @@ export function Popover({
         closeOnTabOut
           ? (event) => {
               const panel = panelRef.current;
-              if (event.key !== "Tab" || !panel) return;
-              const at = event.target as Element;
+              /* Prevented: the content, or a panel opened from inside this one, took the Tab. */
+              if (event.key !== "Tab" || !panel || event.defaultPrevented) return;
+              /* A nested panel that closed on this Tab has handed the focus to its trigger in
+                 here already: the Tab goes on from there. */
+              const active = activeIn(panel);
+              const at = active && panel.contains(active) ? active : (event.target as Element);
               const edge = event.shiftKey ? firstTabStop(panel) : lastTabStop(panel);
-              if (at !== edge && !(event.shiftKey && at === panel)) return;
+              if (at !== edge && !(at === panel && (event.shiftKey || !edge))) return;
               /* Forward: the browser's own Tab then goes on from the anchor. Back: the anchor itself. */
               if (event.shiftKey) event.preventDefault();
+              /* Dealt with here: the focus moving on is not a second Tab out. */
+              tabbed.current = 0;
               onOpenChange(false, "tab");
               (focusRef ?? anchorRef).current?.focus();
             }

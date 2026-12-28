@@ -71,7 +71,7 @@ describe("Acknowledge all", () => {
     fireEvent.keyDown(screen.getAllByRole("rowheader")[0]!, { key: "A", shiftKey: true });
     expect(screen.getByText(DEFAULT_WORDING.alarmAcknowledgeSelected(3))).toBeTruthy();
     rerender(<Host alarms={[...three, alarm(4)]} {...props} />);
-    const dialog = screen.getByRole("dialog");
+    const dialog = screen.getByRole("alertdialog");
     fireEvent.click(within(dialog).getByRole("button", { name: DEFAULT_WORDING.alarmAcknowledgeConfirm }));
     expect(onAcknowledge).toHaveBeenCalledTimes(1);
     expect([...onAcknowledge.mock.calls[0]![0]].sort()).toEqual(["a1", "a2", "a3"]);
@@ -89,7 +89,7 @@ describe("Acknowledge all", () => {
     render(<Host alarms={rows} onAcknowledge={onAcknowledge} />);
     fireEvent.keyDown(screen.getAllByRole("rowheader")[0]!, { key: "A", shiftKey: true });
     expect(screen.getByText(DEFAULT_WORDING.alarmAcknowledgeInView(3))).toBeTruthy();
-    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: DEFAULT_WORDING.alarmAcknowledgeConfirm }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: DEFAULT_WORDING.alarmAcknowledgeConfirm }));
     expect(onAcknowledge).toHaveBeenCalledWith(["a1", "a2", "a3"]);
   });
 });

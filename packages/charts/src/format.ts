@@ -35,15 +35,6 @@ function build(locale: string, options: Intl.NumberFormatOptions): Intl.NumberFo
   return f;
 }
 
-/** A number as a reader gets it: its minus is U+2212, not the hyphen most locales write. Only the sign is
-    changed - a hyphen inside a unit stays. */
-function written(f: Intl.NumberFormat, v: number): string {
-  return f
-    .formatToParts(v)
-    .map(({ type, value }) => (type === "minusSign" || type === "exponentMinusSign" ? "\u2212" : value))
-    .join("");
-}
-
 const SUPERSCRIPT = "⁰¹²³⁴⁵⁶⁷⁸⁹";
 
 /** A number told by its power of ten: "5·10⁻⁹", not "5E-9"; zero is "0". */
@@ -55,7 +46,7 @@ function scientificText(v: number, locale: string): string {
       if (type === "exponentSeparator") return "·10";
       if (type === "exponentMinusSign") return "⁻";
       if (type === "exponentInteger") return Array.from(value, (d) => SUPERSCRIPT[Number(d)] ?? d).join("");
-      return type === "minusSign" ? "\u2212" : value;
+      return value;
     })
     .join("");
 }
@@ -78,7 +69,7 @@ export function optionsEqual(a: unknown, b: unknown): boolean {
 export function formatFn(format: ValueFormat, locale: string): (value: number) => string {
   if (typeof format === "function") return format;
   const f = build(locale, intl(format));
-  return (v) => written(f, v);
+  return (v) => f.format(v);
 }
 
 /** An axis' format at a tick step: the step's places unless the options set
@@ -91,7 +82,7 @@ export function tickFn(format: ValueFormat, locale: string, step: number): (valu
   // With a style, a unit or a sign of the caller's own, Intl writes the number whole.
   if (scientific && Object.keys(format).every((k) => k === "useGrouping")) return (v) => scientificText(v, locale);
   const f = build(locale, scientific ? { ...format, notation: "scientific", maximumFractionDigits: 3 } : intl(format, places));
-  return (v) => written(f, v);
+  return (v) => f.format(v);
 }
 
 /** Axis label: the number of places follows the step, so that the column stays
@@ -111,5 +102,5 @@ export function formatValue(v: number, locale: string, places = 3): string {
   if (v !== 0 && size < (plain ? 1e-6 : 1e-3)) return scientificText(v, locale);
   // Under what the places can tell, a value keeps its own digits.
   const digits = v !== 0 && size < 10 ** -places ? { maximumSignificantDigits: 3 } : { maximumFractionDigits: places };
-  return written(build(locale, { ...digits, useGrouping: true }), v);
+  return build(locale, { ...digits, useGrouping: true }).format(v);
 }

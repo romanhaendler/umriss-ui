@@ -62,3 +62,19 @@ for (const [key, way] of [["Tab", "forward to the next field"], ["Shift+Tab", "b
     await expect(key === "Tab" ? page.getByRole("textbox", { name: "Next" }) : trigger).toBeFocused();
   });
 }
+
+test("a Tab past a panel's last control closes it and goes on from the trigger @quick", async ({ page }) => {
+  await openExample(page, "popover", "a-filter-panel");
+  const trigger = page.getByRole("button", { name: "Depots: all" });
+  await trigger.evaluate((node) => {
+    const next = document.createElement("input");
+    next.setAttribute("aria-label", "Next");
+    node.after(next);
+  });
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "Filter by depot" });
+  await panel.getByRole("button", { name: "Apply" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(panel).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Next" })).toBeFocused();
+});

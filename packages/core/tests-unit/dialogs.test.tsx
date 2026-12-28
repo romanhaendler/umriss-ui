@@ -234,3 +234,11 @@ describe("a closed CommandPalette", () => {
     expect(document.querySelector("input")).toBeNull();
   });
 });
+
+describe("a ConfirmDialog to a screen reader", () => {
+  it("is an alertdialog, named by its question and described by its consequence", () => {
+    render(<ConfirmDialog open onClose={() => {}} onConfirm={() => {}} title="Delete invoice 2041?" description="It cannot be restored." />);
+    const dialog = screen.getByRole("alertdialog", { name: "Delete invoice 2041?" });
+    expect(document.getElementById(dialog.getAttribute("aria-describedby")!)!.textContent).toBe("It cannot be restored.");
+  });
+});

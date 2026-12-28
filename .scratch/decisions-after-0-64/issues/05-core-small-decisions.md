@@ -1,6 +1,6 @@
 # Core: small decisions
 
-Status: ready-for-agent
+Status: done
 Blocked by: 03
 
 - `Popover`: `closeOnTabOut` is the default; Tab past the last control closes the panel.

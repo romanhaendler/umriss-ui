@@ -628,7 +628,6 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
         minWidth={260}
         className={styles.panel}
         onBlur={(event) => fieldBlur(event, onBlur, fieldRef)}
-        closeOnTabOut
       >
           {/* The role sits here, not on the popover: a dialog the popover
               names would take the focus for itself on opening. */}

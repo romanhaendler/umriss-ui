@@ -199,7 +199,7 @@ test.describe("Scenarios › find a late shipment", () => {
   test("A bulk action asks once and takes the row out", async ({ page }) => {
     await table(page).getByLabel("Select FP-1004210").locator("xpath=ancestor::label").click();
     await table(page).getByRole("button", { name: "Archive", exact: true }).click();
-    const confirm = page.getByRole("dialog");
+    const confirm = page.getByRole("alertdialog");
     await expect(confirm.getByText("Archive one shipment?")).toBeVisible();
     await confirm.getByRole("button", { name: "Archive" }).click();
     await expect(table(page).getByText("FP-1004210 archived")).toBeVisible();

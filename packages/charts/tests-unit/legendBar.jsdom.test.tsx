@@ -64,7 +64,7 @@ describe("A matrix' colour bar", () => {
     const host = await render({ coloring: gradient });
     expect(host.querySelectorAll(".uc-legend-step")).toHaveLength(9);
     const values = Array.from(host.querySelectorAll(".uc-legend-edge")).map((e) => e.textContent);
-    expect(values[0]).toBe("−1.0");
+    expect(values[0]).toBe("-1.0");
     expect(values[values.length - 1]).toBe("1.0");
     expect(host.querySelector(".uc-legend-bar")?.getAttribute("aria-hidden")).toBe("true");
   });
@@ -72,16 +72,16 @@ describe("A matrix' colour bar", () => {
   it("takes the data's range where the gradient names none", async () => {
     const host = await render({ coloring: { kind: "gradient", stops: NINE.slice(0, 3) } });
     const values = Array.from(host.querySelectorAll(".uc-legend-edge")).map((e) => e.textContent);
-    expect(values[0]).toBe("−1.0");
+    expect(values[0]).toBe("-1.0");
     expect(values[values.length - 1]).toBe("1.0");
   });
 
   it("ends the entry's accessible name with the range, in English and in German", async () => {
     const host = await render({ coloring: gradient });
-    expect(host.querySelector(".uc-legend-item")?.textContent).toMatch(/Correlation from −1\.0 to 1\.0/);
+    expect(host.querySelector(".uc-legend-item")?.textContent).toMatch(/Correlation from -1\.0 to 1\.0/);
     unmount?.();
     const german = await render({ coloring: gradient, wording: GERMAN_CHARTS_WORDING });
-    expect(german.querySelector(".uc-legend-item")?.textContent).toMatch(/von −1,0 bis 1,0/);
+    expect(german.querySelector(".uc-legend-item")?.textContent).toMatch(/von -1,0 bis 1,0/);
   });
 
   it("is not drawn for an assessment, which keeps its chip", async () => {
@@ -112,7 +112,7 @@ describe("A matrix' colour bar", () => {
     await act(async () => {
       await parts!.toPng();
     });
-    expect(texts).toContain("−1.0");
+    expect(texts).toContain("-1.0");
     expect(texts).toContain("1.0");
   });
 });
