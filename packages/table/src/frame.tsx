@@ -270,6 +270,12 @@ export function Frame({
   };
   const shown = error !== undefined ? { body: errorBody(body, error, hook.retry), empty: true } : renderBody(body, loading, stale);
 
+  /* Once the reader has set every column's width, the table is as wide as they
+     add up to: stretched over the frame, no edge would stay where it was put.
+     Declared widths alone still share the frame. */
+  const held =
+    dataColumns.every((e) => snapshot.widths[e.spec.id] !== undefined) && dataColumns.some((e) => snapshot.widths[e.spec.id] !== e.spec.width);
+
   return (
     <>
       {snapshot.server && selectable && <MatchOffer hook={hook} />}
@@ -336,6 +342,7 @@ export function Frame({
             striped && styles.striped,
             gridMode && styles.grid,
             footerAtEdge && styles.reaching,
+            held && styles.ownWidth,
           )}
         >
           <HeadRow registry={registry} hook={hook} layout={layout} props={props} wording={wording} />

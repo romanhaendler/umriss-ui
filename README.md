@@ -117,7 +117,7 @@ can be overridden:
 most theme switchers already do; one of your own writes
 `html.dark { color-scheme: dark }`. **Fonts** are not loaded: Geist is
 recommended and used when present (`@fontsource/geist-sans`,
-`@fontsource/geist-mono`), the system fonts otherwise. **Browsers:** Chrome 125,
+`@fontsource/geist-mono`, both in 400, 500 and 600), the system fonts otherwise. **Browsers:** Chrome 125,
 Firefox 121, Safari 17.5 or newer — the first that ship everything the source
 relies on (`light-dark()`, `:has()`, `round()`); a test derives the three numbers
 from the source. Right-to-left

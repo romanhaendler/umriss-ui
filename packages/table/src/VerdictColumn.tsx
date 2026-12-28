@@ -13,6 +13,7 @@
    - Sorting is by the weight of the verdict (ascending ok, unknown, warning,
      alarm), so the worst stands at one end; `sortBy="value"` sorts by the
      value instead. With equal weight the existing order stays (stable sort).
+     `"worst"` does not take the order into account.
    - The export carries the value, not the verdict, which is a function of
      value and limit set.
    - An unknown verdict is a verdict (glossary: Verdict), not an absent value:
@@ -28,7 +29,8 @@ import styles from "./VerdictColumn.module.css";
 interface Reading {
   row: never;
   measured: number | null;
-  /** Absent where the row has no limits. */
+  /** Both absent where the row has no limits. */
+  set?: LimitSet;
   assessment?: Assessment;
 }
 
@@ -91,25 +93,30 @@ function VerdictCell({ reading, format }: { reading: Reading; format: NumberForm
   const wording = useWording();
   const { row, measured, assessment } = reading;
   const written = typeof format === "function" ? format(row) : format;
-  const value = <span className={styles.value}>{measured === null ? wording.statAbsentValue : writeNumber(formats, measured, written)}</span>;
+  /* A true minus, as the excess has: a hyphen is shorter and is often passed over when read aloud. */
+  const plain = measured === null ? wording.statAbsentValue : writeNumber(formats, measured, written);
+  const figure = measured !== null && measured < 0 ? plain.replace("-", "\u2212") : plain;
+  const value = <span className={styles.value}>{figure}</span>;
   if (!assessment) return <span className={styles.verdict}>{value}</span>;
   const word = verdictWord(assessment.verdict, wording);
   /* The excess takes its sign from the side, not from a `signDisplay` of the value's format. */
   const distance = typeof written === "object" && written.signDisplay ? { ...written, signDisplay: "never" as const } : written;
+  /* The excess is a distance; the side says which way. */
+  const excess =
+    assessment.excess === undefined ? "" : (assessment.limit!.side === "lower" ? "\u2212" : "+") + writeExcess(formats, assessment.excess, distance);
   return (
-    <span className={styles.verdict} data-verdict={assessment.verdict} title={word}>
-      <span aria-hidden="true" className={styles.glyph}>
-        {GLYPHS[assessment.verdict]}
-      </span>
-      {value}
-      {assessment.excess !== undefined && (
-        <span className={styles.excess}>
-          {/* The excess is a distance; the side says which way. The true minus sign, because a
-              screen reader often passes over a hyphen. */}
-          {assessment.limit!.side === "lower" ? "\u2212" : "+"}
-          {writeExcess(formats, assessment.excess, distance)}
+    /* `data-cut-tip`: what the table's tip says once a part of this is not to be seen. */
+    <span className={styles.verdict} data-verdict={assessment.verdict} data-cut-tip={excess ? `${figure} ${excess}` : figure}>
+      {/* The mark and the figure first: they keep the end of the line, and the excess, drawn before them, goes first. */}
+      <span className={styles.figures}>
+        <span className={styles.lead}>
+          <span aria-hidden="true" className={styles.glyph} title={word}>
+            {GLYPHS[assessment.verdict]}
+          </span>
+          {value}
         </span>
-      )}
+        {excess && <span className={styles.excess}>{excess}</span>}
+      </span>
       <VisuallyHidden>{word}</VisuallyHidden>
     </span>
   );
@@ -132,13 +139,29 @@ function useHeld<T>(next: T): T {
   return useMemo(() => next, [key]);
 }
 
-/* The worst verdict among the readings; with equal weight the first. A reading
-   without a verdict takes no part. */
+/* How far a value is beyond a bound, in relation to the size of the bound - to
+   a bound of 0 as it is. Negative on the near side. */
+const beyond = (excess: number, bound: number) => excess / (Math.abs(bound) || 1);
+
+/* The distance beyond the limit that decided the verdict; with none violated,
+   the nearest limit's, which is negative. */
+const reach = ({ measured, assessment, set }: Reading): number =>
+  assessment!.limit
+    ? beyond(assessment!.excess!, assessment!.limit.value)
+    : Math.max(
+        -Number.MAX_VALUE,
+        ...(measured === null ? [] : (set!.limits ?? []))
+          .filter((l) => Number.isFinite(l.value))
+          .map((l) => beyond(l.side === "upper" ? measured! - l.value : l.value - measured!, l.value)),
+      );
+
+/* The worst verdict among the readings; with equal weight the reading farthest
+   beyond its limit, and of two as far the greater value, so that the order of
+   the rows decides nothing. A reading without a verdict takes no part. */
+const worse = (a: Reading, b: Reading) =>
+  (weightOf(a)! - weightOf(b)! || reach(a) - reach(b) || (a.measured ?? 0) - (b.measured ?? 0)) > 0;
 const worst = (readings: readonly Reading[]): Reading | undefined =>
-  readings.reduce<Reading | undefined>(
-    (found, r) => (r.assessment && (!found || weightOf(r)! > weightOf(found)!) ? r : found),
-    undefined,
-  );
+  readings.reduce<Reading | undefined>((found, r) => (r.assessment && (!found || worse(r, found)) ? r : found), undefined);
 
 export function buildVerdictColumn(
   Column: (props: {
@@ -179,7 +202,7 @@ export function buildVerdictColumn(
           const measured = typeof raw === "number" && Number.isFinite(raw) ? raw : null;
           const set = typeof heldLimits === "function" ? heldLimits(row) : heldLimits;
           if (!set && measured === null) return null;
-          return { row, measured, assessment: set ? assess(raw, set) : undefined };
+          return { row, measured, set, assessment: set ? assess(raw, set) : undefined };
         }).bind(null),
       [heldValue, heldLimits],
     );

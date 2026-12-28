@@ -203,7 +203,7 @@
      column row of a sticky head sticks below it (frameEffects.ts). */
   /* The group's name in the column menu, over its columns. */
   .columnsGroup {
-    padding: var(--u-space-1) var(--u-space-2) 0;
+    padding: var(--u-space-1) var(--u-space-1) 0;
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
     color: var(--u-color-text-secondary);
@@ -411,6 +411,27 @@
   /* The ellipsis is text's: a component ends at the edge, where an ellipsis
      beside the next badge's first pixels read as neither. */
   .valueText {
+    text-overflow: ellipsis;
+  }
+
+  /* Where the column takes its width from the values, a part with a tip of its
+     own gives nothing up: it gives way only in a column with a width. */
+  .value:not(.sized) > [data-cut-tip] {
+    min-width: max-content;
+  }
+
+  /* Beside an aggregate's word, the word gives way before such a part does. */
+  .value:has(> [data-cut-tip]) {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--u-space-1);
+  }
+
+  .value:has(> [data-cut-tip]) > .footerKind {
+    flex-shrink: 100;
+    min-width: 0;
+    overflow: clip;
     text-overflow: ellipsis;
   }
 
@@ -1208,6 +1229,24 @@
     overflow: auto;
     padding: 2px;
     margin: -2px;
+    /* More rows than shown: a shade at the edge they lie behind. A cover that
+       scrolls with the list hides it at the list's end; where no bar is drawn,
+       rows that end at the panel's edge would look like all of them. */
+    background:
+      linear-gradient(var(--u-color-surface), var(--u-color-surface)) top / 100% 12px no-repeat local,
+      linear-gradient(var(--u-color-surface), var(--u-color-surface)) bottom / 100% 12px no-repeat local,
+      linear-gradient(var(--u-shadow-sticky), transparent) top / 100% 8px no-repeat scroll,
+      linear-gradient(transparent, var(--u-shadow-sticky)) bottom / 100% 8px no-repeat scroll;
+  }
+
+  /* Its word on the line of the choices above it. */
+  .filterFooter > .filterReset {
+    margin-left: calc(-1 * var(--u-space-1));
+  }
+
+  .filterFooter > .filterReset[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: default;
   }
 
   .filterFooter {
@@ -1242,7 +1281,6 @@
      (toolbar.tsx); empty it takes no space. */
   .filteredCount {
     flex: none;
-    font-family: var(--u-font-mono);
     font-size: var(--u-text-xs);
     font-variant-numeric: tabular-nums;
     color: var(--u-color-text-muted);
@@ -1334,8 +1372,11 @@
     padding: var(--u-space-2);
   }
 
+  /* The panel's parts start on one line: the grips, the names of the column
+     groups, this and the grouping. */
   .fitAll {
     margin-top: var(--u-space-2);
+    margin-left: var(--u-space-1);
   }
 
   .columnsList {
@@ -1364,7 +1405,7 @@
   .columnGrip {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     flex: none;
     width: 16px;
     align-self: stretch;
@@ -1998,6 +2039,20 @@
     width: 1%;
     white-space: nowrap;
     text-align: right;
+  }
+
+  /* A table as wide as its own columns: the percentages that keep the control
+     and action cells narrow would stretch it over the frame again. */
+  .table.ownWidth {
+    width: auto;
+  }
+
+  .ownWidth .control {
+    width: 34px;
+  }
+
+  .ownWidth .actionsCell {
+    width: auto;
   }
 
   /* At rest the secondary type, on hover OR focus within the row the accent
