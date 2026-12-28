@@ -795,6 +795,38 @@
     text-overflow: ellipsis;
   }
 
+  /* A head of a set width needs no room for an arrow that says nothing yet:
+     the column stays as wide when it is sorted, and the label is cut later.
+     Under the pointer the hint is drawn in the cell's padding, past the
+     funnel, so that nothing moves. A head without a width keeps the room, or
+     its column would grow on the sort. */
+  .sized .sortButton:has(> .sortIndicator:not(.sortActive)) {
+    column-gap: 0;
+  }
+
+  .sized .sortIndicator:not(.sortActive) {
+    width: 0;
+  }
+
+  .sized .sortIndicator:not(.sortActive) > svg {
+    flex: none;
+    transform: translateX(1px);
+  }
+
+  .sized .thFlex .sortIndicator:not(.sortActive) > svg {
+    transform: translateX(1.5rem);
+  }
+
+  .sized.alignEnd .sortIndicator:not(.sortActive) > svg {
+    transform: translateX(-0.625rem);
+  }
+
+  /* Centred without a width: the kept room is not seen, so the label stands
+     half of it further on, over the middle of its values. */
+  .alignCenter:not(.sized) > .sortButton:has(> .sortIndicator:not(.sortActive)) > * {
+    transform: translateX(calc((10px + var(--u-space-1)) / 2));
+  }
+
   /* ---- Footer row ------------------------------------------------------ */
 
   .table > tfoot > tr > .td {
