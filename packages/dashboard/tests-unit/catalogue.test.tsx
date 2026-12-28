@@ -79,9 +79,9 @@ describe("the catalogue", () => {
 
   it("points to the catalogue when the dashboard is empty in the mode", () => {
     render(<Harness view={{ widgets: [] }} />);
-    expect(screen.queryByText(/Choose Add widget/)).toBeNull();
+    expect(screen.queryByText(/Choose “Add widget”/)).toBeNull();
     press("Edit");
-    expect(screen.getByText(/Choose Add widget/)).toBeTruthy();
+    expect(screen.getByText(/Choose “Add widget”/)).toBeTruthy();
   });
 });
 

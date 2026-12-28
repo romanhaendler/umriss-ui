@@ -10,7 +10,7 @@ import type { DashboardView, HeadingOptions } from "../../src";
 export const title = "Arrange the start screen";
 
 export const lead =
-  "A dispatcher at Ferrow Parcel opens the same start screen every day and wants the figure she looks at fifty times a day first. Four cases walk through what the screen does at other widths, while she rearranges it, when something goes wrong and what the application stays in charge of.";
+  "A dispatcher at Ferrow Parcel opens the same start screen every day and wants the figure they look at fifty times a day first. Four cases walk through what the screen does at other widths, while they rearrange it, when something goes wrong and what the application stays in charge of.";
 
 export const callouts = [
   "The case: each one starts the dashboard anew, with the arrangement the application chose for the role.",

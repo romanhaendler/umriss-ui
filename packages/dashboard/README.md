@@ -17,7 +17,7 @@ pnpm add @umriss-ui/dashboard @umriss-ui/core
 regime, its frames, menus and drawer, its wording and its announcements from
 there. React 19 or newer as a peer as well. TypeScript 5.4 or newer (the declarations use `NoInfer`). The dashboard depends on `core`
 alone; nothing depends on the dashboard, and it takes no chart, table or
-schedule - what stands in a widget is the application's.
+schedule – what stands in a widget is the application's.
 
 The package ships ES2022 syntax; an application that serves older browsers
 transpiles it itself.
@@ -79,9 +79,9 @@ const { Dashboard, WidgetType } = useDashboard({
   body and the view passes the height on with `height: 100%`. A view whose floor
   is taller than a size (a chart's 300 px, a schedule's 400 px) takes a lower one
   through `style`'s `minHeight`, as the dispatcher's trends do.
-- **Editing is a mode and a draft.** "Edit" opens it; every change is a step
-  that can be undone and redone; "Done" reports the whole arrangement once
-  through `onViewChange`, "Cancel" puts it back, "Reset" steps to the default.
+- **Editing is a mode and a draft.** “Edit” opens it; every change is a step
+  that can be undone and redone; “Done” reports the whole arrangement once
+  through `onViewChange`, “Cancel” puts it back, “Reset” steps to the default.
   `onDraftChange` tells the application while a draft is open, to warn before
   navigation.
 - **Every action without a drag.** One menu on every widget's head moves,
@@ -91,12 +91,12 @@ const { Dashboard, WidgetType } = useDashboard({
   `locked: true` on a widget of the view; the reader can move it, but not
   resize it, change its options or remove it, and the editing mode says so on
   its head and in its menu. The mark lives in the view, so it comes back through
-  `initialView` and "Reset" brings back the default's. Only the application sets
+  `initialView` and “Reset” brings back the default's. Only the application sets
   it; the reader never can. An arrangement a reader kept before the lock lacks
-  it: the application sets it before `initialView`, as the demo's "A widget every
-  reader keeps" shows.
+  it: the application sets it before `initialView`, as the demo's “A widget every
+  reader keeps” shows.
 - **A kept arrangement is read leniently.** A widget of a type not declared is
-  not drawn and stays in the stored arrangement: "Done" keeps it after the
+  not drawn and stays in the stored arrangement: “Done” keeps it after the
   widgets that are drawn, so a widget behind a role, a flag or a plugin loaded
   late is never lost. A size a type no longer offers falls back to its starting
   size, and options a stored widget lacks come from its type's default options.
@@ -130,9 +130,13 @@ examples that show it; the scenario walks through a dispatcher's start screen
 at other widths, while it is rearranged, when something goes wrong and what the
 application governs. An API index lists every export, one search finds across
 all seven packages, and the header switches the examples to German. What is not
-built yet and what never will be stands in ADR-0064. The vocabulary - dashboard,
-widget, widget type, widget size, options, catalogue - stands in `CONTEXT.md`
-under "Dashboards". Every export is listed in [API.md](https://github.com/romanhaendler/umriss-ui/blob/main/packages/dashboard/API.md).
+built yet and what never will be stands in ADR-0064. The vocabulary – dashboard,
+widget, widget type, widget size, options, catalogue – stands in `CONTEXT.md`
+under “Dashboards”. Every export is listed in [API.md](https://github.com/romanhaendler/umriss-ui/blob/main/packages/dashboard/API.md).
 
 For a coding agent the demo stands as one Markdown file inside the installed
 package, `docs/llms-full.md`, pinned to that version. The running documentation of a version is opened as [the repository README describes](https://github.com/romanhaendler/umriss-ui#see-it-running): check out the tag `<package>-v<version>`, then `pnpm start`.
+
+## Licence
+
+MIT — see [`LICENSE`](LICENSE). What changes for a caller stands in [`CHANGELOG.md`](CHANGELOG.md).
