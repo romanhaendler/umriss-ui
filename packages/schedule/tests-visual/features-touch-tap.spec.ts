@@ -33,11 +33,12 @@ test("@quick a tap on a bar shows its tooltip until a tap elsewhere or a scroll"
   await expect(tooltip).toBeHidden();
 });
 
-test("@quick a tap on a group's name folds it", async ({ page }) => {
+test("@quick a tap on a group's head folds it", async ({ page }) => {
   await openExample(page, "lane-groups", "fold-from-outside");
   const head = page.locator('[data-example="fold-from-outside"] [data-group][data-row]').first();
   const chevron = head.locator("button[aria-expanded]");
   const before = await chevron.getAttribute("aria-expanded");
-  await head.locator("[data-lane-count]").tap();
+  /* Its middle: the lane count gives way where a font leaves it no room. */
+  await head.tap();
   await expect(chevron).not.toHaveAttribute("aria-expanded", before!);
 });
