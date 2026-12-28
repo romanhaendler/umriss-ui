@@ -1,6 +1,6 @@
 # No package takes a foreign runtime dependency
 
-Status: accepted
+Status: accepted, amended 2026-12-28
 Date:   2026-10
 
 No umriss package has a runtime dependency. `@umriss-ui/table` depends on
@@ -34,3 +34,10 @@ application's to add with a library of its own, behind the same `ExportFormat`
 - A package adding a `dependencies` entry needs a new ADR that supersedes this one.
 - The XLSX writer lives behind its own entry point, `@umriss-ui/table/xlsx`, so
   that an application which never imports it never pays for it.
+
+## Amended 2026-12-28: a little styling
+
+"No styling" above gives way in three places, all written by hand: the head is
+bold and frozen, the totals line is bold, and a whole number of twelve digits
+and more has the built-in number format "0". Formulas, further styles,
+compression and a second sheet stay out.

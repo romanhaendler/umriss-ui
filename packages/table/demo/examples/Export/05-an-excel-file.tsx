@@ -6,7 +6,7 @@ import { xlsx } from "../../../src/xlsx";
 export const title = "An Excel file";
 
 export const lead =
-  "Hand `Export` the `xlsx` format from `@umriss-ui/table/xlsx` for a workbook with real numbers, dates and booleans; with `onExport` it gets the bytes, for a server. An application that never imports the subpath never pays for it.";
+  "Hand `Export` the `xlsx` format from `@umriss-ui/table/xlsx` for a workbook with real numbers, dates and booleans, a bold head that stays and a bold totals line under an `aggregate`; with `onExport` it gets the bytes, for a server. An application that never imports the subpath never pays for it.";
 
 interface Shipment {
   id: string;
@@ -33,7 +33,7 @@ export default function AnExcelFile() {
           <Export format={xlsx} label="Take the bytes" onExport={(bytes) => setSize(bytes.length)} />
         </Toolbar>
         <Column value="id" label="Shipment" rowHeader />
-        <Column value="weight" label="Weight (kg)" />
+        <Column value="weight" label="Weight (kg)" aggregate="sum" />
         <Column value="delivered" label="Delivered" format="dateTime" />
         <Column value="signed" label="Signed" />
       </Table>

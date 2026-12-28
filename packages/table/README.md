@@ -280,8 +280,12 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
 * **An Excel file** (ADR-0073): `import { xlsx } from "@umriss-ui/table/xlsx"` and
   `<Export format={xlsx} />` write one sheet – a header line, numbers, dates,
   booleans and text as what they are, and the table's column widths – the rows
-  and columns of the CSV, dates as the wall clock of the formats' time zone (the reader's local time without one). No styling, no
-  formulas, no group rows, no compression (a file is about the size of its XML,
+  and columns of the CSV, dates as the wall clock of the formats' time zone (the reader's local time without one).
+  The head is bold and stays while the rows scroll; where a column has an
+  `aggregate`, a bold line under the rows holds the totals, as values (in server
+  mode only with `exportRows`, over every match). A whole number of twelve
+  digits and more is written in full, one beyond fifteen as text. No other
+  styling, no formulas, no group rows, no compression (a file is about the size of its XML,
   so 100,000 rows of ten columns are tens of megabytes). A sheet over 1,048,576
   rows or 16,384 columns throws a `RangeError`; a text over 32,767 characters is
   cut. A text stays a text: `=1+1` opens as those characters, a leading zero

@@ -869,10 +869,13 @@ export type TableOptions<Z, Key extends RowKey = string> = TableOptionsCommon<Z,
     a column's own `exportValue` made its values (`own`: written as they come),
     whether a date column is a column of days (`day`, from its `format`; unset: the
     writer decides by whether every date lies at midnight),
-    and the rows as typed cells. A tree's level is its first column, a number. */
+    and the rows as typed cells. A tree's level is its first column, a number.
+    `totals` is the line under them where a column has an aggregate: what it
+    comes to over every row written; the CSV does not write it. */
 export interface ExportSheet {
   columns: readonly { label: string; width?: number; own?: true; day?: boolean }[];
   rows: readonly (readonly ExportCell[])[];
+  totals?: readonly ExportCell[];
 }
 
 /** What the language in use hands a format. */
