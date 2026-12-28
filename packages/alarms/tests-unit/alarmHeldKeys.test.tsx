@@ -3,7 +3,7 @@
    only from the press the reader is still at. */
 
 import { expect, it } from "vitest";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useTableSelection } from "@umriss-ui/table";
 import { DEFAULT_WORDING as W } from "@umriss-ui/core";
@@ -22,7 +22,7 @@ let feed!: (alarms: Alarm[]) => void;
 /* A host that refuses, or asks its server first: nothing changes on the press. */
 function List() {
   const [alarms, setAlarms] = useState(two);
-  feed = setAlarms;
+  useEffect(() => void (feed = setAlarms), []);
   const view = alarmModel({ alarms, types: TYPES, asOf: NOW });
   const selection = useTableSelection(view.filtered.map((row) => row.id));
   return <AlarmList view={view} selection={selection} onAcknowledge={() => {}} />;
