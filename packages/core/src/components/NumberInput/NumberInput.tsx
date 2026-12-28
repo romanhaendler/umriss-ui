@@ -31,7 +31,7 @@ const narrow = (text: string) => text.replace(/[\uff01-\uff5e]/g, (c) => String.
 /** The props of `NumberInput`: a native input's attributes, with the value a
     number or `null`. */
 export interface NumberInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange" | "size" | "prefix" | "type" | "name">, RefProp<HTMLInputElement>, FormPostProps<number> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange" | "size" | "prefix" | "type" | "name" | "form">, RefProp<HTMLInputElement>, FormPostProps<number> {
   /** The number, or `null` (or `undefined`) for "not stated". An empty
       field is not zero: a quantity that was not measured is not a quantity
       of zero. With it the field is controlled; without it the field keeps
