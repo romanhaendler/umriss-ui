@@ -13,7 +13,9 @@
     min-width: 0;
     min-height: 0;
     /* What the panes' ring room reaches beyond the box is paint only: it is
-       no scroll room of whatever holds the splitter. */
+       no scroll room of whatever holds the splitter. It costs a containing
+       block for `position: fixed`; `overflow: clip` would need
+       `overflow-clip-margin`, which WebKit lacks, to keep the ring whole. */
     contain: layout;
   }
 
