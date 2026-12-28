@@ -417,13 +417,19 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
         onPointerMove(e);
       }}
       onPointerUp={(e) => scene.pointerUp(e.nativeEvent)}
-      onPointerCancel={(e) => scene.pointerUp(e.nativeEvent)}
+      // The browser took the finger for a scroll: the tap it began as is none.
+      onPointerCancel={(e) => {
+        scene.pointerUp(e.nativeEvent);
+        if (e.pointerType === "touch") scene.pointerLeave();
+      }}
       onClick={(e) => scene.click(e.nativeEvent)}
       onDoubleClick={() => scene.resetZoom()}
       onPointerLeave={(e) => {
         if (e.pointerType !== "touch") scene.pointerLeave();
       }}
     >
+      {/* Placed by the scene while a range is marked. */}
+      <div className="uc-range-fill" aria-hidden="true" />
       <canvas ref={seriesRef} className="uc-layer-series" aria-hidden="true" />
       <canvas ref={overlayRef} className="uc-layer-overlay" aria-hidden="true" />
       <AxesHtml scene={scene} empty={empty} silhouette={silhouette} />

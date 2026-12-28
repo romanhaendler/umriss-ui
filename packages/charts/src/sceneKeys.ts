@@ -168,9 +168,10 @@ export function zoomKey(s: ChartScene, event: KeyboardEvent): boolean {
   else if (event.shiftKey && (event.key === "ArrowLeft" || event.key === "ArrowRight"))
     s.panBy(((event.key === "ArrowLeft" ? 1 : -1) * plot.width) / 10);
   else return false;
-  // Nothing to read after a key where no tooltip does: the span in view
-  // is said once the layout has it.
-  if (s.tooltip === null) s.sayView = true;
+  // The span in view is said once the layout has it - also where the key
+  // moved nothing, so that a later change of data says no span.
+  s.sayView = true;
+  s.markLayoutDirty();
   return true;
 }
 

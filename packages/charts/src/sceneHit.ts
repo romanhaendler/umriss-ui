@@ -95,6 +95,26 @@ export function showAt(s: ChartScene, x: number, y: number): boolean {
   return true;
 }
 
+/** Escape takes a tooltip away wherever the focus is: one listener while one
+    stands. The press is used up, so a dialog around the chart closes with the
+    next one. */
+export function listenEscape(s: ChartScene, open: boolean): void {
+  const win = s.container?.ownerDocument.defaultView;
+  if (open === (s.escape !== null) || !win) return;
+  if (!open) {
+    win.removeEventListener("keydown", s.escape as (event: KeyboardEvent) => void);
+    s.escape = null;
+    return;
+  }
+  s.escape = (event) => {
+    // Taken already - by the focused plot, say.
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    event.preventDefault();
+    clearActive(s);
+  };
+  win.addEventListener("keydown", s.escape);
+}
+
 /** The pointer went away. A point the keyboard set stays. */
 export function pointerLeave(s: ChartScene): void {
   if (s.activeBy === "keyboard") return;

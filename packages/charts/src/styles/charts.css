@@ -673,6 +673,13 @@
     box-shadow: var(--uc-focus-ring);
   }
 
+  /* The stretch a reader is marking: under the canvases, so under every mark. */
+  .uc-range-fill {
+    position: absolute;
+    opacity: 0.15;
+    pointer-events: none;
+  }
+
   /* ---------------- Data table ---------------- */
 
   /* The key closes the legend's line, apart from the entries it does not
