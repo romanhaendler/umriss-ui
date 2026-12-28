@@ -4,7 +4,7 @@
 
 import { useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
-import { ControlSizeProvider, announce, useDensityFor, useFormats, useWording } from "@umriss-ui/core";
+import { ControlSizeProvider, VisuallyHidden, announce, useDensityFor, useFormats, useWording } from "@umriss-ui/core";
 import { cx } from "./cx";
 import { NewRowButton } from "./toolbar";
 import { useFlexWidths } from "./flexWidths";
@@ -40,6 +40,7 @@ import { linePitch } from "./pinned";
 import { FootRow, HeadRow } from "./headFoot";
 import { DraftLine } from "./rowActions";
 import { MatchOffer } from "./matchOffer";
+import { BranchSpeech } from "./tree";
 import { Beyond, HeldHeight, PinPlacement, ViewWidth } from "./scrollArea";
 import { markBeyond, markStuck, markUnder } from "./scrollMarks";
 import styles from "./Table.module.css";
@@ -179,6 +180,8 @@ export function Frame({
      group: the counts and the pager then say nothing. */
   const skeleton = loading && error === undefined && !registry.hook?.publicSnapshot.visible.length && !registry.hook?.tableState.visibleLines?.length;
   useLayoutEffect(() => registry.setSkeleton(skeleton), [registry, skeleton]);
+
+  const [branchSaid, sayBranch] = useState("");
 
   const hook = registry.hook;
   if (!hook) return null;
@@ -353,7 +356,7 @@ export function Frame({
           <GridContext value={gridEvents ? { ...gridEvents.context, hook, wording } : null}>
             <CurrentRowContext value={{ key: currentRow, report: onCurrentRowChange && ((row) => onCurrentRowChange(hook.rowKey(row), row)), rowHref, renderRowLink }}>
               {fresh && newRowBody(body, fresh)}
-              {shown.body}
+              <BranchSpeech value={sayBranch}>{shown.body}</BranchSpeech>
             </CurrentRowContext>
           </GridContext>
           {footerShown && <FootRow registry={registry} hook={hook} layout={layout} gridMode={gridMode} formats={formats} wording={wording} />}
@@ -385,6 +388,11 @@ export function Frame({
           />
         )}
       </div>
+      {registry.tree && (
+        <VisuallyHidden aria-live="polite" aria-atomic="true">
+          {branchSaid}
+        </VisuallyHidden>
+      )}
       {registry.rowAdding && !registry.showsToolbar() && (
         <div className={styles.newRowBar}>
           <NewRowButton registry={registry} />

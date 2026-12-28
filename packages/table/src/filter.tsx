@@ -149,7 +149,7 @@ export function ColumnFilterButton({
         <button
           type="button"
           className={cx(styles.filterButton, active && styles.filterActive)}
-          aria-label={wording.filterColumn(label)}
+          aria-label={active ? wording.filterColumnActive(label) : wording.filterColumn(label)}
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
