@@ -82,7 +82,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "Write each value in its unit";
-export const lead = "`format` on a series writes its value in the tooltip; without it the y axis' `tickFormat` does, and without that a bare number. Either is a function or Intl's options, written in the chart's wording's locale - the same object a table column takes.";
+export const lead = "`format` on a series writes its value in the tooltip; without it the y axis' `tickFormat` does, and without that a bare number. Either is a function or Intl's options, written in the chart's wording's locale – the same object a table column takes.";
 
 const CHECKOUT = metrics("checkout");
 

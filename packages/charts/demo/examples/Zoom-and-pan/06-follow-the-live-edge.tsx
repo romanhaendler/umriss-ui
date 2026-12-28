@@ -40,7 +40,7 @@ function lastWindow(now: number): { t: number; p95: number }[] {
 }
 
 export const title = "Follow the live edge, with pause";
-export const lead = "`setView` moves the span and is not reported, so the chart's own following is never heard as the reader's; `setDomain` is reported, which is why it fought a wheel zoom. A zoom or a pan stops the following through `onViewChange`, and \"Live\" puts the view back on the newest reading.";
+export const lead = "`setView` moves the span and is not reported, so the chart's own following is never heard as the reader's; `setDomain` is reported, which is why it fought a wheel zoom. A zoom or a pan stops the following through `onViewChange`, and “Live” puts the view back on the newest reading.";
 
 export default function FollowTheLiveEdge() {
   const [now, setNow] = useState(() => Date.now());

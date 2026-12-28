@@ -227,7 +227,7 @@ const SUCCESS_BY_HOUR: readonly SuccessCell[] = (() => {
 })();
 
 export const title = "Mark bands, limits and cells";
-export const lead = "What is otherwise said in colour alone - a state, a limit band, a verdict per cell - gets a hatch by its place as well.";
+export const lead = "What is otherwise said in colour alone – a state, a limit band, a verdict per cell – gets a hatch by its place as well.";
 
 const BATTERY = batteryDay("v2");
 const STATES = vehicleDay("v2");

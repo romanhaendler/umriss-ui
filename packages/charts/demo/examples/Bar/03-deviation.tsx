@@ -1,7 +1,7 @@
 import { Tooltip, useChart } from "../../../src";
 
 export const title = "Show bars above and below zero";
-export const lead = "A bar's foot is 0, not the bottom of the axis, so one series carries both signs - here the year's forecast against budget.";
+export const lead = "A bar's foot is 0, not the bottom of the axis, so one series carries both signs – here the year's forecast against budget.";
 
 /* The year's forecast less its budget per cost centre, in euros - summed
    where the ledger lives, before the chart. */

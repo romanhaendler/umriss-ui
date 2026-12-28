@@ -97,7 +97,7 @@ function week(serviceId: string, step: number): MetricPoint[] {
 }
 
 export const title = "Fit the y axis to what is visible";
-export const lead = "With `domain=\"visible\"` the y axis fits the zoomed stretch - here Saturday evening's outage, handed in as `initialView` - and follows when you zoom out.";
+export const lead = "With `domain=\"visible\"` the y axis fits the zoomed stretch – here Saturday evening's outage, handed in as `initialView` – and follows when you zoom out.";
 
 const SEARCH_WEEK = week("search", 60_000);
 const SATURDAY = new Date(2026, 2, 14).getTime();

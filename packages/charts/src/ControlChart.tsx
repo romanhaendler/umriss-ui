@@ -56,7 +56,7 @@ export interface ControlChartProps<T> {
       unnamed series is a colour nobody can look up.
       @default "Series n", after its place in the chart */
   name?: string;
-  /** The value as the tooltip writes it - on the line and on the violations., as a function or `NumberOptions`.
+  /** The value as the tooltip writes it - on the line and on the violations, as a function or `NumberOptions`.
       @default the y axis' `tickFormat`, else the built-in number format */
   format?: ValueFormat;
   /** Any CSS colour value.

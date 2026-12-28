@@ -3,7 +3,7 @@ import { DataTable, Tooltip, useChart } from "../../../src";
 export const title = "A waterfall";
 export const lead = "Keep a running sum beside the changes, give `value` where each step ends and `baseline` where it began: the start and end totals stand on zero, the steps float, and no helper series exists to leak into the tooltip. A `color` as a function of the row tells the steps apart. The legend keeps one entry per series, so say in words what the colours mean: here green steps go up, orange ones go down, and the two totals keep the series' colour. Where a colour is a judgement, give `verdict` as the function instead: the tooltip and the data table then say it in words.";
 
-/* The revenue bridge of a half year in €k: the opening total, what moved it, the closing total. */
+/* The revenue bridge of a half year in k€: the opening total, what moved it, the closing total. */
 const CHANGES = [
   { step: "New customers", change: 310 },
   { step: "Upsell", change: 140 },
@@ -30,7 +30,7 @@ export default function Waterfall() {
   return (
     <Chart height={280} aria-label="Revenue from the opening to the closing total, step by step">
       <XAxis value="step" label="Step" />
-      <YAxis label="€k" />
+      <YAxis label="k€" />
       <Bar
         value="to"
         baseline="from"

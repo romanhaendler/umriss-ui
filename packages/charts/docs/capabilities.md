@@ -1,4 +1,4 @@
-# STATUS – @umriss-ui/charts V0
+# Capabilities - @umriss-ui/charts
 
 Every capability per component, with the level at which it is proved (R-7.5).
 
@@ -8,11 +8,6 @@ Levels of proof:
 * **Interaction** – Playwright, `tests-visual/features-interaction.spec.ts`
 * **Screenshot** – Playwright, `tests-visual/screenshots.spec.ts` (pages 1–6 × light/dark)
 * **Manual** – checked in the demo, not automated
-
-State: packages C.1–C.7 complete; `mixed-series-kinds` 01–05, the three
-operations packages (`judging-values`, `shopfloor-instruments`,
-`plant-at-a-glance`, the charts share) and `library-audit` 03/05 delivered.
-Screenshot pages carry their name in brackets.
 
 ## `Chart` (container, from `useChart`)
 
@@ -285,7 +280,7 @@ axis with the map kept by the library: every promise above holds on it.
 
 | Capability | Rule | Proved at |
 |---|---|---|
-| The colour is `level`, its own named channel; `value` is the row, as it is the y position on every kind | ADR-0011, ADR-0048 | Unit (limits and bands in the scene) |
+| The colour is `level`, its own named channel; `row` is the row, as it is the y position on every kind | ADR-0011, ADR-0048 | Unit (limits and bands in the scene) |
 | The cell edge from the smallest distance, in both dimensions; a substitute from the domain | ADR-0002 | Unit (cells) |
 | A hit: the cell under the pointer, in both dimensions; a gap never hits | R-4.6 | Unit (cells) |
 | A single row stays a point value range | R-4.13 | Unit (limits and bands in the scene) |
@@ -375,7 +370,7 @@ axis with the map kept by the library: every promise above holds on it.
 | A render prop gets each stacked point's own value in `yValue` and no total - it sums the points itself | charts-stacking K4 | Unit (jsdom stacking) |
 | A render prop gets the lower edge of a `Bar` or an `Area` outside a stack in `baseline`, `yValue` being the upper; a stack's foot is never put there | — | Unit (jsdom floatingBar) |
 | `limits`: a row per labelled limit of the hit's y axis, its label and value in that axis' format; the readout the same; off by default | — | Unit (jsdom tooltip limits) |
-| A render prop for one's own content | 4.4 | Screenshot (`configuration`), Manual |
+| A render prop for your own content | 4.4 | Screenshot (`configuration`), Manual |
 | 12 px beside the crosshair, flipping at the edge, clamped vertically | R-4.9 | Interaction |
 | Leaving the plot area and a window `blur` end the hover | R-4.10 | Interaction |
 | `prefers-reduced-motion` switches the transition off | R-7.6 | Manual |
@@ -529,7 +524,7 @@ Wanted, not yet built (charts-review Q12). The entries pointing at a spec are no
 ## Out
 
 Not planned, because each contradicts a ground rule or buys little for its cost.
-The reasons across all five packages stand in
+The reasons across all seven packages stand in
 [ADR-0032](../../../docs/adr/0032-what-umriss-is-not.md); the case for each one
 here.
 

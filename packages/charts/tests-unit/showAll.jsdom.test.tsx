@@ -95,7 +95,7 @@ describe("Show all", () => {
   it("speaks German from the wording", async () => {
     const { host, parts } = await chart({ german: true });
     await setDomain(parts(), "x", [20, 60]);
-    expect(showAllOf(host)?.textContent).toBe("Alles zeigen");
+    expect(showAllOf(host)?.textContent).toBe("Alles anzeigen");
   });
 
   it("brings every zoomed axis back with one click, reported once, and goes", async () => {

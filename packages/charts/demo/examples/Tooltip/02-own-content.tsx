@@ -83,7 +83,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "Write the tooltip yourself";
-export const lead = "`render` receives the hit - the x value and each series' point with its row - and returns the box's content, in your screen's language.";
+export const lead = "`render` receives the hit – the x value and each series' point with its row – and returns the box's content, in your screen's language.";
 
 const CHECKOUT = metrics("checkout");
 const BILLING = metrics("billing");

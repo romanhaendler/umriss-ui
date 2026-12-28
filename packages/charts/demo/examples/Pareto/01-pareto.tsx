@@ -33,7 +33,7 @@ export default function ParetoExample() {
         label="cumulative"
       />
       <Bar value="value" name="Failed" barWidth={0.72} />
-      <Line value={(d) => d.cumulative * 100} yAxisId="share" name="cumulative" markers="always" strokeWidth={1.75} />
+      <Line value={(d) => d.cumulative * 100} yAxisId="share" name="Cumulative" markers="always" strokeWidth={1.75} />
       <LimitLine value={80} axisId="share" severity="warning" label="80 %" inExtent={false} />
       <Legend placement="top" />
       <Tooltip mode="x" />

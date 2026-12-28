@@ -204,9 +204,9 @@ describe("The table", () => {
       );
     }
     const host = await mount(<German />);
-    expect(keyOf(host).textContent).toBe("Daten zeigen");
+    expect(keyOf(host).textContent).toBe("Daten anzeigen");
     await toggle(host);
-    expect(keyOf(host).textContent).toBe("Daten verbergen");
+    expect(keyOf(host).textContent).toBe("Daten ausblenden");
     expect(tableOf(host)[0]).toBe("Position|B");
     expect(caption(host)).toBe("Zeilen von t0 bis t4.");
   });

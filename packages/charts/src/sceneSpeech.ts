@@ -176,7 +176,10 @@ export function summaryText(s: ChartScene): string {
   const series = s.walkable();
   const parts: string[] = [];
   // "No data" stands inside the plot, whose content no reader is given.
-  if ((s.layoutSnapshot.empty || s.layoutSnapshot.unseen) && !s.loading) parts.push(s.emptyText ?? w.empty);
+  if ((s.layoutSnapshot.empty || s.layoutSnapshot.unseen) && !s.loading) {
+    const empty = s.emptyText ?? w.empty;
+    parts.push(/[.!?…]$/.test(empty) ? empty : `${empty}.`);
+  }
   const all = s.seriesInOrder();
   if (series.length > 0) parts.push(w.seriesList(series.map((e) => s.nameFor(e, all.indexOf(e))), formatValue(series.length, w.locale)));
   const first = series[0];

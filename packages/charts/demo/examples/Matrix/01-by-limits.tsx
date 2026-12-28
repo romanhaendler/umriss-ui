@@ -61,7 +61,7 @@ const SUCCESS_BY_HOUR: readonly SuccessCell[] = (() => {
 
 
 export const title = "Colour cells by their limits";
-export const lead = "With `coloring` of kind `assessment` a cell takes the tone its limits give it: a bad hour everywhere reads differently from one bad service. `row` names the row - a string is a category, and the y axis lists one per service, the first at the top; `format` writes the level in the tooltip.";
+export const lead = "With `coloring` of kind `assessment` a cell takes the tone its limits give it: a bad hour everywhere reads differently from one bad service. `row` names the row – a string is a category, and the y axis lists one per service, the first at the top; `format` writes the level in the tooltip.";
 
 export default function ByLimits() {
   const { Chart, XAxis, YAxis, Matrix } = useChart(SUCCESS_BY_HOUR);

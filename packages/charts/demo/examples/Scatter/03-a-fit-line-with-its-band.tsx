@@ -52,7 +52,7 @@ const GRID: readonly Fit[] = Array.from({ length: 41 }, (_, i) => {
 
 export const title = "A fit line with its band";
 export const lead =
-  "A regression is a model the analyst chooses - which fit, which band - so it is the application's code, not the chart's: here an ordinary least-squares line, and its 95 % band of the fitted mean from the standard error at each x, by the normal approximation (1.96 standard errors). The chart draws the rows it is given.";
+  "A regression is a model the analyst chooses – which fit, which band – so it is the application's code, not the chart's: here an ordinary least-squares line, and its 95 % band of the fitted mean from the standard error at each x, by the normal approximation (1.96 standard errors). The chart draws the rows it is given.";
 
 export default function FitLineWithBand() {
   const { Chart, XAxis, YAxis, Scatter, Line, Area } = useChart(READINGS);

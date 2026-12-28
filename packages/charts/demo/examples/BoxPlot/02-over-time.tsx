@@ -84,7 +84,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "A box per hour on a time axis";
-export const lead = "Checkout's median latency, every five minutes, gathered into one box per hour. The quartiles and the whisker rule are the caller's - here the last value within 1.5 IQR - and the library draws what it is given.";
+export const lead = "Checkout's median latency, every five minutes, gathered into one box per hour. The quartiles and the whisker rule are the caller's – here the last value within 1.5 IQR – and the library draws what it is given.";
 
 const HOUR = 3_600_000;
 

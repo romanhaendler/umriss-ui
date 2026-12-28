@@ -82,7 +82,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "Report every series or the nearest";
-export const lead = "`mode=\"x\"` lists every series at the pointer's x; `mode=\"nearest\"` names only the closest point - the question when lines cross.";
+export const lead = "`mode=\"x\"` lists every series at the pointer's x; `mode=\"nearest\"` names only the closest point – the question when lines cross.";
 
 const SEARCH = metrics("search");
 const SIGN_IN = metrics("sign-in");

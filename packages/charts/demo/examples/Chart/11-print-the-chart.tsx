@@ -2,7 +2,7 @@ import { Button } from "@umriss-ui/core";
 import { Legend, useChart } from "../../../src";
 
 export const title = "Print the chart";
-export const lead = "Nothing to set: the chart redraws at the width of the sheet, and the tooltip and the \"show all\" button stay off it. The legend prints, and the second line is dashed, so no series is told apart by colour alone.";
+export const lead = "Nothing to set: the chart redraws at the width of the sheet, and the tooltip and the “show all” button stay off it. The legend prints, and the second line is dashed, so no series is told apart by colour alone.";
 
 const DAYS = Array.from({ length: 14 }, (_, i) => ({ day: i + 2, arrived: 30 + ((i * 7) % 23), dispatched: 24 + ((i * 5) % 19) }));
 

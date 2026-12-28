@@ -321,7 +321,7 @@ export function materialize(s: ChartScene): void {
         warnOnce(
           `x-unsorted-${name}`,
           `Series "${name}": x values are not sorted ascending (index ${index}). ` +
-            "Binary search and path building assume sortedness; there is no automatic sorting (R-2.6).",
+            "Binary search and path building assume sortedness; there is no automatic sorting.",
         );
       }
     }

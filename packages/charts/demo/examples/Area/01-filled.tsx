@@ -84,7 +84,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "Fill down to zero";
-export const lead = "Without `baseline` an area is filled down to 0, and 0 stays in the y extent - a quantity is read from its foot.";
+export const lead = "Without `baseline` an area is filled down to 0, and 0 stays in the y extent – a quantity is read from its foot.";
 
 const CHECKOUT = metrics("checkout");
 
