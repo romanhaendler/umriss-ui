@@ -266,7 +266,7 @@ describe("FileInput", () => {
     drop(container, [file("b.pdf")]);
     expect(changed).not.toHaveBeenCalled();
     expect(screen.getByRole("listitem").textContent).toContain("a.csv");
-    expect(container.textContent).toContain("b.pdf is not an accepted type");
+    expect(container.textContent).toContain("b.pdf: this file type is not accepted");
   });
 
   it("hands the focus to the neighbour, and at last to the input", () => {

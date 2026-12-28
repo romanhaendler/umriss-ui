@@ -34,8 +34,8 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Home or End", action: "On a focused head, move the widget to the start or the end." },
         ],
         accessibility: [
-          "The dashboard is a group named by its `aria-label`; every widget is a region named by its title. In the editing mode a widget's head is a tab stop named \"<title>, place n of m\", and its menu button \"Actions for <title>\".",
-          "Every move, size, removal, addition, undo, redo, reset, \"Done\" and \"Cancel\" is announced through core's live region: \"Orders: moved from place 1 to place 3 of 5\". The words are core's wording, German under `@umriss-ui/core/wording/de`.",
+          "The dashboard is a group named by its `aria-label`; every widget is a region named by its title. In the editing mode a widget's head is a tab stop named “<title>, place n of m”, and its menu button “Actions for <title>”.",
+          "Every move, size, removal, addition, undo, redo, reset, “Done” and “Cancel” is announced through core's live region: “Orders: moved from place 1 to place 3 of 5”. The words are core's wording, German under `@umriss-ui/core/wording/de`.",
         ],
         limits: [
           "A widget's height follows its size, never its content: what does not fit scrolls inside the widget.",

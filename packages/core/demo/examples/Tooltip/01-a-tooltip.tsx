@@ -1,7 +1,7 @@
 import { Button, Tooltip } from "../../../src";
 
 export const title = "A tooltip";
-export const lead = "Wrap one focusable element; the `content` appears on pointer contact and on keyboard focus alike.";
+export const lead = "Wrap one focusable element; the `content` appears on hover and on keyboard focus alike.";
 
 export default function ATooltip() {
   return (

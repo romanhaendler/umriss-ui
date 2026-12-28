@@ -18,7 +18,7 @@ export interface TooltipProps<T> {
       stay out of the tooltip unless asked for.
       @default false */
   limits?: boolean;
-  /** Render prop for content of one's own. Compared by its source text, like
+  /** Render prop for content of your own. Compared by its source text, like
       `tickFormat` - with the same closure limit.
       @default the built-in tooltip */
   render?: (hit: TooltipHit<T>) => ReactNode;

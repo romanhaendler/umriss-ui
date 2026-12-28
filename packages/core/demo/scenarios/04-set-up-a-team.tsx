@@ -271,7 +271,7 @@ function Content() {
                   max={100}
                   step={5}
                   showValue
-                  format={(value) => `${value} %`}
+                  format={(value) => `${value}%`}
                 />
               </FormField>
             </Stack>

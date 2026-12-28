@@ -14,7 +14,7 @@ const shelved = snooze(acked, UNTIL, "M. Weber");
 
 const rowAt = (alarm: Alarm, asOf: number) => alarmModel({ alarms: [alarm], types: TYPES, asOf, keepDone: true }).visible[0]!;
 
-describe("a shelve that ends", () => {
+describe("a shelving that ends", () => {
   it("one millisecond before until the alarm is shelved and acknowledged", () => {
     const row = rowAt(shelved, UNTIL - 1);
     expect(row.availability).toBe("snoozed");

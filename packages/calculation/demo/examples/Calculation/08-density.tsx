@@ -28,7 +28,7 @@ function Downtime({ caption, density }: { caption: string; density?: "regular" |
 export default function Density() {
   return (
     <Stack gap={5}>
-      <Downtime caption="Without a statement: regular" />
+      <Downtime caption="Without a density of its own: regular" />
       <Downtime caption='density="compact"' density="compact" />
       <UmrissProvider density="compact">
         <Downtime caption="From the UmrissProvider: compact" />

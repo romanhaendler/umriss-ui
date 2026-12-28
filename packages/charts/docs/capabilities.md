@@ -1,4 +1,4 @@
-# STATUS – @umriss-ui/charts V0
+# Capabilities - @umriss-ui/charts
 
 Every capability per component, with the level at which it is proved (R-7.5).
 
@@ -8,11 +8,6 @@ Levels of proof:
 * **Interaction** – Playwright, `tests-visual/features-interaction.spec.ts`
 * **Screenshot** – Playwright, `tests-visual/screenshots.spec.ts` (pages 1–6 × light/dark)
 * **Manual** – checked in the demo, not automated
-
-State: packages C.1–C.7 complete; `mixed-series-kinds` 01–05, the three
-operations packages (`judging-values`, `shopfloor-instruments`,
-`plant-at-a-glance`, the charts share) and `library-audit` 03/05 delivered.
-Screenshot pages carry their name in brackets.
 
 ## `Chart` (container, from `useChart`)
 
@@ -222,11 +217,11 @@ axis with the map kept by the library: every promise above holds on it.
 | The hover marker sits at the head, not at the foot | R-4.7 | Interaction (`mixed`) |
 | `stack`: bars of one id stand on each other in registration order, one place in the group; a gap stacks as zero and is no hit; negative values stack downward from zero apart from the positive | charts-stacking K1-K3 | Unit (stack, bars, draw, jsdom stacking), Screenshot (`stacked`) |
 | A stack's extent from its foot to its highest top; a hidden member gives up its place | charts-stacking K2 | Unit (jsdom stacking) |
-| `normalize` on any member, a hidden one too: every x of the stack sums to 100 %, the y axis reads in percent without a `tickFormat` (the sign from the wording); a line on that axis keeps its own values | charts-stacking K5 | Unit (stack, jsdom stacking), Screenshot (`percent`) |
+| `normalize` on any member, a hidden one too: every x of the stack sums to 100%, the y axis reads in percent without a `tickFormat` (the sign from the wording); a line on that axis keeps its own values | charts-stacking K5 | Unit (stack, jsdom stacking), Screenshot (`percent`) |
 | A Bar and an Area with the same id stack on each other - the key is the id and the two axes, not the kind | charts-stacking K1 | Unit (stack) |
 | Between two stacked bars a 1px line in the ground's colour - `Canvas` under forced colours -, in both encodings; none on the baseline | charts-stacking 04 | Unit (draw), Screenshot (`stacked`, `percent`) |
 | Under forced colours and `encoding="marks"` a stack's members are told apart by their hatches | C3, C4 | Manual (both stacked examples, forced colours emulated) |
-| Under a `YAxis` with a `value` the bars grow along x: names on the left, unrotated, the first at the top, cut with an ellipsis at 40 % of the width; groups, stacks, limits, tooltip, keys and data table as on upright bars | ADR-0085 | Unit (jsdom turned), Screenshot (`ranking`, `stacked-ranking`), Interaction (`ranking`) |
+| Under a `YAxis` with a `value` the bars grow along x: names on the left, unrotated, the first at the top, cut with an ellipsis at 40% of the width; groups, stacks, limits, tooltip, keys and data table as on upright bars | ADR-0085 | Unit (jsdom turned), Screenshot (`ranking`, `stacked-ranking`), Interaction (`ranking`) |
 | Any other kind there is named in development and not drawn; `zoomable` and `onRange` do not apply; `value` on both axes is an error | ADR-0085 | Unit (jsdom turned) |
 
 ## `BoxPlot`
@@ -285,7 +280,7 @@ axis with the map kept by the library: every promise above holds on it.
 
 | Capability | Rule | Proved at |
 |---|---|---|
-| The colour is `level`, its own named channel; `value` is the row, as it is the y position on every kind | ADR-0011, ADR-0048 | Unit (limits and bands in the scene) |
+| The colour is `level`, its own named channel; `row` is the row, as it is the y position on every kind | ADR-0011, ADR-0048 | Unit (limits and bands in the scene) |
 | The cell edge from the smallest distance, in both dimensions; a substitute from the domain | ADR-0002 | Unit (cells) |
 | A hit: the cell under the pointer, in both dimensions; a gap never hits | R-4.6 | Unit (cells) |
 | A single row stays a point value range | R-4.13 | Unit (limits and bands in the scene) |
@@ -375,7 +370,7 @@ axis with the map kept by the library: every promise above holds on it.
 | A render prop gets each stacked point's own value in `yValue` and no total - it sums the points itself | charts-stacking K4 | Unit (jsdom stacking) |
 | A render prop gets the lower edge of a `Bar` or an `Area` outside a stack in `baseline`, `yValue` being the upper; a stack's foot is never put there | — | Unit (jsdom floatingBar) |
 | `limits`: a row per labelled limit of the hit's y axis, its label and value in that axis' format; the readout the same; off by default | — | Unit (jsdom tooltip limits) |
-| A render prop for one's own content | 4.4 | Screenshot (`configuration`), Manual |
+| A render prop for your own content | 4.4 | Screenshot (`configuration`), Manual |
 | 12 px beside the crosshair, flipping at the edge, clamped vertically | R-4.9 | Interaction |
 | Leaving the plot area and a window `blur` end the hover | R-4.10 | Interaction |
 | `prefers-reduced-motion` switches the transition off | R-7.6 | Manual |
@@ -529,7 +524,7 @@ Wanted, not yet built (charts-review Q12). The entries pointing at a spec are no
 ## Out
 
 Not planned, because each contradicts a ground rule or buys little for its cost.
-The reasons across all five packages stand in
+The reasons across all seven packages stand in
 [ADR-0032](../../../docs/adr/0032-what-umriss-is-not.md); the case for each one
 here.
 
@@ -575,7 +570,7 @@ here.
   page, "Shares, not counts".
 * **A fit line or regression.** A fit is a model the analyst chooses: which
   line, which band, which interval. The chart draws the rows it is given; the
-  least-squares line and its 95 % band are built from `Line` and `Area` in the
+  least-squares line and its 95% band are built from `Line` and `Area` in the
   application (the Scatter page, "A fit line with its band").
 * **A pen trend component.** A pen is a tag of the application's historian,
   which the chart does not know; the scales, the pen list and the second

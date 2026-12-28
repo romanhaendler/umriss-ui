@@ -2,7 +2,7 @@ import { FormField, SegmentedControl, Stack } from "../../../src";
 
 export const title = "States and sizes";
 export const lead =
-  "`size` is `md` or `sm`; a `ControlSizeProvider` sets it for a place. `disabled` closes the whole control, `disabled` on an option closes that possibility and leaves it in view - the arrow keys skip it.";
+  "`size` is `md` or `sm`; a `ControlSizeProvider` sets it for a place. `disabled` closes the whole control, `disabled` on an option closes that possibility and leaves it in view – the arrow keys skip it.";
 
 const PERIODS = [
   { value: "hour", label: "Hour" },

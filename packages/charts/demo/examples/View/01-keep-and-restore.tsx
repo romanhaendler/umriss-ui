@@ -84,7 +84,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "Keep and restore a view";
-export const lead = "`onViewChange` reports the span in view and the hidden series as one view; keep it - here in the browser's storage, so it outlives a reload - and go back to it with `setView`. Zoom, hide a series, keep, reload, restore.";
+export const lead = "`onViewChange` reports the span in view and the hidden series as one view; keep it – here in the browser's storage, so it outlives a reload – and go back to it with `setView`. Zoom, hide a series, keep, reload, restore.";
 
 const SERIES = [
   { name: "Checkout", data: metrics("checkout") },

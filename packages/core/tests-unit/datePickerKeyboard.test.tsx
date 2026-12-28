@@ -248,6 +248,6 @@ describe("the range picker's foot line", () => {
     render(<DateRangePicker defaultValue={{ from: new Date(2026, 9, 14), to: new Date(2026, 9, 15) }} />);
     fireEvent.click(screen.getByRole("button", { name: /14\/10\/2026/ }));
     fireEvent.click(screen.getByRole("button", { name: "Tuesday, 20 October 2026" }));
-    expect(screen.getByText("Select end date – backwards is allowed")).toBeTruthy();
+    expect(screen.getByText("Select end date (it may lie before the start)")).toBeTruthy();
   });
 });

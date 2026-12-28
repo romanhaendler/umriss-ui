@@ -12,7 +12,7 @@ export default function UnitsAndMarks() {
           max={5}
           step={0.1}
           defaultValue={1.5}
-          format={(v) => `${v.toFixed(1)} %`}
+          format={(v) => `${v.toFixed(1)}%`}
           marks={[0, { value: 1, label: "Objective" }, 5]}
         />
       </FormField>

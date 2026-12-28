@@ -1,8 +1,7 @@
 # The design language
 
 **Precise and quiet, with palpable quality** — the guiding idea of this
-workspace. It holds for `@umriss-ui/core`, `@umriss-ui/charts` and
-`@umriss-ui/table` alike: the charts draw their axes and labels from the same
+workspace. It holds for all seven packages: the charts draw their axes and labels from the same
 tokens the components use, and the table inherits both. What follows describes
 the language; the words it is spoken in are fixed in `CONTEXT.md`.
 
@@ -40,8 +39,7 @@ every ring stands one outline, `2px solid transparent`: it paints nothing, but
 forced colours (the Windows contrast mode) drop every box-shadow and paint the
 outline in a system colour, so the ring stays where it was. That outline is the
 one thing a focus rule may draw besides the ring token, and every rule that
-draws the ring has to draw it - the stylesheet check holds both
-(forced-colors 01).
+draws the ring has to draw it - the stylesheet check holds both.
 
 **States.** One logic by means, not by values (the **interaction-state
 canon**): hover changes the surface - a quiet key sinks to
@@ -71,8 +69,7 @@ gradient, in system colours. A verdict keeps its word and its glyph. A tone
 told by colour alone - the meter's - is not kept: FC3 keeps a colour only
 where a word stands beside it, and no such chip needed it yet.
 The canvases paint themselves in the system colours (the charts' theme, the
-schedule's `FORCED`). The finer settling is the polish round's
-(forced-colors 04).
+schedule's `FORCED`).
 
 **Motion.** Motion explains a change of state; it does not decorate, and
 every motion has a name in `tokens.css` - a motion that fits none of them wants
@@ -121,7 +118,7 @@ stepper's markers are circles (`corner-shape: round`): they say where a
 procedure stands and are pressed by nobody, and a squircle that small is a
 rounded square - ticked, it would read as a checkbox to press. The badge's dot
 is a circle for the same reason. Whatever can be
-pressed keeps the squircle (core-layout-extras 04).
+pressed keeps the squircle.
 
 **Details for the connoisseur.** The text cursor in the library's input fields is
 petrol (`caret-color`); the scrollbars of its scroll containers are slim and
@@ -198,8 +195,7 @@ surface, ink as the text.
 
 ## Sizes: how wide and how tall a control is
 
-Decided in `control-sizes` (ADR-0041, core 0.21.0, table 0.10.0) and accepted by
-the user on the rendered pages. The demo page **Sizes** shows every rule below.
+ADR-0041 (core 0.21.0, table 0.10.0). The demo page **Sizes** shows every rule below.
 
 **A field's width never follows what it shows.** Not its value, its options, its
 chips, its files, a clearing cross that comes and goes, nor a message under it.
@@ -213,7 +209,7 @@ column, a grid's cell, a dialog or a table's cell it fills its place. In a row,
 a toolbar, a column lined up at the start or a cell sized by its content, it
 is its *natural width*. No prop says which: the place decides, as it does for
 every block on the web. A field does not grow to fill a row on its own; the
-row's layout gives it room: a bar of one's own puts it in a `Grid` with
+row's layout gives it room: a bar of your own puts it in a `Grid` with
 `columns={["fill", …]}`, where a field fills its cell, and the table's toolbar
 lets its search take the rest with `<Search grow />`.
 
@@ -271,15 +267,7 @@ for. `<Input style={{ width: 120 }} />` sizes the field.
 4. Add it to `controlSize.test.tsx` and `fieldWidth.test.tsx`, and to the
    Sizes page if it brings a case the page does not show yet.
 
-**Open** - nothing the acceptance left for later is open now. Answered: the default counts (07),
-the room a multiselect leaves (08, kept), the slider's readout (09, the room of
-the longer of `min` and `max` as formatted), a field that fills a row (10, no
-prop - `Grid`) and `#own-styles` copied into the bundle once per module (06,
-the build folds the copies into the last one; core's stylesheet 228 kB to
-158 kB).
-
-**One count is the rule; a full row is the exception.** Decided 2026-10-10
-(control-sizes 07): every field that shows text is 20 characters wide where the
+**One count is the rule; a full row is the exception.** Every field that shows text is 20 characters wide where the
 place asks. A row too full for it says `chars` on the field that can be
 narrower.
 
@@ -330,7 +318,7 @@ stand with the token list.
 
 ## Rows: a table holds still
 
-Decided in `row-pitch` (ADR-0042). The promise is the one the widths gave a
+ADR-0042. The promise is the one the widths gave a
 row of filters: **a table holds still while a person reads it** - while it
 pages, filters, groups and reloads.
 

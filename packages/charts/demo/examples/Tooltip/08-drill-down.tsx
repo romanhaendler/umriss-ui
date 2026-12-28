@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Tooltip, useChart } from "../../../src";
 
 export const title = "Drill down from a year to its days";
-export const lead = "`onSelect` on a bar drills in: a year opens its months, a month its days. The chart keeps no level and draws none - the stack of levels is this example's state, and the rows and the categories follow it (ADR-0056).";
+export const lead = "`onSelect` on a bar drills in: a year opens its months, a month its days. The chart keeps no level and draws none – the stack of levels is this example's state, and the rows and the categories follow it (ADR-0056).";
 
 /* Orders per day for 2024 and 2025, written out here so the example runs on its own: each day's
    count follows from its date, and a month and a year are the sums of the days in them. */

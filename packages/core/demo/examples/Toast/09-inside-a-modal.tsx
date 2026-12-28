@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, FormField, Input, Modal, ModalBody, ModalFooter, ModalHeader, Select, Stack, Text, Tooltip, useToast } from "../../../src";
 
 export const title = "Inside a modal";
-export const lead = "A toast stands above an open modal dialog and can be pressed there: the dialog's \"Save\" fails, and the toast carries \"Retry\" next to the form it belongs to.";
+export const lead = "A toast stands above an open modal dialog and can be pressed there: the dialog's “Save” fails, and the toast carries “Retry” next to the form it belongs to.";
 
 function Content() {
   const { toast } = useToast();

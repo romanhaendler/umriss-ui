@@ -57,7 +57,7 @@ export interface BarProps<T> {
       stacks as zero; negative values stack downward from zero. The tooltip
       names each series' own value and the stack's total. */
   stack?: string;
-  /** On any member of a stack, every x of the stack sums to 100 %: each value
+  /** On any member of a stack, every x of the stack sums to 100%: each value
       becomes its share, and the axis that measures reads in percent unless it has a
       `tickFormat`. The total stays the readings' own sum, written in the
       series' `format`. */

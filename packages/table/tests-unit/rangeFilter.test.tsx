@@ -136,7 +136,7 @@ describe("The input of the range", () => {
     render(<List />);
     fireEvent.click(screen.getByRole("button", { name: "Filter Due date" }));
     const period = screen.getByRole("dialog", { name: "Filter Due date" });
-    expect(within(period).getByRole("button", { name: /Select range/i })).toBeTruthy();
+    expect(within(period).getByRole("button", { name: /Select date range/i })).toBeTruthy();
   });
 });
 

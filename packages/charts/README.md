@@ -6,7 +6,7 @@ one chart on shared axes — together with the instruments a monitoring screen i
 made of: limit lines and bands, a control chart, a Pareto and a working-time
 axis.
 
-The package depends on **nothing but React**, and it will keep doing so (R-1.2).
+The package depends on **nothing but React**, and it will keep doing so.
 It brings no component library, no date library and no chart framework, and the
 lint rule over `packages/charts/src/**` holds that fast.
 
@@ -62,7 +62,7 @@ export function Course() {
 
 `useChart(rows)` binds the chart to its rows, as `useTable` binds a table: it
 hands back `Chart`, the axes and every series kind, typed at the row, so that
-`value` is a field name the compiler checks - or a function where a field does
+`value` is a field name the compiler checks – or a function where a field does
 not suffice. A series with its own `data` is typed by that data instead, and
 an x axis that reads such rows names their type: `<XAxis<Row> value="t" />`.
 A y axis reads no value unless it is the axis the rows stand on (horizontal bars): otherwise its series place the rows along y. `Tooltip`, `Legend`, `DataTable`, `LimitLine` and `LimitBand` read no row and
@@ -104,12 +104,12 @@ reader hears each value once the keys rest and a summary of the whole. A chart
 with a zoomable x axis is one as well, without a tooltip: there is nothing to
 walk, and plus, minus, Shift with an arrow and 0 zoom and pan it. `onSelect` on
 `useChart` hears a click on a hit and Enter on the walked one; the chart keeps
-no selection. `onRange` on `useChart` hears a stretch the reader marks - Alt with
+no selection. `onRange` on `useChart` hears a stretch the reader marks – Alt with
 a drag where the chart zooms, a plain drag where it does not, or Space on the
-keyboard (start, then end) - once, on release; the chart keeps no range either. The words, and with them the numbers and the dates and times of the
+keyboard (start, then end) – once, on release; the chart keeps no range either. The words, and with them the numbers and the dates and times of the
 axes, tooltip, data table and screen-reader text, are English (`en-GB`, 24-hour
 clock); German (`de-DE`) comes from its own subpath. The `locale` of the
-wording is the one input - the browser's language is not read:
+wording is the one input – the browser's language is not read:
 
 ```tsx
 import { GERMAN_CHARTS_WORDING } from "@umriss-ui/charts/wording/de";
@@ -119,7 +119,7 @@ import { GERMAN_CHARTS_WORDING } from "@umriss-ui/charts/wording/de";
 
 To set it once, wrap the app (or a page) in `ChartsWordingProvider`; every chart below it, also one inside a
 dashboard widget, speaks that wording. A chart's own `wording` is merged over the provider's, so one chart can
-still differ. An app that uses `@umriss-ui/core` as well sets both providers - the charts depend on nothing:
+still differ. An app that uses `@umriss-ui/core` as well sets both providers – the charts depend on nothing:
 
 ```tsx
 import { ChartsWordingProvider } from "@umriss-ui/charts";
@@ -156,9 +156,9 @@ loaded: Geist when the application has it, the system fonts otherwise.
 * **Seven series kinds** in one chart on shared axes: `Line`, `Area`, `Bar`,
   `BoxPlot`, `Scatter`, `StateBand`, `Matrix`. Occupancy — work on people or vehicles, idle time,
   double bookings — is `@umriss-ui/schedule`'s (ADR-0026).
-* **Rows as they come** (ADR-0052): an axis reads a category from a string -
+* **Rows as they come** (ADR-0052): an axis reads a category from a string –
   a place, a tick and its name each, in the rows' order or your own
-  `categories` - and an instant from a `Date` or, with `time`, from the ISO
+  `categories` – and an instant from a `Date` or, with `time`, from the ISO
   string an API sends. No position computed per row, no tick list, no lookup.
 * **Several axes per orientation**, each with its own extent; only the first
   registered axis per orientation draws a grid.
@@ -167,7 +167,7 @@ loaded: Geist when the application has it, the system fonts otherwise.
   all' button brings the whole back; the legend hides and shows a series on a
   click and shows only it on a double click. `useChart(rows, { initialView,
   onViewChange })` takes a start, read once, and reports what the reader does,
-  always the whole view - charts in step send each other theirs through
+  always the whole view – charts in step send each other theirs through
   `setView`, which is not reported; `setDomain`, `toggleSeries`, `showOnly`
   and `showAllSeries` stand on what the hook hands back.
 * **A chart that is loading says so**, as the table does: `loading` keeps
@@ -189,7 +189,7 @@ loaded: Geist when the application has it, the system fonts otherwise.
 * **Performance, measured rather than claimed**, up to three series of a
   million points, with the hover at 60 FPS throughout. The figures, the
   measuring run and its conditions stand once, in
-  [`docs/capabilities.md`](https://github.com/romanhaendler/umriss-ui/blob/main/packages/charts/docs/capabilities.md) under "Performance" — they are
+  [`docs/capabilities.md`](https://github.com/romanhaendler/umriss-ui/blob/main/packages/charts/docs/capabilities.md) under “Performance” — they are
   not repeated here, so that a new measurement has one place to go.
 
 ### The picture
@@ -197,7 +197,7 @@ loaded: Geist when the application has it, the system fonts otherwise.
 `toPng()` on what `useChart` returns resolves to a PNG `Blob` of the chart as
 the reader sees it: plot, axes and legend on the chart's own ground, in the
 colour scheme in use, at least twice its CSS pixels (ADR-0075). The tooltip,
-the crosshair, the "Show all" button and the data table are not in it. It
+the crosshair, the “Show all” button and the data table are not in it. It
 rejects when the chart is not mounted or has no size. Where the picture goes
 is yours:
 
@@ -246,7 +246,7 @@ it the reader's zone holds, as before. An unknown name throws Intl's
 `RangeError`. The chart needs no other package for it, so a charts-only app can
 show a trend in UTC with `timeZone="UTC"`.
 
-* **The texts** - tick labels, tooltip, readout, data table and summary - are
+* **The texts** – tick labels, tooltip, readout, data table and summary – are
   written with Intl's `timeZone` in the wording's `locale`.
 * **The label**: where the reader's zone, canonicalised through Intl, is
   another, the zone's generic name stands after the time axis's own title (or
@@ -335,7 +335,7 @@ stylesheets and compiles the packages itself.
 
 **The setup file** gives jsdom what a chart needs to lay out. jsdom measures nothing, so the
 `ResizeObserver` reports a fixed size (600 x 280) for whatever it observes; without a size the chart
-stays empty, and neither the legend nor "Show data" appears. jsdom has no canvas, so `getContext`
+stays empty, and neither the legend nor “Show data” appears. jsdom has no canvas, so `getContext`
 returns `null`, which a chart copes with. The file is the same for both runners:
 
 ```js umriss.setup.js

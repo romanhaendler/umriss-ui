@@ -1,7 +1,7 @@
 import { Heading, Stack, Text } from "../../../src";
 
 export const title = "Tones and weights";
-export const lead = "Step text back with `tone` rather than a colour of your own; `weight` has three steps, `medium` for emphasis inside a line. A `Heading` is semibold unless its `weight` says otherwise - `medium` for a quieter one.";
+export const lead = "Step text back with `tone` rather than a colour of your own; `weight` has three steps, `medium` for emphasis inside a line. A `Heading` is semibold unless its `weight` says otherwise – `medium` for a quieter one.";
 
 export default function TonesAndWeights() {
   return (
@@ -17,7 +17,7 @@ export default function TonesAndWeights() {
         14 stops, <Text as="span" weight="medium">2 running late</Text>
       </Text>
       <Text size="sm" tone="secondary">
-        Driver Martin Hale · van FP 214 K
+        Driver Owen Carter · truck FP 118 R
       </Text>
       <Text size="xs" tone="muted">
         Position reported 3 minutes ago

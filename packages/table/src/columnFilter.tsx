@@ -24,7 +24,7 @@ import styles from "./Table.module.css";
 
 /* --- The interface ----------------------------------------------------------- */
 
-/** What the `Input` of a filter of one's own receives: the condition, its
+/** What the `Input` of a filter of your own receives: the condition, its
     setter, and the values the column holds. */
 export interface FilterInputProps<W, B> {
   /** The condition that holds right now; `null` as long as the filter requires nothing. */
@@ -38,7 +38,7 @@ export interface FilterInputProps<W, B> {
   column: { id: string; label: string };
 }
 
-/** A column filter of one's own, as `columnFilter` makes it: when a value
+/** A column filter of your own, as `columnFilter` makes it: when a value
     satisfies a condition, the control that sets it, and its text in the table
     toolbar. Give it to a column's `filter`. */
 export interface ColumnFilter<W, B> {
@@ -97,7 +97,7 @@ function builtIn<B>(filter: ColumnFilter<unknown, B>, more: BuiltIn<B>): Filter 
 
 export const isBuiltIn = (filter: Filter): boolean => BUILT_IN.has(filter);
 
-/** The range and text inputs ask for bounds and terms; only a list and a filter of one's own read the column's values. */
+/** The range and text inputs ask for bounds and terms; only a list and a filter of your own read the column's values. */
 export const readsNoValues = (filter: Filter | undefined): boolean => filter === RANGE || filter === TEXT;
 
 /** The filter behind a spec, or none. */
@@ -109,7 +109,7 @@ export function filterOf(spec: FilterSpec | undefined): Filter | undefined {
 }
 
 /** `effective` requires something, `empty` requires nothing, `foreign` is not of
-    the filter's kind. The table does not look inside a filter of one's own: it
+    the filter's kind. The table does not look inside a filter of your own: it
     takes any condition except null. */
 export function checkCondition(filter: Filter, condition: unknown): "effective" | "empty" | "foreign" {
   if (condition === null || condition === undefined) return "empty";
@@ -130,7 +130,7 @@ const revived = (value: unknown): unknown => {
 
 /** A condition that went through JSON, read back: a bound of a range is a
     `Date` again whatever the column, a value of a list only where the column's
-    values are points in time. Anything else, and a filter of one's own, stays
+    values are points in time. Anything else, and a filter of your own, stays
     as it is. */
 export function reviveCondition(filter: Filter, condition: unknown, kind: ValueKind): unknown {
   if (filter === RANGE && typeof condition === "object" && condition !== null && !Array.isArray(condition)) {

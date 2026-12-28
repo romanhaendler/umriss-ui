@@ -3,7 +3,7 @@ import { useChart } from "@umriss-ui/charts";
 import { Button, ButtonGroup } from "@umriss-ui/core";
 import { useDashboard } from "../../../src";
 
-export const title = "Controls of a widget's own";
+export const title = "A widget with controls of its own";
 export const lead = "A widget's content can start with the application's own controls: a period switch above a chart that fills the rest of the body. The head takes no controls, because it is the grip, it takes the arrow keys and it carries the one menu. The row rests with the content in the editing mode, so arranging is never mistaken for using.";
 
 /* The values of each period: this week's days and the last month's weeks. */

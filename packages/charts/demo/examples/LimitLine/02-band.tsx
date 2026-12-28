@@ -82,7 +82,7 @@ function metrics(serviceId: string): MetricPoint[] {
 }
 
 export const title = "Lay a band under the series";
-export const lead = "A `LimitBand` fills from `from` to `to` below every series - ground to read against - while a line stays on top as the landmark.";
+export const lead = "A `LimitBand` fills from `from` to `to` below every series – ground to read against – while a line stays on top as the landmark.";
 
 const CHECKOUT = metrics("checkout");
 

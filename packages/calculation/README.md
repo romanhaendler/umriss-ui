@@ -1,7 +1,7 @@
 # @umriss-ui/calculation
 
 A React calculation view: a calculation a reader can follow and redo. A screen shows a figure — an
-availability of 99.9 %, a cost per tour, an invoice total — and this package
+availability of 99.9%, a cost per tour, an invoice total — and this package
 shows how it came about, as a
 statement of account: the operator before each number, the final result above a
 double rule, and every figure opening beneath itself into the calculation it
@@ -64,7 +64,7 @@ import { Calculation, Difference, Given, Product, Ref, Sum } from "@umriss-ui/ca
 A **chain** suits a sheet read top to bottom (ADR-0028). A first quantity,
 then `Plus`, `Minus`, `Times` or `DividedBy`, each working its operand into the
 value before it, strictly in order, and `Interim`s naming the value where they
-stand. A chain stands open, as on paper - each line in view, a rule, the
+stand. A chain stands open, as on paper – each line in view, a rule, the
 interim. What should show only on request goes into one line as a tree, and
 folds:
 
@@ -83,7 +83,7 @@ folds:
       </Sum>
     </Minus>
     <Interim label="Net salary" unit="€" decimals={2} />
-    <Minus label="Capital-forming benefits" value={40} unit="€" />
+    <Minus label="Employee savings scheme" value={40} unit="€" />
     <Plus label="Travel allowance" value={60} unit="€" />
     <Interim label="Amount paid out" unit="€" decimals={2} />
   </Chain>
@@ -91,30 +91,30 @@ folds:
 ```
 
 The two mix: a line of a chain can hold a tree, and a chain can be an operand
-in a tree - there it folds, and opens whole.
+in a tree – there it folds, and opens whole.
 
 - **Four operators, and nothing else:** `Product` and `Difference`
   (a − b − c) take two or more operands, `Quotient` exactly two, and `Sum`
-  any number - rows from data, one or none included; the sum of none is zero.
+  any number – rows from data, one or none included; the sum of none is zero.
 - **A line that adds or takes away shows its contribution:** the direction as
-  its operator, the number without a sign ("− Overpaid travel 120.00", never
-  "+ -120.00"). The quantity keeps its own sign where its derivation closes,
+  its operator, the number without a sign (“− Overpaid travel 120.00”, never
+  “+ -120.00”). The quantity keeps its own sign where its derivation closes,
   as an interim and as the result.
 - **A chain has no precedence**, so a `Times` or `DividedBy` stands alone
   between two named values; anything else fails on the first render.
 - **Full precision throughout**; rounding happens only on the screen. Where the
-  rounded operands do not give the rounded result, the result carries "≈".
+  rounded operands do not give the rounded result, the result carries “≈”.
 - **An absent given is never zero.** Every quantity that depends on it is
   absent too, with the reason; a quotient by zero is absent with its own.
 - **Target and limits** are assessed through core's `assess()`. A folded
   derivation that holds a worse verdict than its line says so, quietly.
 - **A statement on a surface**, in the material of the library's tables and
   cards. A derivation opens beneath its row as one group with it and closes
-  with "= label"; folded, the row shows the formula it hides in names — or how
+  with “= label”; folded, the row shows the formula it hides in names — or how
   many operands there are, above four. The Result is the last row, its number
   underlined twice.
-- **Every line is read as one sentence** — "Net amount equals Line amount
-  minus Discount, equals 4,668 € minus 233.40 €, equals 4,434.60 €" — and
+- **Every line is read as one sentence** — “Net amount equals Line amount
+  minus Discount, equals 4,668 € minus 233.40 €, equals 4,434.60 €” — and
   every derivation is a disclosure.
 - **A declaration the calculation cannot evaluate fails on the first render**
   with a message saying which and where: a `Ref` to nothing (listing the ids
@@ -130,15 +130,15 @@ in a tree - there it folds, and opens whole.
 - **`emphasis="strong" | "muted"` and `rule="above"`** set a line apart
   without CSS: read first, receding (and still counted in full), or ruled off
   where a section starts that is no interim (ADR-0049).
-- **`density="compact"`** sets the lines as close as a compact table's rows -
-  27 px a line under a fine pointer, 35 under a finger - so the two read as
+- **`density="compact"`** sets the lines as close as a compact table's rows –
+  27 px a line under a fine pointer, 35 under a finger – so the two read as
   one surface side by side. Without the prop a calculation takes the density
   of the `UmrissProvider`, else it is regular (ADR-0051).
 
 ## Several metrics side by side
 
-Where one sheet answers in more than one unit - headcount and full-time
-equivalents of the same teams - `metrics` puts a number per metric on every
+Where one sheet answers in more than one unit – headcount and full-time
+equivalents of the same teams – `metrics` puts a number per metric on every
 line, each in its own column under a head (ADR-0038):
 
 ```tsx
@@ -174,9 +174,13 @@ their source and the props table generated from `src/`, each prop linked to the
 examples that show it; every export is listed in [API.md](https://github.com/romanhaendler/umriss-ui/blob/main/packages/calculation/API.md), one search finds
 across all seven packages, and the header switches the examples to German. The
 vocabulary — calculation, quantity, result, given, operator, operand,
-derivation, reference — stands in `CONTEXT.md` under "Calculations".
+derivation, reference — stands in `CONTEXT.md` under “Calculations”.
 
 For a coding agent the demo stands as one Markdown file inside the installed
 package, `docs/llms-full.md`, pinned to that version: every page with its
 examples' source, its props tables and why it is built as it is, and an index
 of every export with its comment and its declaration. The running documentation of a version is opened as [the repository README describes](https://github.com/romanhaendler/umriss-ui#see-it-running): check out the tag `<package>-v<version>`, then `pnpm start`.
+
+## Licence
+
+MIT — see [`LICENSE`](LICENSE). What changes for a caller stands in [`CHANGELOG.md`](CHANGELOG.md).

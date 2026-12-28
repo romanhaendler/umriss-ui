@@ -23,7 +23,7 @@ describe("Combobox - creatable", () => {
     render(<Combobox creatable options={OPTIONS} value={null} onValueChange={onValueChange} onCreate={onCreate} aria-label="Tag" />);
     const input = screen.getByRole("combobox");
     type(input, "Delta");
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(['Add "Delta"']);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Add “Delta”"]);
     fireEvent.keyDown(input, { key: "Enter" });
     expect(onValueChange).toHaveBeenCalledWith("Delta");
     expect(onCreate).toHaveBeenCalledWith("Delta");
@@ -33,7 +33,7 @@ describe("Combobox - creatable", () => {
     render(<Combobox creatable options={OPTIONS} value={null} onValueChange={vi.fn()} aria-label="Tag" />);
     const input = screen.getByRole("combobox");
     type(input, "al");
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Alpha", 'Add "al"']);
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Alpha", "Add “al”"]);
     type(input, "alpha");
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Alpha"]);
   });
@@ -60,6 +60,6 @@ describe("Combobox - the Add row under the arrows", () => {
     const input = screen.getByRole("combobox");
     type(input, "al");
     fireEvent.keyDown(input, { key: "ArrowDown" });
-    await screen.findByText('Add "al"', { selector: "[aria-live] *, [aria-live]" });
+    await screen.findByText("Add “al”", { selector: "[aria-live] *, [aria-live]" });
   });
 });

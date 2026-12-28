@@ -63,7 +63,7 @@ describe("aggregate in the footer", () => {
   it("runs an aggregate of one's own through the column's presentation", () => {
     const { container } = render(<Orders />);
     // 17 scrap over 2,600 pieces – weighted, not the average of three rates.
-    expect(footer(container, "own")).toBe("Aggregate 0.7 %");
+    expect(footer(container, "own")).toBe("Calculated 0.7 %");
   });
 
   it("gives a verdict column the worst verdict of its rows", () => {

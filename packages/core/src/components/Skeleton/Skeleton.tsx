@@ -17,7 +17,7 @@ export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement>, RefProp<
   circle?: boolean;
 }
 
-/** Loading placeholder with a restrained pulse; respects prefers-reduced-motion. */
+/** Loading placeholder with a restrained shimmer; respects prefers-reduced-motion. */
 export function Skeleton({ ref, width, height, circle = false, className, style, ...rest }: SkeletonProps) {
   if (circle) {
     width ??= height;

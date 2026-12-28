@@ -27,7 +27,7 @@ const READINGS: readonly Reading[] = BY_LINE.flatMap(({ rows }) => rows);
 
 export const title = "A legend beside the plot";
 export const lead =
-  "`placement=\"right\"` or `\"left\"` sets the names in a column beside the plot - as wide as the longest one up to a quarter of the chart, a longer name wrapping under its own text. Where the chart is narrower than 480 px, as the last one is, the legend stands above the plot as `\"top\"` does.";
+  "`placement=\"right\"` or `\"left\"` sets the names in a column beside the plot – as wide as the longest one up to a quarter of the chart, a longer name wrapping under its own text. Where the chart is narrower than 480 px, as the last one is, the legend stands above the plot as `\"top\"` does.";
 
 function Shift({ placement, width }: { placement: "left" | "right"; width?: number }) {
   const { Chart, XAxis, YAxis, Line } = useChart(READINGS);

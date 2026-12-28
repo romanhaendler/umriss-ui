@@ -240,9 +240,29 @@ describe("The accessible sentence", () => {
       </Calculation>,
     );
     expect(screen.getByText(/^Availability equals/).textContent).toBe(
-      "Availability equals Run time divided by Planned production time, equals 412 min divided by 450 min, equals 91.6 percent, above target 90 percent",
+      "Availability equals Run time divided by Planned production time, equals 412 min divided by 450 min, equals 91.6 percent, above the target of 90 percent",
     );
     expect(screen.getByText(/^Run time equals/).textContent).toBe("Run time equals 412 min");
+  });
+
+  it("ends a sentence once where the note on the rounding is followed by another part", () => {
+    render(
+      <Calculation>
+        <Sum label="Total">
+          <Sum label="Whole">
+            {["a", "b", "c"].map((key) => (
+              <Quotient key={key} label={`Third ${key}`}>
+                <Given label="one" value={1} limits={[{ value: 0.5, side: "upper", severity: "alarm" }]} />
+                <Given label="three" value={3} />
+              </Quotient>
+            ))}
+          </Sum>
+          <Given label="Base" value={1} />
+        </Sum>
+      </Calculation>,
+    );
+    const spoken = screen.getByText(/^Whole equals/).textContent;
+    expect(spoken).toContain("unrounded ones. Inside");
   });
 
   it("reads an approximated result, and in German", () => {
@@ -267,7 +287,7 @@ describe("The accessible sentence", () => {
 
     render(<LanguageProvider wording={GERMAN_WORDING} formats={GERMAN_FORMATS}>{thirds}</LanguageProvider>);
     expect(screen.getByText(/^Whole gleich/).textContent).toBe(
-      "Whole gleich Third a plus Third b plus Third c, gleich 0,33 plus 0,33 plus 0,33, gleich ungefähr 1. Die gerundeten Zahlen ergeben das nicht genau; gerechnet ist mit den ungerundeten.",
+      "Whole gleich Third a plus Third b plus Third c, gleich 0,33 plus 0,33 plus 0,33, gleich ungefähr 1. Die gerundeten Zahlen ergeben das nicht genau; gerechnet wird mit den ungerundeten.",
     );
   });
 

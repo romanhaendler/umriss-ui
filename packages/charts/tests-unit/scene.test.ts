@@ -476,7 +476,7 @@ describe("validate - DEV invariants", () => {
     scene.registerAxis(xAxis());
     scene.registerAxis(yAxis());
     scene.registerAxis(yAxis()); // both are called "y"
-    expect(() => scene.validate()).toThrow(/own id/);
+    expect(() => scene.validate()).toThrow(/id of its own/);
   });
 
   it("allows equal ids in different orientations", () => {

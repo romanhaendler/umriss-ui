@@ -27,18 +27,18 @@ interface Frame {
 export async function toPicture(s: ChartScene): Promise<Blob> {
   const root = s.themeRoot;
   const plotEl = s.container;
-  if (root === null || plotEl === null) throw new Error("The chart is not on screen.");
+  if (root === null || plotEl === null) throw new Error("@umriss-ui/charts: toPng(): the chart is not mounted; call it once the chart is on the page.");
   const rect = root.getBoundingClientRect();
   const width = root.offsetWidth || rect.width;
   const height = root.offsetHeight || rect.height;
-  if (!(width > 0) || !(height > 0)) throw new Error("The chart has no size.");
+  if (!(width > 0) || !(height > 0)) throw new Error("@umriss-ui/charts: toPng(): the chart has no size; give its parent a height and a width.");
   const frame: Frame = { left: rect.left, top: rect.top, scale: rect.width / width || 1 };
   const ratio = Math.max(typeof devicePixelRatio === "number" ? devicePixelRatio : 1, 2);
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const ctx = canvas.getContext("2d");
-  if (ctx === null) throw new Error("No 2D canvas.");
+  if (ctx === null) throw new Error("@umriss-ui/charts: toPng(): this browser gives no 2D canvas.");
   const theme = s.theme ?? FALLBACK_THEME;
 
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);

@@ -23,8 +23,8 @@ unacknowledged, acknowledged, or returned to normal while still
 unacknowledged; normal is the absence of an alarm. Acknowledging confirms that
 the operator recognised the alarm, and acts only on the alarms the call names.
 Shelved, suppressed by design and out of service are kept as a second field
-beside that state, the way OPC UA Part 9 represents them. A shelve always
-carries an end, and an alarm still in alarm when its shelve runs out returns
+beside that state, the way OPC UA Part 9 represents them. A shelving always
+carries an end, and an alarm still in alarm when it runs out returns
 unacknowledged.
 
 - **The alarm states.** The model's `lifecycle` has the four values active and
@@ -38,13 +38,13 @@ unacknowledged.
   `disabled`) sits beside `lifecycle`; `snooze` never touches the lifecycle,
   and a hidden alarm stays in the list (`availability.test.ts`: "snooze",
   "hidden, never absent").
-- **A shelve has an end.** `availabilityAt` puts a snoozed alarm back in
+- **A shelving has an end.** `availabilityAt` puts a snoozed alarm back in
   service at the as-of time that reaches `until`, with no timer
   (`availability.test.ts`: "the snooze expires by the model's clock").
 - **It returns unacknowledged.** At `until` the alarm is in alarm,
   unacknowledged, counted and acknowledgeable; one millisecond earlier it is
   shelved and nothing is acknowledgeable
-  (`reannunciation.test.ts`: "a shelve that ends").
+  (`reannunciation.test.ts`: "a shelving that ends").
 
 ### ISA's terms and umriss's names
 
@@ -80,7 +80,7 @@ words.
 - **"First in the flood" is umriss's extension.** First out is the first alarm
   of a group, as the standards use the term; the first of a flood is a mark of
   its own, worded apart (`firstOut.test.ts`, `alarmListFlood.test.tsx`).
-- **An expired shelve returns unacknowledged.** That is one vendor's reading,
+- **An expired shelving returns unacknowledged.** That is one vendor's reading,
   taken for safety; no source settles it.
 - **The application's, not umriss's:** raising alarms, who may acknowledge or
   shelve, the audit trail, sound output and suppression by design. umriss
@@ -104,6 +104,7 @@ reference figure are the application's to set.
   glyph. A register of every library stylesheet with a verdict colour holds
   what carries its meaning without it
   (`packages/core/tests-unit/verdictColour.test.ts`).
+
 The rule, its check and its limits stand in
 [`design-language.md`](design-language.md), "Colour for the abnormal".
 

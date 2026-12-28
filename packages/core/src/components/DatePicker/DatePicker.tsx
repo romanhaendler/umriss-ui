@@ -66,7 +66,7 @@ export interface DatePickerProps
   max?: Date;
 }
 
-/** A date selection with a calendar panel; weeks begin on Monday. The panel's
+/** A date selection with a calendar panel; weeks begin on the formats' first day, Monday by default. The panel's
     foot takes a typed date, read in the order the formats in use write one. */
 export function DatePicker(props: DatePickerProps) {
   const {

@@ -89,7 +89,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       is above 1, so lane names keep their room in a reader's larger font.
       @default 44 */
   laneHeight?: number;
-  /** Width of the lane headers in pixels - at most 28 % of the schedule
+  /** Width of the lane headers in pixels - at most 28% of the schedule
       (never under 120 pixels), so that on a phone the plot keeps the larger part.
       @default 160 */
   headerWidth?: number;
@@ -176,7 +176,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       would say nothing; a bar that began before the view keeps its text at the
       view's edge. */
   barLabel?: (subtask: Subtask) => string;
-  /** The tooltip on a hovered subtask, milestone or dependency: its order, its times, its
+  /** The tooltip on a hovered subtask, milestone or dependency: its task, its times, its
       parts and its findings. `false` switches it off; a function receives
       what the pointer rests on and returns content of the application's own. */
   tooltip?: false | ((target: ScheduleTooltipTarget) => ReactNode);

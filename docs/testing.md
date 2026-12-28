@@ -80,7 +80,7 @@ kind is for.
   real plot, forced colours, server mode against the example's fake server (the footer's
   skeleton and value, the error body, the offer to select all that match). They
   run in the light project only.
-* **The accessibility check (axe, WCAG 2.1 AA)** runs a sample of pages in both
+* **The accessibility check (axe, WCAG 2.1 AA)** runs every page of every demo in both
   themes inside the same Playwright suite.
 * **The check on the built package** (`check:dist`, before publishing and in
   CI) holds what only the built file shows: the directive, the stylesheet
@@ -136,7 +136,7 @@ transitions (29.03.2026 forward, 25.10.2026 back).
   being skipped silently.
 * One page of @umriss-ui/table's demo shows many tables. No test reaches
   page-wide for `th` or `tbody tr`; whoever means a particular one writes that
-  into the selector (`[data-example="vorfuehrung"]`). The fault was always in
+  into the selector (`[data-example="pagination-fill-a-pane"]`). The fault was always in
   the selector, and in @umriss-ui/core's old table page it only came to light
   through the second table.
 * Photographs are taken only with the code **collapsed**. An open code block
@@ -184,7 +184,7 @@ transitions (29.03.2026 forward, 25.10.2026 back).
   calendar, clock changes from the real transitions, notation from the rule –
   never from the implementation's own arithmetic.
 
-**German that is the subject and not a leftover.** Five test files keep German
+**German that is the subject and not a leftover.** Seven test files keep German
 fixtures on purpose, and a sweep must leave them alone:
 
 - `defaults.test.tsx` and `tableModel.test.ts` sort a row named **Änderung**.

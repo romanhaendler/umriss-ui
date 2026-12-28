@@ -120,7 +120,7 @@ export default function ServiceAvailability() {
           </Select>
         </FormField>
         <Text size="sm" tone="muted">
-          {service.team} · tier {service.tier} · promised {service.availabilityTarget} % · 1 March to now
+          {service.team} · tier {service.tier} · promised {service.availabilityTarget}% · 1 March to now
         </Text>
       </Stack>
 

@@ -2,7 +2,7 @@ import { Button, Grid, Stack, Text } from "@umriss-ui/core";
 import { useTable } from "../../../src";
 
 export const title = "Open a detail from outside the table";
-export const lead = "`t.toggleRow` opens a row's detail by its key, or closes it; `t.expanded` holds the keys open now, whoever opened them - the expander or a control of the application's own.";
+export const lead = "`t.toggleRow` opens a row's detail by its key, or closes it; `t.expanded` holds the keys open now, whoever opened them – the expander or a control of the application's own.";
 
 interface Shipment {
   id: string;

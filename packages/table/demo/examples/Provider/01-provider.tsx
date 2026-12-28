@@ -15,7 +15,7 @@ const LANGUAGE: LanguageOptions = {
   wording: {
     columns: "View",
     exportLabel: "Save as CSV",
-    tableSearchPlaceholder: "Search invoice …",
+    tableSearchPlaceholder: "Search invoice…",
   },
 };
 

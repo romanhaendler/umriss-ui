@@ -54,7 +54,7 @@ export interface ToolbarProps extends Omit<HTMLAttributes<HTMLDivElement>, "chil
   className?: string;
   /** The size of every control the table puts into it - search, column menu,
       export, "reset", the bulk actions -: `sm` or `md`. A
-      control of one's own takes the same size by its own prop. */
+      control of your own takes the same size by its own prop. */
   size?: ToolbarSize;
   /** The table, when the table toolbar does not stand inside it. If it then
       stands behind the table in the tree, it registers only after the first
@@ -87,7 +87,7 @@ export function Toolbar({ children, className, size = "sm", of, ref, ...rest }: 
 export interface SearchProps
   extends Omit<InputProps, "size" | "type" | "value" | "onChange" | "clearable" | "onClear" | "children" | "invalid" | "numeric" | "start" | "end"> {
   /** The placeholder in the field.
-      @default the wording's "Search …" */
+      @default the wording's "Search…" */
   placeholder?: string;
   /** Accessible name.
       @default the wording's "Search table" */
@@ -476,7 +476,7 @@ export function ColumnMenu({ size: own, of, ref, ...rest }: ColumnMenuProps) {
     `onExport` the text is handed over instead. */
 export interface ExportProps<R = string>
   extends Omit<ButtonProps, "size" | "children" | "onClick" | "variant" | "loading"> {
-  /** What is written: `csv`, or a format of one's own.
+  /** What is written: `csv`, or a format of your own.
       @default csv */
   format?: ExportFormat<R>;
   /** File name of the download.
@@ -532,8 +532,12 @@ export function Export<R = string>({ format: given, filename, onExport, label, s
     announce(wording.exportDone);
   };
 
-  const fail = (error: unknown) => setFailure(error instanceof Error && error.message ? error.message : wording.exportFailed);
-  /* A format, or an `onExport`, may throw: more rows than a sheet holds, a value of one's own. */
+  /* The package's own errors name their wording; a caller's format or `onExport` keeps its message. */
+  const fail = (error: unknown) => {
+    const { wordingKey, message } = (error instanceof Error ? error : {}) as { wordingKey?: "exportTooManyRows" | "exportTooManyColumns" | "exportFailed"; message?: string };
+    setFailure(wordingKey ? wording[wordingKey] : message || wording.exportFailed);
+  };
+  /* A format, or an `onExport`, may throw: more rows than a sheet holds, a value of your own. */
   const write = (rows?: readonly unknown[]) => {
     try {
       deliver(snapshot.exportAs(format, rows));

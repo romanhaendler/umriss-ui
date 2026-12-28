@@ -1,7 +1,7 @@
 import { Legend, Tooltip, useChart } from "../../../src";
 
 export const title = "Draw a series per group of long rows";
-export const lead = "A chart draws one series per element. Rows that come one per service and hour are grouped before it - a `Set` names the groups, a `filter` picks each one's rows - and each group is a series with its own `data`. Which rows belong together is yours to say.";
+export const lead = "A chart draws one series per element. Rows that come one per service and hour are grouped before it – a `Set` names the groups, a `filter` picks each one's rows – and each group is a series with its own `data`. Which rows belong together is yours to say.";
 
 /* Failed requests in per cent, per service and hour - long rows, as a query
    returns them. */

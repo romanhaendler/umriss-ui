@@ -99,11 +99,11 @@ export default function OneAboveTheOther() {
         <Stack gap={2} style={{ padding: 16 }}>
           <Stack direction="row" gap={2} align="center">
             <Badge tone="danger">High</Badge>
-            <Text size="sm">p95 latency above 300 ms since 09:41</Text>
+            <Text size="sm">p95 latency above 300 ms, 09:41 to 10:10</Text>
           </Stack>
           <Stack direction="row" gap={2} align="center">
             <Badge>Resolved</Badge>
-            <Text size="sm">Error rate above 2 %, 09:43 to 10:11</Text>
+            <Text size="sm">Error rate above 2%, 09:43 to 10:11</Text>
           </Stack>
         </Stack>
       </Splitter>

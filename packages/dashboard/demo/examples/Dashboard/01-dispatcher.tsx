@@ -134,9 +134,9 @@ const ALERTS = [
 ] as const satisfies ReadonlyArray<{ verdict: Verdict; text: string; meta: string }>;
 
 const ORDERS = [
-  ["A-2041", "Holloway Co", "120", "Packed"],
-  ["A-2042", "Marlow Books", "490", "Picking"],
-  ["A-2043", "Brixley Bikes", "860", "Late"],
+  ["A-2041", "Holloway Garden Supplies", "120", "Packed"],
+  ["A-2042", "Marlow & Finch Books", "490", "Picking"],
+  ["A-2043", "Brixley Cycles", "860", "Late"],
   ["A-2044", "Ferrow Bakery", "75", "Planned"],
 ];
 
@@ -205,7 +205,7 @@ export default function Dispatcher() {
         {() => <Rows rows={ALERTS} />}
       </WidgetType>
       <WidgetType name="orders" label="Orders" sentence="The work in hand." sizes={{ wide: { columns: 8, rows: 4 }, full: { columns: 12, rows: 4 } }} start="wide" defaultOptions={{}}>
-        {() => <DataTable head={["No.", "Customer", "Qty", "Status"]} numeric={[2]} rows={ORDERS} />}
+        {() => <DataTable head={["No.", "Customer", "Quantity", "Status"]} numeric={[2]} rows={ORDERS} />}
       </WidgetType>
     </Dashboard>
   );

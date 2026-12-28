@@ -31,7 +31,7 @@ const SIGN_PATHS: Partial<Record<string, string>> = {
 };
 
 /* The sign before a footer aggregate, where the kind has one. A count, a range
-   or an aggregate of one's own speaks only through its word. */
+   or an aggregate of your own speaks only through its word. */
 const AGGREGATE_SIGN: Partial<Record<string, string>> = { sum: "Σ", avg: "⌀", min: "min", max: "max" };
 
 const aggregateWord = (kind: string, wording: Wording): string =>
@@ -91,7 +91,7 @@ function summaryOf(entry: ColumnEntry, rows: readonly unknown[], known?: { value
 
 /** What a column's aggregate comes to over rows, written: counts as counts, a
     range from its two ends, the rest in the column's format - and an aggregate
-    of one's own through the column's presentation. */
+    of your own through the column's presentation. */
 export function AggregateValue({
   entry,
   rows,
@@ -122,7 +122,7 @@ export function AggregateValue({
   const { value, places } = given
     ? { value: handed, places: typeof handed === "number" ? decimalsOf(handed) : 0 }
     : summaryOf(entry, rows, known);
-  /* The column's days stand for a minimum, a maximum and a range too; what an aggregate of one's own made is its own. */
+  /* The column's days stand for a minimum, a maximum and a range too; what an aggregate of your own made is its own. */
   const format = kind === "own" ? entry.spec.format : hook.writtenFormat(entry, kind === "range" && Array.isArray(value) ? value : [value]);
   const text = (v: unknown) => asText(v, format, formats, wording);
   let content: ReactNode;

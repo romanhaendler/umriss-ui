@@ -91,7 +91,7 @@ describe("the name and the root of the chart", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     render(<Fresh />);
     render(<Fresh />);
-    expect(warn.mock.calls.filter((c) => String(c[0]).includes("Chart without aria-label"))).toHaveLength(1);
+    expect(warn.mock.calls.filter((c) => String(c[0]).includes("A Chart has no name"))).toHaveLength(1);
     warn.mockRestore();
   });
 });

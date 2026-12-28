@@ -144,7 +144,7 @@ describe("milestones in the table", () => {
         <Marked />
       </LanguageProvider>,
     );
-    fireEvent.click(within(container).getByRole("button", { name: "Daten zeigen" }));
+    fireEvent.click(within(container).getByRole("button", { name: "Daten anzeigen" }));
     expect(container.querySelector("caption")!.textContent).toBe("Teilaufgaben und Meilensteine von 17.03. 06:00 bis 17.03. 14:00.");
   });
 
@@ -227,7 +227,7 @@ function Full({ selectedTask, now }: { selectedTask?: string; now?: number }) {
 
 const open = (ui: React.ReactElement, german = false) => {
   const { container } = render(german ? <LanguageProvider wording={GERMAN_WORDING} formats={GERMAN_FORMATS}>{ui}</LanguageProvider> : ui);
-  fireEvent.click(within(container).getByRole("button", { name: german ? "Daten zeigen" : "Show data" }));
+  fireEvent.click(within(container).getByRole("button", { name: german ? "Daten anzeigen" : "Show data" }));
   return container;
 };
 const heads = (host: HTMLElement) => within(host).getAllByRole("columnheader").map((h) => h.textContent);
@@ -241,7 +241,7 @@ describe("the table says the whole plan", () => {
     expect(heads(host)).toEqual(["Group", "Lane", "Task", "Subtask", "From", "To", "Duration", "Follows", "State", "Findings"]);
     const rows = bodyRows(host).map(all);
     expect(rows[0]).toEqual(["North hall / Metal", "Press", "Order 1", "Cutting", "17/03 08:00", "17/03 09:00", "1 hr", "", "fixed, 40% done", ""]);
-    expect(rows[1]!.slice(7, 9)).toEqual(["Cutting (30 min)", "provisional, muted, open end"]);
+    expect(rows[1]!.slice(7, 9)).toEqual(["Cutting (30 min)", "provisional, for information only, open end"]);
     /* A predecessor of another task is named with its task, also one out of view. */
     expect(rows[2]!.slice(0, 2)).toEqual(["North hall", "Booth"]);
     expect(rows[2]![7]).toBe("Order 1, Bending; Priming (2 hrs)");
@@ -267,8 +267,8 @@ describe("the table says the whole plan", () => {
     const host = open(<Full now={at(9)} />, true);
     expect(heads(host)).toEqual(["Gruppe", "Bahn", "Aufgabe", "Teilaufgabe", "Von", "Bis", "Dauer", "Folgt auf", "Zustand", "Befunde"]);
     expect(bodyRows(host).map(all)[0]![8]).toBe("fest, 40 % erledigt");
-    expect(bodyRows(host).map(all)[1]![8]).toBe("vorläufig, zurückgenommen, offenes Ende");
-    expect(all(bodyRows(host).at(-1)!)[2]).toBe("Nichts im Blick");
+    expect(bodyRows(host).map(all)[1]![8]).toBe("vorläufig, nur zur Information, offenes Ende");
+    expect(all(bodyRows(host).at(-1)!)[2]).toBe("Nichts in der Ansicht");
     expect(host.querySelector("caption")!.textContent).toContain("Jetzt: 17.03. 09:00.");
   });
 

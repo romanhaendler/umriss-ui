@@ -86,7 +86,7 @@ describe("DatePicker with min and max", () => {
     fireEvent.change(field, { target: { value: "01/01/2019" } });
     fireEvent.keyDown(field, { key: "Enter" });
     expect(field.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toBe("Not between 01/03/2020 and 26/10/2026");
+    expect(screen.getByRole("alert").textContent).toBe("Must be between 01/03/2020 and 26/10/2026");
     expect(onChange).not.toHaveBeenCalled();
   });
 });
@@ -95,7 +95,7 @@ describe("DateRangePicker with min and max", () => {
   it("disables a preset wholly outside and cuts one that overlaps", () => {
     const onChange = vi.fn();
     render(<DateRangePicker value={null} onValueChange={onChange} min={MIN} max={TODAY} />);
-    open("Select range");
+    open("Select date range");
     expect((screen.getByRole("button", { name: "Today" }) as HTMLButtonElement).disabled).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: "This month" }));
     const range = onChange.mock.calls[0]![0] as { from: Date; to: Date };
@@ -105,7 +105,7 @@ describe("DateRangePicker with min and max", () => {
 
   it("disables a preset wholly after max", () => {
     render(<DateRangePicker value={null} onValueChange={vi.fn()} min={MIN} max={new Date(2026, 8, 30)} />);
-    open("Select range");
+    open("Select date range");
     expect((screen.getByRole("button", { name: "Today" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("button", { name: "This month" }) as HTMLButtonElement).disabled).toBe(true);
   });

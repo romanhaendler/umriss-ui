@@ -1,7 +1,7 @@
 import { useTable } from "../../../src";
 
 export const title = "Group dates by month";
-export const lead = "`group=\"month\"` brings each date to the start of its month; \"day\", \"week\" and \"year\" work the same, and the cells keep the full date.";
+export const lead = "`group=\"month\"` brings each date to the start of its month; “day”, “week” and “year” work the same, and the cells keep the full date.";
 
 interface Invoice {
   id: string;

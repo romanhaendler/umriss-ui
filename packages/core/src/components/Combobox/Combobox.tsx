@@ -83,7 +83,7 @@ export interface ComboboxProps<T extends string | number = string>
       `aria-busy`. */
   loading?: boolean;
   /** For string values: typed text that fits no option's label is offered as a
-      last row, `Add "text"`, and Enter or a click makes it the value - reported
+      last row, `Add “text”`, and Enter or a click makes it the value - reported
       through `onValueChange` like a choice. The field then shows the text
       itself, and the form posts it.
       @default false */

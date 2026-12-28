@@ -25,7 +25,7 @@ describe("The error-bars example", () => {
     await press(r.host, "Home");
     const tip = tooltipOf(r.host);
 
-    const [, low, high] = /95 % interval\s*(-?[\d,.]+) – (-?[\d,.]+)/.exec(tip) ?? [];
+    const [, low, high] = /95% interval\s*(-?[\d,.]+) – (-?[\d,.]+)/.exec(tip) ?? [];
     const [, middle] = /Mean\s*(-?[\d,.]+)/.exec(tip) ?? [];
     expect(low).toBeDefined();
     expect(middle).toBeDefined();

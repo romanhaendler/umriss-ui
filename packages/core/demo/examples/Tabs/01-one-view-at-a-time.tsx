@@ -13,7 +13,7 @@ export default function OneViewAtATime() {
       </TabList>
       <TabPanel value="overview">
         <Text size="sm" tone="secondary">
-          Payments team · tier 1 · p95 objective 300 ms · 99.95 % a month.
+          Payments team · tier 1 · p95 objective 300 ms · 99.95% a month.
         </Text>
       </TabPanel>
       <TabPanel value="incidents">

@@ -11,10 +11,10 @@ const NOW = at(17, 10, 30);
 
 const ALERT_TYPES: readonly AlarmType[] = [
   { id: "checkout-latency", label: "Checkout · p95 latency above 300 ms", priority: "critical" },
-  { id: "checkout-errors", label: "Checkout · error rate above 2 %", priority: "high" },
+  { id: "checkout-errors", label: "Checkout · error rate above 2%", priority: "high" },
   { id: "webhooks-queue", label: "Webhooks · queue older than 5 min", priority: "medium" },
   { id: "search-latency", label: "Search · p95 latency above 250 ms", priority: "medium" },
-  { id: "images-disk", label: "Image service · disk 85 % full", priority: "low" },
+  { id: "images-disk", label: "Image service · disk 85% full", priority: "low" },
 ];
 
 const ALERTS: readonly Alarm[] = [
@@ -45,9 +45,9 @@ export default function FilterByStateAndPriority() {
     <Stack gap={3}>
       <Select size="sm" aria-label="State" value={state} onChange={(event) => setState(event.target.value as LifecycleState | "")}>
         <option value="">Any state</option>
-        <option value="active-unacknowledged">Active, unacknowledged</option>
-        <option value="active-acknowledged">Active, acknowledged</option>
-        <option value="resolved-unacknowledged">Resolved, unacknowledged</option>
+        <option value="active-unacknowledged">In alarm, unacknowledged</option>
+        <option value="active-acknowledged">In alarm, acknowledged</option>
+        <option value="resolved-unacknowledged">Returned, unacknowledged</option>
       </Select>
       <Select size="sm" aria-label="Priority" value={priority} onChange={(event) => setPriority(event.target.value as Priority | "")}>
         <option value="">Any priority</option>

@@ -19,7 +19,7 @@ export default function Tones() {
         The oldest message in the queue is seven minutes old. Deliveries still go out.
       </Alert>
       <Alert tone="danger" title="Checkout is failing card payments">
-        About 3 % of payments have timed out since 09:42. INC-1048 is open.
+        About 3% of payments have timed out since 09:42. INC-1048 is open.
       </Alert>
     </Stack>
   );

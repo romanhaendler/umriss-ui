@@ -28,6 +28,6 @@ checkShell({
   language: {
     pageId: "calculation",
     texts: [["1,173.60", "1.173,60"]],
-    buttons: [["Show how Discount is derived", "Herleitung von Discount zeigen"]],
+    buttons: [["Show how Discount is derived", "Herleitung von Discount anzeigen"]],
   },
 });

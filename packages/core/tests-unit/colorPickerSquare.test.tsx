@@ -33,15 +33,15 @@ describe("ColorPicker square", () => {
     const { square } = opened("#2563eb");
     expect(square.tabIndex).toBe(0);
     expect(square.getAttribute("aria-roledescription")).toBe("two-axis colour area");
-    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 84 %, brightness 92 %");
+    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 84%, brightness 92%");
   });
 
   it("steps 1 % with the arrows and 10 % with Shift, and reports every key", () => {
     const { square, changed } = opened("#808080");
     fireEvent.keyDown(square, { key: "ArrowRight" });
-    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 1 %, brightness 50 %");
+    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 1%, brightness 50%");
     fireEvent.keyDown(square, { key: "ArrowUp", shiftKey: true });
-    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 1 %, brightness 60 %");
+    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 1%, brightness 60%");
     expect(changed).toHaveBeenCalledTimes(2);
   });
 
@@ -54,7 +54,7 @@ describe("ColorPicker square", () => {
     fireEvent.keyDown(square, { key: "ArrowUp", shiftKey: true });
     const [r, , b] = [1, 3, 5].map((i) => parseInt(String(changed.mock.lastCall![0]).slice(i, i + 2), 16));
     expect(b).toBeGreaterThan(r!);
-    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 84 %, brightness 10 %");
+    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 84%, brightness 10%");
   });
 });
 

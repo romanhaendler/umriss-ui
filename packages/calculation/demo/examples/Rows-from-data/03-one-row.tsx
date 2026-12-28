@@ -2,7 +2,7 @@ import { Calculation, Chain, Given, Interim, Minus, Plus, Sum } from "../../../s
 
 export const title = "One row";
 export const lead =
-  "A sum of one row is still a group: its line keeps its name and folds, and opens onto that one row, closing with \"= Allowances\". The statement keeps its shape as the data changes, and an opened group stays open.";
+  "A sum of one row is still a group: its line keeps its name and folds, and opens onto that one row, closing with “= Allowances”. The statement keeps its shape as the data changes, and an opened group stays open.";
 
 /* A month with a single allowance. */
 const ALLOWANCES = [{ id: "night", name: "Night work bonus", amount: 84 }];

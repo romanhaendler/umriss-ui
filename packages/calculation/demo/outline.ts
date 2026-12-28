@@ -59,8 +59,8 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Enter or Space", action: "Opens or closes the derivation beneath the focused line." },
         ],
         accessibility: [
-          "The calculation is a nested list: every line an item, every derivation a list inside it. A screen reader reads each line as one sentence - \"Availability equals Run time divided by Planned production time, equals 412 min divided by 450 min, equals 91.6 percent, above target 90 percent\" - and the drawn operator, label and figures are hidden from it. A line that opens is a button named \"Show how Availability is derived\", or \"Hide …\" while open, with `aria-expanded`; opening it moves no focus and announces nothing beyond that state.",
-          "The sentence's words are core's wording, so under `@umriss-ui/core/wording/de` the same line reads \"Verfügbarkeit gleich Laufzeit geteilt durch Planbelegungszeit, gleich 412 min geteilt durch 450 min, gleich 91,6 Prozent, über Ziel 90 Prozent\" and its button \"Herleitung von Verfügbarkeit zeigen\" ([Given](#/given/in-german) shows one). The labels are yours and are read as you write them.",
+          "The calculation is a nested list: every line an item, every derivation a list inside it. A screen reader reads each line as one sentence – “Availability equals Run time divided by Planned production time, equals 412 min divided by 450 min, equals 91.6 percent, above target 90 percent” – and the drawn operator, label and figures are hidden from it. A line that opens is a button named “Show how Availability is derived”, or “Hide …” while open, with `aria-expanded`; opening it moves no focus and announces nothing beyond that state.",
+          "The sentence's words are core's wording, so under `@umriss-ui/core/wording/de` the same line reads “Verfügbarkeit gleich Laufzeit geteilt durch Planbelegungszeit, gleich 412 min geteilt durch 450 min, gleich 91,6 Prozent, über Ziel 90 Prozent” and its button “Herleitung von Verfügbarkeit zeigen” ([Given](#/given/in-german) shows one). The labels are yours and are read as you write them.",
           "Name the calculation with `aria-label`, which lands on the list; without it a reader meets an unnamed list. Under forced colours the band that couples a line with its operands is drawn as an outline in the system's selection colour; with reduced motion a derivation opens without its movement.",
         ],
         limits: [
@@ -105,8 +105,8 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Rows from data",
         sentence: "Rows that come from data (line items, corrections, allowances), however many there are, as one line that folds: a payslip's corrections, an invoice's surcharges, a team's movements.",
         about: [
-          "A `Sum` takes the rows of an array as they come: many, one, or none. With one it still folds and opens onto that one; with none it is worth zero, has nothing to open, and says \"no entries\" where its formula would stand. The line keeps its place either way, so the statement does not change shape with the data (ADR-0049).",
-          "Rows of both signs go into the sum as they come. A line that adds or takes away shows its contribution: the direction as its operator, the number without a sign – \"− Overpaid travel 120.00\", never \"+ -120.00\". The quantity itself keeps its sign where its derivation closes, as an interim, as the result and wherever it is referenced. A factor keeps its sign; a line worth zero or missing keeps the operator it is written with.",
+          "A `Sum` takes the rows of an array as they come: many, one, or none. With one it still folds and opens onto that one; with none it is worth zero, has nothing to open, and says “no entries” where its formula would stand. The line keeps its place either way, so the statement does not change shape with the data (ADR-0049).",
+          "Rows of both signs go into the sum as they come. A line that adds or takes away shows its contribution: the direction as its operator, the number without a sign – “− Overpaid travel 120.00”, never “+ -120.00”. The quantity itself keeps its sign where its derivation closes, as an interim, as the result and wherever it is referenced. A factor keeps its sign; a line worth zero or missing keeps the operator it is written with.",
           "`Plus` and `Minus` say how a quantity enters, the number its sign. Signed rows from data go into `Plus`; a quantity that is positive by nature and taken away – income tax, a sum of contributions – into `Minus`, so that it is never quoted as negative.",
         ],
         alternatives: [{ when: "A fixed set of lines that is always in view", use: "chain" }],
@@ -133,7 +133,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Metrics",
         sentence: "Several numbers on every line, side by side (columns, measures): headcount and full-time equivalents of the same teams, summed by the same derivation. Reach for it where one sheet has to answer in more than one unit.",
         about: [
-          "`metrics` on the calculation names each metric once, with its unit and places; every `value` is then an object with a number for each metric id. Each metric is worked on its own - nothing ever takes numbers from two of them (ADR-0038).",
+          "`metrics` on the calculation names each metric once, with its unit and places; every `value` is then an object with a number for each metric id. Each metric is worked on its own – nothing ever takes numbers from two of them (ADR-0038).",
           "The head names each metric above its column. The unit stands again only where a result closes: the Result, an interim, the line that closes an open derivation.",
           "A number one metric does not have is `null`, and makes absent only what depends on it in that metric; the badge says which metric, the sentence the full reason.",
           "Where the figures leave the labels less room than they need, and less than 10 rem, each line puts them on a line beneath its label, still in their columns. The component measures this: it depends on the labels, the number of metrics and their digits, not on a breakpoint.",

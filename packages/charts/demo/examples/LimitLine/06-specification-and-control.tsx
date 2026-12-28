@@ -135,7 +135,7 @@ function plant(seed: number): Plant {
 }
 
 export const title = "Set specification and control limits side by side";
-export const lead = "In the plant: a specification is chosen, a control limit is computed from the process - `role` draws the two apart, so neither passes for the other (ADR-0008).";
+export const lead = "In the plant: a specification is chosen, a control limit is computed from the process – `role` draws the two apart, so neither passes for the other (ADR-0008).";
 
 const SAMPLES = plant(7).samples;
 

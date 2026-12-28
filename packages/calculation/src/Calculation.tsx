@@ -368,7 +368,9 @@ export function CalculationView({
             worst !== undefined && wording.calculationWorstInside(verdictWord(worst, wording)),
           ]
             .filter(Boolean)
-            .join(". ")}
+            .join(". ")
+            // A part that is a sentence of its own would otherwise end in two full stops.
+            .replaceAll(".. ", ". ")}
         </VisuallyHidden>
         <span className={styles.labelCell}>
           {foldable ? (

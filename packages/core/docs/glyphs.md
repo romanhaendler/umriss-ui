@@ -93,7 +93,7 @@ reason; they are not deviations but something else.
 
 The demo shell's code toggle (`packages/demo/src/Example.tsx`) is outside the
 check: the shell is never published, and its chevron stands in every example
-picture of all five demos.
+picture of all seven demos.
 
 ## What was **not** taken over
 

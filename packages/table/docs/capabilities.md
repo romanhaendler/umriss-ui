@@ -29,7 +29,7 @@ median of five runs, except as noted.
 Sets: **virtual** = virtualised, footer aggregate. **Grouped** = the same, grouped by
 service with share bars. **Paged** = pages of 50 instead of a window.
 
-All figures in milliseconds; `-` means not yet measured, or not applicable in that set.
+All figures in milliseconds; `n/a` means not applicable in that set.
 
 The figures are a production build's. `vite dev` runs the same work about ten times slower (a 100,000-row sort takes 3.5 s there against 0.33 s in production), so measure in a production build.
 

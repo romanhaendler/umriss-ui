@@ -20,7 +20,7 @@ function Tour({ scheme }: { scheme?: "dark" }) {
         <CardHeader eyebrow="North depot" title="Tour T-03" actions={<Badge tone="warning">2 stops late</Badge>} />
         <CardBody>
           <Text size="sm" tone="secondary">
-            FP 214 K · Martin Hale · 14 stops · 86 km
+            FP 118 R · Owen Carter · 14 stops · 112 km
           </Text>
         </CardBody>
       </Card>

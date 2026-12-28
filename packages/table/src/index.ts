@@ -12,7 +12,7 @@ export type { FilterInputProps, ColumnFilter } from "./columnFilter";
 export { ColumnMenu, Export, Pagination, Search, Toolbar } from "./rowlessParts";
 export type { ColumnMenuProps, ExportProps, PaginationProps, SearchProps, ToolbarProps } from "./rowlessParts";
 /* The types a caller names by name - for a wrapper with `of`, a preset, props
-   of one's own. The helper types behind them stay internal; the build's
+   of your own. The helper types behind them stay internal; the build's
    declarations carry them along anyway. */
 export type {
   ActionProps,

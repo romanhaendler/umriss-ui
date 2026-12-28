@@ -216,7 +216,7 @@ for (const document of documents) {
    type is the demos' Geist, its files copied from the installed packages. */
 /* The promise, as the template writes it - the guard checks it is there. */
 const PROMISE =
-  "React components for data-dense screens – control rooms, dashboards, planning – built to the industrial standards for alarms and limits, in English and German.";
+  "React components for data-dense screens – control rooms, dashboards, planning – with alarms and limits that follow ISA-18.2 and ISA-101 –, in English and German.";
 const fromCore = createRequire(join(ROOT, "packages", "core", "package.json"));
 mkdirSync(join(SITE, "fonts"));
 for (const [family, weights] of [["geist-sans", [400, 500, 600]], ["geist-mono", [400]]]) {

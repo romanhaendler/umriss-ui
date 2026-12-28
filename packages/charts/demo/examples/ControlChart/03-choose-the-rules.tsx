@@ -137,7 +137,7 @@ function plant(seed: number): Plant {
 }
 
 export const title = "Choose the rules";
-export const lead = "In the plant: `rules` switches rules off and sets their run lengths - here rule 4 is off and a run counts from eight - and without `zoneLines` the sigma zones stay unmarked.";
+export const lead = "In the plant: `rules` switches rules off and sets their run lengths – here rule 4 is off and a run counts from eight – and without `zoneLines` the sigma zones stay unmarked.";
 
 const SAMPLES = plant(7).samples;
 const REFERENCE_WINDOW = { kind: "referenceWindow", from: 0, to: 15 } as const;

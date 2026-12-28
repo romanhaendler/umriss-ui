@@ -3,7 +3,7 @@ import { Grid, Input, Select, Stack, Text } from "../../../src";
 
 export const title = "A bar with a search";
 export const lead =
-  "A field does not grow to fill a row; a bar of one's own says who takes how much. In a grid, a field fills its cell: the search is one half and the selects share the other, on a phone the halves stand below one another, and nothing is styled by hand.";
+  "A field does not grow to fill a row; a bar of your own says who takes how much. In a grid, a field fills its cell: the search is one half and the selects share the other, on a phone the halves stand below one another, and nothing is styled by hand.";
 
 const ROWS = [
   { name: "Invoice 1042", status: "Open", region: "North" },

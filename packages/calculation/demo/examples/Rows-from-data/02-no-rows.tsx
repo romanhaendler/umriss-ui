@@ -2,7 +2,7 @@ import { Calculation, Chain, Given, Interim, Minus, Plus, Sum } from "../../../s
 
 export const title = "No rows";
 export const lead =
-  "When the data holds no rows, the sum is zero and its line stays where it was: it has nothing to open and says \"no entries\" where its formula would stand, so a reader sees that there were none rather than wondering whether a line is missing.";
+  "When the data holds no rows, the sum is zero and its line stays where it was: it has nothing to open and says “no entries” where its formula would stand, so a reader sees that there were none rather than wondering whether a line is missing.";
 
 /* A month without allowances: the payroll system returns an empty list. */
 const ALLOWANCES: readonly { id: string; name: string; amount: number }[] = [];

@@ -282,7 +282,7 @@ function longStep(xs: Float64Array, i: number, maxGap: number | undefined): bool
 }
 
 /** Markers, filled after the plot's clip is lifted: a point on the plot's
-    edge - the 100 % of a Pareto, the first day of a burn-down - is a whole
+    edge - the 100% of a Pareto, the first day of a burn-down - is a whole
     point, not half of one. Only points whose centre lies in the plot are in
     them, so nothing beyond a zoomed edge shows. */
 interface Markers {

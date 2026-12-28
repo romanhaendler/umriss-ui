@@ -23,7 +23,7 @@ export interface QuantityProps {
   /** A label written after the number - "min", "pcs", "€". Never converted
       and never checked; the calculation does no unit algebra. */
   unit?: string;
-  /** `percent` presents a plain ratio as per cent: 0.916 is shown as 91.6 %.
+  /** `percent` presents a plain ratio as per cent: 0.916 is shown as 91.6%.
       The quantity stays a ratio in every operation. */
   format?: "percent";
   /** Fixed number of fraction digits as shown. Rounding happens only in

@@ -19,8 +19,8 @@ export default function WithAnError() {
         invalid={error !== undefined}
         aria-describedby={error ? messageId : undefined}
       >
-        <option value="19">19 %</option>
-        <option value="7">7 %</option>
+        <option value="19">19%</option>
+        <option value="7">7%</option>
         <option value="0">Reverse charge</option>
       </Select>
       {error && (

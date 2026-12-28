@@ -61,7 +61,7 @@ export function validate(s: ChartScene): void {
     const name = asSeen(s, config.orientation) === "x" ? "XAxis" : "YAxis";
     invariant(
       !seen.has(key),
-      `Two <${name}> with the same id "${config.id}". A second ${name} needs an own id (R-4.12).`,
+      `Two <${name}> with the same id "${config.id}". A second ${name} needs an id of its own.`,
     );
     seen.add(key);
   }
@@ -70,11 +70,11 @@ export function validate(s: ChartScene): void {
     const config = turnSeries(s, entry.config);
     invariant(
       seen.has(`x:${config.xAxisId}`),
-      `Series "${config.name ?? "?"}" refers to the unknown x axis "${config.xAxisId}" (R-4.12).`,
+      `Series "${config.name ?? "?"}" refers to the unknown x axis "${config.xAxisId}".`,
     );
     invariant(
       seen.has(`y:${config.yAxisId}`),
-      `Series "${config.name ?? "?"}" refers to the unknown y axis "${config.yAxisId}" (R-4.12).`,
+      `Series "${config.name ?? "?"}" refers to the unknown y axis "${config.yAxisId}".`,
     );
     bound.add(`x:${config.xAxisId}`);
     bound.add(`y:${config.yAxisId}`);
@@ -82,14 +82,14 @@ export function validate(s: ChartScene): void {
   for (const { config } of s.limits.values()) {
     invariant(
       seen.has(`${asSeen(s, config.orientation)}:${s.limitAxisId(config)}`),
-      `A limit refers to the unknown ${asSeen(s, config.orientation)} axis "${s.limitAxisId(config)}" (R-4.12).`,
+      `A limit refers to the unknown ${asSeen(s, config.orientation)} axis "${s.limitAxisId(config)}".`,
     );
   }
   for (const key of seen) {
     if (!bound.has(key) && s.series.size > 0) {
       warnOnce(
         `axis-without-series-${key}`,
-        `Axis "${key}" has no bound series; it is drawn with the domain [0, 1] (R-4.13).`,
+        `Axis "${key}" has no bound series; it is drawn with the domain [0, 1].`,
       );
     }
   }
@@ -144,7 +144,7 @@ export function validate(s: ChartScene): void {
     warnOnce(
       "multiple-grids",
       "More than one axis draws grid. Unaligned grids compete visually; " +
-        "`alignTicks` puts a further y axis' ticks on the first one's grid instead (R-4.15).",
+        "`alignTicks` puts a further y axis' ticks on the first one's grid instead.",
     );
   }
 }

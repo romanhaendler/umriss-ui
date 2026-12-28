@@ -98,7 +98,7 @@ export const defaultPresets = (wording: Wording, timeZone?: string): RangePreset
     },
   }));
 
-/** The same time spans with the preset labels. */
+/** The time spans a range picker offers when no `presets` are given, with the default labels. */
 export const DEFAULT_PRESETS: RangePreset[] = /* @__PURE__ */ defaultPresets(DEFAULT_WORDING);
 
 /**

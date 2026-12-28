@@ -13,7 +13,7 @@ const ALERT_TYPES: readonly AlarmType[] = [
   { id: "checkout-latency", label: "Checkout · p95 latency above 300 ms", priority: "critical" },
   { id: "webhooks-queue", label: "Webhooks · queue older than 5 min", priority: "medium" },
   { id: "search-latency", label: "Search · p95 latency above 250 ms", priority: "medium" },
-  { id: "images-disk", label: "Image service · disk 85 % full", priority: "low" },
+  { id: "images-disk", label: "Image service · disk 85% full", priority: "low" },
   { id: "reports-job", label: "Reporting · nightly job late", priority: "low" },
 ];
 

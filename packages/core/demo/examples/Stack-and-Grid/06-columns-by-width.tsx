@@ -36,7 +36,7 @@ export default function ColumnsByWidth() {
               </Text>
               <Text weight="medium">{centre.name}</Text>
               <Text size="sm" tone="secondary">
-                {centre.monthlyBudget.toLocaleString("en")} € a month
+                €{centre.monthlyBudget.toLocaleString("en")} a month
               </Text>
             </Stack>
           </CardBody>

@@ -3,7 +3,7 @@ import { DatePicker, FormField, Input, NumberInput, Stack } from "../../../src";
 
 export const title = "Sized to the value";
 export const lead =
-  "Give `chars` the length of the value, and the field is that wide - a postcode five characters, an IBAN twenty-seven - in characters of its own type, with its padding, glyph and steppers added. In a column that lines its fields up at the start, every field shows its own width; a date picker without `chars` is as wide as its longest date. Type a short postcode: the message wraps under its field and moves nothing.";
+  "Give `chars` the length of the value, and the field is that wide – a postcode five characters, an IBAN twenty-seven – in characters of its own type, with its padding, glyph and steppers added. In a column that lines its fields up at the start, every field shows its own width; a date picker without `chars` is as wide as its longest date. Type a short postcode: the message wraps under its field and moves nothing.";
 
 export default function SizedToTheValue() {
   const [postcode, setPostcode] = useState("20457");

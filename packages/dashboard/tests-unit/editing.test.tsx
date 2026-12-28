@@ -84,8 +84,8 @@ describe("the editing mode", () => {
     expect((screen.getByRole("menuitem", { name: "Move earlier" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("menuitem", { name: "Move later" }) as HTMLButtonElement).disabled).toBe(false);
     const sizes = screen.getAllByRole("menuitemradio").map((el) => el.getAttribute("aria-checked") + " " + el.textContent);
-    expect(sizes).toEqual(["true Small, ¼ wide", "false Wide, ½ wide"]);
-    expect(screen.getByRole("menuitemradio", { name: "Small, ¼ wide" })).toBeTruthy();
+    expect(sizes).toEqual(["true Small, ¼ of the width", "false Wide, ½ of the width"]);
+    expect(screen.getByRole("menuitemradio", { name: "Small, ¼ of the width" })).toBeTruthy();
   });
 
   it("moves a widget by the menu, announces it and returns the focus to the menu button", async () => {
@@ -122,7 +122,7 @@ describe("the editing mode", () => {
     menuOf("Backlog");
     item("Remove");
     expect(order()).toEqual(["a", "c"]);
-    await said("Backlog removed. Undo brings it back.");
+    await said("Backlog removed. “Undo” brings it back.");
   });
 
   it("moves a focused head with the arrow keys, Home and End", async () => {

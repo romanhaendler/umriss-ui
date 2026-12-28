@@ -45,7 +45,7 @@ export default function ConditionalFormatting() {
       <Column value="errorRate" label="Error rate" width={120}>
         {(rate) => (
           <span style={{ display: "inline-block", padding: "0 6px", background: scale(rate) }}>
-            {`${(rate * 100).toFixed(1)} %`}
+            {`${(rate * 100).toFixed(1)}%`}
           </span>
         )}
       </Column>

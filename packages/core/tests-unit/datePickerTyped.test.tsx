@@ -38,7 +38,7 @@ describe("A date typed in the panel", () => {
     type("31/02/2026");
     enter();
     expect(field().getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toBe("Not a date");
+    expect(screen.getByRole("alert").textContent).toBe("Not a valid date");
     expect(onChange).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog")).toBeTruthy();
     type("31/01/2026");
@@ -79,7 +79,7 @@ describe("A date typed in the panel", () => {
 
   it("is not offered by the range picker", () => {
     render(<DateRangePicker value={null} onValueChange={vi.fn()} />);
-    open("Select range");
+    open("Select date range");
     expect(screen.queryByRole("textbox", { name: "Type a date" })).toBeNull();
   });
 });

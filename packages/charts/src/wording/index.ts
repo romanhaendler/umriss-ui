@@ -14,6 +14,8 @@ export interface ChartsWording {
   roleDescription: string;
   /** Shown in the plot area when no visible series has a point to show. */
   empty: string;
+  /** What legend, tooltip, data table and speech call the nth series given no `name`. */
+  seriesWithoutName: (n: number) => string;
   /** The summary's visible series, by name; `formatted` is their count with its group separators. */
   seriesList: (names: readonly string[], formatted?: string) => string;
   /** The summary's visible stretch of the x axis, both ends formatted. */
@@ -105,6 +107,7 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   locale: "en-GB",
   roleDescription: "chart",
   empty: "No data",
+  seriesWithoutName: (n) => `Series ${n}`,
   seriesList: (names, formatted) => `${names.length === 1 ? "1 series" : `${formatted ?? names.length} series`}: ${names.join(", ")}.`,
   visibleRange: (from, to) => `From ${from} to ${to}.`,
   seriesExtent: (name, min, max) => `${name} from ${min} to ${max}.`,
@@ -124,7 +127,7 @@ export const DEFAULT_CHARTS_WORDING: ChartsWording = {
   rangeStarted: (from) => `Range from ${from} started.`,
   rangeMade: (from, to) => `Range from ${from} to ${to}.`,
   rangeHelp: "Space sets the start and the end of a range, Escape cancels it.",
-  zoomHelp: "Plus and minus zoom, Shift with left or right pans, 0 goes back to the axis' own span.",
+  zoomHelp: "Plus and minus zoom, Shift with left or right pans, 0 shows everything again.",
   legendHelp: "In the legend, Enter hides or shows a series, Shift+Enter shows only it.",
   allShown: "Nothing would be left to see, so every series is shown.",
   showAll: "Show all",

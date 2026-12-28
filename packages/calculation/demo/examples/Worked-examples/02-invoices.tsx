@@ -69,7 +69,7 @@ export const title = "Invoices with discount and VAT";
 export const lead = "Each invoice is a chain from its lines, discounts and VAT by rate; as operands of one sum they fold to their totals.";
 
 const OPEN = INVOICES.filter((invoice) => invoice.status === "awaiting approval" || invoice.status === "approved");
-const percent = (rate: number) => `${Math.round(rate * 100)} %`;
+const percent = (rate: number) => `${Math.round(rate * 100)}%`;
 
 /* A sum needs two operands; one stands for itself. */
 const sumOf = (label: string, operands: ReactElement[]) =>

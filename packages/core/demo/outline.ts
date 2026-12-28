@@ -49,7 +49,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "The command installs the package alone: React 19 or newer is its only peer and stays the application's own. Importing a component brings its stylesheet along; `@umriss-ui/core/styles.css` stays exported for setups that link stylesheets by hand. The styles touch nothing outside the components: no rule on `html`, `body` or `*` (ADR-0021).",
           "Colours, sizes, fonts and light and dark are tokens, `--u-…` custom properties you override with ordinary CSS: [Theming](#/theming) lists them. The fonts are the application's: the tokens name Geist first and fall back to the system fonts, and nothing is loaded. For Geist, install `@fontsource/geist-sans` (400, 500, 600) and `@fontsource/geist-mono` (400).",
-          "**Touch.** Under a finger (a coarse primary pointer) hit areas are at least 24 × 24 px, a field's text is 16 px and behaviours follow the gesture; a `md` control stays 32 px and a `sm` one 26 px. To grow them to 44 px, the height WCAG 2.5.5 names, import `@umriss-ui/core/touch-scale.css` once, anywhere in the entry file: before or after core's own styles makes no difference. Every `md` and `sm` control grows with it - buttons, fields, selects, Tabs, and the table's toolbar, pagination and row actions and the alarms' Acknowledge and Shelve buttons. What does not grow: `xs`, menu rows, calendar days, checkboxes, switches and radios; they keep their size and their 24 × 24 px hit areas (ADR-0079).",
+          "**Touch.** Under a finger (a coarse primary pointer) hit areas are at least 24 × 24 px, a field's text is 16 px and behaviours follow the gesture; a `md` control stays 32 px and a `sm` one 26 px. To grow them to 44 px, the height WCAG 2.5.5 names, import `@umriss-ui/core/touch-scale.css` once, anywhere in the entry file: before or after core's own styles makes no difference. Every `md` and `sm` control grows with it – buttons, fields, selects, Tabs, and the table's toolbar, pagination and row actions and the alarms' Acknowledge and Shelve buttons. What does not grow: `xs`, menu rows, calendar days, checkboxes, switches and radios; they keep their size and their 24 × 24 px hit areas (ADR-0079).",
         ],
         limits: [
           "No font is loaded or bundled.",
@@ -93,7 +93,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "The library writes its CSS in three cascade layers, `umriss.tokens`, `umriss.base` and `umriss.components`. CSS outside any layer wins over every layered rule, whatever its specificity and whatever order the stylesheets load in, so one unlayered `:root { --u-color-accent: … }` in your stylesheet is the whole override: no `!important`, no import order (ADR-0021). Inside a layer of your own it wins only if that layer was named after the library's; the Styles section of core's README gives the declaration for Tailwind v4 and for a wrapper library.",
           "Every token with two values is written `light-dark(<light>, <dark>)` and resolves against the `color-scheme` the element inherits. The library sets `color-scheme` nowhere: your `html.dark { color-scheme: dark }`, or your theme library's, switches the components, nothing set means light, and an element with its own `color-scheme` is a region in the other mode. An override written `light-dark(…)` follows the mode; a single colour holds in both.",
-          "**A lowered build keeps a JavaScript dark mode light.** A mode set in CSS works in every build. Where a build lowers `light-dark()` (Vite 8 and Next 16 by default), a mode set only from JavaScript or through a variable - next-themes, MUI, Mantine, an inline `style` - stays light. Then write one rule such as `[data-theme=\"dark\"] { color-scheme: dark; }`, or raise the CSS target to the browser floor: Vite `build: { cssTarget: [\"chrome125\", \"firefox121\", \"safari17.5\"] }`, Next a `browserslist` in `package.json` (`\"chrome >= 125\", \"firefox >= 121\", \"safari >= 17.5\"`). In development core warns once when it sees this.",
+          "**A lowered build keeps a JavaScript dark mode light.** A mode set in CSS works in every build. Where a build lowers `light-dark()` (Vite 8 and Next 16 by default), a mode set only from JavaScript or through a variable – next-themes, MUI, Mantine, an inline `style` – stays light. Then write one rule such as `[data-theme=\"dark\"] { color-scheme: dark; }`, or raise the CSS target to the browser floor: Vite `build: { cssTarget: [\"chrome125\", \"firefox121\", \"safari17.5\"] }`, Next a `browserslist` in `package.json` (`\"chrome >= 125\", \"firefox >= 121\", \"safari >= 17.5\"`). In development core warns once when it sees this.",
           "**Print.** Under `@media print` the components print for a reader, and nothing is set: overlays, toasts and the skip link are left off the sheet; cards and overlays keep a hard grey edge instead of a shadow; a dark application prints in the light theme (every surface that carries the library's text context takes `color-scheme: light`); and a verdict keeps its word or glyph beside its colour. Text you set yourself outside the components keeps your own colours. The paper size and the page breaks of your own layout are your `@page` and `break-*` rules.",
           "Style through tokens only. The tokens in the table are the styling API and change only with an entry in the changelog; the `data-*` attributes and class names in the components' markup are internal and may change in any version (ADR-0045). Where no token reaches what you want to change, ask for one: a selector on the markup breaks without warning.",
         ],
@@ -104,7 +104,7 @@ export const OUTLINE: readonly Rubric[] = [
         limits: [
           "No theme object, no theme provider and no theme switch: a theme is a set of token overrides in your stylesheet, the mode is the page's `color-scheme` (ADR-0021).",
           "A token that names another resolves where it is declared: set `--u-color-accent` on a region, and `--u-focus-ring`, which names it on `:root`, still draws the application's accent there. Set the naming token in the region too.",
-          "A panel opened in a portal - a popover, a tooltip, a toast - takes the tokens and the `color-scheme` of the place it lands, not of the region it was opened from; inside a dialog the toasts take the tokens of the dialog's place. Give [UmrissProvider](#/umrissprovider) a `portalTarget` inside the region, or override on `:root` - as for the toasts' distance from the window's edge and its sides, `--u-toast-inset-top`, `--u-toast-inset-bottom`, `--u-toast-inset-start` and `--u-toast-inset-end`.",
+          "A panel opened in a portal – a popover, a tooltip, a toast – takes the tokens and the `color-scheme` of the place it lands, not of the region it was opened from; inside a dialog the toasts take the tokens of the dialog's place. Give [UmrissProvider](#/umrissprovider) a `portalTarget` inside the region, or override on `:root` – as for the toasts' distance from the window's edge and its sides, `--u-toast-inset-top`, `--u-toast-inset-bottom`, `--u-toast-inset-start` and `--u-toast-inset-end`.",
         ],
         types: [],
         exports: [],
@@ -114,19 +114,19 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Sizes",
         sentence: "How wide and how tall a field is (width, height, field size). A field fills its place, holds still in a row whatever it shows, takes the width of its value with `chars`, and takes one size from the place it stands in.",
         about: [
-          "Width. Say nothing, and a field fills the place that gives it a width - a form's column, a grid's cell, a dialog. Where the place asks the field instead - a row, a toolbar, a column that lines up at the start - the field is its natural width: 16 characters of its own type for a text field, select and combobox, 20 for a multiselect (two chips and the counter), 10 for a number, 40 for a textarea, the longest value of its formats for a date picker. What it shows never moves it: not its value, not its options, not its chips (ADR-0041).",
-          "`chars` gives the width in characters - the room for the value, with the field's padding, glyph, cross and steppers added. Given, the field is that wide in every place. Either way it is never wider than its place, and what does not fit ends in an ellipsis.",
-          "Height. Every control with two heights takes `size`, `sm` or `md`. `ControlSizeProvider` sets it for a place - a toolbar, a dense form; a control's own `size` wins, and a popover, dialog or tooltip opened from inside starts without it.",
+          "Width. Say nothing, and a field fills the place that gives it a width – a form's column, a grid's cell, a dialog. Where the place asks the field instead – a row, a toolbar, a column that lines up at the start – the field is its natural width: 16 characters of its own type for a text field, select and combobox, 20 for a multiselect (two chips and the counter), 10 for a number, 40 for a textarea, the longest value of its formats for a date picker. What it shows never moves it: not its value, not its options, not its chips (ADR-0041).",
+          "`chars` gives the width in characters – the room for the value, with the field's padding, glyph, cross and steppers added. Given, the field is that wide in every place. Either way it is never wider than its place, and what does not fit ends in an ellipsis.",
+          "Height. Every control with two heights takes `size`, `sm` or `md`. `ControlSizeProvider` sets it for a place – a toolbar, a dense form; a control's own `size` wins, and a popover, dialog or tooltip opened from inside starts without it.",
         ],
         alternatives: [
-          { when: "A width the layout decides - two columns, a field beside a button", use: "stack-and-grid" },
+          { when: "A width the layout decides – two columns, a field beside a button", use: "stack-and-grid" },
           { when: "A whole table's density, rows and controls together", use: "umrissprovider" },
         ],
         limits: [
           "No width in pixels: a width in characters scales with the type, under a finger too; a place's width is the layout's.",
-          "`Slider` and `FileInput` take no `chars` - they show no text to count; their width is the place's, or their natural width where the place asks.",
+          "`Slider` and `FileInput` take no `chars` – they show no text to count; their width is the place's, or their natural width where the place asks.",
           "A field does not grow to fill a row: give it room with the row's own layout (`flex: 1` on its FormField, or a grid).",
-          "A place that sizes itself by its content and has no width to stop at - an `auto` grid track, an inline block, a row that does not wrap - gives a field at least its natural width, as it gives a native input its own; on a narrow screen let such a row wrap, or size the track with `minmax(0, auto)`.",
+          "A place that sizes itself by its content and has no width to stop at – an `auto` grid track, an inline block, a row that does not wrap – gives a field at least its natural width, as it gives a native input its own; on a narrow screen let such a row wrap, or size the track with `minmax(0, auto)`.",
         ],
         keysOf: [
           "button",
@@ -216,18 +216,18 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Two panes with a draggable line between them (also called a split view or resizable panes). Use it when the user needs both at once and decides how much of each: a list beside its detail, a chart above its alerts.",
         about: [
           "A splitter divides the room it is given and does not size it: give its box a height. For three panes, nest a splitter in one of the two.",
-          "Name the separator after the pane it sizes, so a screen reader says \"Services, 35\" instead of the general name.",
+          "Name the separator after the pane it sizes, so a screen reader says “Services, 35” instead of the general name.",
         ],
         alternatives: [{ when: "Views the user switches between rather than sees together", use: "tabs" }],
         keys: [
-          { key: "Arrow Left / Arrow Right", action: "Side by side: moves the line by one step, 5 % unless set otherwise." },
+          { key: "Arrow Left / Arrow Right", action: "Side by side: moves the line by one step, 5% unless set otherwise." },
           { key: "Arrow Up / Arrow Down", action: "One above the other: moves the line by one step." },
           { key: "Home / End", action: "Moves the line to the smallest or the largest share." },
           { key: "Enter", action: "Folds the first pane to its smallest share; again, brings it back." },
         ],
         limits: [
           "Two panes per splitter, no more. Tiles are not arranged by the user: for a dashboard the reader arranges, see `@umriss-ui/dashboard` (ADR-0064).",
-          "It does not remember the share beyond its own life; keep it in the user's settings through `value` and `onChange`.",
+          "It does not remember the share beyond its own life; keep it in the user's settings through `value` and `onValueChange`.",
         ],
         types: ["SplitterProps"],
         exports: ["Splitter"],
@@ -304,7 +304,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Enter / Space", action: "Presses it." },
         ],
         accessibility: [
-          "A native `button`, named by its label. While `loading` it is disabled and `aria-busy`, and the spinner inside it is a `status` named \"Loading\"; the label stays, so the name does not change.",
+          "A native `button`, named by its label. While `loading` it is disabled and `aria-busy`, and the spinner inside it is a `status` named “Loading”; the label stays, so the name does not change.",
           "Under forced colours every variant keeps an outline where its edge would lie, and the primary one's is twice as wide, so it still stands out among its neighbours. With reduced motion a pressed button does not give way; only its colour changes.",
         ],
         limits: [
@@ -344,7 +344,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "ButtonGroup",
         sentence: "Joins buttons that act on the same thing into one control. Its companion SplitButton runs one main action and keeps the rarer variants in a menu beside it (also called a dropdown or menu button).",
         about: [
-          "Name every group with an `aria-label`; a screen reader otherwise announces only \"group\". Each button in it stays its own Tab stop.",
+          "Name every group with an `aria-label`; a screen reader otherwise announces only “group”. Each button in it stays its own Tab stop.",
           "A group holds no selection: it does not remember which button was pressed.",
         ],
         alternatives: [
@@ -376,7 +376,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "A single line of text (text field, text box): names, references, addresses, search terms. Reach for it whenever the answer is short free text; for numbers take a [NumberInput](#/numberinput).",
         about: [
           "Put it in a [FormField](#/formfield): the field brings the label, the hint, the error and the wiring a screen reader needs. Every attribute of the native input passes through.",
-          "It fills its place, or takes the width of its value with `chars` - a postcode `chars={5}`; in a row it is sixteen characters wide whatever it holds. How wide and how tall every field is stands on [Sizes](#/sizes).",
+          "It fills its place, or takes the width of its value with `chars` – a postcode `chars={5}`; in a row it is twenty characters wide whatever it holds. How wide and how tall every field is stands on [Sizes](#/sizes).",
         ],
         alternatives: [
           { when: "A figure that is calculated with, with a unit and a range", use: "numberinput" },
@@ -544,7 +544,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "A screen reader hears a radio group, each segment a radio with its position and whether it is chosen; the control is one tab stop, and the arrow keys move and choose at once, skipping disabled possibilities.",
           "Each segment is as wide as its word, and the width never follows the choice. `fill` takes the width of the place instead and shares it equally; an option's `icon` stands before its word.",
-          "Two drawings: `inset`, the default - a sunken track with the choice lifted out of it; and `field` - a field's edge, the choice filled with ink, for a row whose fields it should match box for box. Both are a control's height with their words on a select's line, and the keys are the same.",
+          "Two drawings: `inset`, the default – a sunken track with the choice lifted out of it; and `field` – a field's edge, the choice filled with ink, for a row whose fields it should match box for box. Both are a control's height with their words on a select's line, and the keys are the same.",
         ],
         alternatives: [
           { when: "Possibilities that need a line of explanation each", use: "radiogroup" },
@@ -558,7 +558,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         limits: [
           "Two to four short possibilities: a word that does not fit its place ends in an ellipsis.",
-          "No icons and no line of explanation in a segment; several chosen at once is not this control.",
+          "No line of explanation in a segment; several chosen at once is not this control.",
         ],
         types: ["SegmentedControlProps", "SegmentedOption"],
         exports: ["SegmentedControl"],
@@ -603,7 +603,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Enter or Space", action: "Chooses the option the list stands on." },
           { key: "Escape or Tab", action: "Closes the list." },
         ],
-        limits: ["The list shows the options' text: no icons, descriptions or search inside it - the Combobox searches."],
+        limits: ["The list shows the options' text: no icons, descriptions or search inside it – the Combobox searches."],
         types: ["SelectProps"],
         exports: ["Select"],
       },
@@ -683,7 +683,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "datepicker",
         name: "DatePicker",
-        sentence: "One day, picked in a calendar (date field): a delivery date, a due date. Weeks begin on Monday.",
+        sentence: "One day, picked in a calendar (date field): a delivery date, a due date. Weeks begin on the formats' first day, Monday by default.",
         about: [
           "The calendar leaf on the pickers' triggers is `CalendarGlyph`; with `range` it carries the bar of the range pickers. The value contract of the four pickers stands here. `DatePicker` hands out a `Date` at local midnight on every path and reports as soon as the day is chosen. [DateTimePicker](#/datetimepicker) hands out an instant and reports only on Apply, Now or Clear. [DateRangePicker](#/daterangepicker) gives both ends at local midnight, both inclusive. [DateTimeRangePicker](#/datetimerangepicker) sets an all-day end to the end of the day, not to its midnight.",
           "`null` means no date, never 1 January 1970. A range never comes out backwards: ends picked in reverse are swapped, so there is no error state to handle. A time that falls into a clock change is named in the panel, never guessed: a skipped hour moves forward, and a doubled hour asks which of the two.",
@@ -731,7 +731,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "TimeInput",
         sentence: "A time of day without a day (time field): when a shift starts, when a job runs, a daily cut-off. The hour, minute and second fields of the date-time picker, standing alone.",
         about: [
-          "The value is the text `HH:mm`, or `HH:mm:ss` with `withSeconds`, as a native time input has it - on a 24-hour clock, and the same text a form posts. `null` is empty; the first field set on an empty time brings the others to zero.",
+          "The value is the text `HH:mm`, or `HH:mm:ss` with `withSeconds`, as a native time input has it – on a 24-hour clock, and the same text a form posts. `null` is empty; the first field set on an empty time brings the others to zero.",
           "The fields type themselves onwards, and a pasted `14:30` is split between them. `onBlur` runs when focus leaves all of them, not between two.",
         ],
         alternatives: [
@@ -739,7 +739,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "A length of time rather than a time of day", use: "numberinput" },
         ],
         keys: [
-          { key: "0 - 9", action: "Types the two digits of a field and moves on to the next." },
+          { key: "0 – 9", action: "Types the two digits of a field and moves on to the next." },
           { key: "Arrow Up / Arrow Down", action: "Steps the field by one, round the clock." },
         ],
         limits: ["No 12-hour clock and no time zone: a time of day is the text it is written as."],
@@ -810,7 +810,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "A button waiting for the action it started", use: "`loading` on [Button](#/button)" },
         ],
         accessibility: [
-          "An `svg` with the role `status`, named \"Loading\" by the wording or by your `aria-label`; the role stays whatever you pass. It draws no text, so its name is all a screen reader hears of it. Where a word beside it already says what runs, as in a loading toast, hide it with `aria-hidden`.",
+          "An `svg` with the role `status`, named “Loading” by the wording or by your `aria-label`; the role stays whatever you pass. It draws no text, so its name is all a screen reader hears of it. Where a word beside it already says what runs, as in a loading toast, hide it with `aria-hidden`.",
           "With reduced motion it turns at less than half its speed instead of stopping, so it still says that something runs.",
         ],
         limits: ["One shape and no figure: for how far a job has come, use a [ProgressBar](#/progressbar)."],
@@ -823,14 +823,14 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "A bar that shows how far a job has come, or that it runs while nobody knows how far (also called a progress indicator). Reach for it for imports, uploads and anything else that counts towards an end.",
         about: [
           "`value` runs from 0 to 1; values outside are clamped. A screen reader hears the percentage, or `valueText` where a count says it better.",
-          "It has no tone: progress is neither good nor bad, and a job at 90 % is not a warning.",
+          "It has no tone: progress is neither good nor bad, and a job at 90% is not a warning.",
         ],
         alternatives: [
           { when: "A measured share read against a bound: utilisation, budget used", use: "meter" },
           { when: "A short wait with nothing to count", use: "spinner" },
         ],
         accessibility: [
-          "The role `progressbar`, named by `label` - \"Progress\" if you give none - or by your `aria-labelledby`. With a `value` it carries the whole percentage as `aria-valuenow`, and `valueText` as `aria-valuetext`; without one it carries no value, the state a screen reader knows as indeterminate.",
+          "The role `progressbar`, named by `label` – “Progress” if you give none – or by your `aria-labelledby`. With a `value` it carries the whole percentage as `aria-valuenow`, and `valueText` as `aria-valuetext`; without one it carries no value, the state a screen reader knows as indeterminate.",
           "It is no live region: a screen reader reads the value when it reaches the bar, and a job that finishes announces nothing. Say the end in words, in an [Alert](#/alert) or a [Toast](#/toast).",
           "Under forced colours the track takes an edge and the fill the system's selection colour. With reduced motion the sweep of a bar without a value runs three times slower.",
         ],
@@ -878,7 +878,7 @@ export const OUTLINE: readonly Rubric[] = [
         keysOf: ["button"],
         accessibility: [
           "The role follows the tone: `warning` and `danger` are an `alert`, which interrupts a screen reader; `neutral`, `accent` and `success` are a polite `status`, read when the reader is free.",
-          "The title is a paragraph, not a heading, so an alert does not enter the page's outline. The dismiss cross is named \"Close message\", or by `dismissLabel`.",
+          "The title is a paragraph, not a heading, so an alert does not enter the page's outline. The dismiss cross is named “Close message”, or by `dismissLabel`.",
         ],
         limits: [
           "No timer: an alert stays until you remove it. A message that goes by itself is a toast.",
@@ -906,15 +906,15 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "The reader must decide before going on", use: "confirmdialog" },
         ],
         keys: [
-          { key: "Alt + T", action: "While a toast stands and is not held back, moves the focus into the messages and opens the deck." },
+          { key: "Alt+T", action: "While a toast stands and is not held back, moves the focus into the messages and opens the deck." },
           { key: "Tab / Shift + Tab", action: "Moves through the toasts' actions and close crosses; a keyboard focus inside opens the deck and holds every toast's clock." },
           { key: "Enter / Space", action: "On an action, runs it and closes its toast; on a cross, closes the toast." },
-          { key: "Escape", action: "Closes the deck; after Alt + T, the focus goes back to where it was." },
+          { key: "Escape", action: "Closes the deck; after Alt+T, the focus goes back to where it was." },
         ],
         keysOf: ["button"],
         accessibility: [
-          "Two live regions stand in the corner before the first message, since a region that arrives with its text is often not read: a neutral, success or loading toast goes into a polite `status`, a warning or danger one into an `alert` that interrupts, the table [Alert](#/alert) follows too. While a toast stands, the corner is a region named \"Messages (Alt+T)\".",
-          "The count on a deck of several is out of the tab order, since a focus on it would open the deck and take the count away; the keyboard opens the deck by Alt + T or by moving into it. A loading toast has no cross and does not leave by itself: `update` turns it into its outcome.",
+          "Two live regions stand in the corner before the first message, since a region that arrives with its text is often not read: a neutral, success or loading toast goes into a polite `status`, a warning or danger one into an `alert` that interrupts, the table [Alert](#/alert) follows too. While a toast stands, the corner is a region named “Messages (Alt+T)”.",
+          "The count on a deck of several is out of the tab order, since a focus on it would open the deck and take the count away; the keyboard opens the deck by Alt+T or by moving into it. A loading toast has no cross and does not leave by itself: `update` turns it into its outcome.",
           "With reduced motion toasts appear, stack and leave without movement.",
           "Inside a modal dialog the live regions move with the toasts, so a message is heard there as well as outside.",
         ],
@@ -989,7 +989,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Escape", action: "Asks to close; with `restoreFocus` the focus returns to the trigger." },
         ],
         limits: [
-          "No padding and no inner layout: it brings the overlay's surface - ground, corners, shadow - and the rest is yours. A `className` restates the surface where one needs another.",
+          "No padding and no inner layout: it brings the overlay's surface – ground, corners, shadow – and the rest is yours. A `className` restates the surface where one needs another.",
           "It does not trap focus; a surface the user must answer is a [Modal](#/modal).",
         ],
         types: ["PopoverProps"],
@@ -1017,7 +1017,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Tab", action: "Closes the menu and moves on from the trigger." },
         ],
         limits: [
-          "No submenus and no checkable entries.",
+          "No submenus.",
         ],
         types: ["MenuProps", "MenuItemProps"],
         exports: ["Menu", "MenuItem", "MenuSeparator"],
@@ -1027,7 +1027,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "ContextMenu",
         sentence: "A menu that opens at a point, for a right-click on something that is not a button: a row, a canvas, a bar in a schedule (also called a right-click menu). The entries and the keyboard are those of the menu.",
         about: [
-          "It is controlled: spread `useContextMenuTrigger` on the target and keep the point it hands you - a right-click, the menu key and a long press with a finger (the only way on iOS) all give one - and open it there. `onOpenChange` reports the wish to close. Focus goes to the first entry and back to where it was on closing.",
+          "It is controlled: spread `useContextMenuTrigger` on the target and keep the point it hands you – a right-click, the menu key and a long press with a finger (the only way on iOS) all give one – and open it there. `onOpenChange` reports the wish to close. Focus goes to the first entry and back to where it was on closing.",
           "A right-click and a long press are invisible to a keyboard; the hook also opens it on Shift+F10 or the menu key at the focused element. Keep the actions reachable some other way too.",
         ],
         alternatives: [
@@ -1042,7 +1042,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         limits: [
           "It listens to no right-click itself: the element and the point are yours, through the hook.",
-          "No submenus and no checkable entries, as in the menu.",
+          "No submenus, as in the menu.",
         ],
         types: ["ContextMenuProps", "ContextMenuTriggerProps"],
         exports: ["ContextMenu", "MenuItem", "MenuSeparator", "useContextMenuTrigger"],
@@ -1221,7 +1221,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Stepper",
         sentence: "Shows how far a procedure has come: which steps are done, which one is being worked on, which lie ahead and which failed (also called a progress tracker). Reach for it for approvals, rollouts and closing routines.",
         about: [
-          "Each state is said as a word as well as drawn, so a screen reader hears \"done\", \"current step\", \"upcoming\" or \"failed\". A failed step stays failed when the procedure moves past it; past the last step, every step is done.",
+          "Each state is said as a word as well as drawn, so a screen reader hears “done”, “current step”, “upcoming” or “failed”. A failed step stays failed when the procedure moves past it; past the last step, every step is done.",
         ],
         alternatives: [
           { when: "Progress as a share of a known amount, without named steps", use: "progressbar" },
@@ -1293,7 +1293,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Avatar",
         sentence: "A round mark for a person or a team: a picture, or initials taken from the name. Reach for it at the head of a lane or beside a name in a table cell.",
         about: [
-          "The name is required: it names the mark for a screen reader, and the initials are derived from it - the first letters of the first and the last word. `initials` overrides them, for a team.",
+          "The name is required: it names the mark for a screen reader, and the initials are derived from it – the first letters of the first and the last word. `initials` overrides them, for a team.",
           "A picture that fails to load gives way to the initials.",
         ],
         alternatives: [
@@ -1354,7 +1354,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "A single figure with its verdict: read against limits, with the history before it, the deviation from its target and how fresh it is (also called a KPI tile or metric card). Reach for it for the few numbers a screen is watched for.",
         about: [
           "The tile gets a rule, not a colour: `limits` are values with a side and a severity, and the colour and the verdict word follow from them. The same limit model drives the charts' limit lines (ADR-0006).",
-          "Four verdicts, in order: in order, unknown, warning, alarm. A missing or non-finite value is unknown, never in order. A `target` is missed by an amount and shown as a signed deviation; it is never a limit.",
+          "Four verdicts, from light to grave: OK, unknown, warning, alarm. A missing or non-finite value is unknown, never OK. A `target` is missed by an amount and shown as a signed deviation; it is never a limit.",
           "Freshness is a separate axis: with `asOf` and `ages` the tile says when its value is stale or lost and keeps its verdict, since the last value is the best one there is (ADR-0010). `useFreshness` gives the same reading for your own parts.",
         ],
         alternatives: [
@@ -1363,7 +1363,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "A value over time with axes and limit lines", use: "`Line` and `LimitLine` from @umriss-ui/charts" },
         ],
         accessibility: [
-          "A `group` whose name says what the tile shows: the label, the value with its unit, and where the verdict is not OK its words, as in \"p95 latency at 09:50: 498 ms, Alarm limit breached\". A missing value is named \"No value\". The verdict also stands in the tile as a word, so the colour is never alone; the history line is hidden from screen readers.",
+          "A `group` whose name says what the tile shows: the label, the value with its unit, and where the verdict is not OK its words, as in “p95 latency at 09:50: 498 ms, Alarm limit breached”. A missing value is named “No value”. The verdict also stands in the tile as a word, so the colour is never alone; the history line is hidden from screen readers.",
           "It announces nothing: a value that changes or a verdict that turns is read when a reader reaches the tile. Where a change must be heard at once, say it in an [Alert](#/alert).",
         ],
         limits: [
@@ -1378,8 +1378,8 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Meter",
         sentence: "A bar that shows a measured share, such as capacity booked or budget used, coloured by your verdict on it (also called a gauge bar or level indicator). Reach for it in lists and tables where a percentage alone is hard to compare.",
         about: [
-          "`value` runs from 0 to 1 and is clamped outside; say the true figure beside the bar where it can pass 100 %.",
-          "The `tone` is your assessment, since only you know whether 90 % is good or bad; the bar never colours itself by height. Keep the number or a word beside it so the colour is never alone.",
+          "`value` runs from 0 to 1 and is clamped outside; say the true figure beside the bar where it can pass 100%.",
+          "The `tone` is your assessment, since only you know whether 90% is good or bad; the bar never colours itself by height. Keep the number or a word beside it so the colour is never alone.",
           "The role `meter` needs a name from you: `label` says what is measured, and neither the percentage nor a column heading counts as one.",
         ],
         alternatives: [
@@ -1387,7 +1387,7 @@ export const OUTLINE: readonly Rubric[] = [
           { when: "One figure read against limits, with its history", use: "stat" },
         ],
         accessibility: [
-          "The role `meter`, from 0 to 100, with the whole percentage as its value. It is named by `label`, or by your `aria-labelledby`; without either it is named \"Fill level\", which says nothing about what is measured. The tone is not read out: say the verdict in a word beside the bar.",
+          "The role `meter`, from 0 to 100, with the whole percentage as its value. It is named by `label`, or by your `aria-labelledby`; without either it is named “Fill level”, which says nothing about what is measured. The tone is not read out: say the verdict in a word beside the bar.",
           "It is no live region: a new value is read when a reader reaches the bar. Under forced colours the track takes an edge and the fill the system's selection colour, whatever its tone.",
         ],
         limits: [

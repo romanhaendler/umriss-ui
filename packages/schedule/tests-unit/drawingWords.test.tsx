@@ -76,7 +76,7 @@ describe("the tooltip", () => {
     const data = [work("a", at(8), at(12)), ...["b", "c", "d", "e", "f"].map((id) => work(id, at(10), at(11)))];
     const { container } = render(<Plan data={data} blocked={[{ id: "x", lane: "press", from: at(8), to: at(9) }]} />);
     const lines = await tooltipAt(container, 250);
-    expect(lines.slice(4)).toEqual(["In blocked time", "Overlap with b", "Overlap with c", "Overlap with d", "+ 2 more"]);
+    expect(lines.slice(4)).toEqual(["In blocked time", "Overlap with b", "Overlap with c", "Overlap with d", "+2 more"]);
   });
 
   it("gives no length to a bar that ends before it starts, and is found by the pointer", async () => {

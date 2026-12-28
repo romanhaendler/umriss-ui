@@ -47,6 +47,12 @@ describe("AlarmBanner", () => {
     expect(onOpen).toHaveBeenCalledOnce();
   });
 
+  it("sets the spoken time off from the alarm's name", () => {
+    const { rerender } = render(<AlarmBanner view={view([alarm("1", "l")])} />);
+    rerender(<AlarmBanner view={view([alarm("1", "l"), alarm("2", "h", "active-unacknowledged", NOW - 30_000)])} />);
+    expect(screen.getByRole("alert").textContent).toMatch(/Furnace hot, \d/);
+  });
+
   it("changes the alert text for each arrival of the same type, so a screen reader says it again", () => {
     const alert = () => screen.getByRole("alert").textContent;
     const { rerender } = render(<AlarmBanner view={view([alarm("1", "l")])} />);

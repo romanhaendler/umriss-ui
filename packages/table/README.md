@@ -61,27 +61,27 @@ export function Orders() {
 ```
 
 What the columns do not say is decided by the value: text on the left, a number
-right-aligned in the provider's notation and sortable; `align` sets a column's side by hand - start, centre or end. `rowHeader` makes the
+right-aligned in the provider's notation and sortable; `align` sets a column's side by hand – start, centre or end. `rowHeader` makes the
 order number the name of the row — for a screen reader, and for the sticky
 column.
 
 The table is a composite (ADR-0068): `ref`, `className`, `style`, `id` and `data-*` reach its outer frame, a `<div>`, and `aria-label`, `aria-labelledby` and `aria-describedby` reach the `<table>`, so give the name there. `Toolbar`, `Pagination`, `Export` and `ColumnMenu` take the attributes and the `ref` of the element they render; `Search` is an `Input` and takes its props.
 
 A table wider than its place scrolls in its own frame, never the page; in a
-narrow place - a phone, beside a sidebar - the toolbar and the paging bar wrap
+narrow place – a phone, beside a sidebar – the toolbar and the paging bar wrap
 instead of running out of it.
 
 `maxHeight` bounds the scroll area to the height of its rows, and a `virtual`
-table needs a bound to render only its window. A parent of definite height - a
-dashboard widget's body, a pane, a grid cell - fills the table with no prop: the
+table needs a bound to render only its window. A parent of definite height – a
+dashboard widget's body, a pane, a grid cell – fills the table with no prop: the
 frame is exactly as tall as the parent, whether it holds no row, five or a
 hundred; the toolbar stays on top, the pager at the bottom edge, the rows scroll
-between them. With a pager a page holds as many whole lines as fit - twelve
-lines of room over a hundred rows is twelve rows, none cut, "1-12 of 100" -
+between them. With a pager a page holds as many whole lines as fit – twelve
+lines of room over a hundred rows is twelve rows, none cut, “1-12 of 100” –
 and the surface under the last row is blank only on a short last page, under the
 few rows a search leaves, and under the empty message; `pageSize` is the page in
 flow and the start value before the first measurement. The table asks its
-parent only for the height of its held page - never for the rows it shows - so
+parent only for the height of its held page – never for the rows it shows – so
 beside a taller chart in a stretched grid row it fills the row, and the row
 shrinks back when the chart does. A wrapper between the two passes the height on
 with `height: 100%`. Where the parent has no definite height, or with
@@ -90,7 +90,7 @@ filling. `framed` on what `useTable` returns says whether the table fills its
 parent. A Card of fixed height smaller than the table's held page needs
 `min-height: 0` on its body to shrink it; a stretched Card and a dashboard
 widget that hold the table alone need nothing. Whatever shares that body with the
-table - a note, a button - runs over the Card's edge, because the table takes
+table – a note, a button – runs over the Card's edge, because the table takes
 the whole height: make the body a flex column (`<CardBody style={{ display:
 "flex", flexDirection: "column" }}>`) and the table fills what the rest leaves,
 or put both into one plain `<div>` and the table is as tall as its rows.
@@ -115,9 +115,9 @@ Each line gets a group header with its count and its sum under the Quantity
 column; the customers stand beside their orders as a span (ADR-0029). Without
 `defaultGrouping` the user groups from the column menu; `groupable={false}` on the
 `Table` beside it fixes the grouping, with no tag and no choice. `aggregate` takes `sum`,
-`avg`, `min`, `max`, `range`, `count`, `distinct` or a function of one's own, and
+`avg`, `min`, `max`, `range`, `count`, `distinct` or a function of your own, and
 is the footer over the filtered set as well. The table does not coerce: a string in a
-numeric column or aggregate is left out of the figures and warns once in development -
+numeric column or aggregate is left out of the figures and warns once in development –
 put `Number` in the rows, or give the column `sortValue={Number}`.
 
 ## Undo and redo, in the application
@@ -180,7 +180,7 @@ useEffect(() => {
 
 Ctrl+Shift+Z (Cmd on a Mac) is the redo. The keys of an open editor stay the field's,
 so Ctrl+Z there undoes the typing. A new edit clears the redo history. The
-recipe is the last example of the Edits page, with two buttons beside the table.
+recipe is the example “Undo and redo over the reported edits”, with two buttons beside the table.
 
 ## Three kinds of state the application can hold
 
@@ -231,7 +231,7 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   the innermost of several is a span beside its rows. Groups fold into a
   summary, select as a whole, page and virtualise.
 * **Tree rows**: `childRows` turns the rows into the roots of a hierarchy of
-  any number of levels, uneven as the application holds it - an organisation,
+  any number of levels, uneven as the application holds it – an organisation,
   regions and places, cost centres. Every level sorts on its own, a search
   shows a match with the rows above it, the footer sums the top level, the
   export writes the level, and a leaf's detail opens from its own fold.
@@ -241,16 +241,16 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   under the column's id), or a filter the application writes itself — plus conditions set from outside and read back.
   A view survives JSON: the dates of a stored condition come back as `Date`s.
 * **Restricting by the whole row**: a row filter asks any question of a row
-  ("overdue" = past its window and not delivered) through a control of the
+  (“overdue” = past its window and not delivered) through a control of the
   application's own, and counts, resets and travels in the view like any
   other condition.
-* **Rows that hold still** (ADR-0042): every line - head, row, group header,
-  placeholder, footer - is one row pitch tall in every browser, a value stays
+* **Rows that hold still** (ADR-0042): every line – head, row, group header,
+  placeholder, footer – is one row pitch tall in every browser, a value stays
   on its line and shows whole in a tip, and a page keeps its height over a
   short last page, a search, a filter, a grouping and a reload.
 * **Around the table**: toolbar, search, column menu, export, paging — each
   usable inside the table toolbar or anywhere else on the page with `of`, and
-  one `size` for the whole bar that a control of one's own can match. Where a
+  one `size` for the whole bar that a control of your own can match. Where a
   narrow toolbar has no room for a selection's count and bulk actions, they take
   the place of the table's own tools; with a control of the application's in it
   they take a second line instead.
@@ -258,28 +258,28 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   the others leave (with `minWidth` as its floor); a width dragged by hand ends
   the flex of that column and stands in the view. A drag holds the other columns
   at their drawn widths too, except the last `flex` column to its right, which
-  takes up the room. "Fit all columns" in the column menu, or
+  takes up the room. “Fit all columns” in the column menu, or
   `autoSizeColumns()`, sets every column but the last `flex` one to its content.
 * **A header over columns**: `ColumnGroup` wraps `Column`s and puts its `label` in a
   second head row over them (`scope="colgroup"`, spanning the visible columns, gone
   with the last one). Columns hide, resize and pin one by one; reordering never
   takes a column out of its group; a group split by pinning shows its label over
-  each part. Exports keep one header row and write "Q1 · Jan".
+  each part. Exports keep one header row and write “Q1 · Jan”.
 * **A time zone named in the formats** (core's Time zone): the dates, the day
   groups and the date filter follow it, and the head of a `"date"`, `"time"` or
   `"dateTime"` column names it, in muted text, where the reader's own is another.
 * **Export and copy follow the language** (ADR-0061): the CSV takes its decimal
   mark from the formats, yes/no from the wording and its separator from the
-  mark - English gets commas and a point, `@umriss-ui/core/wording/de` the file
-  it always had. A column of days is written as `YYYY-MM-DD`, any other
+  mark – English gets commas and a point, `@umriss-ui/core/wording/de`
+  semicolons and a decimal comma. A column of days is written as `YYYY-MM-DD`, any other
   point in time as ISO text with its offset. Under a named time zone the day is
   the zone's, and a day is a date at the zone's midnight; the ISO text stays
   the instant, the same for every reader. Ctrl or Cmd with C copies the selected rows as tab-separated
   text (in grid mode with no selection, the Active cell), says so in a live
-  region, and `selectionAsText()` hands the same text to a button of one's own.
+  region, and `selectionAsText()` hands the same text to a button of your own.
 * **An Excel file** (ADR-0073): `import { xlsx } from "@umriss-ui/table/xlsx"` and
-  `<Export format={xlsx} />` write one sheet - a header line, numbers, dates,
-  booleans and text as what they are, and the table's column widths - the rows
+  `<Export format={xlsx} />` write one sheet – a header line, numbers, dates,
+  booleans and text as what they are, and the table's column widths – the rows
   and columns of the CSV, dates as the wall clock of the formats' time zone (the reader's local time without one). No styling, no
   formulas, no group rows, no compression (a file is about the size of its XML,
   so 100,000 rows of ten columns are tens of megabytes). A sheet over 1,048,576
@@ -296,8 +296,8 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
 * **For monitoring**: `VerdictColumn` reads a measured value against a
   limit set. The library generates no alarms.
 * **A million rows on a server**: in server mode (`server: true`, `rowCount`)
-  the rows are one page a server answered; the table reports the request -
-  search, conditions, sort, page, page size, grouping and folded groups -
+  the rows are one page a server answered; the table reports the request –
+  search, conditions, sort, page, page size, grouping and folded groups –
   through `onRequest` once per
   change and keeps the previous page, dimmed, while the next is on its way.
   Typing in `Search` is reported after a pause of 300 ms without a keystroke
@@ -308,7 +308,7 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   table asks for what the request names, and a rejection's message shows beside
   the button. `answers` names the request the rows answer, so a late answer
   leaves the table loading and is never shown as current; `error` shows the
-  application's message in place of the rows, with "Try again"; with a full page
+  application's message in place of the rows, with “Try again”; with a full page
   ticked the table offers all that match, and a bulk action then receives
   `{ request, except }` instead of rows (the one type a caller may have to
   answer); `totals` fill the footer over every match. What stays the
@@ -320,7 +320,7 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   the page its `path` (the values from the outermost level to its own), `count`
   (the rows below it over every match), `totals` (by column id, as the footer's)
   and `at` (the index in `rows` before which its line stands). A page counts
-  lines - headers and rows - so `rowCount` counts lines while grouped, and a
+  lines – headers and rows – so `rowCount` counts lines while grouped, and a
   page that begins inside a group names that group again with `continued: true`,
   its repeated header taking its room from the page. A folded group comes
   without its rows; the innermost of several levels stands on its first row (a
@@ -331,7 +331,7 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   state, and a bulk action receives `{ request, except, group }` with the
   group's path, its rows ticked and an unticked one an exception; ticking a row
   outside it, the page or all that match ends it. While grouped
-  `matchCount` says how many rows match - "select all that match" and the
+  `matchCount` says how many rows match – “select all that match” and the
   counts read it, and without it none is offered. Fold all, unfold all and
   Alt-click act on the groups of the page the table holds, the folds of other
   pages stay; the export asks `exportRows` with the grouping and writes what
@@ -340,36 +340,34 @@ stylesheets by hand. Under a finger the toolbar, pagination and row actions are
   columns pinned to either side and column widths that survive a view being
   restored.
 * **A selection the application hears** (`onSelectionChange`): `useTable`
-  calls it with the selected keys after each change - a tick, "select all", a
-  shift-click range, a clear, `selection.toggle()` - from an effect, never at
+  calls it with the selected keys after each change – a tick, “select all”, a
+  shift-click range, a clear, `selection.toggle()` – from an effect, never at
   mount or during render, so `onSelectionChange: setKeys` cannot loop. It works
   with the table's own selection, with one handed in as `selection`, and in
-  server mode (there, under "all that match", `selection.allMatching` and
-  `selection.except` tell the rest.
-  It gets the selected rows a reader sees - the toolbar's count, `selection.count`
-  and the rows a bulk action takes - and, as a second argument, every key held,
+  server mode (there, under “all that match”, `selection.allMatching` and
+  `selection.except` tell the rest).
+  It gets the selected rows a reader sees – the toolbar's count, `selection.count`
+  and the rows a bulk action takes – and, as a second argument, every key held,
   those a search or a condition hides included (they stay selected and come back
   with the search). A server clears the selection at a new search or condition on
-  purpose: it can be "all N that match", which belongs to its query, and a new query
+  purpose: it can be “all N that match”, which belongs to its query, and a new query
   voids it.
 * **Rows that change every second** (`tests-unit/rowsThatKeepArriving.test.tsx`):
-  `rows` may be a new array each second - values move, a row appears, one goes.
+  `rows` may be a new array each second – values move, a row appears, one goes.
   The sort stays and the rows stand in its order; a row keeps its place in the
   markup by its `rowKey`; the selection holds by key (the count follows the rows
   there are: a key whose row is gone leaves the set and is not ticked again if
   the row returns; an application that holds the selection outside, with
-  `useTableSelection`, stores `allMatching` and `except` with the keys - in
+  `useTableSelection`, stores `allMatching` and `except` with the keys – in
   server mode a change of search or conditions clears them through `clear()`);
   an open Row draft stays open with what was typed and shows its
   other fields as they were when it opened, and closes only when its row is gone
   from `rows`; the Active cell stays on its row by key when a re-sort moves it,
   and where its row is gone the cell now at its index takes over; the scroll
-  position and a `virtual` window stay on the same rows. Real scroll and focus
-  under the row motion are not proved (a browser case is open); nor are grouping
-  and tree rows.
+  position and a `virtual` window stay on the same rows.
 * **A grid, on request** (ADR-0034, ADR-0036): `<Table grid>` is one tab stop
   whose Active cell the arrows walk, and a column with `edit` is edited in
-  place from the first click - with the core field for its value, a `validate`
+  place from the first click – with the core field for its value, a `validate`
   that keeps a wrong draft open, and `onCellEdit` reporting what the
   application applies. `editMode="row"` edits a whole row as one draft, saved
   on purpose (`onRowSave`); `onRowAdd` and `onRowDelete` add and delete rows

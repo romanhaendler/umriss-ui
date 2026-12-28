@@ -5,7 +5,7 @@ forms, date pickers, overlays, a tree view and a command palette.
 Guiding idea: **precise and quiet, with palpable quality** – depth comes from
 soft shadows and fine light edges, not from hard outlines or effects.
 
-The design language — "Ink & Paper", the dark theme, motion — is written down
+The design language — “Ink & Paper”, the dark theme, motion — is written down
 once for all seven packages in [`../../docs/design-language.md`](https://github.com/romanhaendler/umriss-ui/blob/main/docs/design-language.md).
 
 ## Use
@@ -41,8 +41,8 @@ string in a test, and the fields' widths a server writes into the markup are che
 
 ### Server Components
 
-A Server Component fetches the data and hands it to a Client Component. The views - table, chart,
-schedule, dashboard - are declared by their hook, so the declaration stays in a client file next to
+A Server Component fetches the data and hands it to a Client Component. The views – table, chart,
+schedule, dashboard – are declared by their hook, so the declaration stays in a client file next to
 them, with its `rowKey`, columns and formatters. Only the rows cross the boundary:
 
 ```tsx
@@ -75,7 +75,7 @@ export function OrdersTable({ rows }: { rows: Order[] }) {
 ```
 
 On a server, and until the page has hydrated, a date or time is empty, because only the browser
-knows the reader's zone - unless the application names a time zone in its formats (see Time zone).
+knows the reader's zone – unless the application names a time zone in its formats (see Time zone).
 
 The calculation is the one view a Server Component writes itself: its tree is read where it is
 written (see `@umriss-ui/calculation`). The reasons are in
@@ -88,8 +88,8 @@ the package. Minified and gzipped, the stylesheet not counted: an import that
 uses nothing 0.9 kB, `Button` 9.0 kB, `Select` 16.3 kB, `DatePicker` 25.2 kB,
 everything 78.2 kB. The first component brings the wording's and the formats'
 defaults, which the next ones share. The figures, of 0.62.0, come from bundling an entry that imports from
-the built `dist/core.js` with Rollup - the peers external, the stylesheet
-resolved to nothing - then minifying with esbuild and gzipping. `check:dist`
+the built `dist/core.js` with Rollup – the peers external, the stylesheet
+resolved to nothing – then minifying with esbuild and gzipping. `check:dist`
 holds the first of them under 1.5 kB in every package.
 
 umriss writes no HTML into the document and runs under `require-trusted-types-for 'script'`: the visual suite opens every demo page of every package under that policy, and an HTML sink reached while a page renders fails it.
@@ -141,7 +141,7 @@ const { control, register, handleSubmit, formState: { errors } } = useForm<Booki
 </form>
 ```
 
-Empty is `null` for a choice or a number (`""` for text), so the form's defaults say so. The demo's "Post to a form"
+Empty is `null` for a choice or a number (`""` for text), so the form's defaults say so. The demo's “Post to a form”
 example shows what the posted entries look like.
 
 ## Styles
@@ -186,13 +186,13 @@ their listeners bind to the anchor's own document. Two things are yours:
   the root or frame, `<UmrissProvider portalTarget={() => container}>`.
 
 `useCommandPaletteShortcut(onOpen, { target: iframe.contentWindow })` binds the
-keys to a frame's window; a "/" typed in a shadow root's input never opens the
+keys to a frame's window; a “/” typed in a shadow root's input never opens the
 palette. On a pinch-zoomed page the panels fit the visual viewport, and the
 toasts, `Modal` and `Drawer` stand against it.
 
 **Everything can be overridden.** The library's rules lie in three cascade
 layers, `umriss.tokens`, `umriss.base` and `umriss.components`, and CSS written
-outside a layer wins over all of them, whatever the order of loading:
+outside a layer wins over all of them, whatever the order of loading.
 
 A brand is one file to copy and edit. It sets the font, the whole accent and
 the charts' palette, each colour with a light and a dark value, so that no part
@@ -256,7 +256,7 @@ before umriss's, as the first CSS the page reads -
 
 **The root font size is the unit.** Type and controls are set in `rem`, so a
 page with `html { font-size: 62.5% }` (a 10 px root) shrinks the library to
-62.5 %: keep the root at 100 % and set the page's own text size on `body`.
+62.5%: keep the root at 100% and set the page's own text size on `body`.
 
 **Light and dark follow the application's `color-scheme`.** Every token with
 two values is written `light-dark(<light>, <dark>)`. An application that
@@ -272,10 +272,10 @@ html.dark { color-scheme: dark; }
 An application that sets nothing stays light. A part of a page can be dark on
 its own (`.panel-dark { color-scheme: dark; }`).
 
-A mode set in CSS - an own rule, Bootstrap, DaisyUI - works in every build.
+A mode set in CSS – a rule of your own, Bootstrap, DaisyUI – works in every build.
 Where a build lowers `light-dark()` (Vite 8 and Next 16 by default), a mode set
-only from JavaScript or through a variable - next-themes, MUI, Mantine, an
-inline `style` - stays light. Then write one rule such as
+only from JavaScript or through a variable – next-themes, MUI, Mantine, an
+inline `style` – stays light. Then write one rule such as
 `[data-theme="dark"] { color-scheme: dark; }`, or raise the CSS target to the
 browser floor: Vite `build: { cssTarget: ["chrome125", "firefox121", "safari17.5"] }`,
 Next a `browserslist` in `package.json`
@@ -287,10 +287,10 @@ system fonts; nothing is loaded. Geist is recommended — `@fontsource/geist-san
 heavy as their line, and a weight that is not loaded is faked) — and any other
 face is one token away.
 
-**Browsers:** Chrome 125, Firefox 121, Safari 17.5 or newer. `light-dark()` is
-older nowhere; an older browser discards the tokens and shows the interface
-unstyled. An application checks the floor itself with
-`CSS.supports("color", "light-dark(red, red)")`.
+**Browsers:** Chrome 125, Firefox 121, Safari 17.5 or newer. An older browser
+discards the tokens and shows the interface unstyled, or lays it out wrongly. An
+application checks the floor itself with
+`CSS.supports("color", "light-dark(red, red)") && CSS.supports("width", "round(1px, 1px)") && CSS.supports("selector(:has(a))")`.
 
 ## Testing
 
@@ -445,8 +445,8 @@ import { GERMAN_FORMATS, GERMAN_WORDING } from "@umriss-ui/core/wording/de";
 
 ### Time zone
 
-Every instant is shown in the reader's time zone. An application whose screen belongs to one place - a
-plant in Berlin, read from Chicago - names that zone in the formats, an IANA name:
+Every instant is shown in the reader's time zone. An application whose screen belongs to one place – a
+plant in Berlin, read from Chicago – names that zone in the formats, an IANA name:
 
 ```tsx
 <UmrissProvider language={{ formats: { timeZone: "Europe/Berlin" } }}>…</UmrissProvider>;
@@ -471,7 +471,7 @@ shows the reader's time while claiming the plant's.
 - **What follows the zone:** every date and time the formats write (`date`, `dateShort`, `month`,
   `dateLong`, `time`, `dateTime`, `offset`, `timeZoneName`), so a table's cells, its day groups and its day
   filter. A date entry you replaced stays yours.
-- **What stays the reader's:** the language, "now", and ages such as "3 minutes ago".
+- **What stays the reader's:** the language, “now”, and ages such as “3 minutes ago”.
 - **The label:** `useTimeZoneLabel()` returns the zone's generic name (`formats.timeZoneName`) where the
   formats name a zone, the page has hydrated and the reader's own zone is another, and `null` otherwise.
   A table puts it in the head of its time columns.
@@ -493,40 +493,40 @@ The table is not part of this package. It lives in
 | `FormField` / `FormFieldBoundary` | label, help text, error; wires `id`/`aria-*` automatically through context. `FormFieldBoundary` resets the context inside panels so that their contents do not inherit the trigger's field id |
 | `Textarea` | multi-line input; grows with its content on request (`autoGrow`, `maxRows`), character counter (`showCount`) |
 | `RadioGroup` | one out of a few, each option with an optional explanatory line; one tab stop, arrow keys select |
-| `SegmentedControl` | one out of a few short options, drawn inset - a sunken track, the choice lifted out of it - or as a `field`; `fill` shares its place equally, an option takes an `icon`; a radio group to the keys and the screen reader |
+| `SegmentedControl` | one out of a few short options, drawn inset – a sunken track, the choice lifted out of it – or as a `field`; `fill` shares its place equally, an option takes an `icon`; a radio group to the keys and the screen reader |
 | `Alert` | a message that stays; five tones, actions, closable on request – the role follows the tone |
 | `Tag` / `TagGroup` | a removable label; one tab stop and arrow-key navigation within the group |
 | `Divider` | a dividing line beside Stack and Grid: horizontal/vertical, two weights, optionally with a label |
 | `VisuallyHidden` | text for the screen reader only; `focusable` turns it into a skip link |
 | `ButtonGroup` / `SplitButton` | connected buttons; a main action plus variants through the existing menu |
-| `Text` / `Heading` / `Link` | typography on the token scale; for `Heading`, level and size are independent; `Link` (and `Breadcrumb`) drop an `href` that is not `http:`, `https:`, `mailto:`, `tel:` or relative - `javascript:`, `vbscript:` and `data:` do nothing, with a DEV warning |
+| `Text` / `Heading` / `Link` | typography on the token scale; for `Heading`, level and size are independent; `Link` (and `Breadcrumb`) drop an `href` that is not `http:`, `https:`, `mailto:`, `tel:` or relative – `javascript:`, `vbscript:` and `data:` do nothing, with a DEV warning |
 | `Input` / `Select` / `Checkbox` | form elements; `Input numeric` in Geist Mono, `Input clearable` with a softly fading-in × button (clears without losing focus); `Select` a native `<select>` that opens the Combobox's list under a mouse and the keys and the system's picker under a finger (ADR-0043); `Checkbox indeterminate`; every field fills its place or is its natural width, never what it shows, and takes `chars` for a width in characters (ADR-0041) |
 | `Modal` / `ModalHeader` / `ModalBody` / `ModalFooter` | dialogs built on `<dialog>`; free space is distributed in the golden ratio (38 : 62) above and below the surface – small modals sit in the upper third, long ones use the full height, and only the body scrolls while head and foot stay put |
 | `ConfirmDialog` | a compact confirmation dialog, `tone="danger"` for destructive actions, loading state |
 | `ToastProvider` / `useToast` | passing messages as a deck at one of six places: four tones and `loading`, one action, `update` in place, a close reason, a limit, Alt+T, `aria-live` |
 | `Menu` / `MenuItem` / `MenuSeparator` | a dropdown menu with a portal panel, arrow-key navigation, `tone="danger"` |
-| `ContextMenu` | the same menu opened at a point in the viewport - for a right-click on a surface that is not a button; controlled, focus returns to where it was |
+| `ContextMenu` | the same menu opened at a point in the viewport – for a right-click on a surface that is not a button; controlled, focus returns to where it was |
 | `Tooltip` | help text on hover and keyboard focus, inverted (ink surface), portal |
-| `Tabs` / `TabList` / `Tab` / `TabPanel` | controlled tabs with an ink underline and arrow-key control |
+| `Tabs` / `TabList` / `Tab` / `TabPanel` | tabs, controlled or not, with an ink underline and arrow-key control |
 | `Skeleton` | a loading placeholder (bar or circle) with a discreet pulse |
 | `EmptyState` | an empty state with title, description, action and an optional symbol |
 | `Stack` / `Grid` | layout primitives with token spacing (a 4 px step), `Grid` with a fixed count, a width per column (`columns={[140, "fill"]}`) or responsive via `minItemWidth` |
 | `ColorPicker` | colour field: a swatch and the hex value; a panel with a saturation and brightness square, a hue strip, hex and R, G, B fields, an eyedropper, the application's own swatches, the contrast against light and dark surfaces, the colour beside the one it opened with, Cancel and Done |
-| `DatePicker` | calendar selection: weeks from Monday, arrow keys across the month, today/clear, the date in Geist Mono |
-| `DateTimePicker` | date plus time: two-digit fields that advance automatically, visible up/down steppers and arrow-key counting; after the day is chosen the focus jumps into the time, `withSeconds`, "now"; the clock change is handled honestly – a missing hour (the start of summer time) is detected and corrected forwards with a note, a duplicated hour (the start of winter time) offers the choice between both occurrences including the UTC offset |
-| `TimeInput` | a time of day without a day: the date-time picker's hour, minute and (`withSeconds`) second fields standing alone - they type themselves onwards, arrows count round the clock, a pasted `14:30` is split; the value is the text `HH:mm` (`HH:mm:ss`), `null` while empty, and the same text is posted |
+| `DatePicker` | calendar selection: weeks from the formats' first day (Monday by default), arrow keys across the month, today/clear, the date in Geist Mono |
+| `DateTimePicker` | date plus time: two-digit fields that advance automatically, visible up/down steppers and arrow-key counting; after the day is chosen the focus jumps into the time, `withSeconds`, “now”; the clock change is handled honestly – a missing hour (the start of summer time) is detected and corrected forwards with a note, a duplicated hour (the start of winter time) offers the choice between both occurrences including the UTC offset |
+| `TimeInput` | a time of day without a day: the date-time picker's hour, minute and (`withSeconds`) second fields standing alone – they type themselves onwards, arrows count round the clock, a pasted `14:30` is split; the value is the text `HH:mm` (`HH:mm:ss`), `null` while empty, and the same text is posted |
 | `Combobox` | a searchable select field (listbox panel, arrow keys, `aria-activedescendant`), optionally `clearable`; `Input`'s two sizes |
-| `MultiSelect` | multiple selection: the field always stays on one line and measures the space (as many chips as fit, the rest as "+N"); chips are remove buttons (hover shows ×, a click deletes, backspace deletes the last, roving tabindex with arrow keys), and the "+N" counter opens the selected view directly; a panel with a search field (autofocus, Enter toggles the first hit), a view switch "all \| selected (N)" (the list always in natural order, deselected rows stay visible in the selected view until the view changes), and all/none/invert acting on the filtered set of the active view; optionally `clearable`, a × that empties what "none" would, its room kept in the field's width; `Input`'s two sizes |
+| `MultiSelect` | multiple selection: the field always stays on one line and measures the space (as many chips as fit, the rest as “+N”); chips are remove buttons (hover shows ×, a click deletes, backspace deletes the last, roving tabindex with arrow keys), and the “+N” counter opens the selected view directly; a panel with a search field (autofocus, Enter toggles the first hit), a view switch “all \| selected (N)” (the list always in natural order, deselected rows stay visible in the selected view until the view changes), and all/none/invert acting on the filtered set of the active view; optionally `clearable`, a × that empties what “none” would, its room kept in the field's width; `Input`'s two sizes |
 | `Card` / `CardHeader` / `CardBody` | panels with an eyebrow, actions, optionally collapsible; `flush` for borderless tables; a dividing line under the head only through `divider` (for borderless data) – otherwise white space carries the hierarchy |
 | `Avatar` | a round mark for a person or a team: a picture (initials when it fails), or initials derived from the name; `sm` for a cell, `md` for a lane's header |
 | `Badge` | a status label with a dot, five tones; slightly rounded by default, `pill` for counters |
 | `NumberInput` | numeric input in the notation the formats seam provides (group separators on leaving the field; it reads back what it writes, whatever the notation), `decimals` (0 = whole numbers), `min`/`max`, arrow keys with Shift ×10, an integrated spinner column at the right inner edge, `prefix`/`suffix` adornments (€, %); it asks for the text keyboard while a negative value is allowed, so `min={0}` keeps the number pad on a phone |
 | `Meter` | a narrow fill bar (0–1) with a mono percentage label, five tones – for utilisation in cells; `label` names what is being measured |
-| `ControlSizeProvider` | one size for the controls in a place - a toolbar, a dense form: every control with `size` inside takes it unless it says its own. A popover, dialog or tooltip opened from there starts without it |
+| `ControlSizeProvider` | one size for the controls in a place – a toolbar, a dense form: every control with `size` inside takes it unless it says its own. A popover, dialog or tooltip opened from there starts without it |
 | `UmrissProvider` | one place to set things: density, portal target, toasts, language. **Optional** – without it everything behaves as it does unconfigured. It holds no theme (light and dark are the application's `color-scheme`) and writes nothing onto the document |
 | `LanguageProvider` / `useFormats` / `useWording` | formatting and wording as an overridable seam; the wording is a directory of entries, not a translation call. English is the default, German ships as `@umriss-ui/core/wording/de` |
 | `DateRangePicker` | a period in two clicks across two chained months: backwards is allowed (the ends swap silently), a preview band on hovering, quick choices from the wording; on a phone the months stand one below the other |
-| `DateTimeRangePicker` | a period with a time at both ends: "all day" as the default, time fields that advance, Enter accepts; the clock change is handled per end |
+| `DateTimeRangePicker` | a period with a time at both ends: “all day” as the default, time fields that advance, Enter accepts; the clock change is handled per end |
 | `Popover` | the one closable, anchored surface underneath Menu, Combobox and the pickers: portal (nearest `<dialog>`, then the portal target, then the body), position with flipping above and below and across its trigger's edges, a panel that fits nowhere cut to the larger side instead of laid over its trigger, clamping as the last resort, never larger than the window (it scrolls in itself beyond that), outside click, Escape with focus returned |
 | `TreeView` / `TreeSearch` / `useTree` | a tree with exactly one active node and optional ticking (cascade, indeterminate, locked, unloaded); arrow keys, type to jump, range selection, virtualisation. The search keeps its term in the tree |
 | `Stat` | a metric: one value, read against its limits – the verdict as a word and a colour, the deviation from the target value, history, freshness and the source's quality |
@@ -535,20 +535,20 @@ The table is not part of this package. It lives in
 | `Sparkline` | a miniature history line with an area gradient and an accent end point – for trends in cells |
 | `Spinner` | a functional loading indicator |
 | `Switch` | on or off, taking effect at once: a native checkbox under `role="switch"`, the label beside it, two sizes, invalid through `FormField`; the thumb travels on the path transition |
-| `Slider` | one value between two bounds on the native range input, drawn with tokens: `min`/`max`/`step`, marks with optional words, `format` for the mono readout and `aria-valuetext`; arrows, PageUp/PageDown by a tenth, Home/End - the same on every engine |
+| `Slider` | one value between two bounds on the native range input, drawn with tokens: `min`/`max`/`step`, marks with optional words, `format` for the mono readout and `aria-valuetext`; arrows, PageUp/PageDown by a tenth, Home/End – the same on every engine |
 | `RangeSlider` | a lower and an upper end on one track, two native range inputs over one drawn groove: `[from, to]` through `value`/`defaultValue`/`onValueChange`, on the step grid from `min`, the ends never cross; each thumb a slider of its own, posted as `<name>Start`/`<name>End`; a press on the bare track moves the nearer thumb |
 | `Drawer` | the `Modal`'s dialog entering from an edge (`side="right" \| "left"`): focus trap, Escape and focus return from the browser, `ModalHeader`/`ModalBody`/`ModalFooter` inside, its width the token `--u-drawer-width`; modal only |
-| `ProgressBar` | how far a task has come (`role="progressbar"`), determinate from 0 to 1 or indeterminate without a value; `valueText` for a count; no tone, because progress is no verdict - that is the `Meter` |
+| `ProgressBar` | how far a task has come (`role="progressbar"`), determinate from 0 to 1 or indeterminate without a value; `valueText` for a count; no tone, because progress is no verdict – that is the `Meter` |
 | `Accordion` / `AccordionItem` | sections behind headers that are buttons with `aria-expanded`: `type="single" \| "multiple"`, controlled or uncontrolled, arrow keys between the headers; the height animates as the card's collapse does |
 | `Breadcrumb` | where a page stands: `<nav>` with an ordered list, the last item `aria-current="page"`, items as links or buttons (routing is the caller's); when narrow the middle levels fold into a `Menu`, measured rather than guessed |
 | `Splitter` | two panes and the line between them (the APG window splitter): side by side or stacked, the first pane's share in per cent, controlled or uncontrolled, `min`/`max`; drag, the arrows of its axis, Home/End, Enter collapses and restores; a `position: fixed` element in a pane is placed against the splitter, so a full-screen view is portalled out |
-| `Stepper` | where a procedure stands: an ordered list of steps, done, current (`aria-current="step"`), upcoming or failed - each said as a word beside its label and drawn as a number, tick or cross; in a row or a column; moving on is the caller's |
+| `Stepper` | where a procedure stands: an ordered list of steps, done, current (`aria-current="step"`), upcoming or failed – each said as a word beside its label and drawn as a number, tick or cross; in a row or a column; moving on is the caller's |
 | `FileInput` | the native file input behind a key, inside a zone that takes a drop: `accept` and `multiple` hold for the drop as for the dialog, the chosen files listed with their size and a cross each, controlled or uncontrolled, invalid through `FormField`; no upload |
 
 ## Principles for new components
 
 1. Every component has one of four shapes (ADR-0068), and `ref` is always an
-   element - never a handle. The other packages follow the same contract.
+   element – never a handle. The other packages follow the same contract.
    - **An element**: `ref`, `className`, `style` and the rest reach the root
      element. Most of core: `Button`, `Card`, `Stack`, `Stat`, `TreeView` (its
      `role="tree"` list), the `<dialog>` of `Modal`, `Drawer`, `ConfirmDialog`
@@ -562,7 +562,7 @@ The table is not part of this package. It lives in
      button). So `data-testid` on a `Combobox` finds the input, and a
      `<label htmlFor>` names a picker. `SplitButton` keeps its class on the
      group and its style and rest on the main action.
-   - **A composite** - a frame that holds several parts, with the name routed to
+   - **A composite** – a frame that holds several parts, with the name routed to
      the part that carries the role: core has none; the table, the chart, the
      schedule and the calculation are the ones.
    - **No element of its own**, each with its reason: `Popover` renders into a
@@ -578,7 +578,7 @@ The table is not part of this package. It lives in
    Every field does both. `Modal`, `Drawer` and `CommandPalette` are controlled
    only, because opening is the caller's decision.
 3. Keyboard operation and `aria` attributes are part of the definition of done.
-4. No business logic: a mapping such as "status X is green" is the application's
+4. No business logic: a mapping such as “status X is green” is the application's
    to make.
 5. Tokens only, no raw values. A new value is created as a token first. No
    selector reaches beyond the component's own elements, and every rule lies in
@@ -603,8 +603,8 @@ The table is not part of this package. It lives in
    `SegmentedControl` stands among fields but shows no value, so it is as
    wide as its words (`fit-content`) and fills a place only when told to
    (`fill`); and the `Checkbox`
-   has one look and no `size` - in a field it reads the place's size only
-   for the height of the row it stands in (field-row-alignment).
+   has one look and no `size` – in a field it reads the place's size only
+   for the height of the row it stands in.
 
 ## Roadmap
 
@@ -628,5 +628,9 @@ A skip link belongs to an application's page frame and core has no frame, so the
 
 Nothing to set. Under `@media print` the page prints in the light theme, also a dark application's own ground
 and text (the stylesheet sets `color-scheme: light` on the root). Marks that carry a state or a value keep
-their colour without "background graphics", what is closed stays closed, and controls paper cannot use are left
+their colour without “background graphics”, what is closed stays closed, and controls paper cannot use are left
 off.
+
+## Licence
+
+MIT — see [`LICENSE`](LICENSE). What changes for a caller stands in [`CHANGELOG.md`](CHANGELOG.md).

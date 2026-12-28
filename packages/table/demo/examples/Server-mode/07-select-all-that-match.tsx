@@ -17,7 +17,7 @@ const ORDERS: readonly Order[] = Array.from({ length: 12_400 }, (_, i) => ({
 }));
 
 export const title = "Select all that match";
-export const lead = "With the page ticked, the table offers \"Select all 12,400 that match\". The selection is then a state, not a list: all that match, except the rows unticked since. A bulk action receives rows, or - once that state stands - `{ request, except }`, and the `except` key tells the two apart; carrying it out is the server's. A change of search or conditions clears the selection.";
+export const lead = "With the page ticked, the table offers “Select all 12,400 that match”. The selection is then a state, not a list: all that match, except the rows unticked since. A bulk action receives rows, or – once that state stands – `{ request, except }`, and the `except` key tells the two apart; carrying it out is the server's. A change of search or conditions clears the selection.";
 
 const pageOf = (view: TableRequest) => ORDERS.slice((view.page - 1) * view.pageSize, view.page * view.pageSize);
 
@@ -39,8 +39,8 @@ export default function SelectAllThatMatch() {
   const archive = (selected: readonly Order[] | AllMatching) =>
     setDone(
       "except" in selected
-        ? `The server archives every match of the request, except ${selected.except.length} orders.`
-        : `The server archives ${selected.length} named orders.`,
+        ? `The server archives every match of the request, except ${selected.except.length} ${selected.except.length === 1 ? "order" : "orders"}.`
+        : `The server archives ${selected.length} named ${selected.length === 1 ? "order" : "orders"}.`,
     );
 
   return (

@@ -22,7 +22,7 @@ export interface AlarmBannerProps extends Omit<ComponentPropsWithRef<"section">,
   /** Called by "Open list", which stands only with this handler. */
   onOpen?: () => void;
   /**
-   * The cue for sound: `{ kind: "new", priority }` when alarms that are active, unacknowledged and in service were not so in the previous projection (a shelve that ran out counts), `{ kind: "cleared" }` when the last such alarm is gone. Derived by comparing the ids of one projection with the last; there is no timer and the first render fires nothing. The horn, its repetition and a silence button are the application's.
+   * The cue for sound: `{ kind: "new", priority }` when alarms that are active, unacknowledged and in service were not so in the previous projection (a shelving that ran out counts), `{ kind: "cleared" }` when the last such alarm is gone. Derived by comparing the ids of one projection with the last; there is no timer and the first render fires nothing. The horn, its repetition and a silence button are the application's.
    * Placing the banner sticky is the host's layout: `position: sticky; top: 0`.
    */
   onAnnunciate?: (event: AlarmAnnunciation) => void;
@@ -126,7 +126,7 @@ function Body({
     const best = added.reduce<AlarmRow | undefined>((a, b) => (a === undefined || b.rank < a.rank ? b : a), undefined);
     if (best !== undefined) {
       onAnnunciate?.({ kind: "new", priority: best.priority });
-      if (best.rank < previous.rank) setAlert({ id: best.id, text: `${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)} ${raisedText(best, formats)}` });
+      if (best.rank < previous.rank) setAlert({ id: best.id, text: `${wording.alarmBannerAlert(priorityWord(best.priority, wording).toLowerCase(), best.type.label)}, ${raisedText(best, formats)}` });
     } else if (previous.ids.size > 0 && ids.size === 0) {
       onAnnunciate?.({ kind: "cleared" });
     }

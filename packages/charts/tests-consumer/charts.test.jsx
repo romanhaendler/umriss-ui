@@ -47,5 +47,5 @@ it("takes its wording from the provider the package exports", async () => {
       <Course />
     </ChartsWordingProvider>,
   );
-  expect(await screen.findByRole("button", { name: "Daten zeigen" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Daten anzeigen" })).toBeTruthy();
 });

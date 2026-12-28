@@ -54,7 +54,7 @@ test("A multiselect holds still while values are chosen and removed", async ({ p
      Playwright scroll the option into view, and the page with it. */
   await standstill(page);
   const panel = page.getByRole("dialog");
-  for (const carrier of ["DPD", "Hermes", "FedEx", "TNT", "Dachser"]) {
+  for (const carrier of ["Ferrow Parcel", "Ringway", "Fernby Freight", "Oakmere Cargo", "Pellow"]) {
     await panel.getByText(carrier, { exact: true }).click();
   }
   await page.keyboard.press("Escape");
@@ -77,7 +77,7 @@ test("A multiselect holds still while values are chosen and removed", async ({ p
     return { x, width };
   };
   await field.locator("[aria-haspopup]").click();
-  await panel.getByText("DHL", { exact: true }).click();
+  await panel.getByText("Northline", { exact: true }).click();
   await page.keyboard.press("Escape");
   const clear = field.getByRole("button", { name: "Clear selection" });
   await expect(clear).toBeVisible();

@@ -19,7 +19,7 @@ export interface TableView<K extends string = string> {
   search?: string;
   /** The conditions of the column filters and of the row filters, by column id
       or filter id: a `ListCondition`, a `RangeCondition` or a `TextCondition` for
-      a column, whatever a filter of one's own defines. A condition for an id
+      a column, whatever a filter of your own defines. A condition for an id
       that does not exist, or whose filter is of another kind, falls out. */
   conditions?: Readonly<Record<string, unknown>>;
   sort?: readonly SortLevel<K>[];

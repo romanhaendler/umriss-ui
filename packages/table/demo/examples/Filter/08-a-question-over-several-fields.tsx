@@ -154,7 +154,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "Ask a question over several fields";
-export const lead = "\"Overdue\" is a window that has closed on a shipment not yet delivered - two fields and a moment. The condition carries what varies; `describe` puts it in the toolbar, where its cross lifts it.";
+export const lead = "“Overdue” is a window that has closed on a shipment not yet delivered – two fields and a moment. The condition carries what varies; `describe` puts it in the toolbar, where its cross lifts it.";
 
 interface Overdue {
   /** The moment the windows are read against. */

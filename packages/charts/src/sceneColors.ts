@@ -195,9 +195,9 @@ export function nameFor(s: ChartScene, entry: SeriesEntry, index: number): strin
   // so the fallback is made conspicuous instead of replaced.
   warnOnce(
     "series-without-name",
-    `a series without a name is called "Series ${index + 1}" in the legend and the tooltip - the name belongs in \`name\`.`,
+    `a series without a name is called "${s.wording.seriesWithoutName(index + 1)}" in the legend and the tooltip - the name belongs in \`name\`.`,
   );
-  return `Series ${index + 1}`;
+  return s.wording.seriesWithoutName(index + 1);
 }
 
 export function legendItems(s: ChartScene): LegendItem[] {

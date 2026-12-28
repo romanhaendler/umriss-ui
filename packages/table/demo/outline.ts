@@ -44,7 +44,7 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "The command brings the core package along, a peer dependency: the table reads its provider, its formats and its wording (ADR-0016). React 19 or newer is a peer as well and stays the application's own.",
           "There is no stylesheet to import. The table loads its own, and the core package loads the tokens it reads; both lie in cascade layers, so the application's CSS wins. `@umriss-ui/table/styles.css` stays exported for setups that link stylesheets by hand.",
-          "Under a finger the toolbar, pagination and row actions are 26 px; `@umriss-ui/core/touch-scale.css` makes them 44 px, in any import order - see core's Installation.",
+          "Under a finger the toolbar, pagination and row actions are 26 px; `@umriss-ui/core/touch-scale.css` makes them 44 px, in any import order – see core's Installation.",
           "A table is read by default: a native table, where every control is one Tab away and a screen reader keeps its table keys. Grid mode makes it one Tab stop whose cells the arrow keys walk, and it is the mode for editing. Switch it on only where people work in the cells (ADR-0034).",
         ],
         keysOf: ["first-table"],
@@ -116,7 +116,7 @@ export const OUTLINE: readonly Rubric[] = [
         ],
         keysOf: ["first-table", "columnmenu", "rowactions", core("Checkbox")],
         accessibility: [
-          "The `label` is the column header's text, and so what a screen reader says for every cell under it. The `rowHeader` column's cells are row headers: a reader names the row by them, and the row's checkbox and actions are named after them - “Select INC-1048”, “Open: INC-1048”. Without one, each of those says only its own word.",
+          "The `label` is the column header's text, and so what a screen reader says for every cell under it. The `rowHeader` column's cells are row headers: a reader names the row by them, and the row's checkbox and actions are named after them – “Select INC-1048”, “Open: INC-1048”. Without one, each of those says only its own word.",
         ],
         types: ["FieldColumn", "ColumnBase", "ValuePaths"],
         exports: ["useTable"],
@@ -132,7 +132,7 @@ export const OUTLINE: readonly Rubric[] = [
         keysOf: ["first-table"],
         accessibility: [
           "A screen reader reads what the cell shows, not the value behind it: a format is read as formatted, and the absent value's dash is spoken as “No value”.",
-          "A presentation that draws a component brings that component's role along - a `Meter` is a meter - and names it per row: give it a label that says the row, “Error budget used, Checkout”, or every cell of the column sounds alike.",
+          "A presentation that draws a component brings that component's role along – a `Meter` is a meter – and names it per row: give it a label that says the row, “Error budget used, Checkout”, or every cell of the column sounds alike.",
         ],
         types: [],
         exports: ["useTable"],
@@ -270,7 +270,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "tree-rows",
         name: "Tree rows",
-        sentence: "Rows that hold rows: a hierarchy of any number of levels whose every level carries the same figures (also called tree data). Reach for it to drill down an organisation, regions and places or cost centres - levels the application holds, uneven as they are.",
+        sentence: "Rows that hold rows: a hierarchy of any number of levels whose every level carries the same figures (also called tree data). Reach for it to drill down an organisation, regions and places or cost centres – levels the application holds, uneven as they are.",
         about: [
           "`childRows` names the children of a row; the rows passed in are the roots. Every row with children gets a fold in the first column, and the next level stands beneath it, indented.",
           "The figures of a row are the application's: the table sums nothing for a branch. The footer sums the top level only, since a parent already holds its children.",
@@ -279,7 +279,7 @@ export const OUTLINE: readonly Rubric[] = [
           "A branch whose children are not loaded yet is a `null` from `childRows`: it gets a fold like any branch, and opening it calls `onBranchOpen(key, row)`. Load the children and pass new rows in; a promise returned puts a loading line under the branch while it is pending, and a rejection shows its message there with Try again. The table fetches nothing itself. A branch open in a view or in `defaultBranches` calls it on the first render. Search, sort, selection and export see an unloaded branch without rows, and open all leaves it shut.",
         ],
         alternatives: [
-          { when: "Rows that share a value - a customer, a month", use: "grouping" },
+          { when: "Rows that share a value – a customer, a month", use: "grouping" },
           { when: "A hierarchy without figures", use: "`TreeView` from @umriss-ui/core" },
           { when: "Records of another kind beneath the bottom level", use: "rowdetail" },
         ],
@@ -389,8 +389,8 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Tab", action: "Close the menu and move on." },
         ],
         accessibility: [
-          "Each action is a button named after itself and the row - “Open: INV-26-0318” - so a reader that lists the buttons tells the rows apart. From three actions on, the row's menu button is named “Actions: INV-26-0318”. The row's name is its `rowHeader` cell.",
-          "What an action does is the application's to say: a result that should be heard - a row approved, a row gone - goes to a status region or core's `useToast`.",
+          "Each action is a button named after itself and the row – “Open: INV-26-0318” – so a reader that lists the buttons tells the rows apart. From three actions on, the row's menu button is named “Actions: INV-26-0318”. The row's name is its `rowHeader` cell.",
+          "What an action does is the application's to say: a result that should be heard – a row approved, a row gone – goes to a status region or core's `useToast`.",
         ],
         types: ["RowActionsProps", "ActionProps"],
         exports: ["useTable"],
@@ -421,10 +421,10 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "toolbar-controls",
         name: "Toolbar controls",
-        sentence: "Put controls of your own into the toolbar - a multiselect, a select, a combobox - and let them stand level with the table's: one size for the whole bar, and a row filter behind each control.",
+        sentence: "Put controls of your own into the toolbar – a multiselect, a select, a combobox – and let them stand level with the table's: one size for the whole bar, and a row filter behind each control.",
         about: [
-          "`Toolbar` takes `size`, `sm` or `md`, and the parts the table puts into it follow: search, column menu, export, “Reset” and the bulk actions. A part says its own size with its own `size`. A control from @umriss-ui/core that you put in takes the toolbar's size as well, without a word - the toolbar is a `ControlSizeProvider`, as @umriss-ui/core's Sizes page shows - and keeps its own `size` if it says one.",
-          "No widths to set: a field from @umriss-ui/core is its natural width in the bar - a count of characters of its type, or its `chars` - and never what it shows, so choosing in a multiselect moves nothing beside it.",
+          "`Toolbar` takes `size`, `sm` or `md`, and the parts the table puts into it follow: search, column menu, export, “Reset” and the bulk actions. A part says its own size with its own `size`. A control from @umriss-ui/core that you put in takes the toolbar's size as well, without a word – the toolbar is a `ControlSizeProvider`, as @umriss-ui/core's Sizes page shows – and keeps its own `size` if it says one.",
+          "No widths to set: a field from @umriss-ui/core is its natural width in the bar – a count of characters of its type, or its `chars` – and never what it shows, so choosing in a multiselect moves nothing beside it.",
           "A control of your own restricts the table through a [row filter](#/filter): it sets the condition with `t.setFilter(filter, condition)` and reads it with `t.conditionOf(filter)`, so “Reset”, the count of matches and the view include it.",
         ],
         alternatives: [{ when: "A filter on a column the table offers itself, in its header", use: "filter" }],
@@ -453,13 +453,13 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Export",
         sentence: "A button that writes the rows the user sees into a CSV file for a spreadsheet (also called download or export to Excel). Hand the application the text instead where it wants the clipboard or a file of its own.",
         about: [
-          "It writes the filtered set across all pages, in the visible columns, in the order and sorting on screen – and the values, not their presentation: numbers with the decimal mark of the formats, yes and no from the wording, a column of days as its day (2026-03-17), any other point in time as an ISO timestamp, an absent value as an empty field. The separator follows the mark – a comma, or a semicolon where the mark is a comma – and a byte order mark tells the spreadsheet it is UTF-8. English gets commas and a point; the German wording and formats from `@umriss-ui/core/wording/de` get the file the table always wrote, and German wording with English formats gets German words with comma and point – take both halves (ADR-0061).",
-          "A verdict column exports its value, not the verdict. In [server mode](#/server-mode) the table holds one page of the server's, so it exports that page, and the button says so; with `exportRows` it asks the application for every match and writes those. The same text is `t.exportAs(csv)`, without a button. `format={xlsx}` from `@umriss-ui/table/xlsx` writes an Excel workbook instead - numbers, dates and booleans as what they are, the table's column widths, dates as the wall clock of the formats' time zone - and `label` lets two buttons stand side by side; `onExport` then gets the bytes. In a shell with no browser download - Electron, Tauri - `onExport` is the way to a file: it gets the content and the application writes it. A sheet over 1,048,576 rows throws a `RangeError`, and a text over 32,767 characters is cut.",
+          "It writes the filtered set across all pages, in the visible columns, in the order and sorting on screen – and the values, not their presentation: numbers with the decimal mark of the formats, yes and no from the wording, a column of days as its day (2026-03-17), any other point in time as an ISO timestamp, an absent value as an empty field. The separator follows the mark – a comma, or a semicolon where the mark is a comma – and a byte order mark tells the spreadsheet it is UTF-8. English gets commas and a point; the German wording and formats from `@umriss-ui/core/wording/de` get semicolons and a decimal comma, and German wording with English formats gets German words with comma and point – take both halves (ADR-0061).",
+          "A verdict column exports its value, not the verdict. In [server mode](#/server-mode) the table holds one page of the server's, so it exports that page, and the button says so; with `exportRows` it asks the application for every match and writes those. The same text is `t.exportAs(csv)`, without a button. `format={xlsx}` from `@umriss-ui/table/xlsx` writes an Excel workbook instead – numbers, dates and booleans as what they are, the table's column widths, dates as the wall clock of the formats' time zone – and `label` lets two buttons stand side by side; `onExport` then gets the bytes. In a shell with no browser download – Electron, Tauri – `onExport` is the way to a file: it gets the content and the application writes it. A sheet over 1,048,576 rows throws a `RangeError`, and a text over 32,767 characters is cut.",
           "**Print.** A printed table is its rows: the toolbar, search, the pager's controls, selection and expander column, chevrons, row actions and width grips are left off, the rows print without a scroll box and are not broken across two sheets, and the head repeats on every sheet. The columns give up their widths and their cells wrap, so that every column is on the sheet; the totals stand once, after the last row. A paged or fitted table prints the page it shows; a [virtualised](#/virtualisation) one prints the rows it has rendered; both say which rows those are. To print every row, show every row (no `pageSize`, no virtualisation) before printing.",
-          "Ctrl or Cmd with C copies the selected rows – the visible columns under a header line, tab-separated, with the same values and the formats' decimal mark – and in a grid with no selection the Active cell. What was copied flashes once in an accent tint (shown without the fade under reduced motion), and a screen reader is told how many rows were copied, or that the copy failed. Marked text and a focused field keep the browser's own copy; in an open cell editor with nothing marked the key copies the value that stands in the field. `t.selectionAsText()` is the same text for a button of your own, as in the last example.",
+          "Ctrl or Cmd with C copies the selected rows – the visible columns under a header line, tab-separated, with the same values and the formats' decimal mark – and in a grid with no selection the Active cell. What was copied flashes once in an accent tint (shown without the fade under reduced motion), and a screen reader is told how many rows were copied, or that the copy failed. Marked text and a focused field keep the browser's own copy; in an open cell editor with nothing marked the key copies the value that stands in the field. `t.selectionAsText()` is the same text for a button of your own, as in “Copy the selection”.",
         ],
         keysOf: ["first-table", core("Input"), core("Button")],
-        limits: ["Two formats: CSV, and the Excel workbook from `@umriss-ui/table/xlsx` - one sheet, no styling, no formulas, no group rows, no compression; no PDF; the browser's print is the print layout (see Print above)."],
+        limits: ["Two formats: CSV, and the Excel workbook from `@umriss-ui/table/xlsx` – one sheet, no styling, no formulas, no group rows, no compression; no PDF; the browser's print is the print layout (see Print above)."],
         types: ["ExportProps"],
         exports: ["Export"],
       },
@@ -469,7 +469,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "What the user did to the table – search, conditions, sort, hidden columns, widths, page – as one value to keep and hand back.",
         about: [
           "The table remembers nothing, not in the address and not in any storage. Everything stands in `t.view`, and `onViewChange` reports every change of it; keep it where the application keeps things. `initialView` is read once; `t.setView(view)` goes to another view later and is not reported through `onViewChange`, so two tables stay in step by `onViewChange: (v) => other.setView(v)` in both directions.",
-          "A view survives JSON: stored with `JSON.stringify` and handed back to `initialView` or `setView`, it filters the same rows, and `t.view` holds `Date`s again. Read back as a `Date` is a string in the form `toISOString` writes - as a bound of a range condition on any column, and as a value of a list condition on a column of points in time. Any other string, a day-only `\"2026-03-17\"` among them, stays text.",
+          "A view survives JSON: stored with `JSON.stringify` and handed back to `initialView` or `setView`, it filters the same rows, and `t.view` holds `Date`s again. Read back as a `Date` is a string in the form `toISOString` writes – as a bound of a range condition on any column, and as a value of a list condition on a column of points in time. Any other string, a day-only `\"2026-03-17\"` among them, stays text.",
         ],
         keysOf: ["first-table", core("Input"), "columnmenu", core("Button"), core("Popover")],
         types: [],
@@ -580,9 +580,9 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Let people change a value in its cell. The table reports each edit, and the application writes it into its rows.",
         about: [
           "An edit is reported, never applied: the application owns the rows. A date edits with `\"date\"`, or `\"dateTime\"` when it carries a time of day; a yes or no with `\"boolean\"`. `validate` keeps the editor open with its message until the draft passes.",
-          "By default each cell is reported as it is left (`onCellEdit`) - for another cell, or by a click outside the table. `editMode=\"row\"` opens a whole row as one draft and reports it only when it is saved (`onRowSave`); a row with a draft is left only by saving or discarding it (ADR-0036).",
-          "`onRowAdd` puts up \"New row\" - in the toolbar, or beneath the table without one - and `onRowDelete` a Delete that asks inside its row. Both work in either mode.",
-          "Undo and redo are not built in. The undo and redo example keeps the history of the reported edits in the application and writes the replaced value back on Ctrl+Z - about twenty lines, and the recipe of the README.",
+          "By default each cell is reported as it is left (`onCellEdit`) – for another cell, or by a click outside the table. `editMode=\"row\"` opens a whole row as one draft and reports it only when it is saved (`onRowSave`); a row with a draft is left only by saving or discarding it (ADR-0036).",
+          "`onRowAdd` puts up “New row” – in the toolbar, or beneath the table without one – and `onRowDelete` a Delete that asks inside its row. Both work in either mode.",
+          "Undo and redo are not built in. The undo and redo example keeps the history of the reported edits in the application and writes the replaced value back on Ctrl+Z – about twenty lines, and the recipe of the README.",
         ],
         keys: [
           { key: "Tab (while editing)", action: "Commits the edit and moves to the next cell that edits; in a row draft, walks its fields and buttons." },
@@ -607,7 +607,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "VerdictColumn",
         sentence: "A column that judges each value against limits – ok, warning, alarm or unknown – and shows by how much it is out (also called a threshold or status column). Use it wherever a number has a line it must not cross, one line for the column or one per row.",
         about: [
-          "A missing value reads “unknown”: a fourth verdict, not a blank cell. Each verdict carries a shape and a word as well as a colour, and a value past a limit shows its excess, signed, beside it.",
+          "A missing value reads “No value”: the fourth verdict, unknown, not a blank cell. Each verdict carries a shape and a word as well as a colour, and a value past a limit shows its excess, signed, beside it.",
           "It sorts by the verdict's weight – ok, unknown, warning, alarm – so values far out on either side meet at one end; `sortBy=\"value\"` sorts by the number. It exports the value, not the verdict. The limit set is the one @umriss-ui/core and @umriss-ui/charts read (ADR-0006).",
           "`limits` and `format` may be functions of the row, for a table of different measures. A row whose `limits` gives `undefined` has no rule: its value stands alone, it sorts last by verdict and `aggregate=\"worst\"` leaves it out.",
         ],

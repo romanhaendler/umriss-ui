@@ -195,7 +195,7 @@ export function Chart(props: ChartProps & { data: readonly unknown[]; scene: Cha
   );
 
   if (label === undefined && labelledBy === undefined) {
-    warnOnce("chart-arialabel", "Chart without aria-label - please set a meaningful description (R-7.6).");
+    warnOnce("chart-arialabel", "A Chart has no name. Give it `aria-label` or `aria-labelledby`: a screen reader announces the chart by it.");
   }
 
   // DOM binding, ResizeObserver (coalesced onto a rAF in the scene), DPR.

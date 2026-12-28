@@ -148,7 +148,7 @@ const COST_RATES = {
 export const title = "Price a tour";
 
 export const lead =
-  "A dispatcher at Ferrow Parcel prices a day's tour - energy, driver and vehicle - to see what each stop costs before quoting a customer.";
+  "A dispatcher at Ferrow Parcel prices a day's tour – energy, driver and vehicle – to see what each stop costs before quoting a customer.";
 
 export const callouts = [
   "The tour is chosen here; vehicle, driver and depot come with it.",
@@ -255,16 +255,16 @@ export default function PriceATour() {
           <CardBody data-callout="5">
             <Stack gap={2}>
               <Text size="sm">
-                Diesel {COST_RATES.dieselPerLitre.toFixed(2)} €/l · electricity {COST_RATES.electricityPerKwh.toFixed(2)} €/kWh
+                Diesel €{COST_RATES.dieselPerLitre.toFixed(2)}/l · electricity €{COST_RATES.electricityPerKwh.toFixed(2)}/kWh
               </Text>
               <Text size="sm">
                 Per 100 km: van {COST_RATES.per100Km.van} l · truck {COST_RATES.per100Km.truck} l · electric van{" "}
                 {COST_RATES.per100Km["e-van"]} kWh
               </Text>
-              <Text size="sm">Driver's hour, all in: {COST_RATES.driverPerHour.toFixed(2)} €</Text>
+              <Text size="sm">Driver's hour, all in: €{COST_RATES.driverPerHour.toFixed(2)}</Text>
               <Text size="sm">
-                Vehicle per day: van {COST_RATES.vehiclePerDay.van} € · truck {COST_RATES.vehiclePerDay.truck} € · electric van{" "}
-                {COST_RATES.vehiclePerDay["e-van"]} €
+                Vehicle per day: van €{COST_RATES.vehiclePerDay.van} · truck €{COST_RATES.vehiclePerDay.truck} · electric van{" "}
+                €{COST_RATES.vehiclePerDay["e-van"]}
               </Text>
             </Stack>
           </CardBody>

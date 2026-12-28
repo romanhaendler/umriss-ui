@@ -1,7 +1,7 @@
 import { Calculation, Given, Product, Sum } from "../../../src";
 
 export const title = "Say how far the source vouches for a number";
-export const lead = "`quality` marks a given whose source doubts it. Every line built on it carries the worst quality of its operands, so the result says it too - and a folded line shows it without being opened.";
+export const lead = "`quality` marks a given whose source doubts it. Every line built on it carries the worst quality of its operands, so the result says it too – and a folded line shows it without being opened.";
 
 export default function HowFarTheSourceVouches() {
   return (

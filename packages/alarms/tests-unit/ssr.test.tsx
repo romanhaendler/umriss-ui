@@ -17,7 +17,7 @@ describe("an alarm list on a server", () => {
   it("renders the alarm and the count", () => {
     const html = renderToString(<AlarmList view={projection()} />);
     expect(html).toContain("Furnace temperature");
-    expect(html).toContain("1 active alarm, unacknowledged");
+    expect(html).toContain("1 active unacknowledged alarm");
   });
 
   it("renders the same markup twice", () => {

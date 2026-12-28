@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Tooltip, pareto, useChart } from "../../../src";
 
 export const title = "Shares, not counts";
-export const lead = "A share reads better as sorted bars than as a pie (ADR-0059): `pareto()` gives each entry its `share` from 0 to 1, and a percent axis says it - no cumulative line and no second axis.";
+export const lead = "A share reads better as sorted bars than as a pie (ADR-0059): `pareto()` gives each entry its `share` from 0 to 1, and a percent axis says it – no cumulative line and no second axis.";
 
 /* Why deliveries failed last month, in no particular order. */
 const FAILED_DELIVERIES = [

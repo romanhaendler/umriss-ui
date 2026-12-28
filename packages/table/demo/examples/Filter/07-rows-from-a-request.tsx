@@ -155,7 +155,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "Rows from a request";
-export const lead = "Hand the table the rows a query answers, as they come - with a fallback that is the same array on every render and `loading` while nothing has arrived. The filters stay the table's.";
+export const lead = "Hand the table the rows a query answers, as they come – with a fallback that is the same array on every render and `loading` while nothing has arrived. The filters stay the table's.";
 
 /* Stands in for any query hook: `data` stays the same array until an answer
    brings new rows, `isPending` holds until the first one. The first answer
@@ -195,7 +195,7 @@ const NO_SHIPMENTS: readonly Shipment[] = [];
 export default function RowsFromARequest() {
   const { data, isPending, refetch } = useShipmentsQuery();
 
-  /* The answer goes in as it is - not copied into a state of one's own, which
+  /* The answer goes in as it is - not copied into a state of your own, which
      would lag a render behind and could go stale. Rows derived from it (mapped,
      joined) belong in a `useMemo` over `data`. The condition survives a reload:
      the table holds it, not the rows. */

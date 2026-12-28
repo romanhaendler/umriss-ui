@@ -42,9 +42,9 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Installation",
         sentence: "Install the schedule with its two peers and hand it plain data: lanes, tasks, subtasks and dependencies. It draws them and reports what a planner wants to change.",
         about: [
-          "The command brings its two peers along: core for the formats and the wording, charts for the time scale and the operating calendar (ADR-0022). React 19 or newer is a peer as well and stays the application's own. The stylesheets load themselves - each package's script imports its own, so there is nothing to import by hand; `@umriss-ui/schedule/styles.css` stays exported for setups that link stylesheets themselves.",
+          "The command brings its two peers along: core for the formats and the wording, charts for the time scale and the operating calendar (ADR-0022). React 19 or newer is a peer as well and stays the application's own. The stylesheets load themselves – each package's script imports its own, so there is nothing to import by hand; `@umriss-ui/schedule/styles.css` stays exported for setups that link stylesheets themselves.",
           "The plan is plain data (ADR-0023). A lane is a person, a vehicle or a room, declared in JSX by its id. A task is an id, a colour and a name; a subtask is a main time on one lane, belonging to a task, with an optional lead-in and lead-out; a dependency joins any two subtasks, of one task or of two, with a lag. It belongs to the task of its predecessor. Times are epoch milliseconds.",
-          "The schedule reports, the application decides. It draws the data it is given and changes none of it: a drag ends in an intent reported to `onIntent`, and only the application's own state update moves a bar. Without `intents` the schedule is read-only - see [Move and lane](#/move-and-lane).",
+          "The schedule reports, the application decides. It draws the data it is given and changes none of it: a drag ends in an intent reported to `onIntent`, and only the application's own state update moves a bar. Without `intents` the schedule is read-only – see [Move and lane](#/move-and-lane).",
         ],
         keysOf: ["schedule"],
         types: [],
@@ -59,7 +59,7 @@ export const OUTLINE: readonly Rubric[] = [
           "Lanes stand in the order they are declared; a subtask on a lane that is not declared is not drawn. Declare `Dependencies` before `Subtasks` and its lines run beneath the bars.",
           "What cannot work is drawn, never repaired: two subtasks on one lane at once, a dependency whose lag does not fit, work in blocked time. [Findings as data](#/findings) returns the same list for the application to act on.",
           "The plot is one tab stop. The keys walk the subtasks as the pointer would hover them, the tooltip names the active one, and a live region reads it once the keys rest (ADR-0030, ADR-0033).",
-          "**Print.** The schedule prints as the plot shows it: lanes and bars, without the lane chevrons, resize grips, tooltip and focus ring. The plot is not broken across two sheets, and a dark application prints dark ink on white. Paper shows what the plot shows; for the whole plan, open the [data table](#/tooltip) before printing - it prints in place of the plot, every row of it.",
+          "**Print.** The schedule prints as the plot shows it: lanes and bars, without the lane chevrons, resize grips, tooltip and focus ring. The plot is not broken across two sheets, and a dark application prints dark ink on white. Paper shows what the plot shows; for the whole plan, open the [data table](#/tooltip) before printing – it prints in place of the plot, every row of it.",
         ],
         keys: [
           { key: "Tab", action: "Moves the focus to the lane names, where the column cuts any, then into the plot; there the first subtask in view becomes the active one." },
@@ -78,8 +78,8 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Alt+I / Alt+O", action: "Proposes a lead-in or a lead-out one raster step longer, where the application handles `leadIn` or `leadOut`; with Shift, one step shorter. Refused, and said so, where it would run into blocked time." },
         ],
         accessibility: [
-          "The schedule is a figure named by `aria-label` or `aria-labelledby`, and its plot one tab stop with the role `application`, read as \"schedule\" (`aria-roledescription`), named alike and described by a summary: the lanes, the subtasks in view, the visible span, the findings by kind, then the keys. The canvas is hidden from a reader; the lane headers are text. The names the column cuts are one tab stop before the plot, walked by the up and down arrows, Home and End, and each shows its whole text in a tooltip; a whole name is no stop. A group's fold button is named \"Fold group\" or \"Unfold group\" with the group's label. One of `aria-label` and `aria-labelledby` is required - name what the plan shows, \"Plan of week 38\".",
-          "When a key comes to rest, a polite live region beside the plot reads the active subtask: its lane, task and name, the day and the times - both dates where it ends on another day - and every finding on it by name - an overlap, a dependency short by how much, blocked time. On a dependency it reads the task, the lag and where the line runs. A pointer announces nothing; [Findings as data](#/findings) gives the application the same findings to list. The words are core's wording, so under `@umriss-ui/core/wording/de` the plot is read as \"Belegungsplan\".",
+          "The schedule is a figure named by `aria-label` or `aria-labelledby`, and its plot one tab stop with the role `application`, read as “schedule” (`aria-roledescription`), named alike and described by a summary: the lanes, the subtasks in view, the visible span, the findings by kind, then the keys. The canvas is hidden from a reader; the lane headers are text. The names the column cuts are one tab stop before the plot, walked by the up and down arrows, Home and End, and each shows its whole text in a tooltip; a whole name is no stop. A group's fold button is named “Fold group” or “Unfold group” with the group's label. One of `aria-label` and `aria-labelledby` is required – name what the plan shows, “Plan of week 38”.",
+          "When a key comes to rest, a polite live region beside the plot reads the active subtask: its lane, task and name, the day and the times – both dates where it ends on another day – and every finding on it by name – an overlap, a dependency short by how much, blocked time. On a dependency it reads the task, the lag and where the line runs. A pointer announces nothing; [Findings as data](#/findings) gives the application the same findings to list. The words are core's wording, so under `@umriss-ui/core/wording/de` the plot is read as “Belegungsplan”.",
           "Under forced colours the plot paints itself in the system colours: the work in the text colour, told apart by lane and label; the active subtask in the selection colour; findings marked by a dash; grips and the ghost's label outlined. With reduced motion a group's chevron turns without its movement.",
         ],
         limits: [
@@ -115,13 +115,13 @@ export const OUTLINE: readonly Rubric[] = [
         about: [
           "A group is structure, never a lane: nothing sits on it, no finding is reported for it and no intent names it (ADR-0025). The lanes keep the order they were declared in, whatever group they are in.",
           "Folded, a group shows a miniature: every lane in it as a thin strip with its work in the tasks' colours. Dependencies still arrive at the right strip, findings are marked on the row, and a strip can be hovered and selected. Labels, appearances and grips need room and wait for the group to open.",
-          "Folding is part of the schedule's view and never an intent: `folded` in `initialView` starts with groups folded, `toggleGroup`, `foldAll` and `unfoldAll` fold from outside, and `onViewChange` reports every fold the planner makes - see [View](#/view).",
+          "Folding is part of the schedule's view and never an intent: `folded` in `initialView` starts with groups folded, `toggleGroup`, `foldAll` and `unfoldAll` fold from outside, and `onViewChange` reports every fold the planner makes – see [View](#/view).",
         ],
         keys: [
-          { key: "Tab", action: "Reaches each group's fold button - the only buttons the schedule puts in the tab order." },
+          { key: "Tab", action: "Reaches each group's fold button – the only buttons the schedule puts in the tab order." },
           { key: "Enter / Space", action: "Folds or unfolds the group." },
         ],
-        limits: ["A folded group shows no summary - no utilisation band, no bar spanning its work: a computed claim would look like a drawn fact (ADR-0025)."],
+        limits: ["A folded group shows no summary – no utilisation band, no bar spanning its work: a computed claim would look like a drawn fact (ADR-0025)."],
         keysOf: ["schedule"],
         types: ["LaneGroupProps"],
         exports: ["useSchedule"],
@@ -178,7 +178,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Dependencies",
         sentence: "Lines from one subtask's end to the next one's start, within a task or across two, with the lag that must pass between them (also called links or predecessors). A lag that does not fit is marked, not repaired.",
         about: [
-          "`leaves` and `arrives` say what a dependency connects - the main time, or the outer edge of the lead-out and the lead-in - and so decide whether it is violated. `attach`, `endMarks` and `route` only change how the line is drawn.",
+          "`leaves` and `arrives` say what a dependency connects – the main time, or the outer edge of the lead-out and the lead-in – and so decide whether it is violated. `attach`, `endMarks` and `route` only change how the line is drawn.",
           "Nothing moves to make a dependency fit. [Ripple](#/ripple) computes the moves that would, for the application to run or not.",
         ],
         alternatives: [{ when: "The shape of the line", use: "routes" }],
@@ -235,11 +235,11 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "milestones",
         name: "Milestones",
-        sentence: "A point in time on a lane - a handover, a release, a deadline - drawn as a diamond above the work, reached by the keys and named in the tooltip.",
+        sentence: "A point in time on a lane – a handover, a release, a deadline – drawn as a diamond above the work, reached by the keys and named in the tooltip.",
         about: [
           "A milestone is data beside the work: one list, each point naming its lane and the instant it stands at (`{ id, lane, at, label? }`). It has no duration, no task and no tone; it is not dragged and reports no intent, and work beside it is never a finding.",
           "The keys walk to it in time order among the subtasks of its lane, the tooltip names it by its label and time, and the live region reads its lane, label and time. It is named by its label, or its id without one.",
-          "The plan as a table (`DataTable`) lists the milestones in view among the subtasks, in lane order and by time: the lane, the milestone's name and, under \"From\", its instant.",
+          "The plan as a table (`DataTable`) lists the milestones in view among the subtasks, in lane order and by time: the lane, the milestone's name and, under “From”, its instant.",
         ],
         alternatives: [{ when: "Time a lane is not available, as a span", use: "blocked-time" }],
         keysOf: ["schedule"],
@@ -260,7 +260,7 @@ export const OUTLINE: readonly Rubric[] = [
         sentence: "Moving through a plan with the gestures of any scrolling surface: drag, wheel, Ctrl with the wheel, and a pinch. Only the view moves; the plan stays as it is.",
         about: [
           "Dragging the background pans through time and through the lanes. The wheel scrolls the lanes and hands the scroll back to the page at their end; Shift with the wheel pans through time; Ctrl or ⌘ with the wheel, or a pinch, zooms around the pointer.",
-          "No intent is raised: pan and zoom change the visible span and nothing else (ADR-0001). The span is part of the schedule's view, which `onViewChange` reports at most once per frame - see [View](#/view) and [Linked schedules](#/linked-schedules).",
+          "No intent is raised: pan and zoom change the visible span and nothing else (ADR-0001). The span is part of the schedule's view, which `onViewChange` reports at most once per frame – see [View](#/view) and [Linked schedules](#/linked-schedules).",
         ],
         keys: [
           { key: "Home / End", action: "The first or last subtask on the lane; the view pans to bring it in." },
@@ -305,7 +305,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "interactions",
         name: "Interactions",
-        sentence: "Reports what the pointer does on the plan - hover, click, right-click - with what it hit and the time and lane under it. Reach for it to open a menu, fill a detail panel or write a status line.",
+        sentence: "Reports what the pointer does on the plan – hover, click, right-click – with what it hit and the time and lane under it. Reach for it to open a menu, fill a detail panel or write a status line.",
         about: [
           "A hit names a subtask together with the part of it (lead-in, main time, lead-out), a dependency, a lane, or nothing.",
           "While `onInteraction` is set, a right-click opens no browser menu: your application is expected to answer it.",
@@ -321,7 +321,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "tooltip",
         name: "Tooltip",
-        sentence: "Names what the pointer rests on - a subtask with its times and findings, a dependency with its lag - without a click (also called a hover card). Replace its content when your application knows more than the schedule.",
+        sentence: "Names what the pointer rests on – a subtask with its times and findings, a dependency with its lag – without a click (also called a hover card). Replace its content when your application knows more than the schedule.",
         about: [
           "Its words come from the wording of @umriss-ui/core and its numbers from its formats, so a provider switches it with everything else. It steps aside while a drag is in flight, and from a press or a context menu until the pointer or the keys move to the next target, so that it never covers what your application opens there. It is placed where it has room.",
           "The keyboard's active subtask shows the same tooltip as the pointer.",
@@ -333,11 +333,11 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "view",
         name: "View",
-        sentence: "How the planner is looking at the plan - the span in view and the folded lane groups - as one value to keep and hand back.",
+        sentence: "How the planner is looking at the plan – the span in view and the folded lane groups – as one value to keep and hand back.",
         about: [
-          "The schedule keeps its view itself and puts it nowhere, not in the address and not in any storage. `view` on what `useSchedule` hands back holds it, and `onViewChange` reports every change the planner makes to it - a pan or zoom at most once per frame; keep it where the application keeps things and go back to it with `setView`.",
+          "The schedule keeps its view itself and puts it nowhere, not in the address and not in any storage. `view` on what `useSchedule` hands back holds it, and `onViewChange` reports every change the planner makes to it – a pan or zoom at most once per frame; keep it where the application keeps things and go back to it with `setView`.",
           "`initialView` is the start, read once: a different value on a later render is ignored. `setView(view)` goes to a whole view at once, and what it leaves out goes back to its default; the same view again changes nothing, and `onViewChange` does not hear it. Without a span the schedule shows the extent of its subtasks, within `zoomLimits`. A group no `LaneGroup` declares falls out.",
-          "`setDomain`, `toggleGroup`, `foldAll` and `unfoldAll` change the view from outside - a button of the application's own that shows the whole plan or folds every team. The selection is not part of the view (`selectedTask`).",
+          "`setDomain`, `toggleGroup`, `foldAll` and `unfoldAll` change the view from outside – a button of the application's own that shows the whole plan or folds every team. The selection is not part of the view (`selectedTask`).",
         ],
         alternatives: [{ when: "Two schedules on the same hours", use: "linked-schedules" }],
         keysOf: ["schedule"],
@@ -353,7 +353,7 @@ export const OUTLINE: readonly Rubric[] = [
           "While a drag is in flight the two can stand a frame apart; they settle as soon as it ends.",
         ],
         alternatives: [{ when: "The lanes belong together in one plan", use: "lane-groups" }],
-        limits: ["Only the view is shared - the span and the folded groups, not the selection, the hover or the vertical scroll."],
+        limits: ["Only the view is shared – the span and the folded groups, not the selection, the hover or the vertical scroll."],
         keysOf: ["schedule"],
         types: [],
         exports: ["useSchedule"],
@@ -361,7 +361,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "handle",
         name: "Functions on the hook",
-        sentence: "Converts between a point on the screen and a time on a lane, so marks of your own - a cut-off, a delivery window, a pin - stand at the right place beside the plan.",
+        sentence: "Converts between a point on the screen and a time on a lane, so marks of your own – a cut-off, a delivery window, a pin – stand at the right place beside the plan.",
         about: [
           "`useSchedule` hands back three functions for what is on the screen: `clientPointOf(time, lane?)`, `positionAt(clientX, clientY)` and `visibleDomain()`. Before a schedule is mounted the first two answer `null`. The `ref` of `Schedule` is its root element.",
           "Place your marks again whenever `view.domain` changes.",
@@ -375,7 +375,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "findings",
         name: "Findings as data",
-        sentence: "Lists what is wrong with a plan - double bookings on a lane, dependencies that do not fit, work in blocked time - from the same data the schedule draws. Reach for it to list, count or filter the problems beside the picture.",
+        sentence: "Lists what is wrong with a plan – double bookings on a lane, dependencies that do not fit, work in blocked time – from the same data the schedule draws. Reach for it to list, count or filter the problems beside the picture.",
         about: [
           "`findings(subtasks, dependencies, blocked)` returns all three kinds; `overlaps`, `violatedDependencies` and `inBlockedTime` return one each. They are pure functions: run them wherever the data changes, with or without a schedule on screen.",
           "Lead-in and lead-out count as occupied time; touching at a shared edge is no overlap.",
@@ -412,7 +412,7 @@ export const OUTLINE: readonly Rubric[] = [
           { key: "Escape", action: "Cancels a drag in flight: the ghost goes and nothing is reported." },
         ],
         limits: [
-          "No undo: your application owns the data, and with it the history - see [Undo](#/undo) (ADR-0032).",
+          "No undo: your application owns the data, and with it the history – see [Undo](#/undo) (ADR-0032).",
         ],
         keysOf: ["schedule"],
         types: [],
@@ -423,7 +423,7 @@ export const OUTLINE: readonly Rubric[] = [
         name: "Undo",
         sentence: "Taking back the last applied change: the application keeps the plan before each intent and pops it on Ctrl+Z, ⌘Z on a Mac, or an Undo button (also called history).",
         about: [
-          "The schedule keeps no history: it reports each intent and the application applies it (ADR-0023), so the stack of plans is the application's to keep (ADR-0032). The key is the page's, not the plot's - the plot leaves Ctrl and ⌘ to it.",
+          "The schedule keeps no history: it reports each intent and the application applies it (ADR-0023), so the stack of plans is the application's to keep (ADR-0032). The key is the page's, not the plot's – the plot leaves Ctrl and ⌘ to it.",
         ],
         keysOf: ["schedule"],
         types: [],
@@ -449,7 +449,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "snapping",
         name: "Snapping",
-        sentence: "Makes a drag land on a raster - the axis' own step, a fixed duration, or a pattern with an offset - so dropped work starts on a time a planner can read.",
+        sentence: "Makes a drag land on a raster – the axis' own step, a fixed duration, or a pattern with an offset – so dropped work starts on a time a planner can read.",
         about: [
           "Without `snap` a drag lands on the fine band's step, which follows the zoom. A number is a step in milliseconds; `{ step, offset }` counts from local midnight; `false` places to the minute.",
           "Snapping shapes the ghost and so the intent; it never moves data that is not being dragged. `snapTime` is the same arithmetic for your own use.",
@@ -461,7 +461,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "placing",
         name: "Placing from outside",
-        sentence: "Drag work that is not on the plan yet - from a backlog or a list of unassigned jobs - onto a lane, with the browser's own drag and drop. The drop reports where it should go; your application creates it.",
+        sentence: "Drag work that is not on the plan yet – from a backlog or a list of unassigned jobs – onto a lane, with the browser's own drag and drop. The drop reports where it should go; your application creates it.",
         about: [
           "The browser hands over dragged data only on the drop, so declare what is being dragged in `placing` on your `dragstart` and clear it on `dragend`. The schedule then shows the ghost at the snapped time, with the findings the drop would create.",
           "A `place` intent carries your item's key, the task, the lane and the times. The id of the new subtask is yours; `subtaskFromPlace` builds it from the intent.",
@@ -474,11 +474,11 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "where-it-may-go",
         name: "Where a subtask may go",
-        sentence: "Marks the lanes and times a piece of work may not go to as soon as a drag begins, and holds the ghost where it is allowed. Reach for it when rules of your domain - equipment, skills, leave - limit where work can stand.",
+        sentence: "Marks the lanes and times a piece of work may not go to as soon as a drag begins, and holds the ghost where it is allowed. Reach for it when rules of your domain – equipment, skills, leave – limit where work can stand.",
         about: [
           "`canMoveTo(subtask, lane)` is asked once per lane when a drag takes hold, and again at the drop. Refused lanes are drawn back and hatched; over one, the ghost stays on the last lane allowed, tied to the pointer by a line.",
           "Blocked time refuses a place in time rather than a lane: a drag cannot put work into it, and Alt with an arrow key steps over it. Work the data already put there is never locked in.",
-          "A refusal costs only what it refuses - a drop across a closed lane still reports the move in time - and wears no warning colour, because a rule is nobody's mistake.",
+          "A refusal costs only what it refuses – a drop across a closed lane still reports the move in time – and wears no warning colour, because a rule is nobody's mistake.",
         ],
         alternatives: [{ when: "The rule depends on the result, such as no double booking", use: "move-and-lane" }],
         limits: ["A rule that changes while a drag runs is noticed at the drop, not before."],
@@ -489,7 +489,7 @@ export const OUTLINE: readonly Rubric[] = [
       {
         id: "ripple",
         name: "Ripple",
-        sentence: "Works out which later work has to move when one piece moves: every successor whose dependency no longer fits, pushed by exactly what is missing (also called a cascade or critical path). The schedule never runs it; your application decides.",
+        sentence: "Works out which later work has to move when one piece moves: every successor whose dependency no longer fits, pushed by exactly what is missing (also called a cascade). The schedule never runs it; your application decides.",
         about: [
           "`ripple(subtasks, dependencies, intent)` returns move intents down the whole chain, in the order they were pushed. A successor keeps its length and is never pulled earlier: room that opens up is the planner's.",
           "`shiftTask` moves every subtask of one task by the same amount, so the dependencies within it keep fitting; one that joins it to another task may not.",

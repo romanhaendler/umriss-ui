@@ -154,7 +154,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "A dispatcher's bar";
-export const lead = "Three controls of one's own and the table's parts in one `md` bar, a quick filter beside the table - and every condition counted, reset and kept in the view alike. Only the one set from outside describes itself as a chip: the others show in their control.";
+export const lead = "Three controls of your own and the table's parts in one `md` bar, a quick filter beside the table – and every condition counted, reset and kept in the view alike. Only the one set from outside describes itself as a chip: the others show in their control.";
 
 type Status = Shipment["status"];
 

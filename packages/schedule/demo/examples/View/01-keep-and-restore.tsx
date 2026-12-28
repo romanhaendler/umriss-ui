@@ -5,7 +5,7 @@ import type { ScheduleView, Subtask, Task } from "../../../src";
 
 export const title = "Keep and restore a view";
 
-export const lead = "`onViewChange` reports the span and the folded groups as one view; keep it - here in the browser's storage, so it outlives a reload - and go back to it with `setView`. Pan, zoom, fold, keep, reload, restore.";
+export const lead = "`onViewChange` reports the span and the folded groups as one view; keep it – here in the browser's storage, so it outlives a reload – and go back to it with `setView`. Pan, zoom, fold, keep, reload, restore.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;

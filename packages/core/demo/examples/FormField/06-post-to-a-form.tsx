@@ -3,7 +3,7 @@ import { Button, Combobox, DatePicker, DateRangePicker, FormField, Grid, MultiSe
 
 export const title = "Post to a form";
 export const lead =
-  "Give a field a `name` and a plain `<form>` - or a React 19 `<form action>` - receives its value in `FormData`, as it would from a native control: the Combobox its value and not its label, the dates as `YYYY-MM-DD`, a range as `<name>Start` and `<name>End` unless `startName` and `endName` say otherwise. `formValue` writes the value another way.";
+  "Give a field a `name` and a plain `<form>` – or a React 19 `<form action>` – receives its value in `FormData`, as it would from a native control: the Combobox its value and not its label, the dates as `YYYY-MM-DD`, a range as `<name>Start` and `<name>End` unless `startName` and `endName` say otherwise. `formValue` writes the value another way.";
 
 const CENTRES = [
   { value: "CC-1200", label: "CC-1200 Marketing" },

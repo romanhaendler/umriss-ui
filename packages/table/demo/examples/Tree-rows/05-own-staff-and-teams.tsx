@@ -1,7 +1,7 @@
 import { useTable } from "../../../src";
 
 export const title = "Own staff and teams";
-export const lead = "A unit can have people of its own and teams beneath it. Its fold opens both: first its own staff on the rail, then its teams a level deeper - one chevron for everything that stands under the row. A unit without staff of its own opens only its teams; a team without teams only its staff.";
+export const lead = "A unit can have people of its own and teams beneath it. Its fold opens both: first its own staff on the rail, then its teams a level deeper – one chevron for everything that stands under the row. A unit without staff of its own opens only its teams; a team without teams only its staff.";
 
 interface Employee {
   id: string;

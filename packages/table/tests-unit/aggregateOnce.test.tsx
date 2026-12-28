@@ -79,7 +79,7 @@ it("an aggregate of one's own that is another function is computed again, in the
   }
   const { container, rerender } = render(<Sales twice={false} />);
   const figures = () => Array.from(container.querySelectorAll('td[data-aggregate="own"], td[data-footer="own"]'), (td) => td.textContent);
-  expect(figures()).toEqual(["3", "Aggregate 3"]);
+  expect(figures()).toEqual(["3", "Calculated 3"]);
   rerender(<Sales twice />);
-  expect(figures()).toEqual(["6", "Aggregate 6"]);
+  expect(figures()).toEqual(["6", "Calculated 6"]);
 });

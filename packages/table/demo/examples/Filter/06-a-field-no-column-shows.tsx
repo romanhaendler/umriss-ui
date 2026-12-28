@@ -154,7 +154,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "Filter by a field no column shows";
-export const lead = "A row filter asks the whole row; a control of one's own sets it with `t.setFilter` and reads it with `t.conditionOf`. The table holds the choice, counts it and resets it - no column needed.";
+export const lead = "A row filter asks the whole row; a control of your own sets it with `t.setFilter` and reads it with `t.conditionOf`. The table holds the choice, counts it and resets it – no column needed.";
 
 /* Defined once, outside the component. The object is the key from here on:
    the id is only its name in the view. */

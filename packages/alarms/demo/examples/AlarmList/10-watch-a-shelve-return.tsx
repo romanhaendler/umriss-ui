@@ -11,7 +11,7 @@ const MIN = 60_000;
 
 const ALERT_TYPES: readonly AlarmType[] = [
   { id: "checkout-latency", label: "Checkout · p95 latency above 300 ms", priority: "critical" },
-  { id: "images-disk", label: "Image service · disk 85 % full", priority: "low" },
+  { id: "images-disk", label: "Image service · disk 85% full", priority: "low" },
 ];
 
 /* The disk alert was acknowledged, then shelved until 10:45 for a clean-up that has not happened. */
@@ -25,9 +25,9 @@ const START: readonly Alarm[] = [
   ),
 ];
 
-export const title = "Watch a shelve return";
+export const title = "Watch a shelved alert return";
 
-export const lead = "The list reads no clock: the as-of time is yours. Tick it past the shelve's end and an alert still in alarm comes back unacknowledged, counted, and ready to acknowledge.";
+export const lead = "The list reads no clock: the as-of time is yours. Tick it past the end of the shelving and an alert still in alarm comes back unacknowledged, counted, and ready to acknowledge.";
 
 export default function WatchAShelveReturn() {
   const [alerts, setAlerts] = useState<readonly Alarm[]>(START);

@@ -4,7 +4,7 @@ import type { BlockedTime, Dependency, Subtask, Task } from "../../../src";
 
 export const title = "List the findings";
 
-export const lead = "`findings` returns what the schedule marks - overlaps, violated dependencies, work in blocked time - as data for a list beside it.";
+export const lead = "`findings` returns what the schedule marks – overlaps, violated dependencies, work in blocked time – as data for a list beside it.";
 
 const day = (d: number, hours = 9) => new Date(2026, 2, d, hours).getTime();
 

@@ -4,7 +4,7 @@ import type { Dependency, ScheduleTooltipTarget, Subtask, Task } from "../../../
 
 export const title = "Write your own tooltip content";
 
-export const lead = "Pass `tooltip` a function to show what only your application knows - here the load - with the findings the schedule found.";
+export const lead = "Pass `tooltip` a function to show what only your application knows – here the load – with the findings the schedule found.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;

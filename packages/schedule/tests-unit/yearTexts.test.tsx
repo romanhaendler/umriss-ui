@@ -49,7 +49,7 @@ const key = async (host: HTMLElement, name: string) => {
   await rest();
 };
 const table = (host: HTMLElement) => {
-  fireEvent.click(within(host).getByRole("button", { name: /show data|daten zeigen/i }));
+  fireEvent.click(within(host).getByRole("button", { name: /show data|daten anzeigen/i }));
   const found = within(host).getByRole("table");
   return {
     caption: found.querySelector("caption")!.textContent,

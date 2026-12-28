@@ -15,8 +15,8 @@ export default function States() {
       </FormField>
       <FormField label="VAT rate" error="Invoices from abroad are booked with reverse charge.">
         <Select defaultValue="19">
-          <option value="19">19 %</option>
-          <option value="7">7 %</option>
+          <option value="19">19%</option>
+          <option value="7">7%</option>
           <option value="0">Reverse charge</option>
         </Select>
       </FormField>

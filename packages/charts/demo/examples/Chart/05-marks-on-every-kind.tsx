@@ -49,7 +49,7 @@ const DEPOT_DAYS: readonly DepotDay[] = (() => {
 })();
 
 export const title = "Mark every kind";
-export const lead = "Under `encoding=\"marks\"` bars and ranges take a hatch, lines a dash, points a shape - the same pairing of colour and mark in every chart.";
+export const lead = "Under `encoding=\"marks\"` bars and ranges take a hatch, lines a dash, points a shape – the same pairing of colour and mark in every chart.";
 
 export default function MarksOnEveryKind() {
   const { Chart, XAxis, YAxis, Bar, Area, Line, Scatter } = useChart(DEPOT_DAYS);

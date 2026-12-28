@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Tooltip, useChart, type ChartRange } from "../../../src";
 
 export const title = "Mark a range";
-export const lead = "`onRange` hears a stretch the reader marked - Alt with a drag, or Space at one point and Space at another - once, on release, `from` before `to`. The chart keeps none: the range lives in the example's own state, and handing it back as `initialView` is the one line that zooms into it.";
+export const lead = "`onRange` hears a stretch the reader marked – Alt with a drag, or Space at one point and Space at another – once, on release, `from` before `to`. The chart keeps none: the range lives in the example's own state, and handing it back as `initialView` is the one line that zooms into it.";
 
 const HOUR = 3_600_000;
 const START = Date.UTC(2026, 2, 16);

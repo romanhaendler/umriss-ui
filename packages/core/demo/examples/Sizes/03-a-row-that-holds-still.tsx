@@ -5,9 +5,9 @@ import type { DateRange } from "../../../src";
 
 export const title = "A row that holds still";
 export const lead =
-  "In a row a field is its natural width - a count of characters of its own type - and never what it shows. Choose carriers, clear them one by one or all at once, pick the long status: nothing in the row moves. The chips that do not fit stand as \"+N\", and the figures below are the fields' widths, measured live.";
+  "In a row a field is its natural width – a count of characters of its own type – and never what it shows. Choose carriers, clear them one by one or all at once, pick the long status: nothing in the row moves. The chips that do not fit stand as “+N”, and the figures below are the fields' widths, measured live.";
 
-const CARRIERS = ["DHL", "UPS", "DPD", "GLS", "Hermes", "FedEx", "TNT", "DB Schenker", "Kühne + Nagel", "Dachser"].map(
+const CARRIERS = ["Northline", "Eastway", "Ferrow Parcel", "Tidewell", "Ringway", "Fernby Freight", "Oakmere Cargo", "Low Marsh Vans", "Ashford and Kennington Overnight Parcels", "Pellow"].map(
   (name) => ({ value: name, label: name }),
 );
 
@@ -26,7 +26,7 @@ function useWidth(ref: RefObject<HTMLElement | null>) {
 
 export default function ARowThatHoldsStill() {
   const [search, setSearch] = useState("");
-  const [carriers, setCarriers] = useState<string[]>(["DHL", "UPS", "GLS"]);
+  const [carriers, setCarriers] = useState<string[]>(["Northline", "Eastway", "Tidewell"]);
   const [period, setPeriod] = useState<DateRange | null>(null);
   const carriersRef = useRef<HTMLButtonElement>(null);
   const statusRef = useRef<HTMLSelectElement>(null);

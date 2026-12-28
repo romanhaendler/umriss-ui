@@ -245,7 +245,7 @@ test("A toast with an action", async ({ page }, testInfo) => {
 
 test("A toast at the top", async ({ page }, testInfo) => {
   await openExample(page, "toast", "where-they-stand");
-  await page.getByRole("button", { name: "Top center" }).click();
+  await page.getByRole("button", { name: "Top centre" }).click();
   await page.locator("[data-toast]").last().hover();
   await toastRegion(page, "top-center", testInfo.project.name);
 });

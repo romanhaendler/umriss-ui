@@ -1,7 +1,7 @@
 import { Search, Toolbar, ColumnMenu, useTable } from "../../../src";
 
 export const title = "An uneven organisation";
-export const lead = "Five levels in one division, one in the staff unit - each unit with figures of its own. The table opens the first level, sorts every level on its own, and the footer sums the top level only: a parent already holds its children. Search for “line” and the matches come with the rows above them, muted.";
+export const lead = "Five levels in one division, one in the staff unit – each unit with figures of its own. The table opens the first level, sorts every level on its own, and the footer sums the top level only: a parent already holds its children. Search for “line” and the matches come with the rows above them, muted.";
 
 interface Unit {
   id: string;

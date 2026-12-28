@@ -4,7 +4,7 @@ import type { DateRange } from "../../../src";
 
 export const title = "Narrow places";
 export const lead =
-  "A field is never wider than its place - not with `chars={34}`, not with the longest range of instants. In a narrow card it shrinks with it, and what no longer fits ends in an ellipsis instead of pushing the page sideways.";
+  "A field is never wider than its place – not with `chars={34}`, not with the longest date and time range. In a narrow card it shrinks with it, and what no longer fits ends in an ellipsis instead of pushing the page sideways.";
 
 const TEAM = ["Maya Lindgren", "Luis Moreno", "Ada Okafor", "Jun Park"].map((name) => ({ value: name, label: name }));
 

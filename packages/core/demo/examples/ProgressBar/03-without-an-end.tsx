@@ -6,7 +6,7 @@ export const lead = "Leave out `value` when nobody knows how far it is; the bar 
 export default function WithoutAnEnd() {
   return (
     <Stack gap={2} style={{ maxWidth: 420 }}>
-      <Text size="sm">Waiting for the payment provider to confirm …</Text>
+      <Text size="sm">Waiting for the payment provider to confirm…</Text>
       <ProgressBar label="Waiting for the payment provider" />
     </Stack>
   );

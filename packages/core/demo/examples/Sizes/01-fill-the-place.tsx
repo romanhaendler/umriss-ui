@@ -2,7 +2,7 @@ import { Card, CardBody, FormField, Grid, Input, Select, Stack, Textarea } from 
 
 export const title = "A field fills its place";
 export const lead =
-  "Say nothing about width, and a field fills the place it is given - the card's column, a grid's cell. The form below has no width in it but the card's.";
+  "Say nothing about width, and a field fills the place it is given – the card's column, a grid's cell. The form below has no width in it but the card's.";
 
 export default function FillThePlace() {
   return (

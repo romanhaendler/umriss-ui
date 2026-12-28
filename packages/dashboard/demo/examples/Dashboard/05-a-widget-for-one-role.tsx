@@ -4,7 +4,7 @@ import { useDashboard } from "../../../src";
 import type { DashboardView } from "../../../src";
 
 export const title = "A widget for one role";
-export const lead = "A widget type is declared only for the role that may see it. The other role does not draw the widget and does not lose it: the stored arrangement keeps it, and \"Done\" keeps it after the widgets that are drawn, so it comes back at the end.";
+export const lead = "A widget type is declared only for the role that may see it. The other role does not draw the widget and does not lose it: the stored arrangement keeps it, and “Done” keeps it after the widgets that are drawn, so it comes back at the end.";
 
 type Role = "controller" | "dispatcher";
 
@@ -34,7 +34,7 @@ export default function OneRole() {
         </WidgetType>
         {role === "controller" && (
           <WidgetType name="cost" label="Cost" sentence="What the week costs." sizes={{ small: { columns: 4, rows: 2 } }} start="small" defaultOptions={{}}>
-            {() => <Text size="sm">Cost this week: 4,820 EUR</Text>}
+            {() => <Text size="sm">Cost this week: €4,820</Text>}
           </WidgetType>
         )}
       </Dashboard>

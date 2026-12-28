@@ -2,7 +2,7 @@ import { Button, Stack, Text } from "@umriss-ui/core";
 import { useTable } from "../../../src";
 
 export const title = "Open branches from controls of your own";
-export const lead = "`t.unfoldAllBranches` and `t.foldAllBranches` open and close the whole tree; `t.toggleBranch` opens one branch by its key, and `t.branches` holds the keys open now - here to lead from a warning down to its unit.";
+export const lead = "`t.unfoldAllBranches` and `t.foldAllBranches` open and close the whole tree; `t.toggleBranch` opens one branch by its key, and `t.branches` holds the keys open now – here to lead from a warning down to its unit.";
 
 interface Unit {
   id: string;

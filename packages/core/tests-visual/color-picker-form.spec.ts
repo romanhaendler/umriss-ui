@@ -13,7 +13,7 @@ test("a ColorPicker in a form posts its colour, and Clear in the panel posts an 
   await expect(posted).not.toContainText("locked");
 
   await page.getByRole("button", { name: "Brand colour", exact: true }).click();
-  await page.getByRole("dialog", { name: "Choose colour" }).getByRole("button", { name: "Clear" }).click();
+  await page.getByRole("dialog", { name: "Select colour" }).getByRole("button", { name: "Clear" }).click();
   await page.getByRole("button", { name: "Send" }).click();
   await expect(posted).toContainText(/accent = (\n|$)/);
 });

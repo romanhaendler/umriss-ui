@@ -54,3 +54,24 @@ describe("Chart wording", () => {
     expect(await empty({ wording: GERMAN_CHARTS_WORDING, empty: "Nothing yet" })).toBe("Nothing yet");
   });
 });
+
+describe("Sentences a series without a name and an empty chart are spoken in", () => {
+  function Unnamed(props: Props) {
+    const { Chart, XAxis, YAxis, Line } = useChart<{ t: number; a: number | null }>([{ t: 1, a: null }]);
+    return (
+      <Chart aria-label="Nothing" {...props}>
+        <XAxis value="t" />
+        <YAxis />
+        <Line value="a" />
+        <Line value="a" name="B" />
+      </Chart>
+    );
+  }
+
+  it("names the series in the wording's language and ends the empty text before them", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => {});
+    const view = await renderChart(<Unnamed wording={GERMAN_CHARTS_WORDING} />);
+    unmount = view.unmount;
+    await vi.waitFor(() => expect(view.host.textContent).toContain("Keine Daten. 2 Serien: Serie 1, B."), { timeout: 3000 });
+  });
+});

@@ -15,7 +15,7 @@ const COMPACT = 27;
 const COMPACT_FINGER = 35;
 
 const CAPTIONS = {
-  regular: "Without a statement: regular",
+  regular: "Without a density of its own: regular",
   compact: 'density="compact"',
   provider: "From the UmrissProvider: compact",
   ownRegular: 'density="regular" under that provider: regular',

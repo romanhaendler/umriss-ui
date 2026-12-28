@@ -1,7 +1,7 @@
 import { DataTable, Legend, Tooltip, useChart } from "../../../src";
 
 export const title = "Mean and notches: do two medians differ?";
-export const lead = "Where two boxes' notches do not overlap, their medians differ. The bounds are yours - here the usual median ± 1.57 · IQR / √n. `mean` draws a small ×: beside the median it shows a skew. `count` is read, not drawn.";
+export const lead = "Where two boxes' notches do not overlap, their medians differ. The bounds are yours – here the usual median ± 1.57 · IQR / √n. `mean` draws a small ×: beside the median it shows a skew. `count` is read, not drawn.";
 
 interface Batch {
   supplier: string;

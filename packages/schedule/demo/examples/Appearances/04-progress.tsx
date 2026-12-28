@@ -3,7 +3,7 @@ import type { Subtask, Task } from "../../../src";
 
 export const title = "Progress";
 
-export const lead = "`progress` from 0 to 1 draws a rail inside the main time; left out, the bar claims nothing - which is not zero per cent.";
+export const lead = "`progress` from 0 to 1 draws a rail inside the main time; left out, the bar claims nothing – which is not zero per cent.";
 
 const at = (hours: number, minutes = 0) => new Date(2026, 2, 17, hours, minutes).getTime();
 const min = (n: number) => n * 60_000;

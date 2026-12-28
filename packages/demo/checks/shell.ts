@@ -166,7 +166,7 @@ test("where the header's search field holds no word it shows a glyph and keeps i
   await page.setViewportSize({ width: 320, height: 640 });
   /* Text at twice its size: without the language switch beside it the field holds its word at 320 px. */
   await page.addStyleTag({ content: "html { font-size: 200% !important; }" });
-  const field = page.getByRole("button", { name: "Search …" });
+  const field = page.getByRole("button", { name: "Search…" });
   const glyph = field.locator("svg");
   await expect(glyph).toBeVisible();
   const [inner, outer] = [(await glyph.boundingBox())!, (await field.boundingBox())!];
@@ -928,7 +928,7 @@ test("the pane rests on the translucent material", async ({ page }) => {
 test("Escape closes the palette and gives focus back", async ({ page }) => {
   /* The shell's own search button, named exactly: core and table both have a page
      called "Search", so a loose /Search/ matches the rail entry as well. */
-  const trigger = page.getByRole("button", { name: "Search pages, props, tokens … ⌘K" });
+  const trigger = page.getByRole("button", { name: "Search pages, props, tokens… ⌘K" });
   await trigger.click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -1218,7 +1218,7 @@ test("DE renders the examples in German at once, the frame stays English, a relo
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("combobox", { name: "Search umriss-ui" })).toHaveAttribute(
     "placeholder",
-    "Search pages, examples, props, tokens …",
+    "Search pages, examples, props, tokens…",
   );
   await page.keyboard.press("Escape");
 

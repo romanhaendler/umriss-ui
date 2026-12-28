@@ -34,7 +34,7 @@ export interface ModelColumn<Z, K extends string = string> {
   /** The direction the first toggle of this column's sort takes.
       @default "asc" */
   firstSort?: SortDirection;
-  /** A comparison of one's own; otherwise by the kind of the value. */
+  /** A comparison of your own; otherwise by the kind of the value. */
   compare?: (a: Z, b: Z) => number;
   /** The text the free-text search reads instead of `value`, where the shown
       text differs from the sort key (dates, numbers, booleans). */
@@ -258,7 +258,7 @@ function sorterOf<Z, K extends string>(
       if (!read) return (a: Keyed<Z>, b: Keyed<Z>) => own!(a.row, b.row) * direction;
       /* Absence is decided BEFORE the direction: multiplied by it, an absent
          value would stand first when descending. That holds even before a
-         comparison of one's own, as soon as the column has a value from which
+         comparison of your own, as soon as the column has a value from which
          "absent" can be read. */
       return (a: Keyed<Z>, b: Keyed<Z>) => {
         const va = a.keys[slot];

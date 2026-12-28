@@ -17,5 +17,5 @@ it("shows an alarm and says how many wait", () => {
   });
   render(<AlarmList view={view} />);
   expect(screen.getByText("Furnace temperature")).toBeTruthy();
-  expect(screen.getByText("1 active alarm, unacknowledged")).toBeTruthy();
+  expect(screen.getByText("1 active unacknowledged alarm")).toBeTruthy();
 });

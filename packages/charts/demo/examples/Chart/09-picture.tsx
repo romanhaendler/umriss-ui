@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { Legend, LimitLine, Tooltip, useChart } from "../../../src";
 
 export const title = "Hand over a picture";
-export const lead = "`toPng()` resolves to a PNG of the plot, its axes with their breaks, the limits and the legend, on the chart's own ground, in the scheme in use - without the tooltip or the crosshair, even with the pointer resting on the plot. What happens to it is the application's: here it is shown beside the chart.";
+export const lead = "`toPng()` resolves to a PNG of the plot, its axes with their breaks, the limits and the legend, on the chart's own ground, in the scheme in use – without the tooltip or the crosshair, even with the pointer resting on the plot. What happens to it is the application's: here it is shown beside the chart.";
 
 const HOUR = 3_600_000;
 const START = Date.UTC(2026, 2, 17, 6);

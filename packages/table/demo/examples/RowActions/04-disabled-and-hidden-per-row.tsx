@@ -30,7 +30,7 @@ export default function DisabledAndHiddenPerRow() {
         <Column value="number" label="Order" rowHeader />
         <Column value="status" label="Status" />
         <RowActions>
-          <Action bulk disabled={(o) => o.status !== "open"} onSelect={(list) => setLast(`Cancelled ${list.length} orders`)}>
+          <Action bulk disabled={(o) => o.status !== "open"} onSelect={(list) => setLast(`Cancelled ${list.length} ${list.length === 1 ? "order" : "orders"}`)}>
             Cancel
           </Action>
           <Action hidden={(o) => o.status === "open"} onSelect={(o) => setLast(`Reopened ${o.number}`)}>

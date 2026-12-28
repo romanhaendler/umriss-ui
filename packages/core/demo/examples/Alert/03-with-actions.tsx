@@ -19,7 +19,7 @@ export default function WithActions() {
         </>
       }
     >
-      It is due on 15 April and books €1,965.84 to Facilities (CC-4400).
+      It is due on 15 April and books €1,951.24 to Facilities (CC-4400).
     </Alert>
   );
 }

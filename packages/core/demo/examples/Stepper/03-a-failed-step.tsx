@@ -1,7 +1,7 @@
 import { Stepper } from "../../../src";
 
 export const title = "A failed step";
-export const lead = "Mark a step `failed` and it shows a cross and says \"failed\"; it stays failed when the procedure has moved past it.";
+export const lead = "Mark a step `failed` and it shows a cross and says “failed”; it stays failed when the procedure has moved past it.";
 
 export default function AFailedStep() {
   return (

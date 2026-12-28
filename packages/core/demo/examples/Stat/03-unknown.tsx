@@ -2,7 +2,7 @@ import { Grid, Stat } from "../../../src";
 import type { LimitSet } from "../../../src";
 
 export const title = "Show a value nobody has";
-export const lead = "A `null`, missing or non-finite value is judged unknown and says so – never a zero, never “in order”.";
+export const lead = "A `null`, missing or non-finite value is judged unknown and says so – never a zero, never “OK”.";
 
 const ERROR_RATE: LimitSet = {
   limits: [

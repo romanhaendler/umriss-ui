@@ -133,7 +133,7 @@ function plant(seed: number): Plant {
 }
 
 export const title = "Watch a kiln zone against its tolerance";
-export const lead = "In the plant: the tolerance as a band a tile must be fired in, the alarm limit above it - the burner's overshoot crosses both.";
+export const lead = "In the plant: the tolerance as a band a tile must be fired in, the alarm limit above it – the burner's overshoot crosses both.";
 
 const SHIFT = plant(7);
 /* The line counts in minutes; the early shift began at 06:00. */
