@@ -40,10 +40,10 @@
   /* A line of no height: it gives the baseline and moves nothing. */
   .lined::before {
     content: "\200b" / "";
-    display: block;
+    display: flex;
+    align-items: center;
     height: 1.25rem;
     margin-bottom: -1.25rem;
-    line-height: 1.25rem;
   }
 
   /* The track keeps a length a thumb can be set on; a readout that no longer
