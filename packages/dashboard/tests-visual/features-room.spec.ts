@@ -76,3 +76,14 @@ test("in the editing mode the bar's ends keep clear of the frame", async ({ page
   });
   expect(Math.min(...gaps)).toBeGreaterThanOrEqual(6);
 });
+
+for (const width of [360, 390]) {
+  test(`the demo scenario's four cases stand whole on a phone (${width})`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const cases = page.getByRole("radiogroup", { name: "Case" }).locator("label");
+    await expect(cases).toHaveCount(4);
+    const cut = await cases.evaluateAll((labels) => labels.flatMap((label) => [label, ...label.querySelectorAll("*")]).filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === "ellipsis").map((el) => el.textContent));
+    expect(cut).toEqual([]);
+  });
+}
