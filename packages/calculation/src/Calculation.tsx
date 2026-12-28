@@ -171,8 +171,11 @@ export function CalculationView({
       }
     }
     let needed = 0;
+    /* Rects are the window's pixels, tracks and `clientWidth` the frame's own:
+       a dialog that opens scaled down, or a zoomed page, sets them apart. */
+    const scale = frame.getBoundingClientRect().width / frame.offsetWidth || 1;
     const range = document.createRange();
-    const width = () => [...range.getClientRects()].reduce((sum, box) => sum + box.width, 0);
+    const width = () => [...range.getClientRects()].reduce((sum, box) => sum + box.width, 0) / scale;
     for (const label of frame.querySelectorAll<HTMLElement>(`.${styles.label}`)) {
       range.selectNodeContents(label);
       const text = width();
@@ -186,7 +189,7 @@ export function CalculationView({
         }
       }
       const cell = label.parentElement!;
-      const around = label.getBoundingClientRect().left - cell.getBoundingClientRect().left + parseFloat(getComputedStyle(cell).paddingRight);
+      const around = (label.getBoundingClientRect().left - cell.getBoundingClientRect().left) / scale + parseFloat(getComputedStyle(cell).paddingRight);
       needed = Math.max(needed, around + word, Math.min(around + text, LABEL_MIN_REM * rem));
     }
     setTwoLines(frame.clientWidth - figures - assessment < needed);

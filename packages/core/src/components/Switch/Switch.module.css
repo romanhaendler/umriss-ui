@@ -14,13 +14,10 @@
     /* The frame of the hidden input, as the checkbox's: in a scrolling
        panel a click otherwise scrolled the panel away. */
     position: relative;
-    /* Important: a host framework's unlayered `label { display: … }` would
-       otherwise win, and the parts, sized as flex items, would collapse. */
-    display: inline-flex !important;
+    display: inline-flex;
     /* The track stands at the label's first line, not at the middle of a
        label that wraps. */
     align-items: flex-start;
-    gap: var(--u-space-2);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -72,8 +69,14 @@
     pointer-events: none;
   }
 
+  /* Each part holds its size and its distance by itself: a host framework's
+     unlayered `label { display: … }` takes the flex line away. Not
+     `!important` on the label, which would keep a caller's class from hiding
+     it. */
   .track {
     position: relative;
+    display: inline-block;
+    vertical-align: top;
     flex: none;
     width: var(--_track-width);
     height: var(--_track-height);
@@ -147,6 +150,7 @@
   }
 
   .label {
+    margin-inline-start: var(--u-space-2);
     /* Gives the switch its baseline: the track before it has none. */
     align-self: baseline;
     overflow-wrap: anywhere;

@@ -128,11 +128,13 @@ for (const more of ["", "&more"]) {
     const plain = await sizes();
     await show(page, `?css=label${more}`);
     const seen = await sizes();
-    /* A margin on every label makes a segment lower; box, dot and track hold. */
-    if (more) {
-      expect(seen.slice(0, -2)).toEqual(plain.slice(0, -2));
-      for (const segment of seen.slice(-2)) expect(Number(segment.split("x")[1])).toBeGreaterThanOrEqual(18);
-    } else expect(seen).toEqual(plain);
+    /* A bold word makes its segment wider: there only the height holds. */
+    const compared = (all: string[]) => (more ? all.map((size, i) => (i < 4 ? size : size.split("x")[1])) : all);
+    expect(compared(seen)).toEqual(compared(plain));
+    const gaps = await page.locator("#labels").evaluate((labels) =>
+      [...labels.querySelectorAll('input[type="checkbox"] + span')].map((part) => Math.round(part.nextElementSibling!.getBoundingClientRect().left - part.getBoundingClientRect().right)),
+    );
+    expect(gaps).toEqual([8, 8]);
   });
 }
 
@@ -188,3 +190,12 @@ for (const name of ["Open modal", "Open drawer"]) {
     await expect(page.locator("dialog[open]")).toBeVisible();
   });
 }
+
+test("A caller's class still hides a checkbox and a switch", async ({ page }) => {
+  await show(page);
+  await page.addStyleTag({ content: ".hidden { display: none }" });
+  const labels = page.locator("#labels label").filter({ hasText: /^(Checkbox|Switch)$/ });
+  await expect(labels).toHaveCount(2);
+  await labels.evaluateAll((all) => all.forEach((label) => label.classList.add("hidden")));
+  for (const label of await labels.all()) await expect(label).toBeHidden();
+});

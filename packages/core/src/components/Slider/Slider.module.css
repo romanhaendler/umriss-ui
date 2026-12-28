@@ -36,8 +36,7 @@
 
   /* A text baseline on the track's line, for a label beside the slider (a
      FormField's `labelPlacement="start"`): without one it lies at the
-     control's lower edge. */
-  /* A line of no height: it gives the baseline and moves nothing. */
+     control's lower edge. It takes no height and moves nothing. */
   .lined::before {
     content: "\200b" / "";
     display: flex;
@@ -54,7 +53,6 @@
     flex: 1 1 8rem;
     min-width: 0;
   }
-
 
   .range {
     display: block;
