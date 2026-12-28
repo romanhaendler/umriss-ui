@@ -101,7 +101,7 @@ describe("the XLSX writer", () => {
     expect(cells.has("F3")).toBe(false);
     /* 140 px / 7 + 1. */
     const cols = doc(xml).getElementsByTagName("col");
-    expect(cols.length).toBe(1);
+    expect(cols.length).toBe(sheet.columns.length);
     expect(cols[0]!.getAttribute("width")).toBe("21");
     expect(cols[0]!.getAttribute("min")).toBe("1");
   });
@@ -213,5 +213,21 @@ describe("a sheet at its edges", () => {
     const day = new Date(2024, 0, 1);
     const style = (own?: true) => cells({ columns: [{ label: "d", own }], rows: [[day]] }).get("A2")!.getAttribute("s");
     expect(style(true)).not.toBe(style());
+  });
+});
+
+describe("the widths of columns without one", () => {
+  const widths = (s: ExportSheet) => [...doc(sheetXml(s)).getElementsByTagName("col")].map((c) => Number(c.getAttribute("width")));
+
+  it("come from the head and the values: a day has 11, a point in time 20, so no cell is a row of #", () => {
+    const got = widths({
+      columns: [{ label: "Day" }, { label: "At" }, { label: "Load" }, { label: "The note of the driver" }, { label: "Ok" }, { label: "Given", width: 140 }],
+      rows: [[new Date(2026, 2, 29), new Date(2026, 2, 29, 0, 30), 1234567.891, "short", true, "x".repeat(99)]],
+    });
+    expect(got).toEqual([11, 20, 12, 23, 9, 21]);
+  });
+
+  it("stop at 60, and a text of several lines counts its longest", () => {
+    expect(widths({ columns: [{ label: "A" }, { label: "B" }], rows: [["x".repeat(500), "a longer line\nb"]] })).toEqual([60, 14]);
   });
 });
