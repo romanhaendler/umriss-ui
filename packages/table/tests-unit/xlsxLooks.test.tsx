@@ -99,11 +99,11 @@ describe("the totals", () => {
 function written(ui: React.ReactElement) {
   fireEvent.click((render(ui), screen.getByRole("button", { name: "Excel" })));
 }
-const grab = (into: (sheet: ExportSheet) => void) => ({ extension: "x", mime: "x", write: (sheet: ExportSheet) => (into(sheet), "") });
+const grab = (into: ExportSheet[]) => ({ extension: "x", mime: "x", write: (sheet: ExportSheet) => (into.push(sheet), "") });
 
 describe("the totals a format is handed", () => {
   it("count what stands in the column, a tree's top level only", () => {
-    let sheet!: ExportSheet;
+    const got: ExportSheet[] = [];
     interface Part { id: string; grams: number; parts: Part[] }
     const rows: Part[] = [{ id: "a", grams: 1500, parts: [{ id: "a1", grams: 1500, parts: [] }] }];
     function Tree() {
@@ -111,7 +111,7 @@ describe("the totals a format is handed", () => {
       return (
         <Table aria-label="Parts">
           <Toolbar>
-            <Export format={grab((s) => (sheet = s))} label="Excel" onExport={() => {}} />
+            <Export format={grab(got)} label="Excel" onExport={() => {}} />
           </Toolbar>
           <Column value="id" label="Id" rowHeader />
           <Column value="grams" label="Kilograms" aggregate="sum" exportValue={(g) => g / 1000} />
@@ -119,12 +119,12 @@ describe("the totals a format is handed", () => {
       );
     }
     written(<Tree />);
-    expect(sheet.rows.map((r) => r[2])).toEqual([1.5, 1.5]);
-    expect(sheet.totals).toEqual([undefined, undefined, 1.5]);
+    expect(got[0]!.rows.map((r) => r[2])).toEqual([1.5, 1.5]);
+    expect(got[0]!.totals).toEqual([undefined, undefined, 1.5]);
   });
 
   it("are a server's over every match, never under one page of them", async () => {
-    let sheet: ExportSheet | undefined;
+    const got: ExportSheet[] = [];
     const page = [{ id: "a", n: 1 }];
     const all = [...page, { id: "b", n: 2 }];
     function Served({ every }: { every?: boolean }) {
@@ -139,7 +139,7 @@ describe("the totals a format is handed", () => {
       return (
         <Table aria-label="Parts">
           <Toolbar>
-            <Export format={grab((s) => (sheet = s))} label="Excel" onExport={() => {}} />
+            <Export format={grab(got)} label="Excel" onExport={() => {}} />
           </Toolbar>
           <Column value="id" label="Id" rowHeader />
           <Column value="n" label="N" aggregate="sum" />
@@ -147,10 +147,10 @@ describe("the totals a format is handed", () => {
       );
     }
     written(<Served />);
-    expect(sheet!.totals).toBeUndefined();
+    expect(got[0]!.totals).toBeUndefined();
     cleanup();
-    sheet = undefined;
+    got.length = 0;
     written(<Served every />);
-    await waitFor(() => expect(sheet?.totals).toEqual([undefined, 3]));
+    await waitFor(() => expect(got[0]?.totals).toEqual([undefined, 3]));
   });
 });
