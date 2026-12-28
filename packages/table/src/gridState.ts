@@ -62,8 +62,7 @@ class FocusWish {
   heldAt = 0;
   /** A sign typed on a number: put into the editor once it stands. */
   typed: string | null = null;
-  /** Where in the cell's text the click that opens an editor was, from either end of it: the
-      editor's text starts where its own box puts it. */
+  /** The cell's text, and what of it stands before the click that opens an editor. */
   clickedAt: { before: string; text: string } | null = null;
 
   stands(line: number) {

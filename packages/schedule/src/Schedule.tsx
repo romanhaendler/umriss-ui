@@ -188,7 +188,7 @@ interface ScheduleOwnProps extends Omit<HTMLAttributes<HTMLDivElement>, "childre
       with work stays: it dims after a moment and takes no pointer - no new
       drag, no tooltip, no intent by key - until the answer is in; a drag
       begun before finishes and reports. The keys still walk it. While there
-      is no subtask yet, a placeholder bar stands in each lane; with no lanes,
+      is no work yet, a placeholder bar stands in each lane; with no lanes,
       placeholder lines stand in the lane column too. The plot is `aria-busy`
       meanwhile.
       @default false */
@@ -739,8 +739,8 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     </span>
   );
 
-  /* Placeholders stand while there is no subtask: blocked time or a milestone may be there before the work. */
-  const waiting = loading && scene.data.subtasks.length === 0;
+  /* Placeholders stand while there is no work; blocked time is the ground it will stand on. */
+  const waiting = loading && scene.data.subtasks.length === 0 && scene.data.milestones.length === 0;
   const waitingBar = (lane: string | number | undefined, line: number) => {
     const { left, width } = WAITING[line % WAITING.length]!;
     return lane !== undefined && <Skeleton height="45%" width={`${width}%`} style={{ marginLeft: `${left}%` }} />;

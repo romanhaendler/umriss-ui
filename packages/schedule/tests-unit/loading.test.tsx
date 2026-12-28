@@ -183,4 +183,20 @@ describe("the loading schedule", () => {
     expect(container.querySelectorAll("[data-schedule-waiting] > *")).toHaveLength(1);
     expect(plot(container).hasAttribute("data-stale")).toBe(false);
   });
+
+  it("keeps milestones that already stand, and dims them", () => {
+    function Marked() {
+      const { Schedule, Lane, Subtasks, Milestones } = useSchedule({ initialView: { domain: [0, 8 * HOUR] } });
+      return (
+        <Schedule aria-label="Plan" loading>
+          <Lane id="press" label="Press" />
+          <Milestones data={[{ id: "m", lane: "press", at: HOUR, label: "Due" }]} />
+          <Subtasks data={[]} tasks={[]} />
+        </Schedule>
+      );
+    }
+    const { container } = render(<Marked />);
+    expect(container.querySelector("[data-schedule-waiting]")).toBeNull();
+    expect(plot(container).hasAttribute("data-stale")).toBe(true);
+  });
 });
