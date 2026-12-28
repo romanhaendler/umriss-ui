@@ -33,8 +33,6 @@ export default function Picture() {
           Marks
         </Button>
         <Button size="sm"
-         
-         
           data-picture
           onClick={() =>
             toPng().then(
