@@ -6,13 +6,16 @@
 import type { ChartScene } from "./scene";
 import { listenEscape } from "./sceneHit";
 import { legendItems, limitLabels } from "./sceneColors";
+import { lastEnd } from "./sceneDraw";
+import { segmentEnd } from "./state";
+import type { AxisLayout } from "./layout";
 import { rangeTexts, say, scheduleReadout, scheduleSummary } from "./sceneSpeech";
 import { isHidden, zoomAxes } from "./sceneView";
 
 /** Does a visible series have a point to show - a y that is no gap, and for
     a cell a value? A chart without one says so rather than draw an empty
     frame on [0, 1]. Stops at the first point found. */
-export function showsAPoint(s: ChartScene, inSpan = false): boolean {
+function showsAPoint(s: ChartScene, inSpan = false): boolean {
   for (const entry of s.series.values()) {
     const mat = entry.materialized;
     if (mat === null || isHidden(s, entry.config)) continue;
@@ -27,11 +30,16 @@ export function showsAPoint(s: ChartScene, inSpan = false): boolean {
       if (Number.isNaN(mat.y[i] as number) || (mat.w !== null && !Number.isFinite(mat.w[i] as number))) continue;
       const x = mat.x[i] as number;
       if (x >= from - reach && x <= to + reach) return true;
+      // A state holds until the next reading: one from before the span is seen if it reaches into it.
+      if (kind === "state" && x < from) {
+        const xAxis = s.findAxis("x", entry.config.xAxisId) as AxisLayout;
+        if (segmentEnd(mat.x, mat.length, i, lastEnd(s, entry, mat, xAxis)) > from) return true;
+      }
       if (x < from) before = true;
       else after = true;
-      // A course or a band crosses a span that holds none of its readings.
+      // A course crosses a span that holds none of its readings.
       // shortcut: a gap inside such a span still counts as crossed.
-      if (before && after && (kind === "line" || kind === "area" || kind === "state")) return true;
+      if (before && after && (kind === "line" || kind === "area")) return true;
     }
   }
   return false;

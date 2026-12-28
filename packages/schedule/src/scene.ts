@@ -422,6 +422,7 @@ export class ScheduleScene {
   setControlledTask(task: string | null | undefined): void {
     if (task === this.controlledTask) return;
     this.controlledTask = task;
+    this.keys.askedToClear = false;
     this.interactionChanged();
   }
 
@@ -441,6 +442,7 @@ export class ScheduleScene {
   private select(task: string | null, subtask: string | null): void {
     const changed = task !== this.selectedTask || subtask !== this.selected;
     this.selected = subtask;
+    if (task !== null) this.keys.askedToClear = false;
     if (task !== this.selectedTask && this.controlledTask === undefined) this.ownTask = task;
     /* Reported when either changes: a click on another stop of the same order
        is news to a caller showing the stop, and the task alone would not say
