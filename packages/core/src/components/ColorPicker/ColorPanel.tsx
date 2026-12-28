@@ -41,7 +41,7 @@ export interface ColorPanelProps {
   /** The surfaces the contrast is read against; `undefined` for core's two, an empty list for none. */
   contrastAgainst?: readonly ColorSwatch[];
   /** Every settled step. */
-  onColor: (hex: string) => void;
+  onColor: (hex: string | null) => void;
   /** Done: keeps the colour and closes. */
   onDone: () => void;
   /** Cancel: puts `start` back and closes. */
@@ -50,7 +50,7 @@ export interface ColorPanelProps {
   onClear?: () => void;
 }
 
-/** The panel's content. It keeps its own HSB state while it stands and hands out hex: a grey or black colour has no hue of its own, and deriving the state back from the hex would throw the hue the reader left. */
+/** The panel's content. It keeps its own HSB state while it stands and hands out hex (`null`: no colour again): a grey or black colour has no hue of its own, and deriving the state back from the hex would throw the hue the reader left. */
 export function ColorPanel({ start, current, swatches, contrastAgainst, onColor, onDone, onCancel, onClear }: ColorPanelProps) {
   const wording = useWording();
   const formats = useFormats();
@@ -63,11 +63,11 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
 
   /* Every control that hands over a whole colour comes through here; the
      square and the strip set `hsv` themselves and hand over its hex. */
-  const give = (hex: string) => {
+  const give = (hex: string | null) => {
     if (hex !== current) onColor(hex);
   };
-  const apply = (hex: string) => {
-    setHsv((prev) => hexToHsv(hex, prev));
+  const apply = (hex: string | null) => {
+    setHsv((prev) => hexToHsv(hex ?? "#000000", prev));
     give(hex);
   };
 
@@ -81,6 +81,18 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
     return hex ? [{ name, hex }] : [];
   });
 
+  /* What was entered is no colour: it stays in the field, marked and said, until it is edited or another
+     control gives a colour. */
+  const [notAColor, setNotAColor] = useState(false);
+  const settle = () => {
+    setHexDraft(null);
+    setNotAColor(false);
+  };
+  const pick = (hex: string) => {
+    settle();
+    apply(hex);
+  };
+
   /* The browser's EyeDropper is not in the TS DOM lib and only some browsers have it; a refused or aborted pick rejects and changes nothing. */
   const dropper = typeof window !== "undefined" ? (window as unknown as { EyeDropper?: new () => { open(): Promise<{ sRGBHex: string }> } }).EyeDropper : undefined;
   const rgb = hexToRgb(current ?? "#000000");
@@ -88,17 +100,16 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
     if (value === null) return;
     const next = [...rgb] as [number, number, number];
     next[index] = value;
-    apply(rgbToHex(next));
+    pick(rgbToHex(next));
   };
 
   /* The square and the strip hand over the new HSB state; its hex goes out where it differs. */
   const move = (next: Hsv) => {
+    settle();
     setHsv(next);
     give(hsvToHex(next));
   };
 
-  /* What was entered is no colour: it stays in the field, marked and said, until it is edited. */
-  const [notAColor, setNotAColor] = useState(false);
   const errorId = useId();
   // The colour the field had before the typing: six digits of eight apply on the way and are taken back.
   const beforeTyping = useRef<string | null>(null);
@@ -122,7 +133,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
       setHexDraft(null);
       return;
     }
-    if (beforeTyping.current && beforeTyping.current !== current) apply(beforeTyping.current);
+    if (beforeTyping.current !== current) apply(beforeTyping.current);
     setNotAColor(true);
   };
 
@@ -158,7 +169,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
                 .open()
                 .then(({ sRGBHex }) => {
                   const picked = normalizeHex(sRGBHex);
-                  if (picked) apply(picked);
+                  if (picked) pick(picked);
                 })
                 .catch(() => {})
             }
@@ -201,7 +212,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
       {own.length > 0 && (
         <div role="group" aria-label={wording.colorSwatches} className={styles.swatches}>
           {own.map(({ name, hex }) => (
-            <button key={name + hex} type="button" title={name} aria-label={name} aria-pressed={hex === current} className={styles.choice} style={{ "--_color": hex } as CSSProperties} onClick={() => apply(hex)} />
+            <button key={name + hex} type="button" title={name} aria-label={name} aria-pressed={hex === current} className={styles.choice} style={{ "--_color": hex } as CSSProperties} onClick={() => pick(hex)} />
           ))}
         </div>
       )}

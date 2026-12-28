@@ -26,3 +26,40 @@ describe("DatePicker: a date typed in the panel", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("ColorPicker: the hex field", () => {
+  const open = (start: string | null) => {
+    const onValueChange = vi.fn();
+    render(<ColorPicker aria-label="c" defaultValue={start} swatches={[{ name: "Red", value: "#ff0000" }]} onValueChange={onValueChange} />);
+    fireEvent.click(screen.getByRole("button", { name: "c" }));
+    act(() => input("Hex").focus());
+    return onValueChange;
+  };
+  const refuse = () => {
+    type(input("Hex"), "junk");
+    fireEvent.blur(input("Hex"));
+    expect(input("Hex").getAttribute("aria-invalid")).toBe("true");
+  };
+
+  it.each([
+    ["a swatch", () => fireEvent.click(screen.getByRole("button", { name: "Red" }))],
+    ["the strip", () => fireEvent.keyDown(screen.getByRole("slider", { name: "Hue" }), { key: "ArrowRight" })],
+    ["a channel", () => type(input("Red"), "200")],
+  ])("drops a refused text when %s gives a colour", (_, pick) => {
+    open("#2563eb");
+    refuse();
+    pick();
+    expect(input("Hex").getAttribute("aria-invalid")).toBeNull();
+    expect(input("Hex").value).toMatch(/^#[0-9a-f]{6}$/);
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("takes back the six digits of a refused colour in a field that was empty", () => {
+    const onValueChange = open(null);
+    for (const text of ["2563eb", "2563eb8", "2563eb80"]) type(input("Hex"), text);
+    fireEvent.keyDown(input("Hex"), { key: "Enter" });
+    expect(onValueChange.mock.calls).toEqual([["#2563eb"], [null]]);
+    expect(input("Hex").value).toBe("2563eb80");
+    expect(input("Hex").getAttribute("aria-invalid")).toBe("true");
+  });
+});
