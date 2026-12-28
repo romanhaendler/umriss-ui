@@ -123,7 +123,7 @@ describe("the guard over the front page", () => {
     `${ROOT}charts/benchmark/`,
   ];
   const PROMISE =
-    "React components for data-dense screens – control rooms, dashboards, planning – with alarms and limits that follow ISA-18.2 and ISA-101 –, in English and German.";
+    "React components for data-dense screens – control rooms, dashboards, planning – with alarms and limits modelled on ISA-18.2 and ISA-101 –, in English and German.";
   /* Two packages are enough to hold the tiles to their order. */
   const landings = [`${ROOT}core/`, `${ROOT}table/`];
   const images = new Map(["core", "table"].flatMap((id) => [`${ROOT}previews/${id}-light.png`, `${ROOT}previews/${id}-dark.png`].map((url) => [url, 120_000])));
