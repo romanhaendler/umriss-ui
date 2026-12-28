@@ -2390,7 +2390,6 @@
     padding-top: var(--u-space-2);
   }
 
-  /* "Save or discard this row first", beside a Row draft's buttons. */
   /* A Row draft that cannot speak beside its row: a line under the head, in view while it holds. */
   .draftLine > td {
     position: sticky;
@@ -2423,6 +2422,7 @@
     padding-inline: var(--u-space-6);
   }
 
+  /* "Save or discard this row first", beside a Row draft's buttons. */
   .draftMessage {
     padding: var(--u-space-1) var(--u-space-2);
     border-radius: var(--u-radius-sm);

@@ -15,6 +15,13 @@ import { GERMAN_FORMATS } from "../src/lib/language/de";
 const GERMAN = separatorsOf(GERMAN_FORMATS);
 
 describe("parseNumber – the default notation", () => {
+  it("reads a leading plus", () => {
+    expect(parseNumber("+5")).toBe(5);
+    expect(parseNumber("+")).toBeNull();
+    expect(parseNumber("+-5")).toBeNull();
+    expect(parseNumber("5+")).toBeNull();
+  });
+
   const cases: ReadonlyArray<[string, number | null]> = [
     // [input, expected value]
     ["42", 42],
