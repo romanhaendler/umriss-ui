@@ -1,6 +1,7 @@
 # Chart colours that are told apart
 
 Status: ready-for-agent
+Blocked by: none
 
 Decided by the user: new tones. Deuteranopia, simulated, delta E: series 1 and 5 (blue, violet) 1.7, 2 and 3
 (pink, green) 2.9; tritanopia 3 and 6 (green, cyan) 7.8.
