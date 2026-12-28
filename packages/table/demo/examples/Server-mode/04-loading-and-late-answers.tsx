@@ -156,7 +156,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "Show loading, and hold a late answer";
-export const lead = "`answers` names the request the rows answer. While it is not the table's current request the table is busy as `loading` makes it: the page it has stays, dimmed after a moment, and nothing below it moves. Here every answer takes a different time, so they arrive out of order on purpose - page on quickly and the table stays busy until the answer to the page you are on has come; the others are never shown as current.";
+export const lead = "`answers` names the request the rows answer. While it is not the table's current request the table is busy as `loading` makes it: the page it has stays, dimmed after a moment, and nothing below it moves. Here every answer takes a different time, so they arrive out of order on purpose – page on quickly and the table stays busy until the answer to the page you are on has come; the others are never shown as current.";
 
 /* Every second request is slow, so an answer is overtaken by the next one:
    page on quickly to see it hold. */

@@ -20,7 +20,7 @@ const lines = async (page: Page, tokens: string) => {
   if (tokens) await page.addStyleTag({ content: tokens });
   const measure = (label: string) =>
     page.getByRole("table", { name: label }).locator("tr").evaluateAll((rows) => rows.map((row) => row.getBoundingClientRect().height));
-  return { regular: await measure("Services, Without a statement: regular"), compact: await measure('Services, density="compact"') };
+  return { regular: await measure("Services, Without a density of its own: regular"), compact: await measure('Services, density="compact"') };
 };
 
 const same = (heights: number[]) => new Set(heights).size === 1;

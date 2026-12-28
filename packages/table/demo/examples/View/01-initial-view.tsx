@@ -47,7 +47,7 @@ export default function InitialView() {
       </Table>
       <Stack gap={1}>
         <Text as="span" size="sm" tone="secondary">
-          What the application would keep - reported {reports} times; a restore is not a report
+          What the application would keep - reported {reports} {reports === 1 ? "time" : "times"}; a restore is not a report
         </Text>
         {/* JSON has no space to break at: without this it ran past a phone's card. */}
         <Text as="code" size="sm" mono data-role="view" style={{ overflowWrap: "anywhere" }}>

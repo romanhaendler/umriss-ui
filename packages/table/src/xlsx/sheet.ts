@@ -68,14 +68,17 @@ function text(raw: string): string {
   return escapeXml(s.replace(/_(?=x[0-9a-fA-F]{4}_)/g, "_x005F_"));
 }
 
+/* A limit of the format: the wording says it to the reader, the message is for the console. */
+const limit = (message: string, wordingKey: "exportTooManyRows" | "exportTooManyColumns") => Object.assign(new RangeError(message), { wordingKey });
+
 const inline = (ref: string, s: string) => `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${text(s)}</t></is></c>`;
 
 /** `sheet1.xml` for a sheet. Throws a `RangeError` naming the limit when the
     sheet has more rows or columns than a worksheet holds. */
 export function sheetXml(sheet: ExportSheet, wall: Wall = localWall): string {
   const { columns, rows } = sheet;
-  if (columns.length > MAX_COLUMNS) throw new RangeError(`A worksheet holds at most ${MAX_COLUMNS.toLocaleString("en")} columns.`);
-  if (rows.length + 1 > MAX_ROWS) throw new RangeError(`A worksheet holds at most ${MAX_ROWS.toLocaleString("en")} rows.`);
+  if (columns.length > MAX_COLUMNS) throw limit(`A worksheet holds at most ${MAX_COLUMNS.toLocaleString("en")} columns.`, "exportTooManyColumns");
+  if (rows.length + 1 > MAX_ROWS) throw limit(`A worksheet holds at most ${MAX_ROWS.toLocaleString("en")} rows.`, "exportTooManyRows");
 
   /* A column of dates is a day column when its `day` says so, else when no date in it has a time - the CSV's rule. */
   const styles = columns.map((col, c) => (!col.own && (col.day ?? allDays(rows.map((row) => row[c]), wall)) ? 1 : 2));

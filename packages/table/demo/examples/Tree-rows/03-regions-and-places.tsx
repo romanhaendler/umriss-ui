@@ -1,7 +1,7 @@
 import { useTable } from "../../../src";
 
 export const title = "Regions and places";
-export const lead = "One country has states, another goes straight to its cities: the tree stands as deep as each branch is. A column only places carry stays empty on a country - one column set for every level, absent where a level has no value.";
+export const lead = "One country has states, another goes straight to its cities: the tree stands as deep as each branch is. A column only places carry stays empty on a country – one column set for every level, absent where a level has no value.";
 
 interface Place {
   id: string;

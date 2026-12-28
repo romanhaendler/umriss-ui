@@ -3,7 +3,7 @@ import type { LanguageOptions } from "@umriss-ui/core";
 import { ColumnGroup, ColumnMenu, Toolbar, useTable } from "../../../src";
 
 export const title = "Every column option in one head";
-export const lead = "Left and right alignment (`numeric`), a list or a range `filter`, an automatic, `flex` or sized `width`, a `pin` to the start or the end, first, middle and last place, a `ColumnGroup` and a time column that carries its zone's name - the zone is the application's, not the reader's - over a footer of sums, in the regular and the compact density. Sort two columns to see the ranks beside the arrows.";
+export const lead = "Left and right alignment (`numeric`), a list or a range `filter`, an automatic, `flex` or sized `width`, a `pin` to the start or the end, first, middle and last place, a `ColumnGroup` and a time column that carries its zone's name – the zone is the application's, not the reader's – over a footer of sums, in the regular and the compact density. Sort two columns to see the ranks beside the arrows.";
 
 /* Outside the component: a provider that gets a new object on every render
    recomputes on every render. */

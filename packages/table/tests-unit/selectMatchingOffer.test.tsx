@@ -47,7 +47,7 @@ describe("the offer to select all that match", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Select all on this page" }));
     const line = offer()!;
     expect(line.getAttribute("role")).toBe("status");
-    expect(line.textContent).toContain("All 2 on this page are selected.");
+    expect(line.textContent).toContain("All 2 rows on this page are selected.");
     expect(screen.getByRole("button", { name: "Select all 12,400 that match" }).getAttribute("tabindex")).not.toBe("-1");
   });
 

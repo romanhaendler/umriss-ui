@@ -154,7 +154,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "A larger toolbar";
-export const lead = "`size=\"md\"` on the toolbar, and search, column menu, export, “Reset” and the multiselect of one's own follow. One size for the whole bar, said once.";
+export const lead = "`size=\"md\"` on the toolbar, and search, column menu, export, “Reset” and the multiselect of your own follow. One size for the whole bar, said once.";
 
 const tours = rowFilter({
   id: "tours",

@@ -1,7 +1,7 @@
 import { ColumnGroup, ColumnMenu, Toolbar, useTable } from "../../../src";
 
 export const title = "A header over columns";
-export const lead = "`ColumnGroup` wraps `Column`s and puts its `label` over them in a second head row: \"Q1\" over Jan, Feb and Mar. The cell spans the group's visible columns and disappears with the last of them; a column cannot leave its group by reordering, a group split by pinning shows its label over each part, and an export writes \"Q1 · Jan\".";
+export const lead = "`ColumnGroup` wraps `Column`s and puts its `label` over them in a second head row: “Q1” over Jan, Feb and Mar. The cell spans the group's visible columns and disappears with the last of them; a column cannot leave its group by reordering, a group split by pinning shows its label over each part, and an export writes “Q1 · Jan”.";
 
 interface Sales {
   region: string;

@@ -74,7 +74,7 @@ const signatureOf = (a: ColumnSpec): string =>
     a.sortable,
     a.firstSort,
     a.searchable,
-    /* A filter of one's own counts as a kind, not as an object: written in the
+    /* A filter of your own counts as a kind, not as an object: written in the
        call it is a new one on every render. */
     typeof a.filter === "object" ? "own" : a.filter,
     !!a.presentation,
@@ -472,7 +472,7 @@ export class Registry {
           if (group) return periodStart(group, timeZone)(value);
           return value;
         },
-        /* A value of one's own is a name; its groups stand by what they hold. */
+        /* A value of your own is a name; its groups stand by what they hold. */
         order: entry.spec.ownGroupValue ? (row) => sortValue(entry.read(row), entry.spec.ownSortValue) : undefined,
       }));
     const aggregates = this.orderedColumns()
@@ -481,7 +481,7 @@ export class Registry {
         (entry): AggregateColumn<unknown> => ({
           id: entry.spec.id,
           read: entry.read,
-          /* Read with the latest spec on every call: an aggregate of one's own
+          /* Read with the latest spec on every call: an aggregate of your own
              written in the call is a new function on every render. */
           aggregate:
             typeof entry.spec.aggregate === "function"

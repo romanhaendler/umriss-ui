@@ -2,7 +2,7 @@ import { Button } from "@umriss-ui/core";
 import { ColumnMenu, Toolbar, useTable } from "../../../src";
 
 export const title = "Columns that share the width";
-export const lead = "`flex` takes a share of the width the other columns leave - two columns with `flex={1}` split it equally - and `minWidth` keeps one readable. A column the reader drags keeps the dragged width. \"Fit all columns\" in the column menu, or `autoSizeColumns()`, sets every column to its content.";
+export const lead = "`flex` takes a share of the width the other columns leave – two columns with `flex={1}` split it equally – and `minWidth` keeps one readable. A column the reader drags keeps the dragged width. “Fit all columns” in the column menu, or `autoSizeColumns()`, sets every column to its content.";
 
 interface Shipment {
   id: string;

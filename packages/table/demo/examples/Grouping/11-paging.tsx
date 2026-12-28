@@ -17,9 +17,9 @@ const INVOICES: Invoice[] = [
   { id: "INV-26-0290", costCentre: "Facilities", supplier: "Pennock Energy", amount: 3180 },
   { id: "INV-26-0262", costCentre: "Facilities", supplier: "Pennock Energy", amount: 3420 },
   { id: "INV-26-0231", costCentre: "Facilities", supplier: "Pennock Energy", amount: 3610 },
-  { id: "INV-26-0309", costCentre: "IT", supplier: "Castrel Hosting", amount: 2890 },
+  { id: "INV-26-0293", costCentre: "IT", supplier: "Castrel Hosting", amount: 2890 },
   { id: "INV-26-0299", costCentre: "IT", supplier: "Kestrel Security", amount: 1200 },
-  { id: "INV-26-0293", costCentre: "IT", supplier: "Nimbrel Software", amount: 5508 },
+  { id: "INV-26-0309", costCentre: "IT", supplier: "Nimbrel Software", amount: 5508 },
   { id: "INV-26-0271", costCentre: "IT", supplier: "Nimbrel Software", amount: 1780 },
 ];
 

@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTable } from "../../../src";
 
 export const title = "Totals that stay in view";
-export const lead = "With `stickyHeader` the footer of totals sticks to the bottom of the scroll area, as the head sticks to the top - over virtual rows and beside pinned columns.";
+export const lead = "With `stickyHeader` the footer of totals sticks to the bottom of the scroll area, as the head sticks to the top – over virtual rows and beside pinned columns.";
 
 const STYLE = `
 .totals-log table {

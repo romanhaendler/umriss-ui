@@ -154,7 +154,7 @@ const SHIPMENTS: readonly Shipment[] = TOURS.flatMap((one) =>
 );
 
 export const title = "Controls of your own at the toolbar's size";
-export const lead = "The toolbar is `sm` unless it says otherwise, and a control from @umriss-ui/core put into it takes that size without a word - level with the search, at its natural width, whatever it shows. Behind each control a row filter.";
+export const lead = "The toolbar is `sm` unless it says otherwise, and a control from @umriss-ui/core put into it takes that size without a word – level with the search, at its natural width, whatever it shows. Behind each control a row filter.";
 
 type Status = Shipment["status"];
 

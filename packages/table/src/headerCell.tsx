@@ -197,7 +197,7 @@ export function HeaderCell({
   );
 
   const ariaSort = direction === "asc" ? "ascending" : direction === "desc" ? "descending" : "none";
-  /* A list filter needs values with a text form; a filter of one's own knows
+  /* A list filter needs values with a text form; a filter of your own knows
      itself what it offers. */
   const withFilter = filterOf(spec.filter) !== undefined && !(spec.filter === "list" && kind === "other");
 

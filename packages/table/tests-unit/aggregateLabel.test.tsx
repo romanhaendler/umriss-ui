@@ -43,7 +43,7 @@ describe("aggregateLabel", () => {
 
   it("an unnamed function reads as before", () => {
     const { container } = render(<Sheet />);
-    expect(foot(container)?.textContent).toBe("Aggregate 44");
+    expect(foot(container)?.textContent).toBe("Calculated 44");
   });
 
   it("a group header shows the value without the name", () => {

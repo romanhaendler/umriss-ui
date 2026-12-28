@@ -1,7 +1,7 @@
 import { useTable } from "../../../src";
 
 export const title = "Filter a text with operators";
-export const lead = "`filter=\"text\"` offers contains, does not contain, starts with, ends with, equals and is empty - up to two terms joined by AND or OR, without regard to case.";
+export const lead = "`filter=\"text\"` offers contains, does not contain, starts with, ends with, equals and is empty – up to two terms joined by AND or OR, without regard to case.";
 
 interface Supplier {
   id: string;

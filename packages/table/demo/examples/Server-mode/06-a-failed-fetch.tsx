@@ -17,7 +17,7 @@ const ORDERS: readonly Order[] = Array.from({ length: 120 }, (_, i) => ({
 }));
 
 export const title = "Show a failed fetch";
-export const lead = "`error` is the message the application wrote when the fetch failed. It stands where the rows were, with \"Try again\", which reports the same request once more. With `answers` the message is the failure of that request and shows only while it is the table's current one. The table clears nothing: the application sets and clears `error`. Here the second page fails the first time it is asked for.";
+export const lead = "`error` is the message the application wrote when the fetch failed. It stands where the rows were, with “Try again”, which reports the same request once more. With `answers` the message is the failure of that request and shows only while it is the table's current one. The table clears nothing: the application sets and clears `error`. Here the second page fails the first time it is asked for.";
 
 const pageOf = (view: TableRequest) => ORDERS.slice((view.page - 1) * view.pageSize, view.page * view.pageSize);
 

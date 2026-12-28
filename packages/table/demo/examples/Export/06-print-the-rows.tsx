@@ -3,7 +3,7 @@ import { Pagination, Search, Toolbar, useTable } from "../../../src";
 
 export const title = "Print the rows";
 export const lead =
-  "Nothing to set: a printed table is its rows. The toolbar, the pager's controls, the selection column and the row actions stay off the sheet, the cells wrap so that every column is on it, the head repeats on every page, and a paged or fitted table prints the page it shows - a virtualised one the rows it has rendered, saying which.";
+  "Nothing to set: a printed table is its rows. The toolbar, the pager's controls, the selection column and the row actions stay off the sheet, the cells wrap so that every column is on it, the head repeats on every page, and a paged or fitted table prints the page it shows – a virtualised one the rows it has rendered, saying which.";
 
 interface Shipment {
   id: string;

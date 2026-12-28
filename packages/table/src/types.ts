@@ -39,14 +39,14 @@ export type FormatFor<W> = [Present<W>] extends [number]
     ? DateFormat
     : never;
 
-/** An aggregate of one's own: the values present and the rows of the group -
+/** An aggregate of your own: the values present and the rows of the group -
     or of the filtered set, in the footer. Its result runs through the column's
     presentation; `undefined` means there is none. */
 export type AggregateFunction<W, Z> = (values: readonly Present<NoInfer<W>>[], rows: readonly Z[]) => Present<NoInfer<W>> | undefined;
 
 /** What a column accepts as `aggregate`: sums and averages for numbers, the
     extremes for numbers and points in time, the range for points in time,
-    counts for every value with a text form - or a function of one's own. */
+    counts for every value with a text form - or a function of your own. */
 export type AggregateFor<W, Z> =
   | ([Present<W>] extends [number] ? "sum" | "avg" | "min" | "max" : never)
   | ([Present<W>] extends [Date] ? "min" | "max" | "range" : never)
@@ -59,11 +59,11 @@ export interface AggregateOptions<W, Z> {
       in a group's header over its rows. `"sum"`, `"avg"` for numbers; `"min"`,
       `"max"` for numbers and points in time; `"range"` for points in time;
       `"count"`, `"distinct"` for every value with a text form - or a function
-      of one's own. Always from the values, never from other aggregates; absent
+      of your own. Always from the values, never from other aggregates; absent
       values count towards nothing; a string is not coerced - it is left out and
       warns once in development. */
   aggregate?: AggregateFor<W, Z>;
-  /** The word for an `aggregate` function of one's own: it stands before the
+  /** The word for an `aggregate` function of your own: it stands before the
       value in the footer and is what a screen reader reads. A group header
       shows no word. A built-in kind keeps its own word, the wording's; a name
       beside it is ignored. */
@@ -124,7 +124,7 @@ export type NumberField<Z> = {
 /** What a column accepts as `edit`: the core field for its value - `"text"`
     for text, `"number"` for numbers, `"date"` for points in time, `"select"`
     for text and numbers, `"dateTime"` for points in time with a time of day,
-    `"boolean"` for a checkbox - or an editor of one's own. A `"date"` over
+    `"boolean"` for a checkbox - or an editor of your own. A `"date"` over
     values that carry a time of day edits as `"dateTime"`. */
 export type EditFor<W, Z> =
   | ([Present<W>] extends [string] ? "text" | "select" : never)
@@ -133,7 +133,7 @@ export type EditFor<W, Z> =
   | ([Present<W>] extends [boolean] ? "boolean" : never)
   | ((editor: CellEditorProps<W, Z>) => ReactNode);
 
-/** What an editor of one's own receives. The table holds the draft; Enter,
+/** What an editor of your own receives. The table holds the draft; Enter,
     Escape and Tab stay the table's, bubbling up from the field. */
 export interface CellEditorProps<W, Z> {
   /** The draft - the cell's value until the field changes it. */
@@ -286,7 +286,7 @@ export type FieldColumn<Z, K extends Field<Z>> = ColumnBase &
   ValuePaths<Z[K]> & {
     /** A field of the row. Supplies the column's `id` at the same time. */
     value: K;
-    /** An id of one's own instead of the field name – for two columns over the same field. */
+    /** An id of your own instead of the field name – for two columns over the same field. */
     id?: string;
     /** A standard presentation by name: `"percent"`, `"count"` or
         `{ decimals }` for numbers, `"date"`, `"time"`, `"dateTime"`,
@@ -312,7 +312,7 @@ export type Computed<Z, W> = ColumnBase &
     /** The id is required where the value is a function. */
     id: string;
     value: (row: Z) => W;
-    /** The word for an `aggregate` function of one's own: it stands before the
+    /** The word for an `aggregate` function of your own: it stands before the
         value in the footer and is what a screen reader reads. A group header
         shows no word. A built-in kind keeps its own word, the wording's; a name
         beside it is ignored. */
@@ -321,7 +321,7 @@ export type Computed<Z, W> = ColumnBase &
        a field column: the value of a computed column is derived from `value`,
        and a condition over this W is not yet resolved when the overload is
        chosen - `filter="range"` would then leave the whole column untyped. A
-       filter of one's own is still checked against the value. */
+       filter of your own is still checked against the value. */
     /** A filter in the column header: `"list"` offers the values that occur,
         `"range"` two bounds (meaningful only for numbers and points in time),
         `"text"` operators over a text, a filter from `columnFilter` asks
@@ -992,7 +992,7 @@ export interface TableSnapshot<Z, Key extends RowKey = string> {
       the options set it up is absent. */
   view: TableView;
   /** The filtered set in the visible columns written by a format: `csv` for
-      text for a spreadsheet, a format of one's own for anything else. In server
+      text for a spreadsheet, a format of your own for anything else. In server
       mode the page. A grouped table writes its rows in the groups' order,
       folded groups' rows too, with no group line; a tree adds its level column.
       With `rows`, those rows instead of the filtered set. */

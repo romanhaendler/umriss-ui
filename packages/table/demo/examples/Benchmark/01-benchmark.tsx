@@ -20,7 +20,7 @@ import { Badge, Button, Stack, Text } from "@umriss-ui/core";
 import { Pagination, Search, Toolbar, useTable } from "../../../src";
 
 export const title = "Measure two hundred thousand rows";
-export const lead = "Load up to 200 000 rows and run a change: the times say what rendering, scrolling, sorting, searching, paging, folding and hiding cost here, and what an arrow key in grid mode and a group's box cost.";
+export const lead = "Load up to 200,000 rows and run a change: the times say what rendering, scrolling, sorting, searching, paging, folding and hiding cost here, and what an arrow key in grid mode and a group's box cost.";
 
 interface Request {
   id: string;

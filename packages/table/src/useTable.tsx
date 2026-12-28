@@ -85,7 +85,7 @@ function readIn(registry: Registry, rows: readonly unknown[], column: string, co
 
 /** The conditions, united into one function. The columns are looked up on the
     call, not on building: that way the function stays stable when columns
-    register, and a filter of one's own is asked with its latest spec each
+    register, and a filter of your own is asked with its latest spec each
     time. A row filter is asked the whole row. */
 function combineConditions(
   conditions: ConditionList,

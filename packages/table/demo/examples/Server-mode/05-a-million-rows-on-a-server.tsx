@@ -4,7 +4,7 @@ import { ColumnMenu, Export, Pagination, Search, Toolbar, useTable } from "../..
 import type { TableRequest } from "../../../src";
 
 export const title = "Load pages from a server";
-export const lead = "`server` hands the table one page and the server's `rowCount`; `onRequest` reports search, conditions, sort and page to fetch the next. A typed search is reported after a pause of 300 ms, so the server is asked once for \"pump\", not four times; Enter, an emptied field, `setSearch` and any other change report at once. The table has no cancel token: the application aborts the previous fetch itself, with an `AbortController`.";
+export const lead = "`server` hands the table one page and the server's `rowCount`; `onRequest` reports search, conditions, sort and page to fetch the next. A typed search is reported after a pause of 300 ms, so the server is asked once for “pump”, not four times; Enter, an emptied field, `setSearch` and any other change report at once. The table has no cancel token: the application aborts the previous fetch itself, with an `AbortController`.";
 
 /* The server below is a fake: a million requests computed from their index,
    every answer delayed by 400 ms. Dropping a late answer to an older view is

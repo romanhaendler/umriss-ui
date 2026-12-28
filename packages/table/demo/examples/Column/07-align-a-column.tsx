@@ -3,7 +3,7 @@ import { ColumnMenu, Toolbar, useTable } from "../../../src";
 
 export const title = "Align a column";
 export const lead =
-  "`align` sets the side of the whole column - head label with its tools, values, footer - to `\"start\"`, `\"center\"` or `\"end\"`. `numeric` keeps deciding the figures: a number column can stand left or centred in tabular figures, a text column flush right without them. A centred value or label wider than its column is cut at the end.";
+  "`align` sets the side of the whole column – head label with its tools, values, footer – to `\"start\"`, `\"center\"` or `\"end\"`. `numeric` keeps deciding the figures: a number column can stand left or centred in tabular figures, a text column flush right without them. A centred value or label wider than its column is cut at the end.";
 
 interface Part {
   sku: string;

@@ -20,7 +20,7 @@ export interface GroupLevel<Z> {
   /** The grouping value - the column's value, or what `groupValue` or a date
       period made of it. Absent values form one group of their own. */
   value: (row: Z) => unknown;
-  /** Where the groups of a key of one's own stand: by the smallest of this
+  /** Where the groups of a key of your own stand: by the smallest of this
       over their rows. Bands of a number are named "Small", "Large" and
       must not stand in the alphabet's order. */
   order?: (row: Z) => unknown;

@@ -2,7 +2,7 @@ import { Badge } from "@umriss-ui/core";
 import { useTable } from "../../../src";
 
 export const title = "Fit what does not fit";
-export const lead = "Nothing in a cell wraps and no row grows. Text ends in an ellipsis, and a tip shows it whole; a component that does not fit is cut at the column's edge - give its column room, or show the whole in the row's detail.";
+export const lead = "Nothing in a cell wraps and no row grows. Text ends in an ellipsis, and a tip shows it whole; a component that does not fit is cut at the column's edge – give its column room, or show the whole in the row's detail.";
 
 interface Service {
   name: string;

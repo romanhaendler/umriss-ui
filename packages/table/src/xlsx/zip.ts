@@ -20,12 +20,12 @@ const UTF8_FLAG = 0x0800;
 /** The parts, in the given order, as one stored ZIP. Throws a `RangeError`
     beyond what the format without ZIP64 holds: 65,535 parts or 4 GB. */
 export function zip(parts: readonly { name: string; text: string }[]): Uint8Array {
-  if (parts.length > 0xffff) throw new RangeError("A ZIP holds at most 65,535 parts.");
+  if (parts.length > 0xffff) throw Object.assign(new RangeError("A ZIP holds at most 65,535 parts."), { wordingKey: "exportFailed" });
   const enc = new TextEncoder();
   const files = parts.map((p) => ({ name: enc.encode(p.name), data: enc.encode(p.text) }));
   let size = 22;
   for (const f of files) size += 30 + 46 + 2 * f.name.length + f.data.length;
-  if (size > 0xffffffff) throw new RangeError("A ZIP without ZIP64 holds at most 4 GB.");
+  if (size > 0xffffffff) throw Object.assign(new RangeError("A ZIP without ZIP64 holds at most 4 GB."), { wordingKey: "exportFailed" });
 
   const out = new Uint8Array(size);
   const view = new DataView(out.buffer);

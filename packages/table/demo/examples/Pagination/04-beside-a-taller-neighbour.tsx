@@ -4,7 +4,7 @@ import { Pagination, useTable } from "../../../src";
 
 export const title = "Beside a taller neighbour";
 
-export const lead = "A table in a stretched grid row fills the row, and asks of it only the height of its page - never its rows. When the neighbour grows the table grows with it; when it shrinks the row shrinks back.";
+export const lead = "A table in a stretched grid row fills the row, and asks of it only the height of its page – never its rows. When the neighbour grows the table grows with it; when it shrinks the row shrinks back.";
 
 interface Stop {
   id: string;

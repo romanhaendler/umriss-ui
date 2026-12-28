@@ -3,7 +3,7 @@ import { Search, Toolbar, useTable } from "../../../src";
 
 export const title = "Keep a list: add, change and delete rows";
 export const lead =
-  "`onRowAdd` puts up \"New row\" in the toolbar - an empty row draft above the rows, whatever the sort; `newRow` gives its first values. `onRowDelete` adds a Delete that asks inside its row. The application owns the rows: it inserts, changes and removes them itself.";
+  "`onRowAdd` puts up “New row” in the toolbar – an empty row draft above the rows, whatever the sort; `newRow` gives its first values. `onRowDelete` adds a Delete that asks inside its row. The application owns the rows: it inserts, changes and removes them itself.";
 
 type Kind = "Spare part" | "Consumable" | "Tool";
 

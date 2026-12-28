@@ -4,7 +4,7 @@ import { useTable } from "../../../src";
 import type { CellEdit } from "../../../src";
 
 export const title = "Edit a date and time, and a yes or no";
-export const lead = "`edit=\"dateTime\"` keeps the time of day and the provider's zone; `edit=\"boolean\"` is a checkbox in the cell - a click or Space toggles it and commits.";
+export const lead = "`edit=\"dateTime\"` keeps the time of day and the provider's zone; `edit=\"boolean\"` is a checkbox in the cell – a click or Space toggles it and commits.";
 
 interface Run {
   id: string;
