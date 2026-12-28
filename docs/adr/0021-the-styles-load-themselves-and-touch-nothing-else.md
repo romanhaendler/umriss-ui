@@ -1,6 +1,6 @@
 # The styles load themselves, and they touch nothing else
 
-Status: accepted, amended on 2026-10-24 (a build that lowers light-dark() gets light by default)
+Status: accepted, amended on 2026-10-24 (a build that lowers light-dark() gets light by default) and 2026-12-28 (a panel takes its anchor's color-scheme)
 Date:   2026-09
 
 Until now a caller wrote two imports, and the second was not optional:
@@ -107,6 +107,11 @@ the operating system did. `UmrissProvider` loses `theme`, and it stops writing
   `body` from a subtree an application made dark on its own is light. The
   portal target (`UmrissProvider portalTarget`, or the nearest `<dialog>`)
   decides, as it already decides position and stacking.
+  *Amended 2026-12-28:* no longer so for a surface with an anchor: a `Popover`
+  or `Tooltip`, and everything built on them, takes the anchor's computed
+  `color-scheme` where it differs from the portal target's, read once at
+  opening - "a part of a page can be dark on its own" holds for what that part
+  opens. A dialog has no anchor and stays the page's.
 - **The charts resolve colours for the canvas differently.** A custom property
   read with `getComputedStyle` returns `light-dark(…)` as text, which a canvas
   cannot draw; the colour is resolved through a real colour property instead,

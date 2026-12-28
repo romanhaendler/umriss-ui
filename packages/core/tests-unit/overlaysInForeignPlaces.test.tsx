@@ -323,7 +323,7 @@ describe("an anchor scrolled out of a clipping container", () => {
 
 describe("a fixed box inside an element", () => {
   it("counts from the body unchanged", () => {
-    expect(fixedOrigin(document.body)).toEqual({ x: 0, y: 0 });
+    expect(fixedOrigin(document.body)).toEqual({ x: 0, y: 0, scale: 1 });
   });
 });
 

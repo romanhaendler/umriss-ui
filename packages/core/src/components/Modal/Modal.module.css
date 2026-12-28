@@ -18,11 +18,12 @@
       max(var(--u-space-6), env(safe-area-inset-bottom)) max(var(--u-space-6), env(safe-area-inset-left));
     /* On a pinch-zoomed page the dialog is the visible part and not the
        layout viewport (`--_vv-*`, visualViewport.ts), so the sheet stays in
-       sight; unzoomed the properties are absent and it is the window. */
-    width: var(--_vv-w, 100vw);
-    max-width: var(--_vv-w, 100vw);
-    height: var(--_vv-h, 100dvh);
-    max-height: var(--_vv-h, 100dvh);
+       sight; unzoomed the properties are absent and it is the window.
+       `--_zoom` undoes CSS `zoom`, which scales the window's units too. */
+    width: var(--_vv-w, calc(100vw / var(--_zoom, 1)));
+    max-width: var(--_vv-w, calc(100vw / var(--_zoom, 1)));
+    height: var(--_vv-h, calc(100dvh / var(--_zoom, 1)));
+    max-height: var(--_vv-h, calc(100dvh / var(--_zoom, 1)));
     translate: var(--_vv-x, 0px) var(--_vv-y, 0px);
     background: transparent;
     display: flex;
@@ -73,42 +74,41 @@
   /* Entrance: grows minimally out of the depth, from its centre - a sheet
      hangs from no trigger, so its motion origin is the default one, its
      middle. Exit: faster, and it fades where it stands instead of retracing
-     the way it came. */
-  .dialog[open] .sheet {
-    animation: modalIn var(--u-duration-medium) var(--u-ease-out);
+     the way it came. Transitions and not keyframes: a dialog opened again
+     while it leaves comes back from where it stands. */
+  .sheet,
+  .drawerSheet {
+    transition:
+      opacity var(--u-duration-medium) var(--u-ease-out),
+      transform var(--u-duration-medium) var(--u-ease-out);
   }
 
-  .dialog[data-closing] .sheet {
-    animation: modalOut var(--u-duration-exit) var(--u-ease-exit) forwards;
+  .dialog::backdrop {
+    transition: opacity var(--u-duration-medium) var(--u-ease-out);
   }
 
-  .dialog[open]::backdrop {
-    animation: backdropIn var(--u-duration-medium) var(--u-ease-out);
-  }
-
-  .dialog[data-closing]::backdrop {
-    animation: backdropOut var(--u-duration-exit) var(--u-ease-exit) forwards;
-  }
-
-  @keyframes modalIn {
-    from {
+  @starting-style {
+    .dialog[open] .sheet {
       opacity: 0;
       transform: scale(0.96);
     }
-  }
 
-  @keyframes modalOut {
-    to {
+    .dialog[open]::backdrop {
       opacity: 0;
     }
   }
 
-  @keyframes backdropIn {
-    from { opacity: 0; }
+  .dialog[data-closing] .sheet,
+  .dialog[data-closing] .drawerSheet {
+    opacity: 0;
+    transition:
+      opacity var(--u-duration-exit) var(--u-ease-exit),
+      transform var(--u-duration-medium) var(--u-ease-out);
   }
 
-  @keyframes backdropOut {
-    to { opacity: 0; }
+  .dialog[data-closing]::backdrop {
+    opacity: 0;
+    transition: opacity var(--u-duration-exit) var(--u-ease-exit);
   }
 
   /* Header */
@@ -219,40 +219,24 @@
     box-shadow: var(--u-shadow-overlay);
   }
 
-  .drawer[open] .drawerSheet {
-    animation: drawerInRight var(--u-duration-medium) var(--u-ease-out);
-  }
-
-  /* Not while it leaves: this rule outweighs the exit's and would put the
-     entrance back. */
-  .drawer[data-side="left"][open]:not([data-closing]) .drawerSheet {
-    animation-name: drawerInLeft;
-  }
-
-  .drawer[data-closing] .drawerSheet {
-    animation: modalOut var(--u-duration-exit) var(--u-ease-exit) forwards;
-  }
-
-  @keyframes drawerInRight {
-    from {
+  @starting-style {
+    .drawer[open] .drawerSheet {
       transform: translateX(100%);
     }
-  }
 
-  @keyframes drawerInLeft {
-    from {
+    .drawer[data-side="left"][open] .drawerSheet {
       transform: translateX(-100%);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .drawer[open] .drawerSheet,
-    .drawer[data-closing] .drawerSheet,
-    .dialog[open] .sheet,
+    .dialog .sheet,
+    .dialog .drawerSheet,
     .dialog[data-closing] .sheet,
-    .dialog[open]::backdrop,
+    .dialog[data-closing] .drawerSheet,
+    .dialog::backdrop,
     .dialog[data-closing]::backdrop {
-      animation: none;
+      transition: none;
     }
   }
 
