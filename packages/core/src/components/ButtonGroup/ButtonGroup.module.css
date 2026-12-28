@@ -75,10 +75,10 @@
     pointer-events: none;
   }
 
-  /* Forced colours repaint a ground with the page's: the seam is a border. */
+  /* Under forced colours the buttons' own outlines meet there and are the seam. */
   @media (forced-colors: active) {
     .group > * + *::before {
-      border-left: 1px solid CanvasText;
+      display: none;
     }
   }
 
