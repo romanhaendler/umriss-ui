@@ -181,3 +181,90 @@ test("a disabled select is dimmed once", async ({ page }) => {
   const select = page.locator('[data-example="states"] select:disabled').first();
   expect(await select.evaluate((node) => getComputedStyle(node).opacity)).toBe("1");
 });
+
+test("a colour field's swatch is drawn whole and does not push the value off its line", { tag: "@quick" }, async ({ page }) => {
+  await openExample(page, "colorpicker", "a-colour");
+  const swatch = page.locator("[class*=_swatch_]").first();
+  const cut = await swatch.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const clip = node.parentElement!.getBoundingClientRect();
+    return Math.max(clip.top - box.top, box.bottom - clip.bottom, 0);
+  });
+  expect(cut).toBeLessThan(0.1);
+  const textTop = () =>
+    swatch.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node.nextSibling!);
+      return range.getBoundingClientRect().top - node.closest("button")!.getBoundingClientRect().top;
+    });
+  const beside = await textTop();
+  await swatch.evaluate((node) => (node.style.display = "none"));
+  expect(Math.abs(beside - (await textTop()))).toBeLessThan(0.25);
+});
+
+test("a colour field's swatch is drawn whole and does not push the value off its line", { tag: "@quick" }, async ({ page }) => {
+  await openExample(page, "colorpicker", "a-colour");
+  const swatch = page.locator("[class*=_swatch_]").first();
+  const cut = await swatch.evaluate((node) => {
+    const box = node.getBoundingClientRect();
+    const clip = node.parentElement!.getBoundingClientRect();
+    return Math.max(clip.top - box.top, box.bottom - clip.bottom, 0);
+  });
+  expect(cut).toBeLessThan(0.1);
+  const textTop = () =>
+    swatch.evaluate((node) => {
+      const range = document.createRange();
+      range.selectNodeContents(node.nextSibling!);
+      return range.getBoundingClientRect().top - node.closest("button")!.getBoundingClientRect().top;
+    });
+  const beside = await textTop();
+  await swatch.evaluate((node) => (node.style.display = "none"));
+  expect(Math.abs(beside - (await textTop()))).toBeLessThan(0.25);
+});
+
+test("a number field shows as many characters in a wider place as in a narrower one", { tag: "@quick" }, async ({ page }) => {
+  const input = page.getByRole("textbox", { name: "Monthly budget" });
+  const field = input.locator("xpath=..");
+  const shortfalls: string[] = [];
+  for (const sm of [false, true]) {
+    await openExample(page, "numberinput", "units-and-decimals");
+    if (sm) await addClass(field, "wrapper", "sm");
+    /* The unit first: without one its element is gone for good. */
+    for (const unit of ["EUR", ""]) {
+      for (const chars of [6, 3]) {
+        await field.evaluate(
+          (node, [unit, chars]) => {
+            for (const each of node.querySelectorAll<HTMLElement>(":scope > [id$='prefix'], :scope > [id$='suffix']")) {
+              if (unit) each.textContent = unit as string;
+              else each.remove();
+            }
+            (node as HTMLElement).style.setProperty("--_keep", String(chars));
+          },
+          [unit, chars] as const,
+        );
+        let best = 0;
+        for (let width = 40; width <= 200; width += 4) {
+          await narrow(field, width);
+          // Half a character of play: the field's `ch` is not the figures' own.
+          const shown = Math.min(chars, await room(input));
+          if (shown < best - 0.5) shortfalls.push(`${sm ? "sm " : ""}${unit} chars ${chars} at ${width}px: ${shown.toFixed(1)} of ${best.toFixed(1)}`);
+          best = Math.max(best, shown);
+        }
+      }
+    }
+  }
+  expect(shortfalls).toEqual([]);
+});
+
+test("a number field as wide as its own `chars` keeps its steppers", async ({ page }) => {
+  await openExample(page, "numberinput", "units-and-decimals");
+  const field = page.getByRole("textbox", { name: "Monthly budget" }).locator("xpath=..");
+  await field.evaluate((node) => {
+    for (const unit of node.querySelectorAll(":scope > [id$='prefix'], :scope > [id$='suffix']")) unit.remove();
+    (node as HTMLElement).style.setProperty("--_keep", "3");
+    (node as HTMLElement).style.setProperty("--_chars", "3");
+    (node as HTMLElement).style.width = "max-content";
+    node.parentElement!.style.cssText = "display:flex";
+  });
+  expect((await field.getByRole("button").first().boundingBox())!.width).toBeGreaterThan(16);
+});

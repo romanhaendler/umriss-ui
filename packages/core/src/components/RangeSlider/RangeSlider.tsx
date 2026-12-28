@@ -137,7 +137,8 @@ export function RangeSlider(props: RangeSliderProps) {
 
   // A press on the bare track moves the nearer thumb there and focuses it.
   const handleTrackPointer = (event: PointerEvent<HTMLDivElement>) => {
-    if (disabled || event.button !== 0 || event.target !== event.currentTarget) return;
+    // Asked of the thumb, not only of the prop: a `<fieldset disabled>` around it locks it too.
+    if (lowThumb.current?.matches(":disabled") || event.button !== 0 || event.target !== event.currentTarget) return;
     const box = event.currentTarget.getBoundingClientRect();
     const thumb = 0.875 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
     const along = Math.min(1, Math.max(0, (event.clientX - box.left - thumb / 2) / Math.max(1, box.width - thumb)));

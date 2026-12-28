@@ -88,6 +88,22 @@ export function keyed(key: string, value: number, min: number, max: number, step
   }
 }
 
+/* A label that would lie on its neighbour goes to a second line; one that
+   fits on neither is left out, its mark stays. Only the drawn boxes say so. */
+function placeLabels(element: HTMLElement) {
+  const labels = Array.from(element.querySelectorAll<HTMLElement>("[data-label]"));
+  for (const label of labels) delete label.dataset.row;
+  const ends = [-Infinity, -Infinity];
+  let second = false;
+  for (const { label, box } of labels.map((label) => ({ label, box: label.getBoundingClientRect() })).sort((a, b) => a.box.left - b.box.left)) {
+    const row = ends.findIndex((end) => box.left >= end + 4 || end === -Infinity);
+    label.dataset.row = row === -1 ? "none" : String(row);
+    if (row !== -1) ends[row] = box.right;
+    second ||= row === 1;
+  }
+  element.toggleAttribute("data-rows", second);
+}
+
 /* One value on the native range input: the pointer, the focus, a form's
    `name` and the role come from the platform, and the drawing comes from the
    tokens. The keys are the component's own - PageUp and PageDown step
@@ -139,32 +155,25 @@ export function Slider(props: SliderProps) {
     warnOnce("@umriss-ui/core", "slider:marks", "Slider marks outside `min` and `max` are left out.");
   }
 
-  /* A label that would lie on its neighbour goes to a second line; one that
-     fits on neither is left out, its mark stays. Only the drawn boxes say so. */
   const strip = useRef<HTMLDivElement>(null);
+  const hasStrip = !!placed && placed.length > 0;
   useLayoutEffect(() => {
     const element = strip.current;
-    if (!element) return;
-    const place = () => {
-      const labels = Array.from(element.querySelectorAll<HTMLElement>("[data-label]"));
-      for (const label of labels) delete label.dataset.row;
-      const ends = [-Infinity, -Infinity];
-      let second = false;
-      for (const { label, box } of labels.map((label) => ({ label, box: label.getBoundingClientRect() })).sort((a, b) => a.box.left - b.box.left)) {
-        const row = ends.findIndex((end) => box.left >= end + 4 || end === -Infinity);
-        label.dataset.row = row === -1 ? "none" : String(row);
-        if (row !== -1) ends[row] = box.right;
-        second ||= row === 1;
-      }
-      element.toggleAttribute("data-rows", second);
-    };
-    place();
-    if (typeof ResizeObserver !== "function") return;
+    if (!element || typeof ResizeObserver !== "function") return;
+    const place = () => placeLabels(element);
     const observer = new ResizeObserver(place);
     observer.observe(element);
     // The web font arrives after the first layout and widens the words.
     void document.fonts?.ready.then(place);
     return () => observer.disconnect();
+  }, [hasStrip]);
+  // Measured again only when the marks drawn differ: a drag renders at every step.
+  const measured = useRef("");
+  useLayoutEffect(() => {
+    const element = strip.current;
+    if (!element || element.innerHTML === measured.current) return;
+    placeLabels(element);
+    measured.current = element.innerHTML;
   });
 
   const commit = (next: number) => {
@@ -211,9 +220,9 @@ export function Slider(props: SliderProps) {
           }}
           onKeyDown={handleKeyDown}
         />
-        {placed && placed.length > 0 && (
+        {hasStrip && (
           <div ref={strip} className={styles.marks} aria-hidden="true">
-            {placed.map((mark, index) => {
+            {placed!.map((mark, index) => {
               const value = at(mark);
               const label = typeof mark === "number" ? undefined : mark.label;
               return (

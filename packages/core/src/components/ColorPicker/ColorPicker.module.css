@@ -6,9 +6,8 @@
     inline-size: 1rem;
     block-size: 1rem;
     margin-inline-end: var(--u-space-2);
-    vertical-align: -0.2rem;
-    /* Keeps its own height out of the line, so that the value stands where a date does. */
-    margin-block: -0.1875rem;
+    /* As tall as the line: at its top it fills it and leaves the value where a date stands. */
+    vertical-align: top;
     border-radius: var(--u-radius-xs);
     background: var(--_color);
     /* Inside the swatch: the value's ellipsis box clips at the swatch's own edge. */
@@ -70,6 +69,11 @@
      the arrow keys count. */
   .channels button {
     display: none;
+  }
+
+  /* The empty place of the steppers keeps its gap: the number stands clear of the edge by it. */
+  .channels .channel > span:last-child {
+    margin: 0;
   }
 
   .channels .channel {

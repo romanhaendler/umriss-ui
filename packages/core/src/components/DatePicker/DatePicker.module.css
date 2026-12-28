@@ -129,15 +129,13 @@
     display: flex;
     flex: 1;
     min-width: 0;
+    flex-wrap: wrap;
     justify-content: center;
     gap: var(--u-space-1);
   }
 
   /* The year keeps its four figures; the month's name ends in an ellipsis where it has to, and where even that
      would not show it, the two stand one below the other. */
-  .jump {
-    flex-wrap: wrap;
-  }
 
   .jump > * {
     flex: none;
@@ -288,11 +286,6 @@
     border-top: 1px solid var(--u-hairline);
   }
 
-  /* Optical: a ghost key at the panel's edge has no surface at rest, so its
-     word is what the eye aligns - with the grid, the hairline and the TIME
-     label above. It hangs out by its inset on that side, and its hover
-     surface keeps a sliver of the panel's padding instead of touching the
-     panel's edge. */
   /* Why a typed date is refused, under the field, in the look of a field's error. */
   .typedError {
     order: 1;
@@ -314,6 +307,11 @@
     margin-right: var(--u-space-2);
   }
 
+  /* Optical: a ghost key at the panel's edge has no surface at rest, so its
+     word is what the eye aligns - with the grid, the hairline and the TIME
+     label above. It hangs out by its inset on that side, and its hover
+     surface keeps a sliver of the panel's padding instead of touching the
+     panel's edge. */
   /* What hangs over the inset counts to the button's room, or its label is cut by it. */
   .foot .hangStart,
   .foot .hangEnd {
@@ -937,8 +935,6 @@
     }
   }
 
-  /* Paper has no screen to float over: what opens above the page does not print. */
-
   /* The glyphs grow with the type, as the box around them does. */
   .icon {
     width: 0.75rem;
@@ -950,6 +946,7 @@
     height: 0.5625rem;
   }
 
+  /* Paper has no screen to float over: what opens above the page does not print. */
   @media print {
     .panel {
       display: none;

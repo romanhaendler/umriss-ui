@@ -22,6 +22,9 @@ export default function States() {
       <FormField label="Vehicle" hint="The tour is on the road.">
         <Combobox value="v2" onValueChange={() => {}} options={VEHICLES} disabled />
       </FormField>
+      <FormField label="Vehicle" hint="Read-only: it can be copied, not changed.">
+        <Combobox value="v4" onValueChange={() => {}} options={VEHICLES} readOnly />
+      </FormField>
       <FormField label="Vehicle" hint="A long label ends in an ellipsis.">
         <Combobox value="v3" onValueChange={() => {}} options={VEHICLES} />
       </FormField>

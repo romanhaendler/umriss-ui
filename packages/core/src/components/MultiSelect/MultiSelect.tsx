@@ -16,6 +16,7 @@ import { Popover } from "../Popover";
 import { WINDOW_ABOVE } from "../../lib/listbox";
 import { useVirtual } from "../../lib/useVirtual";
 import type { RefProp } from "../../lib/refProp";
+import { VisuallyHidden } from "../VisuallyHidden";
 import styles from "./MultiSelect.module.css";
 import { useControlSize } from "../../lib/controlSize";
 import { extentStyle } from "../../lib/extent";
@@ -154,7 +155,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   const formats = useFormats();
   const placeholderText = placeholder ?? wording.multiSelectPlaceholder;
   const searchPlaceholderText = searchPlaceholder ?? wording.multiSelectSearchPlaceholder;
-  // A caller's own text stands for every empty list, as it always has.
+  // A caller's own text stands for every empty list.
   const emptyFor = (term: string) => emptyText ?? (term === "" && options.length === 0 ? wording.noOptions : wording.noMatches);
   const isInvalid = invalid ?? field?.invalid ?? false;
 
@@ -170,6 +171,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
+  const requiredId = useId();
   // The panel is named by the field: its label, else its placeholder.
   const ownId = useId();
   const triggerId = id ?? field?.id ?? ownId;
@@ -560,7 +562,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   {!option.disabled && <span className={styles.chipX}>{chipRemoveX}</span>}
                 </span>
               ))}
-              <span className={styles.counter}>+{value.length}</span>
+              <span className={styles.counter}>+{formats.count(value.length)}</span>
             </span>
           </>
         )}
@@ -590,7 +592,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
           aria-haspopup="dialog"
           aria-expanded={open}
           aria-controls={open ? panelId : undefined}
-          aria-describedby={rest["aria-describedby"] ?? field?.describedBy}
+          aria-describedby={[rest["aria-describedby"] ?? field?.describedBy, field?.required ? requiredId : undefined].filter(Boolean).join(" ") || undefined}
           aria-invalid={isInvalid || undefined}
           className={cx(styles.main, value.length === 0 && styles.mainEmpty)}
           onClick={(event) => {
@@ -607,6 +609,12 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
           {value.length === 0 && <span className={styles.placeholder}>{placeholderText}</span>}
           <AngleGlyph className={styles.chevron} />
         </button>
+        {/* A button may not carry `aria-required`, and the label's star is silent. */}
+        {field?.required && (
+          <VisuallyHidden>
+            <span id={requiredId}>{wording.requiredHint}</span>
+          </VisuallyHidden>
+        )}
       </div>
       <Popover
         open={open}
