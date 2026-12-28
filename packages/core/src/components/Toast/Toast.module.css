@@ -389,6 +389,8 @@
     letter-spacing: var(--u-tracking-tight);
     color: var(--u-color-text);
     overflow-wrap: anywhere;
+    position: relative;
+    text-indent: calc(1rem + var(--u-space-2));
   }
 
   /* The glyph is the title's first character, in a box as tall as its line:
@@ -398,18 +400,24 @@
      margin inside it and moves 2px towards the edge, flush with the
      description. */
   .glyph {
-    /* Floated, not in the line: a long word then breaks beside the glyph
-       instead of moving below it. */
-    float: inline-start;
+    /* In the room the title's indent leaves, not in the line: a long word then
+       breaks beside the glyph instead of moving below it. Beside a float
+       Firefox moves it all the same. */
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
     display: flex;
     align-items: center;
     height: 1lh;
-    margin-inline-end: var(--u-space-2);
     color: var(--_glyph, var(--u-color-text-secondary));
   }
 
   .success .glyph {
     margin-inline-start: -2px;
+  }
+
+  .success .title {
+    text-indent: calc(1rem + var(--u-space-2) - 2px);
   }
 
   .description {

@@ -30,6 +30,8 @@ const fieldset = (locator: Locator) =>
   });
 
 test("No chip that stands in a field is cut, at any width", { tag: "@quick" }, async ({ page }) => {
+  // Two frames for each of 221 widths: a browser that draws slowly needs its time.
+  test.slow();
   const stage = await example(page, "multiselect", "states");
   const chip = stage.locator("[data-nav][data-value]").first();
   await chip.waitFor();
