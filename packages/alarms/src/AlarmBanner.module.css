@@ -25,7 +25,12 @@
     display: inline-flex;
     align-items: center;
     gap: var(--u-space-2);
+    min-width: 0;
     font-weight: var(--u-weight-semibold);
+  }
+
+  .worst > :last-child {
+    min-width: 0;
   }
 
   .asOf:empty {
@@ -57,12 +62,14 @@
      them changes. */
   .actions {
     display: inline-flex;
-    gap: var(--u-space-3);
+    flex-wrap: wrap;
+    gap: var(--u-space-2) var(--u-space-3);
     margin-inline-start: auto;
   }
 
   .counts {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--u-space-2);
   }
@@ -76,6 +83,8 @@
   }
 
   .none {
+    min-width: 0;
+    overflow-wrap: anywhere;
     color: var(--u-color-text-secondary);
   }
 

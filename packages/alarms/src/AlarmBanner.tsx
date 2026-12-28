@@ -144,8 +144,8 @@ function Body({
           <span className={styles.worst}>
             <PriorityMark id={`${id}-mark`} priority={worst.priority} lifecycle={worst.lifecycle} availability={worst.availability} />
             <span id={`${id}-name`}>{worst.type.label}</span>
-            <span className={styles.time}>{raisedText(worst, formats)}</span>
           </span>
+          <span className={styles.time}>{raisedText(worst, formats)}</span>
           {rows.length > 1 && <span className={styles.more}>{wording.alarmBannerMore(rows.length - 1, formats.count(rows.length - 1))}</span>}
           <span className={styles.counts}>
             {PRIORITIES.filter((p) => view.unacknowledgedByPriority[p] > 0).map((p) => (
