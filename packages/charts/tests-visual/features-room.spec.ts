@@ -2,11 +2,11 @@
    readable. Boxes are measured, not pictures. */
 
 import { test, expect, type Locator, type Page } from "@playwright/test";
-import { fixture } from "./fixtures";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
 let open: (page: Page, query?: string) => Promise<void>;
 test.beforeAll(async () => {
-  open = await fixture("room");
+  open = await fixtures(import.meta.url)("room");
 });
 
 async function chart(page: Page, query: string): Promise<Locator> {
