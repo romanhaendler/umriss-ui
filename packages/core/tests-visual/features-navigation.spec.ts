@@ -220,10 +220,12 @@ test("A disabled split button has no edge, as a disabled button has none", async
 test("The seam of a group of small icon buttons is there in forced colours", async ({ page }) => {
   await page.emulateMedia({ forcedColors: "active" });
   await openExample(page, "buttongroup", "group");
-  const seam = await rootOf(page, "group").getByRole("group").first().evaluate((node) => {
-    return getComputedStyle(node.children[1]!, "::before").borderLeftStyle;
-  });
-  expect(seam).toBe("solid");
+  /* The buttons' own outlines meet there; the hairline would be a second line. */
+  const drawn = await rootOf(page, "group").getByRole("group").first().evaluate((node) =>
+    [...node.children].map((child) => [getComputedStyle(child).outlineStyle, getComputedStyle(child, "::before").display]),
+  );
+  expect(drawn.map(([outline]) => outline)).toEqual(drawn.map(() => "solid"));
+  expect(drawn.slice(1).map(([, line]) => line)).toEqual(drawn.slice(1).map(() => "none"));
 });
 
 test("A folded trail is no taller than a whole one, its links 24px to the pointer", async ({ page }) => {

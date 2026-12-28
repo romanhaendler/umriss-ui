@@ -42,6 +42,9 @@ test("a legend at the side prints every name, and what follows after it", async 
 
 /** The canvases and the labels' colour as the chart's own print listener left them. */
 async function printedPicture(page: Page) {
+  /* Not while the chart still draws itself for the first time. */
+  await expect(page.locator(".uc-tick-label").first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready.then(() => new Promise((done) => setTimeout(done, 200))));
   await page.evaluate(() => {
     matchMedia("print").addEventListener("change", (event) => {
       if (!event.matches) return;
