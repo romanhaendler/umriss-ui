@@ -24,7 +24,7 @@ export default function RecentFirst() {
 
   return (
     <Stack gap={3} align="flex-start">
-      <Button onClick={() => setOpen(true)}>Go to …</Button>
+      <Button onClick={() => setOpen(true)}>Go to…</Button>
       <Text size="xs" tone="muted">
         Recent: {recent.join(", ")}
       </Text>

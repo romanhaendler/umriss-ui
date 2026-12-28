@@ -122,7 +122,7 @@ describe("An overridden preset", () => {
         <DateRangePicker value={null} onValueChange={() => undefined} />
       </LanguageProvider>,
     );
-    openPanel("Select range");
+    openPanel("Select date range");
     expect(screen.getByText("Today")).toBeTruthy();
   });
 
@@ -132,7 +132,7 @@ describe("An overridden preset", () => {
         <DateTimeRangePicker value={null} onValueChange={() => undefined} />
       </LanguageProvider>,
     );
-    openPanel("Select range");
+    openPanel("Select date range");
     expect(screen.getByText("Today")).toBeTruthy();
     expect(screen.queryByText("Heute")).toBeNull();
   });
@@ -155,7 +155,7 @@ describe("Paging with the arrows", () => {
 
   it("leaves the focus on the arrow in a range picker too", () => {
     render(<DateRangePicker value={null} onValueChange={vi.fn()} />);
-    openPanel("Select range");
+    openPanel("Select date range");
     const next = screen.getByRole("button", { name: "Next month" });
     next.focus();
     fireEvent.click(next);
@@ -190,7 +190,7 @@ describe("The calendar's head jumps to a month and a year", () => {
 
   it("is carried by the left month of a pair, which the right follows", () => {
     render(<DateRangePicker value={null} onValueChange={vi.fn()} />);
-    openPanel("Select range");
+    openPanel("Select date range");
     expect(screen.getAllByRole("combobox", { name: "Year" })).toHaveLength(1);
     fireEvent.change(screen.getByRole("combobox", { name: "Year" }), { target: { value: "1985" } });
     fireEvent.change(screen.getByRole("combobox", { name: "Month" }), { target: { value: "2" } });

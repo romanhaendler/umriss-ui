@@ -81,7 +81,7 @@ export function warnLoweredLightDark(): void {
     warnOnce(
       "@umriss-ui/core",
       "lowered-light-dark",
-      'this build lowered light-dark(), so the dark mode set from JavaScript leaves the components light. Declare it in CSS, e.g. [data-theme="dark"] { color-scheme: dark; }, or raise the CSS target to the browser floor (Vite build.cssTarget ["chrome123", "firefox120", "safari17.5"]; Next browserslist "chrome >= 123", "firefox >= 120", "safari >= 17.5"). See Styles in the README.',
+      'this build lowered light-dark(), so the dark mode set from JavaScript leaves the components light. Declare it in CSS, e.g. [data-theme="dark"] { color-scheme: dark; }, or raise the CSS target to the browser floor (Vite build.cssTarget ["chrome125", "firefox121", "safari17.5"]; Next browserslist "chrome >= 125", "firefox >= 121", "safari >= 17.5"). See Styles in the README.',
     );
   }
   observer.observe(document.documentElement, { attributes: true });

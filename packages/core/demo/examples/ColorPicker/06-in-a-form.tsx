@@ -3,7 +3,7 @@ import { Button, ColorPicker, FormField, Grid, Stack, Text } from "../../../src"
 
 export const title = "In a form";
 export const lead =
-  "Give the field a `name` and a plain `<form>` - or a React 19 `<form action>` - receives the colour as lowercase `#rrggbb`, or an empty text when none is set; a disabled field posts nothing. `formValue` writes it another way, `clearable` adds a cross and a Clear button, and a reset puts the default colour back.";
+  "Give the field a `name` and a plain `<form>` – or a React 19 `<form action>` – receives the colour as lowercase `#rrggbb`, or an empty text when none is set; a disabled field posts nothing. `formValue` writes it another way, `clearable` adds a cross and a Clear button, and a reset puts the default colour back.";
 
 export default function InAForm() {
   const [posted, setPosted] = useState<string[]>([]);

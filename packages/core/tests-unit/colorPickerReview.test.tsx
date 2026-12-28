@@ -60,7 +60,7 @@ describe("ColorPicker panel follows a colour set from outside", () => {
     expect(hue.getAttribute("aria-valuenow")).toBe("221");
     rerender(<ColorPicker aria-label="Colour" value="#dc2626" />);
     expect(hue.getAttribute("aria-valuenow")).toBe("0");
-    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 83 %, brightness 86 %");
+    expect(square.getAttribute("aria-valuetext")).toBe("Saturation 83%, brightness 86%");
   });
 });
 

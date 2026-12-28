@@ -107,7 +107,7 @@ describe("The zone's today", () => {
     vi.setSystemTime(new Date("2026-06-10T21:30:00Z"));
     const onChange = vi.fn();
     inZone("Asia/Kolkata", <DateRangePicker value={null} onValueChange={onChange} />);
-    open("Select range");
+    open("Select date range");
     expect(document.querySelector('[aria-current="date"]')?.getAttribute("aria-label")).toBe("Thursday, 11 June 2026");
     fireEvent.click(screen.getByRole("button", { name: "Last 7 days" }));
     const range = last(onChange) as { from: Date; to: Date };

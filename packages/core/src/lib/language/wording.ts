@@ -16,12 +16,12 @@
    a whole object; selecting a language is not something this library does.
 
    Parameterised entries are functions. They carry the sentence structure a
-   language happens to have - "43 of 1.204", "3 days selected" - and can
+   language happens to have - "43 of 1,204", "3 days selected" - and can
    therefore be translated without a component gluing strings together.
 
    The numbers and dates inside those sentences come from the FORMATS, which are
-   a register of their own and still write `de-DE`. An English wording over
-   German notation is visible and deliberate; see ADR-0019. */
+   a register of their own and follow the wording unless they are set
+   (ADR-0024). */
 
 /** Everything the library puts out as text.
 
@@ -323,6 +323,10 @@ export interface Wording {
   exporting: string;
   /** The alert beside the export button when preparing the export failed without a message. */
   exportFailed: string;
+  /** The alert beside the export button where the rows are more than one XLSX sheet holds. */
+  exportTooManyRows: string;
+  /** The same for the columns. */
+  exportTooManyColumns: string;
   /** The export's file name, where the application names none. */
   exportFileName: string;
   /** The name of the sheet an XLSX export holds. */
@@ -499,7 +503,7 @@ export interface Wording {
   resetAll: string;
   /** The button under a server-mode table's error that sends the request once more. */
   tryAgain: string;
-  /** "43 of 1.204" - the numbers come from the formats. */
+  /** "43 of 1,204" - the numbers come from the formats. */
   filteredOfTotal: (matches: string, total: string, count: number) => string;
 
   /* -------- Stat, verdict, freshness ------------------------------ */
@@ -510,12 +514,11 @@ export interface Wording {
   verdictWarning: string;
   verdictAlarm: string;
   verdictUnknown: string;
-  /** What stands in the value field when there is no value. No dash, no zero:
-      either could be a value. */
+  /** What stands in the value field when there is no value. Never a zero: a zero would be a value. */
   statAbsentValue: string;
   target: string;
-  /** "3,2 above target" or "1,5 below target" - the amount comes from the
-      formats, which is where the comma is from. */
+  /** "3.2 above target" or "1.5 below target" - the amount comes from the
+      formats, which write the decimal mark. */
   deviationAbove: (amount: string) => string;
   deviationBelow: (amount: string) => string;
   deviationOnTarget: string;
@@ -836,7 +839,7 @@ export interface Wording {
   alarmSnooze: string;
   alarmSnoozeMany: (count: number, formatted?: string) => string;
   /** The labels in the panel that opens with `snoozeReason`: the duration to
-      choose and the reason to give. The panel's own button is `snoozeAlarm`. */
+      choose and the reason to give. The panel's own button is `alarmSnooze`. */
   alarmSnoozeDuration: string;
   alarmSnoozeReason: string;
   /** The free-text field beside the application's reasons: a reason not on the list. */
@@ -931,7 +934,7 @@ export const DEFAULT_WORDING: Wording = {
   optionActive: (label, { selected, disabled, group }) =>
     [label, group, selected && "selected", disabled && "unavailable"].filter(Boolean).join(", "),
   optionAdded: (label) => `${label} added`,
-  createOption: (text) => `Add "${text}"`,
+  createOption: (text) => `Add “${text}”`,
   optionRemoved: (label) => `${label} removed`,
   selectionCount: (count, formatted) => `${formatted ?? count} selected`,
 
@@ -954,21 +957,21 @@ export const DEFAULT_WORDING: Wording = {
   notATime: "Not a time",
   requiredHint: "Required",
   notAColor: "Not a colour",
-  notADate: "Not a date",
+  notADate: "Not a valid date",
   dateOutOfRange: (min, max) =>
-    min && max ? `Not between ${min} and ${max}` : min ? `Not before ${min}` : `Not after ${max}`,
+    min && max ? `Must be between ${min} and ${max}` : min ? `Must be ${min} or later` : `Must be ${max} or earlier`,
   dateTimePlaceholder: "Select date and time",
   dateTimePanel: "Select date and time",
   dateTimeClear: "Clear date and time",
-  dateRangePlaceholder: "Select range",
-  dateRangePanel: "Select range",
-  dateRangeClear: "Clear range",
-  dateTimeRangePanel: "Select range with time",
-  dateTimeRangeClear: "Clear range with time",
+  dateRangePlaceholder: "Select date range",
+  dateRangePanel: "Select date range",
+  dateRangeClear: "Clear date range",
+  dateTimeRangePanel: "Select date and time range",
+  dateTimeRangeClear: "Clear date and time range",
 
   colorPlaceholder: "Select colour",
   colorTrigger: (hex) => (hex ? `Colour ${hex}` : "Colour: none"),
-  colorPanel: "Choose colour",
+  colorPanel: "Select colour",
   colorHex: "Hex",
   colorBefore: "Before",
   colorAfter: "After",
@@ -978,15 +981,15 @@ export const DEFAULT_WORDING: Wording = {
   colorSwatches: "Swatches",
   colorSurfaceLight: "Light",
   colorSurfaceDark: "Dark",
-  colorPass: "Pass",
-  colorFail: "Fail",
+  colorPass: "Enough contrast",
+  colorFail: "Too little contrast",
   colorRed: "Red",
   colorGreen: "Green",
   colorBlue: "Blue",
   colorEyedropper: "Pick a colour from the screen",
   colorSquare: "Saturation and brightness",
   colorSquareRole: "two-axis colour area",
-  colorSquareValue: (saturation, brightness) => `Saturation ${saturation} %, brightness ${brightness} %`,
+  colorSquareValue: (saturation, brightness) => `Saturation ${saturation}%, brightness ${brightness}%`,
   colorHue: "Hue",
   colorHueValue: (degrees) => `${degrees} degrees`,
   previousMonth: "Previous month",
@@ -1017,7 +1020,7 @@ export const DEFAULT_WORDING: Wording = {
   timeFieldDecrease: (field) => `Decrease ${field.toLowerCase()}`,
   pickerPicked: (value) => `Selected ${value}`,
   chooseStartDate: "Select start date",
-  chooseEndDate: "Select end date – backwards is allowed",
+  chooseEndDate: "Select end date (it may lie before the start)",
   days: (count, formatted) => `${formatted ?? count} ${count === 1 ? "day" : "days"}`,
   daysSelected: (count, formatted) => `${formatted ?? count} ${count === 1 ? "day" : "days"} selected`,
   /* A thin space around the middle dot (U+2009), as in the rest of the
@@ -1086,6 +1089,8 @@ export const DEFAULT_WORDING: Wording = {
   exportPageLabel: "Export page",
   exporting: "Preparing the export",
   exportFailed: "The export failed",
+  exportTooManyRows: "Too many rows for one Excel sheet (at most 1,048,576)",
+  exportTooManyColumns: "Too many columns for one Excel sheet (at most 16,384)",
   exportFileName: "table.csv",
   exportSheetName: "Table",
   tableSearchPlaceholder: "Search…",
@@ -1099,7 +1104,7 @@ export const DEFAULT_WORDING: Wording = {
   sortedDescending: (column) => `Sorted by ${column}, descending`,
   sortRemoved: (column) => `Sort by ${column} removed`,
   groupFolded: (name) => `${name} folded`,
-  groupOpened: (name) => `${name} opened`,
+  groupOpened: (name) => `${name} unfolded`,
   exportDone: "Export done",
   filterTerm: (index) => `Term ${index}`,
   selectAllRows: "Select all",
@@ -1128,7 +1133,7 @@ export const DEFAULT_WORDING: Wording = {
   footerRange: "Range",
   footerCount: "Count",
   footerDistinct: "Distinct values",
-  footerAggregate: "Aggregate",
+  footerAggregate: "Calculated",
   grouping: "Grouping",
   groupBy: (label) => `Group by ${label}`,
   groupedBy: "Grouped by",
@@ -1153,7 +1158,7 @@ export const DEFAULT_WORDING: Wording = {
   entries: (count, formatted) => (count === 1 ? "1 entry" : `${formatted} entries`),
   selectedCount: (_count, formatted) => `${formatted} selected`,
   ofSelected: (count, total) => `${count} of ${total}`,
-  selectedOnPage: (_count, formatted) => `All ${formatted} on this page are selected.`,
+  selectedOnPage: (count, formatted) => (count === 1 ? "The one row on this page is selected." : `All ${formatted} rows on this page are selected.`),
   selectAllMatching: (_count, formatted) => `Select all ${formatted} that match`,
   allMatchingSelected: (_count, formatted) => `All ${formatted} that match are selected.`,
   copiedRows: (count, formatted) => (count === 1 ? "1 row copied" : `${formatted} rows copied`),
@@ -1163,7 +1168,7 @@ export const DEFAULT_WORDING: Wording = {
   nothingMatchesFilters: "Nothing matches the search and filters",
 
   treeSearchPlaceholder: "Search the tree…",
-  treeNoMatches: "Nothing matches the search.",
+  treeNoMatches: "Nothing matches the search",
   conditions: "Active filters",
   removeConditionNamed: (label, value) => `Remove ${label}: ${value}`,
   editConditionNamed: (label, value) => `Edit ${label}: ${value}`,
@@ -1184,7 +1189,7 @@ export const DEFAULT_WORDING: Wording = {
   textOr: "or",
   filterOperator: "Operator",
   filterValue: "Value",
-  filterJoin: "Join",
+  filterJoin: "Combine with",
   textTerm: (operator, value) => `${operator} “${value}”`,
   resetAll: "Reset",
   tryAgain: "Try again",
@@ -1204,7 +1209,7 @@ export const DEFAULT_WORDING: Wording = {
   freshnessDisconnected: "No connection",
   qualityUncertain: "Uncertain quality",
   qualityBad: "Bad quality",
-  asOfAgo: (duration) => `As of: ${duration}`,
+  asOfAgo: (duration) => `As of ${duration}`,
 
   close: "Close",
   closeToast: "Close message",
@@ -1227,8 +1232,8 @@ export const DEFAULT_WORDING: Wording = {
   dropFile: "or drop it here",
   dropFiles: "or drop them here",
   removeFile: (name) => `Remove ${name}`,
-  fileNotAccepted: (name) => `${name} is not an accepted type`,
-  numberRefused: "Only digits and the decimal separator",
+  fileNotAccepted: (name) => `${name}: this file type is not accepted`,
+  numberRefused: "Only a number can be entered here",
   show: "Show",
   hide: "Hide",
   moreActions: "More actions",
@@ -1261,9 +1266,9 @@ export const DEFAULT_WORDING: Wording = {
   scheduleNow: (at) => `Now: ${at}.`,
   scheduleVisibleRange: (from, to) => `From ${from} to ${to}.`,
   scheduleKeyHelp:
-    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects, and clears the selected subtask. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears the selection, pressed again it leaves the subtask.",
+    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last subtask, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero shows the whole plan. Right bracket or T follows a dependency to the successor, left bracket or Shift+T back to the predecessor. Space or Enter selects, and clears the selected subtask. Alt with left or right proposes a move, Alt and Shift a new end, Alt with up or down another lane, Alt with I a longer lead-in, Alt with O a longer lead-out, and with Shift a shorter one. Escape clears the selection, pressed again it leaves the subtask.",
   scheduleKeyHelpReadOnly:
-    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero fits all the work. Right bracket or T follows a dependency out, left bracket or Shift and T goes back. Space or Enter selects, and clears the selected subtask. Escape clears the selection, pressed again it leaves the subtask.",
+    "Left and right arrows move along the lane, up and down change the lane, Home and End go to its first and last subtask, Page Up and Page Down jump a tenth of the view, and scroll the lanes by a page where there is nothing further to jump to. Plus zooms in, minus zooms out, zero shows the whole plan. Right bracket or T follows a dependency to the successor, left bracket or Shift+T back to the predecessor. Space or Enter selects, and clears the selected subtask. Escape clears the selection, pressed again it leaves the subtask.",
   scheduleSelected: "selected",
   scheduleNotSelected: "not selected",
   scheduleDragGone: "Drag ended: the subtask is no longer in the plan.",
@@ -1284,11 +1289,11 @@ export const DEFAULT_WORDING: Wording = {
   scheduleNothingInView: "Nothing in view",
   scheduleProvisional: "provisional",
   scheduleFixed: "fixed",
-  scheduleMuted: "muted",
+  scheduleMuted: "for information only",
   scheduleOpenEnd: "open end",
   scheduleProgress: (percent) => `${percent}% done`,
   scheduleOpenStart: "no start",
-  scheduleMore: (count, formatted) => `+ ${formatted ?? count} more`,
+  scheduleMore: (count, formatted) => `+${formatted ?? count} more`,
   scheduleEmpty: "No data",
   dashboardEdit: "Edit",
   dashboardEditing: "Editing the dashboard",
@@ -1310,7 +1315,7 @@ export const DEFAULT_WORDING: Wording = {
   dashboardMoveEnd: "Move to end",
   dashboardRemove: "Remove",
   dashboardSizes: { small: "Small", medium: "Medium", wide: "Wide", tall: "Tall", large: "Large", full: "Full width" },
-  dashboardSizeEntry: (size, share) => `${size}${share ? `, ${share} wide` : ""}`,
+  dashboardSizeEntry: (size, share) => `${size}${share ? `, ${share} of the width` : ""}`,
   dashboardHeadingLabel: "Heading",
   dashboardHeadingSentence: "A title across the full width.",
   dashboardHeadingText: "New section",
@@ -1319,7 +1324,7 @@ export const DEFAULT_WORDING: Wording = {
   dashboardMoved: (title, from, to, of, formatted) => `${title}: moved from place ${formatted?.from ?? from} to place ${formatted?.to ?? to} of ${formatted?.of ?? of}`,
   dashboardDragCancelled: (title) => `${title}: move cancelled`,
   dashboardResized: (title, size) => `${title}: size ${size}`,
-  dashboardRemoved: (title) => `${title} removed. Undo brings it back.`,
+  dashboardRemoved: (title) => `${title} removed. “Undo” brings it back.`,
   dashboardKept: "Changes kept",
   dashboardCancelled: "Changes discarded",
   dashboardAddWidget: "Add widget",
@@ -1327,12 +1332,12 @@ export const DEFAULT_WORDING: Wording = {
   dashboardCatalogueSentence: "Each widget is added at the end.",
   dashboardAdd: "Add",
   dashboardAddType: (label) => `Add ${label}`,
-  dashboardFootprint: (columns, rows) => `${columns} of 12 columns, ${rows} rows`,
+  dashboardFootprint: (columns, rows) => `${columns} of 12 columns, ${rows === 1 ? "1 row" : `${rows} rows`}`,
   dashboardAdded: (title, place, of, formatted) => `${title} added, place ${formatted?.place ?? place} of ${formatted?.of ?? of}`,
   dashboardOptions: "Options",
   dashboardOptionsChanged: (title) => `${title}: options changed`,
   dashboardEmpty: "This dashboard is empty.",
-  dashboardEmptyEditing: "This dashboard is empty. Choose Add widget to begin.",
+  dashboardEmptyEditing: "This dashboard is empty. Choose “Add widget” to begin.",
   dashboardFailed: "This widget cannot show anything.",
   dashboardUndone: "Undone",
   dashboardRedone: "Redone",
@@ -1350,11 +1355,11 @@ export const DEFAULT_WORDING: Wording = {
   calculationApproximateNote: "The rounded figures do not give this exactly; it is computed from the unrounded ones.",
   calculationPercent: "percent",
   calculationMissing: (label) => `${label} is missing`,
-  calculationMissingAll: (labels) => `${new Intl.ListFormat("en").format(labels)} are missing`,
+  calculationMissingAll: (labels) => `${new Intl.ListFormat("en-GB").format(labels)} are missing`,
   calculationDivisionByZero: (label) => `Division by zero: ${label} is 0`,
-  calculationAboveTarget: (target) => `above target ${target}`,
-  calculationBelowTarget: (target) => `below target ${target}`,
-  calculationOnTarget: (target) => `on target ${target}`,
+  calculationAboveTarget: (target) => `above the target of ${target}`,
+  calculationBelowTarget: (target) => `below the target of ${target}`,
+  calculationOnTarget: (target) => `on the target of ${target}`,
   calculationWorstInside: (verdict) => `Inside: ${verdict}`,
   calculationSource: (source) => `Source: ${source}`,
   calculationShowDerivation: (label) => `Show how ${label} is derived`,
@@ -1366,14 +1371,14 @@ export const DEFAULT_WORDING: Wording = {
   alarmNone: "No alarms",
   alarmNoneDisconnected: "No alarms – the connection is down",
   alarmActiveBehindFilter: (count, formatted) =>
-    count === 1 ? "Filtered – 1 active alarm, unacknowledged, in all" : `Filtered – ${formatted ?? count} active alarms, unacknowledged, in all`,
+    count === 1 ? "Filtered – 1 active unacknowledged alarm in total" : `Filtered – ${formatted ?? count} active unacknowledged alarms in total`,
   alarmNoneHidden: "No suppressed or shelved alarms",
   alarmNoneFiltered: "No alarms match the filter",
   alarmNoneInView: "No unacknowledged alarm in view",
   alarmNoneInViewHint: (count, formatted) =>
     count === 1
-      ? "1 unacknowledged alarm is further along the list. Scroll to it, or select it."
-      : `${formatted ?? count} unacknowledged alarms are further along the list. Scroll to them, or select them.`,
+      ? "1 unacknowledged alarm is further up or down the list. Scroll to it, or select it."
+      : `${formatted ?? count} unacknowledged alarms are further up or down the list. Scroll to them, or select them.`,
   alarmAcknowledge: "Acknowledge",
   alarmAcknowledgeMany: (count, formatted) =>
     count === 1 ? "Acknowledge 1 alarm" : `Acknowledge ${formatted ?? count} alarms`,
@@ -1405,8 +1410,8 @@ export const DEFAULT_WORDING: Wording = {
   alarmChatterHint: (count, formatted) => `${formatted ?? count}×`,
   alarmActiveUnacknowledged: (count, formatted) =>
     count === 1
-      ? "1 active alarm, unacknowledged"
-      : `${formatted ?? count} active alarms, unacknowledged`,
+      ? "1 active unacknowledged alarm"
+      : `${formatted ?? count} active unacknowledged alarms`,
   alarmBanner: "Alarms",
   alarmBannerNone: "No unacknowledged alarms",
   alarmBannerDisconnected: "No connection – the alarms cannot be seen",

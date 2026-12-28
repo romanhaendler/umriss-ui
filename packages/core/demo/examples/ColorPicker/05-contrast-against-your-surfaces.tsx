@@ -1,7 +1,7 @@
 import { ColorPicker, FormField, Grid } from "../../../src";
 
 export const title = "Contrast against your surfaces";
-export const lead = "The panel reads the colour against core's light and dark surface and says Pass or Fail at 3:1 - the bound for a line or a mark, not for text. `contrastAgainst` names your own surfaces instead; an empty list hides the readout.";
+export const lead = "The panel reads the colour against core's light and dark surface and says at 3:1 whether the contrast is enough – the bound for a line or a mark, not for text. `contrastAgainst` names your own surfaces instead; an empty list hides the readout.";
 
 /* The two values of core's `--u-color-surface` token (light, dark). */
 const LIGHT = "#ffffff";

@@ -177,19 +177,19 @@ describe("Wording of the range with time", () => {
         <DateTimeRangePicker value={null} onValueChange={() => undefined} />
       </LanguageProvider>,
     );
-    fireEvent.click(screen.getByRole("button", { name: "Select range" }));
+    fireEvent.click(screen.getByRole("button", { name: "Select date range" }));
     expect(screen.getByRole("dialog", { name: "Range with time" })).toBeTruthy();
   });
 
   it("labels the clear × separately from the range without time", () => {
     const range = { from: new Date(2026, 2, 17, 8, 0), to: new Date(2026, 2, 17, 17, 0) };
     render(
-      <LanguageProvider wording={{ dateTimeRangeClear: "Clear range with time" }}>
+      <LanguageProvider wording={{ dateTimeRangeClear: "Clear date and time range" }}>
         <DateTimeRangePicker value={range} onValueChange={() => undefined} clearable />
         <DateRangePicker value={range} onValueChange={() => undefined} clearable />
       </LanguageProvider>,
     );
-    expect(screen.getByLabelText("Clear range with time")).toBeTruthy();
+    expect(screen.getByLabelText("Clear date and time range")).toBeTruthy();
     expect(screen.getByLabelText(DEFAULT_WORDING.dateRangeClear)).toBeTruthy();
   });
 });

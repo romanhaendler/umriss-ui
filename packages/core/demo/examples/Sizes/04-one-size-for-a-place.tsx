@@ -15,7 +15,7 @@ import {
 
 export const title = "One size for a place";
 export const lead =
-  "Wrap a dense place in `ControlSizeProvider size=\"sm\"`, and every control in it is small without a word - fields, buttons, groups. A control's own `size` still wins, and a dialog opened from inside keeps a dialog's controls.";
+  "Wrap a dense place in `ControlSizeProvider size=\"sm\"`, and every control in it is small without a word – fields, buttons, groups. A control's own `size` still wins, and a dialog opened from inside keeps a dialog's controls.";
 
 export default function OneSizeForAPlace() {
   const [day, setDay] = useState<Date | null>(new Date(2026, 2, 17));

@@ -508,7 +508,7 @@ test("A tooltip outside a dialog carries no popover attribute", async ({ page })
    edge or side at every width and leaves the others alone. On a phone the
    region takes the window's width, so each side token is the room at its side
    at all six positions. */
-const TOAST_POSITIONS = ["Top start", "Top center", "Top end", "Bottom start", "Bottom center", "Bottom end"];
+const TOAST_POSITIONS = ["Top start", "Top centre", "Top end", "Bottom start", "Bottom centre", "Bottom end"];
 
 async function toastInsets(page: import("@playwright/test").Page, width: number, tokens = "") {
   await page.setViewportSize({ width, height: 800 });
@@ -1361,7 +1361,7 @@ test("FileInput opens the platform's dialog on its keys and takes a drop", async
     }
   });
   await expect(example.getByRole("listitem")).toHaveText(/dropped\.csv/);
-  await expect(example.getByText("manual.pdf is not an accepted type")).toBeVisible();
+  await expect(example.getByText("manual.pdf: this file type is not accepted")).toBeVisible();
   expect(await input.evaluate((el: HTMLInputElement) => [...(el.files ?? [])].map((f) => f.name))).toEqual(["dropped.csv"]);
 
   await example.getByRole("button", { name: "Remove dropped.csv" }).click();

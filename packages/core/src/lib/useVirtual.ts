@@ -25,8 +25,8 @@ export interface VirtualOptions {
 /** What `useVirtual` returns: the ref for the scroll area, the window of rows
     to render and the heights of the filler rows around it. */
 export interface VirtualRows {
-  /** Goes on the scroll area - in @umriss-ui/table on the table's frame; hangs
-      the ref and the scroll listener on it. */
+  /** Goes on the scroll area; hangs the ref and the scroll listener on it. In the
+      table that is the table's frame. */
   scrollRef: RefObject<HTMLDivElement | null>;
   /** Index of the first rendered row within the filtered set. */
   from: number;

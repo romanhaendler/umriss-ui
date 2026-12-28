@@ -29,7 +29,7 @@ export default function PriceAnInvoiceLine() {
             </FormField>
           </Grid>
           <Text size="sm">
-            Line total, net: <Text as="span" mono>{formats.number(net, 2)} €</Text>
+            Line total, net: <Text as="span" mono>€{formats.number(net, 2)}</Text>
           </Text>
         </Stack>
       </CardBody>

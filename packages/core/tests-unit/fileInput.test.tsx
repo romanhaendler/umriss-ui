@@ -84,7 +84,7 @@ describe("FileInput", () => {
     drop(container, [CSV, PDF, PNG]);
     expect(changed).toHaveBeenCalledWith([CSV, PNG]);
     expect(listed()).toHaveLength(2);
-    expect(zone(container).textContent).toContain("manual.pdf is not an accepted type");
+    expect(zone(container).textContent).toContain("manual.pdf: this file type is not accepted");
   });
 
   it("takes the first file of a drop where it takes one", () => {
@@ -181,6 +181,6 @@ describe("FileInput", () => {
     expect(screen.getByLabelText("Dateien auswählen")).toBeTruthy();
     drop(container, [CSV, PDF]);
     expect(screen.getByRole("button", { name: "recipe-0412.csv entfernen" })).toBeTruthy();
-    expect(zone(container).textContent).toContain("manual.pdf ist kein zugelassener Dateityp");
+    expect(zone(container).textContent).toContain("manual.pdf: Dateityp nicht zugelassen");
   });
 });

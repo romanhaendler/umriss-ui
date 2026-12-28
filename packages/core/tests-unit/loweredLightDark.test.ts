@@ -55,6 +55,8 @@ describe("warnLoweredLightDark", () => {
     const text = String(warn.mock.calls[0]?.[0]);
     expect(text).toContain("color-scheme: dark");
     expect(text).toContain("cssTarget");
+    expect(text).toContain('["chrome125", "firefox121", "safari17.5"]');
+    expect(text).toContain('"chrome >= 125", "firefox >= 121"');
   });
 
   it("is silent for a lowered build whose dark was set in CSS, an unlowered build (a themed token included), and a light page", async () => {

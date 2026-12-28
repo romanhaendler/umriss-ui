@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button, Stack, Tag, TagGroup, Text } from "../../../src";
 
 export const title = "Remove tags from a group";
-export const lead = "`onRemove` adds a remove button; in a `TagGroup` the arrow keys move between tags and focus lands on the neighbour after a removal. A tag whose content is more than text - the on-call mark - needs `removeLabel`, as no name for its button can be read from markup.";
+export const lead = "`onRemove` adds a remove button; in a `TagGroup` the arrow keys move between tags and focus lands on the neighbour after a removal. A tag whose content is more than text – the on-call mark – needs `removeLabel`, as no name for its button can be read from markup.";
 
 const INITIAL = ["Martin Hale", "Nadia Petrova", "Owen Carter"];
 

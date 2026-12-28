@@ -5,8 +5,8 @@ export const title = "Confirm an action in a list";
 export const lead = "The row changes where the reader looks; the toast confirms it in passing, so a second approval never waits on the first. Approve all three: the toasts stand as a deck with a count on the front one, and open under the pointer, on the count or with Alt+T.";
 
 const INVOICES = [
-  { id: "INV-26-0318", supplier: "Brandlow Office Supply", amount: "€1,965.84" },
-  { id: "INV-26-0317", supplier: "Kettering & Shaw Events", amount: "€12,733.00" },
+  { id: "INV-26-0318", supplier: "Brandlow Office Supply", amount: "€1,951.24" },
+  { id: "INV-26-0317", supplier: "Kettering & Shaw Events", amount: "€15,110.00" },
   { id: "INV-26-0316", supplier: "Northgate Cloud Services", amount: "€4,284.00" },
 ];
 

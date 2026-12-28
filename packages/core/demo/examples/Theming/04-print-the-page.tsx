@@ -19,7 +19,7 @@ export default function PrintThePage() {
         Print this page
       </Button>
       <Card>
-        <CardHeader eyebrow="Carrow & Lisle" title="Checkout, week 44" actions={<Badge tone="warning">Review</Badge>} />
+        <CardHeader eyebrow="Quillmere" title="Checkout, week 12" actions={<Badge tone="warning">Review</Badge>} />
         <CardBody>
           <Stack gap={3}>
             <Alert tone="warning" title="p95 latency over its limit">

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, CardBody, CardHeader, Stack, Text } from "../../../src";
 
 export const title = "Refresh a panel in place";
-export const lead = "While a panel reloads, the button that started it carries the spinner - `loading` on a `Button` - and the old figures stay readable below it. The button stays, so the head keeps its height.";
+export const lead = "While a panel reloads, the button that started it carries the spinner – `loading` on a `Button` – and the old figures stay readable below it. The button stays, so the head keeps its height.";
 
 export default function APanelRefreshing() {
   const [loading, setLoading] = useState(false);

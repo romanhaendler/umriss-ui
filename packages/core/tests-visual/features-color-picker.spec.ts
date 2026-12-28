@@ -42,7 +42,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const squareHandle = await handleOf(square);
     await drag(page, square, [0.2, 0.8], [0.9, 0.1]);
     expect(await handleOf(square)).not.toEqual(squareHandle);
-    expect(await square.getAttribute("aria-valuetext")).toBe("Saturation 90 %, brightness 90 %");
+    expect(await square.getAttribute("aria-valuetext")).toBe("Saturation 90%, brightness 90%");
     const afterSquare = await trigger.textContent();
     expect(afterSquare).not.toBe(before);
 

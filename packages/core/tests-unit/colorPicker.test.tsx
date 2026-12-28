@@ -171,10 +171,17 @@ describe("ColorPicker panel", () => {
   it("is a dialog named by the wording, with the before and after strip", () => {
     render(<ColorPicker aria-label="Colour" defaultValue="#2563eb" />);
     open();
-    expect(screen.getByRole("dialog", { name: "Choose colour" })).toBeTruthy();
+    expect(screen.getByRole("dialog", { name: "Select colour" })).toBeTruthy();
     expect(screen.getByRole("img", { name: "Before #2563eb, after #2563eb" })).toBeTruthy();
     type("#ff0000");
     expect(screen.getByRole("img", { name: "Before #2563eb, after #ff0000" })).toBeTruthy();
+  });
+
+  it("upper-cases the hex value in the strip, not the word for no colour", () => {
+    render(<ColorPicker aria-label="Colour" />);
+    open();
+    const strip = screen.getByRole("img", { name: /^Before / });
+    expect(strip.textContent).toContain("Before None");
   });
 
   it("speaks German in the German wording", () => {

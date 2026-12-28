@@ -8,7 +8,7 @@ export default function WithAWord() {
     <Stack direction="row" gap={2} align="center">
       <Spinner aria-label="Loading the tours" />
       <Text size="sm" tone="secondary">
-        Loading the tours of North depot …
+        Loading the tours of North depot…
       </Text>
     </Stack>
   );

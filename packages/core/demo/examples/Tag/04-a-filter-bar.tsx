@@ -50,7 +50,7 @@ export default function AFilterBar() {
             }}
           >
             <option value="" disabled>
-              Add a filter …
+              Add a filter…
             </option>
             {OPTIONS.map((option, i) => (
               <option key={option.value} value={i}>

@@ -26,7 +26,7 @@ describe("NumberInput - refusing a character", () => {
     expect((field as HTMLInputElement).value).toBe("12");
     expect(field.getAttribute("aria-invalid")).toBe("true");
     act(() => void vi.advanceTimersByTime(ANNOUNCE_REST));
-    expect(spoken()).toBe("Only digits and the decimal separator");
+    expect(spoken()).toBe("Only a number can be entered here");
     act(() => void vi.advanceTimersByTime(2000));
     expect(field.getAttribute("aria-invalid")).toBeNull();
   });

@@ -32,7 +32,7 @@ export default function ImportBudgets() {
       <CardBody>
         <Stack gap={5}>
           <Stepper aria-label="Import" steps={[{ label: "Choose file" }, { label: "Check" }, { label: "Import" }]} current={current} />
-          <FormField label="Budget sheet" hint="CSV, one cost centre per row, with a head line.">
+          <FormField label="Budget sheet" hint="CSV, one cost centre per row, with a header row.">
             <FileInput accept=".csv" value={files} onValueChange={(next) => void choose(next)} />
           </FormField>
           {reading && !imported && (

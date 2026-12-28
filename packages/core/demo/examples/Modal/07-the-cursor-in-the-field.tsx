@@ -18,7 +18,7 @@ export default function TheCursorInTheField() {
               <Input defaultValue="Maya Lindgren" />
             </FormField>
             <FormField label="Phone">
-              <Input autoFocus defaultValue="+49 40 555 0142" />
+              <Input autoFocus defaultValue="+44 20 7946 0142" />
             </FormField>
           </Stack>
         </ModalBody>

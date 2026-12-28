@@ -9,14 +9,14 @@ import { usePageToast } from "../../pageToast";
 // demo-only:end
 
 export const title = "Where they stand";
-export const lead = "`toast.position` in the `UmrissProvider` puts every toast of the application at one edge and one place along it; the deck grows away from that edge. On a phone they take the window's width, and only the edge counts. How far they stand from the edge is `--u-toast-inset-top` and `--u-toast-inset-bottom` on `:root` - below a fixed header, above a toolbar at the bottom; how far from the window's sides, `--u-toast-inset-start` and `--u-toast-inset-end` - beside a navigation rail, at the page's gutter.";
+export const lead = "`toast.position` in the `UmrissProvider` puts every toast of the application at one edge and one place along it; the deck grows away from that edge. On a phone they take the window's width, and only the edge counts. How far they stand from the edge is `--u-toast-inset-top` and `--u-toast-inset-bottom` on `:root` – below a fixed header, above a toolbar at the bottom; how far from the window's sides, `--u-toast-inset-start` and `--u-toast-inset-end` – beside a navigation rail, at the page's gutter.";
 
 const POSITIONS: { position: ToastPosition; label: string }[] = [
   { position: "top-start", label: "Top start" },
-  { position: "top-center", label: "Top center" },
+  { position: "top-center", label: "Top centre" },
   { position: "top-end", label: "Top end" },
   { position: "bottom-start", label: "Bottom start" },
-  { position: "bottom-center", label: "Bottom center" },
+  { position: "bottom-center", label: "Bottom centre" },
   { position: "bottom-end", label: "Bottom end" },
 ];
 

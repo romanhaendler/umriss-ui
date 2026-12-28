@@ -219,7 +219,7 @@ export function ColorPanel({ start, current, swatches, contrastAgainst, onColor,
       <div className={styles.compare} role="img" aria-label={wording.colorBeforeAfter(start ?? wording.colorNone, current ?? wording.colorNone)}>
         {([[wording.colorBefore, start], [wording.colorAfter, current]] as const).map(([word, color]) => (
           <span key={word} style={{ "--_color": color ?? "transparent", "--_ink": color ? inkOn(color) : undefined } as CSSProperties}>
-            {word} {(color ?? wording.colorNone).toUpperCase()}
+            {word} {color?.toUpperCase() ?? wording.colorNone}
           </span>
         ))}
       </div>

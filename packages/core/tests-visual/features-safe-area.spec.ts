@@ -38,7 +38,7 @@ async function settledBox(locator: Locator) {
 test("a bottom toast stands its inset above the bottom inset", async ({ page }) => {
   await openExample(page, "toast", "where-they-stand");
   await coverWithInsets(page);
-  await page.getByRole("button", { name: "Bottom center" }).click();
+  await page.getByRole("button", { name: "Bottom centre" }).click();
   const region = page.getByRole("region", { name: "Messages (Alt+T)" });
   await expect(region.locator("[data-toast]").first()).toBeVisible();
   const box = await settledBox(region);

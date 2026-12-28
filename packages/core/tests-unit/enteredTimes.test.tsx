@@ -113,7 +113,7 @@ describe("DatePicker, a typed date", () => {
     expect(field.getAttribute("aria-invalid")).not.toBe("true");
     act(() => void fireEvent.keyDown(field, { key: "Tab" }));
     expect(field.getAttribute("aria-invalid")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toBe("Not a date");
+    expect(screen.getByRole("alert").textContent).toBe("Not a valid date");
   });
 
   it("is said to be none when the panel closes over it", async () => {
@@ -121,7 +121,7 @@ describe("DatePicker, a typed date", () => {
     set(open(), "31/02/2026");
     act(() => void fireEvent.mouseDown(screen.getByText("Elsewhere")));
     expect(screen.queryByRole("textbox", { name: "Type a date" })).toBeNull();
-    await waitFor(() => expect(document.querySelector("[data-umriss-announcer]")?.textContent).toBe("Not a date"));
+    await waitFor(() => expect(document.querySelector("[data-umriss-announcer]")?.textContent).toBe("Not a valid date"));
   });
 
   it("is dropped by Escape", () => {
@@ -154,7 +154,7 @@ describe("DatePicker, a typed date", () => {
     set(field, "01/02/0026");
     act(() => void fireEvent.keyDown(field, { key: "Enter" }));
     expect(onValueChange).not.toHaveBeenCalled();
-    expect(screen.getByRole("alert").textContent).toBe("Not a date");
+    expect(screen.getByRole("alert").textContent).toBe("Not a valid date");
   });
 
   it("takes the day of the click for Today, though the panel was opened before midnight", () => {

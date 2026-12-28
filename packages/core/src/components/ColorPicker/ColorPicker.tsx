@@ -56,7 +56,7 @@ export interface ColorPickerProps
   /** The application's own colours as one-click choices in the panel, named for a screen reader and on hover; the one matching the colour is pressed.
       @default no default */
   swatches?: readonly ColorSwatch[];
-  /** The surfaces the panel measures the colour against, each with its contrast ratio and Pass or Fail at 3:1 (WCAG 1.4.11 - for marks and lines, not text). An empty list hides the readout.
+  /** The surfaces the panel measures the colour against, each with its contrast ratio and whether that is enough at 3:1 (WCAG 1.4.11 - for marks and lines, not text). An empty list hides the readout.
       @default core's light and dark surface */
   contrastAgainst?: readonly ColorSwatch[];
 }

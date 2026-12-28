@@ -22,7 +22,7 @@ const COST_CENTRES: readonly CostCentre[] = [
 ];
 
 export const title = "Name the same action in every row";
-export const lead = "Twenty \"Edit budget\" buttons sound alike to a screen reader; append each row's name hidden and each says what it edits.";
+export const lead = "Twenty “Edit budget” buttons sound alike to a screen reader; append each row's name hidden and each says what it edits.";
 
 export default function ActionsInRows() {
   return (

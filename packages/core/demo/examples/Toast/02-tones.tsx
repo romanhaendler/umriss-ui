@@ -14,7 +14,7 @@ function Content() {
       <Button onClick={() => toast({ title: "Connection lost", description: "Reconnecting to the metrics stream.", tone: "warning" })}>
         Warning
       </Button>
-      <Button onClick={() => toast({ title: "Rollback failed", description: "Search still runs release 4.17.", tone: "danger" })}>
+      <Button onClick={() => toast({ title: "Rollback failed", description: "Search still runs release 4.18.", tone: "danger" })}>
         Danger
       </Button>
     </Stack>

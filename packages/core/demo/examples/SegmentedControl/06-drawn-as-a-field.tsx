@@ -3,7 +3,7 @@ import type { ControlSize } from "../../../src";
 
 export const title = "Drawn as a field";
 export const lead =
-  "`variant=\"field\"` gives it a field's edge and fills the choice with ink, for a row whose fields it should match box for box. Inset or a field, it is a control's height and its words stand on the select's line - at either size.";
+  "`variant=\"field\"` gives it a field's edge and fills the choice with ink, for a row whose fields it should match box for box. Inset or a field, it is a control's height and its words stand on the select's line – at either size.";
 
 function Row({ size }: { size: ControlSize }) {
   return (

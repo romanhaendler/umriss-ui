@@ -287,7 +287,7 @@ function Content() {
     setSent(true);
     toast({
       title: `Tour sent with ${vehicle!.plate}`,
-      description: `${parcels.length} parcels, leaving ${time(departure!.getTime())}${notify ? "; customers get their new window by text" : ""}.`,
+      description: `${parcels.length} ${parcels.length === 1 ? "parcel" : "parcels"}, leaving ${time(departure!.getTime())}${notify ? "; customers get their new window by text" : ""}.`,
       tone: "success",
     });
   };

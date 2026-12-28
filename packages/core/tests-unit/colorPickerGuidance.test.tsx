@@ -37,24 +37,24 @@ describe("ColorPicker contrast readout", () => {
     render(<ColorPicker aria-label="Colour" defaultValue="#000000" contrastAgainst={[{ name: "Paper", value: "#ffffff" }]} />);
     open();
     expect(readout("Paper").textContent).toContain("21.0:1");
-    expect(readout("Paper").textContent).toContain("Pass");
+    expect(readout("Paper").textContent).toContain("Enough contrast");
   });
 
   it("reads #2563eb against core's light and dark surface, in words", () => {
     render(<ColorPicker aria-label="Colour" defaultValue="#2563eb" />);
     open();
     expect(readout("Light").textContent).toContain("5.2:1");
-    expect(readout("Light").textContent).toContain("Pass");
+    expect(readout("Light").textContent).toContain("Enough contrast");
     expect(readout("Dark").textContent).toContain("3.2:1");
-    expect(readout("Dark").textContent).toContain("Pass");
+    expect(readout("Dark").textContent).toContain("Enough contrast");
   });
 
   it("says Fail below 3:1", () => {
     render(<ColorPicker aria-label="Colour" defaultValue="#1e1e20" />);
     open();
     expect(readout("Dark").textContent).toContain("1.0:1");
-    expect(readout("Dark").textContent).toContain("Fail");
-    expect(readout("Light").textContent).toContain("Pass");
+    expect(readout("Dark").textContent).toContain("Too little contrast");
+    expect(readout("Light").textContent).toContain("Enough contrast");
   });
 
   it("measures against the given surfaces, and an empty list hides the readout", () => {
@@ -84,6 +84,6 @@ describe("ColorPicker guidance in German", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: "Farbe" }));
     expect(screen.getByRole("group", { name: "Farbfelder" })).toBeTruthy();
-    expect(screen.getByText("Hell").parentElement?.textContent).toContain("Bestanden");
+    expect(screen.getByText("Hell").parentElement?.textContent).toContain("Genug Kontrast");
   });
 });
