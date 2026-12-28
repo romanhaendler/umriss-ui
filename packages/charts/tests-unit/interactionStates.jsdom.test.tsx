@@ -4,9 +4,9 @@
    the picture under an open table, bar markers, a cancelled touch, what a
    zoom key says, a span without a point, and Escape for a pointer's tooltip. */
 
-import { act, useEffect } from "react";
+import { act } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { DataTable, Legend, LimitLine, Tooltip, useChart, type ChartParts, type ChartView } from "../src";
+import { DataTable, Legend, LimitLine, Tooltip, useChart, type ChartView } from "../src";
 import { ChartScene } from "../src/scene";
 import { focusPlot, frame, plotOf, press, renderChart, sizePlot, tooltipOf } from "./renderChart";
 
@@ -26,7 +26,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-let parts: ChartParts<Row> | null = null;
 interface Props {
   rows?: Row[];
   bars?: boolean;
@@ -34,9 +33,6 @@ interface Props {
 }
 function Probe({ rows = ROWS, bars = false, view }: Props) {
   const hook = useChart(rows, { initialView: view });
-  useEffect(() => {
-    parts = hook;
-  });
   const { Chart, XAxis, YAxis, Line, Bar } = hook;
   return (
     <Chart aria-label="Probe">

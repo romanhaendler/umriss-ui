@@ -4,7 +4,7 @@
 import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";
 import { useEffect, type CSSProperties } from "react";
-import { DataTable, Legend, LimitLine, Tooltip, useChart, type ChartParts } from "../../src";
+import { DataTable, Legend, LimitLine, Tooltip, useChart } from "../../src";
 import { GERMAN_CHARTS_WORDING } from "../../src/wording/de";
 
 
@@ -88,12 +88,10 @@ function Table() {
   );
 }
 
-let parts: ChartParts<(typeof rows)[number]> | null = null;
 function Bars() {
   const hook = useChart(rows.slice(0, 8), { onRange: () => undefined });
   useEffect(() => {
-    parts = hook;
-    Object.assign(window, { png: () => parts!.toPng().then((b) => URL.createObjectURL(b)) });
+    Object.assign(window, { png: () => hook.toPng().then((b) => URL.createObjectURL(b)) });
   });
   const { Chart, XAxis, YAxis, Bar } = hook;
   return (
