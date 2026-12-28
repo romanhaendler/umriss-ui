@@ -24,6 +24,12 @@ describe("layoutHeight", () => {
     expect([35.99999476, 35.99999232, 36.00001024].map(read)).toEqual([36, 36, 36]);
   });
 
+  it("takes the rounding of a fractional width for no scale", () => {
+    const tr = row({ width: 331, height: 27 }, 1);
+    tr.getBoundingClientRect = () => ({ width: 330.6, height: 27 }) as DOMRect;
+    expect(layoutHeight(tr)).toBe(27);
+  });
+
   it("falls back to the box where nothing is laid out", () => {
     const tr = document.createElement("tr");
     tr.getBoundingClientRect = () => ({ width: 0, height: 20 }) as DOMRect;

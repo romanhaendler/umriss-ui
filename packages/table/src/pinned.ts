@@ -65,16 +65,10 @@ export function layoutScale(element: HTMLElement | null | undefined): number {
 
 /** An element's height in layout px. A box reads smaller under a transform
     (a window that opens with `scale(0.96)`) and moves with every frame of it;
-    the element's own width, laid out and as drawn, gives the scale back. Where
-    nothing is laid out (no width) the box is taken as it is. Rounded to 1/64 px,
-    the layout's own unit: what the division leaves behind differs from frame to
-    frame, and a figure that never repeats renders the table without end. */
-export function layoutHeight(element: HTMLElement): number {
-  const box = element.getBoundingClientRect();
-  const laidOut = element.offsetWidth;
-  const height = laidOut > 0 && box.width > 0 ? (box.height * laidOut) / box.width : box.height;
-  return Math.round(height * 64) / 64;
-}
+    the element's own scale gives that back. Rounded to 1/64 px, the layout's own
+    unit: what the division leaves behind differs from frame to frame, and a
+    figure that never repeats renders the table without end. */
+export const layoutHeight = (element: HTMLElement) => Math.round((element.getBoundingClientRect().height / layoutScale(element)) * 64) / 64;
 
 /** What one line of the table is tall: the column row's layout height, 0 where there is none. */
 export const linePitch = (table: HTMLTableElement | null | undefined) => {

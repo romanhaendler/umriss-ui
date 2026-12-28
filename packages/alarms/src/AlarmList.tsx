@@ -439,6 +439,8 @@ function Body({
   const total = projection.filtered.length;
   useLayoutEffect(() => {
     const box = tableBox.current!;
+    /* `offsetHeight` alone rounds a row down, and three times that is a row too few. */
+    const tall = (el: HTMLElement) => Math.max(el.offsetHeight, parseFloat(getComputedStyle(el).height) || 0);
     const hold = () => {
       const scroll = box.querySelector("table")?.parentElement;
       const head = scroll?.querySelector("thead");
@@ -448,7 +450,7 @@ function Body({
         /* Only in a pane: on a list that flows, a height of its own would make
            the table take it for one, and page it. */
         framed && maxHeight === undefined && scroll && head && row
-          ? `${head.offsetHeight + Math.min(3, total) * row.offsetHeight + scroll.offsetHeight - scroll.clientHeight + (pager?.offsetHeight ?? 0)}px`
+          ? `${Math.ceil(tall(head) + Math.min(3, total) * tall(row) + scroll.offsetHeight - scroll.clientHeight + (pager ? tall(pager) : 0))}px`
           : "";
     };
     hold();

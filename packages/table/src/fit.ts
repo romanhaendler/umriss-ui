@@ -34,12 +34,13 @@ export const awaitsFit = (registry: Registry): boolean =>
   registry.server && fits(registry) && registry.fitMeasured !== registry.hook!.tableState.pageSize;
 
 /** The lines a page holds in `room` px of lines of `pitch` px, `now` being the
-    page held: it keeps its size while `room` is in [now·pitch − 1, (now+1)·pitch)
-    - it grows at a whole further line and shrinks only when more than a pixel
-    of the last row would be cut, which absorbs rounding and a wrapping pager. */
+    page held: it keeps its size while `room` is in [now·pitch − 1, (now+1)·pitch − ½)
+    - it grows at a whole further line, the half pixel being what `clientHeight`
+    rounds away, and shrinks only when more than a pixel of the last row would be
+    cut, which absorbs rounding and a wrapping pager. */
 export function fittedLines(room: number, pitch: number, now: number): number {
-  if (room >= now * pitch - 1 && room < (now + 1) * pitch) return now;
-  return Math.max(1, Math.floor(room / pitch));
+  if (room >= now * pitch - 1 && room < (now + 1) * pitch - 0.5) return now;
+  return Math.max(1, Math.floor((room + 0.5) / pitch));
 }
 
 const linesOf = (registry: Registry) => {

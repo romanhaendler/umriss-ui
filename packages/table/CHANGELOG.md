@@ -91,6 +91,7 @@ The names deprecated in 0.58.0 still work, with their warning; 1.0.0 removes the
 - **In Safari a number column with a width** is exactly that wide; it was 3 px wider, a centred one 6 px.
 - **Nothing shows through between two pinned columns** while the table scrolls sideways at a display scale of 125, 150 or 175 %.
 - **The checkbox of a row** stands in the middle of its row; it stood up to 1.6 px low.
+- **A page fitted to its frame holds every row that fits.** Where the table was a fraction of a pixel wide or its rows a fraction tall, a last row that fitted exactly was left out.
 
 **Data and reports**
 

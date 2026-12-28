@@ -69,6 +69,13 @@ for (const [media, width] of [["print", 700], ["print", 620], ["screen", 1280], 
   });
 }
 
+/* A row is a fraction of a pixel tall there. */
+test("@quick a low pane shows three whole alarms with type at 140 %", async ({ page }) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "140%")));
+  await list(page, "?pane=230", 360);
+  await expect.poll(() => wholeRows(page)).toBeGreaterThanOrEqual(3);
+});
+
 test("a name of two lines has air above and below on paper", async ({ page }) => {
   await list(page, "?flood", 620);
   await page.emulateMedia({ media: "print" });
