@@ -17,7 +17,7 @@ export type RangeSliderValue = readonly [from: number, to: number];
 
 /** The props of `RangeSlider`. */
 export interface RangeSliderProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step" | "name">, RefProp<HTMLInputElement> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step" | "name" | "readOnly">, RefProp<HTMLInputElement> {
   /** Controlled: `[from, to]`; `undefined` reads as the whole range. */
   value?: RangeSliderValue;
   /** Uncontrolled: the pair to start at.

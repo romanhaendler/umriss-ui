@@ -7,7 +7,7 @@ import type { RefProp } from "../../lib/refProp";
 import styles from "./Checkbox.module.css";
 
 /** The props of `Checkbox`: a native checkbox's attributes and its label. */
-export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size">, RefProp<HTMLInputElement> {
+export interface CheckboxProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "readOnly">, RefProp<HTMLInputElement> {
   /** Label to the right of the checkbox. */
   label?: ReactNode;
   /** Partially checked (e.g. "select all" with a mixed selection). */

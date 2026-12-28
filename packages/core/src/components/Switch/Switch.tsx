@@ -7,7 +7,7 @@ import styles from "./Switch.module.css";
 import { useControlSize } from "../../lib/controlSize";
 
 /** The props of `Switch`: a native checkbox's attributes and its label. */
-export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "role">, RefProp<HTMLInputElement> {
+export interface SwitchProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "role" | "readOnly">, RefProp<HTMLInputElement> {
   /** Label to the right of the switch. */
   label?: ReactNode;
   /** `sm` for a toolbar and dense forms, `md` otherwise.
