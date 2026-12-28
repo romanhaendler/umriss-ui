@@ -31,6 +31,56 @@
     transition: background-color var(--u-transition);
   }
 
+  /* An icon keeps its size beside a long label. */
+  .item > :where(svg, img) {
+    flex: none;
+  }
+
+  /* One entry that is on or off, or one of a choice, gives every entry of the
+     menu a leading column; a chosen one has its mark in it. Drawn as borders,
+     which forced colours keep. */
+  .panel:has([role="menuitemcheckbox"], [role="menuitemradio"]) .item::before {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    width: 1em;
+    height: 1em;
+  }
+
+  .panel .item[role="menuitemcheckbox"][aria-checked="true"]::before {
+    border: solid currentColor;
+    border-width: 0 0.125em 0.125em 0;
+    width: 0.45em;
+    height: 0.75em;
+    margin: -0.15em 0.3em 0 0.25em;
+    transform: rotate(45deg);
+  }
+
+  .panel .item[role="menuitemradio"][aria-checked="true"]::before {
+    border: 0.2em solid currentColor;
+    border-radius: var(--u-radius-full);
+    width: 0.4em;
+    height: 0.4em;
+    margin: 0 0.3em;
+  }
+
+  /* A menu nothing was put in shows no empty sheet. */
+  .panel:has(> .content:empty) {
+    display: none;
+  }
+
+  /* A menu cut to the window says that it goes on: a shade lies at the edge
+     with more behind it, and the surface's own cover, which scrolls with the
+     entries, hides it at the end. */
+  .panel {
+    background:
+      linear-gradient(var(--u-color-surface) 40%, transparent) top / 100% 40px no-repeat local,
+      linear-gradient(transparent, var(--u-color-surface) 60%) bottom / 100% 40px no-repeat local,
+      linear-gradient(var(--u-edge-color-strong), transparent) top / 100% 14px no-repeat scroll,
+      linear-gradient(transparent, var(--u-edge-color-strong)) bottom / 100% 14px no-repeat scroll,
+      var(--u-color-surface);
+  }
+
   .item:hover:not(:disabled) {
     background: var(--u-color-surface-sunken);
   }
@@ -71,6 +121,18 @@
     height: 1px;
     margin: var(--u-space-1) var(--u-space-2);
     background: var(--u-hairline);
+  }
+
+  @media (forced-colors: active) {
+    .separator {
+      height: 0;
+      border-top: 1px solid CanvasText;
+    }
+
+    /* The system's grey says it; dimmed on top of that it is hard to read. */
+    .item:disabled {
+      opacity: 1;
+    }
   }
 
   /* Inner shell: carries the keyboard handling and the list. */

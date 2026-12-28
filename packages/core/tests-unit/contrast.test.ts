@@ -174,6 +174,7 @@ const PAIRS: readonly Pair[] = [
     ["--u-color-danger-text", "--u-color-danger-subtle"],
     ["--u-color-danger-text", "--u-color-surface"],
     ["--u-color-danger-text", "--u-color-bg"],
+    ["--u-color-danger-text", "--u-color-surface-raised"],
   ] as const).map(([fg, bg]) => ({
     name: `${fg} as text on ${bg}`,
     fg,

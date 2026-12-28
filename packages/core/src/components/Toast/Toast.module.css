@@ -353,7 +353,9 @@
     grid-template-columns: 1fr auto;
     column-gap: var(--u-space-2);
     align-items: start;
-    padding: var(--u-space-3) var(--u-space-3) var(--u-space-3) 18px;
+    /* The rail's place and width and the room beside it: its place grows with
+       the type, so the words' does. */
+    padding: var(--u-space-3) var(--u-space-3) var(--u-space-3) calc(var(--u-space-2) + 10px);
     transition: opacity var(--u-duration-medium) var(--u-ease-out);
   }
 
@@ -396,10 +398,12 @@
      margin inside it and moves 2px towards the edge, flush with the
      description. */
   .glyph {
-    display: inline-flex;
+    /* Floated, not in the line: a long word then breaks beside the glyph
+       instead of moving below it. */
+    float: inline-start;
+    display: flex;
     align-items: center;
     height: 1lh;
-    vertical-align: top;
     margin-inline-end: var(--u-space-2);
     color: var(--_glyph, var(--u-color-text-secondary));
   }

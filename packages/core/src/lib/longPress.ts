@@ -2,9 +2,11 @@
    `useContextMenuTrigger` and the schedule: a touch pointer held 500 ms within
    10 px.
 
-   The click that ends such a press is swallowed, and so is the `contextmenu`
-   that Android fires for it (iOS fires none). Both belong to the press, so the
-   target never sees them. A mouse and a pen are never a press. */
+   The lift of a held press is cancelled at its `touchend`, so the browser
+   derives no mousedown and no click from it, wherever they would land - on
+   what the press has opened as much as on the target. A click that comes
+   all the same is swallowed, and so is the `contextmenu` that Android fires
+   for the press (iOS fires none). A mouse and a pen are never a press. */
 
 import { useLayoutEffect, useMemo, useRef } from "react";
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from "react";
@@ -63,6 +65,20 @@ export function createLongPress(onPress: (at: PressPoint) => void, onEnd?: () =>
     fired: false,
     swallowUntil: 0,
   };
+  /* Set while a held press waits for its `touchend`. */
+  let release = () => {};
+  const cancelLift = (target: EventTarget) => {
+    const lift = (event: Event) => {
+      release();
+      if (event.type === "touchend" && event.cancelable) event.preventDefault();
+    };
+    target.addEventListener("touchend", lift);
+    target.addEventListener("touchcancel", lift);
+    release = () => {
+      target.removeEventListener("touchend", lift);
+      target.removeEventListener("touchcancel", lift);
+    };
+  };
   const clear = () => {
     if (s.timer) clearTimeout(s.timer);
     s.timer = null;
@@ -77,15 +93,20 @@ export function createLongPress(onPress: (at: PressPoint) => void, onEnd?: () =>
   return {
     pointerDown(event) {
       clear();
+      release();
       s.fired = false;
       s.swallowUntil = 0;
       s.touch = event.pointerType === "touch";
       if (!s.touch) return;
       s.at = { x: event.clientX, y: event.clientY };
+      /* Touch events keep their first target, so it is read now. A caller's own
+         object may carry none. */
+      const { target } = event as Partial<Event>;
       s.timer = setTimeout(() => {
         s.timer = null;
         s.fired = true;
         s.swallowUntil = Infinity;
+        if (target) cancelLift(target);
         onPress(s.at);
       }, HOLD);
     },

@@ -43,7 +43,7 @@ export function handleMenuKeyDown(
   close: () => void,
 ) {
   const items = Array.from(panel?.querySelectorAll<HTMLButtonElement>(MENU_ITEMS) ?? []);
-  if (items.length === 0) return;
+  if (items.length === 0 && event.key !== "Tab") return;
   const index = items.findIndex((item) => item === activeIn(item));
 
   switch (event.key) {
@@ -69,7 +69,9 @@ export function handleMenuKeyDown(
       close();
       break;
     default:
-      if (event.key.length === 1 && event.key !== " " && !chorded(event)) {
+      /* A space is the entry's own key - unless a prefix is running, then it
+         is a letter of it. */
+      if (event.key.length === 1 && (event.key !== " " || (typed.text && Date.now() - typed.at <= TYPEAHEAD_PAUSE)) && !chorded(event)) {
         event.preventDefault();
         typeahead(items, index, event.key);
       }
@@ -167,8 +169,10 @@ export function Menu({ trigger, children, align = "start" }: MenuProps) {
         role="menu"
         id={panelId}
         className={styles.panel}
+        /* With no entry to take the focus it stays on the trigger: a Tab from there closes too. */
+        closeOnTabOut
       >
-        <div ref={attachPanel} className={styles.content} onKeyDown={handlePanelKeyDown}>
+        <div ref={attachPanel} className={styles.content} onKeyDown={handlePanelKeyDown} onContextMenu={(event) => event.preventDefault()}>
           <MenuContext value={{ close: closeMenu }}>{children}</MenuContext>
         </div>
       </Popover>

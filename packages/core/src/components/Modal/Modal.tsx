@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useRef } from "react";
+import { createContext, useContext, useId, useLayoutEffect, useRef, useState } from "react";
 import { useDialogChoreography } from "../../lib/dialogChoreography";
 import { useVisualViewportBox } from "../../lib/visualViewport";
 import type { DialogHTMLAttributes, HTMLAttributes, MouseEvent, ReactNode } from "react";
@@ -18,6 +18,10 @@ interface ModalContextValue {
   onClose: () => void;
   /** The id the header's heading carries - the dialog is named by it. */
   titleId: string;
+  /** The id of the header's description; the dialog is described by it. */
+  descriptionId: string;
+  /** Tells the frame whether a header's description stands. */
+  setDescribed: (described: boolean) => void;
 }
 
 const ModalContext = /* @__PURE__ */ createContext<ModalContextValue | null>(null);
@@ -123,6 +127,8 @@ function DialogFrame({
   const topRef = useRef<HTMLDivElement>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
+  const descriptionId = useId();
+  const [described, setDescribed] = useState(false);
   /* A host without types may leave `onClose` out: Escape and the cross then
      report to nobody, and the window stays as the caller's `open` says. */
   useShapeWarning("Modal", "onClose", typeof onCloseProp !== "function", "a function");
@@ -157,6 +163,7 @@ function DialogFrame({
       /* The heading of the header names the window: a <dialog> takes no name
          from its content. */
       aria-labelledby={titleId}
+      aria-describedby={described ? descriptionId : undefined}
       /* Focusable itself: a dialog with no field takes the focus. */
       tabIndex={-1}
       {...rest}
@@ -184,7 +191,7 @@ function DialogFrame({
         {/* A dialog keeps a dialog's controls, whatever size the place it
             was opened from has (ADR-0041). */}
         <SurfaceSizeReset>
-          <ModalContext value={{ onClose, titleId }}>{mounted && children}</ModalContext>
+          <ModalContext value={{ onClose, titleId, descriptionId, setDescribed }}>{mounted && children}</ModalContext>
         </SurfaceSizeReset>
       </div>
       {spacers && <div ref={bottomRef} className={styles.spacerBottom} aria-hidden="true" />}
@@ -213,6 +220,13 @@ export interface ModalHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 export function ModalHeader({ ref, title, description, hideClose = false, className, children, ...rest }: ModalHeaderProps) {
   const modal = useContext(ModalContext);
   const wording = useWording();
+  const setDescribed = modal?.setDescribed;
+  const describes = !!description;
+  useLayoutEffect(() => {
+    if (!setDescribed || !describes) return;
+    setDescribed(true);
+    return () => setDescribed(false);
+  }, [setDescribed, describes]);
 
   return (
     <div ref={ref} className={cx(styles.header, className)} {...rest}>
@@ -220,7 +234,11 @@ export function ModalHeader({ ref, title, description, hideClose = false, classN
         <h2 id={modal?.titleId} className={styles.title}>
           {title ?? children}
         </h2>
-        {description && <p className={styles.description}>{description}</p>}
+        {description && (
+          <p id={modal?.descriptionId} className={styles.description}>
+            {description}
+          </p>
+        )}
       </div>
       {!hideClose && (
         <IconButton size="sm" aria-label={wording.close} className={styles.close} data-dialog-close onClick={() => modal?.onClose()}>
