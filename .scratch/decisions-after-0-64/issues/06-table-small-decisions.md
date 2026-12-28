@@ -1,6 +1,6 @@
 # Table: small decisions
 
-Status: ready-for-agent
+Status: done
 Blocked by: none
 
 - Text sorts naturally: "item 9" before "item 10".

@@ -30,8 +30,10 @@ describe("A blank value", () => {
     expect(screen.getAllByRole("rowheader").map((c) => c.textContent)).toEqual(["a", "b"]);
   });
 
-  it("is named in a group's header", () => {
+  it("makes one group, named in its header", () => {
     render(<Teams grouped />);
-    expect(screen.getAllByRole("button", { name: /Blank/ })).toHaveLength(2);
+    const fold = screen.getAllByRole("button", { name: /Blank/ });
+    expect(fold).toHaveLength(1);
+    expect(fold[0]!.closest("tr")!.textContent).toContain("2");
   });
 });

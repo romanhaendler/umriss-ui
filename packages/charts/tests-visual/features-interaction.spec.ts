@@ -273,11 +273,11 @@ test("the mixed example: the bar marker follows the value, not the foot", async 
   // the bar - the baseline 0 - it would lie in the same place both times.
   await pointAt(page, example, 0.22, 0.5);
   const smallValue = valueOf(await example.locator(".uc-tooltip").innerText(), "Arrived");
-  const smallPosition = await markerPosition(example, 37, 99, 235);
+  const smallPosition = await markerPosition(example, 37, 99, 217);
 
   await pointAt(page, example, 0.78, 0.5);
   const largeValue = valueOf(await example.locator(".uc-tooltip").innerText(), "Arrived");
-  const largePosition = await markerPosition(example, 37, 99, 235);
+  const largePosition = await markerPosition(example, 37, 99, 217);
 
   expect(smallPosition).toBeGreaterThan(0);
   expect(largePosition).toBeGreaterThan(0);

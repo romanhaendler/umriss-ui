@@ -65,7 +65,7 @@ export interface Formats {
   count: (n: number) => string;
   /** A share from 0 to 1 as whole per cent: 74% */
   percent: (share: number) => string;
-  /** The ordering of two texts by the set's collation. */
+  /** The ordering of two texts by the set's collation, the numbers in them by their value: "item 9" before "item 10". */
   compareText: (a: string, b: string) => number;
   /** An elapsed duration as a phrase: "3 minutes ago".
       The amount comes in milliseconds, counted back from now. */
@@ -106,6 +106,24 @@ const RELATIVE_STEPS: readonly (readonly [Intl.RelativeTimeFormatUnit, number])[
   ["hour", 3600],
   ["minute", 60],
 ];
+
+const digit = (c: number) => c >= 48 && c <= 57;
+
+/** Two texts that are alike up to a number and differ in its value, settled without the collator: with `numeric` it
+    takes about five times as long, too long for a hundred thousand order numbers. 0: not settled here. */
+function byNumber(a: string, b: string): number {
+  let at = 0;
+  while (at < a.length && a.charCodeAt(at) === b.charCodeAt(at)) at++;
+  while (at > 0 && digit(a.charCodeAt(at - 1))) at--;
+  if (!digit(a.charCodeAt(at)) || !digit(b.charCodeAt(at))) return 0;
+  let i = at;
+  let k = at;
+  while (a.charCodeAt(i) === 48) i++;
+  while (b.charCodeAt(k) === 48) k++;
+  let first = 0;
+  for (; digit(a.charCodeAt(i)) && digit(b.charCodeAt(k)); i++, k++) first ||= a.charCodeAt(i) - b.charCodeAt(k);
+  return digit(a.charCodeAt(i)) ? 1 : digit(b.charCodeAt(k)) ? -1 : first;
+}
 
 /** Every format of one locale, built once.
 
@@ -195,7 +213,10 @@ function buildFormats(locale: string, timeZone: string | undefined): Formats {
   const scientificFormat = new Intl.NumberFormat(locale, { ...noNegativeZero, notation: "scientific", maximumSignificantDigits: 10 });
   const countFormat = new Intl.NumberFormat(locale, noNegativeZero);
   const percentFormat = new Intl.NumberFormat(locale, { ...noNegativeZero, style: "percent", maximumFractionDigits: 0 });
-  const collator = new Intl.Collator(locale);
+  /* `numeric` puts "item 9" before "item 10"; it also calls "01" and "1" equal, so those ties go to the plain
+     collation: two texts never share a place, and their order does not depend on the order they came in. */
+  const collator = new Intl.Collator(locale, { numeric: true });
+  const exact = new Intl.Collator(locale);
   const relativeFormat = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
 
   return {
@@ -238,7 +259,7 @@ function buildFormats(locale: string, timeZone: string | undefined): Formats {
     },
     count: (n) => countFormat.format(n),
     percent: (share) => percentFormat.format(share),
-    compareText: (a, b) => collator.compare(a, b),
+    compareText: (a, b) => (a === b ? 0 : byNumber(a, b) || collator.compare(a, b) || exact.compare(a, b)),
     relative: (ms) => {
       // The coarsest unit that still yields at least one: "2 hours ago", not
       // "137 minutes ago".
