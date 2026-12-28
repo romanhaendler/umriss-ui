@@ -129,5 +129,5 @@ test("nothing here is one quiet line: small, regular, secondary", async ({ page 
     const { color, fontSize, fontWeight } = getComputedStyle(el);
     return { color: color === secondary, fontSize, fontWeight };
   });
-  expect(look).toEqual({ color: true, fontSize: "13px", fontWeight: "400" });
+  expect(look).toEqual({ color: true, fontSize: "12.5px", fontWeight: "400" });
 });
