@@ -396,12 +396,14 @@ export function DashboardOf({ view: given, editor, className, children, catalogu
           {editing ? (
             <>
               <span className={styles.mode}>{wording.dashboardEditing}</span>
-              <Button ref={undoButton} size="sm" disabled={!editor.canUndo} onClick={() => { successor.current = "redo"; editor.undo(); }}>{wording.dashboardUndo}</Button>
-              <Button ref={redoButton} size="sm" disabled={!editor.canRedo} onClick={() => { successor.current = "undo"; editor.redo(); }}>{wording.dashboardRedo}</Button>
-              <Button size="sm" disabled={!editor.canReset} onClick={() => { successor.current = "add"; editor.reset(); }}>{wording.dashboardReset}</Button>
-              <Button ref={addButton} size="sm" onClick={() => editor.setCatalogue(true)}>{wording.dashboardAddWidget}</Button>
-              <Button size="sm" onClick={(event) => { if (again(event)) return; successor.current = "edit"; editor.cancel(); }}>{wording.dashboardCancel}</Button>
-              <Button size="sm" variant="primary" onClick={(event) => { if (again(event)) return; successor.current = "edit"; editor.done(); }}>{wording.dashboardDone}</Button>
+              <div className={styles.tools}>
+                <Button ref={undoButton} size="sm" disabled={!editor.canUndo} onClick={() => { successor.current = "redo"; editor.undo(); }}>{wording.dashboardUndo}</Button>
+                <Button ref={redoButton} size="sm" disabled={!editor.canRedo} onClick={() => { successor.current = "undo"; editor.redo(); }}>{wording.dashboardRedo}</Button>
+                <Button size="sm" disabled={!editor.canReset} onClick={() => { successor.current = "add"; editor.reset(); }}>{wording.dashboardReset}</Button>
+                <Button ref={addButton} size="sm" onClick={() => editor.setCatalogue(true)}>{wording.dashboardAddWidget}</Button>
+                <Button size="sm" onClick={(event) => { if (again(event)) return; successor.current = "edit"; editor.cancel(); }}>{wording.dashboardCancel}</Button>
+                <Button size="sm" variant="primary" onClick={(event) => { if (again(event)) return; successor.current = "edit"; editor.done(); }}>{wording.dashboardDone}</Button>
+              </div>
             </>
           ) : (
             <Button ref={editButton} size="sm" onClick={(event) => { if (again(event)) return; successor.current = "add"; editor.edit(); }}>{wording.dashboardEdit}</Button>
