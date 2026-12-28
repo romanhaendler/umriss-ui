@@ -625,10 +625,19 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
       element.style.visibility = scene.gestures.byKeyboard && outOfSight(bar, plot, view) ? "hidden" : "";
     };
     place();
-    win.addEventListener("scroll", place, true);
+    /* A finger's tooltip goes with a scroll and with a tap outside the plot;
+       a tap on the plot is the gestures'. */
+    const tapped = scene.gestures.tapped;
+    const outside = (event: Event) => {
+      if (!plot.contains(event.target as Node)) scene.untap();
+    };
+    const scrolled = tapped ? scene.untap : place;
+    win.addEventListener("scroll", scrolled, true);
+    if (tapped) win.addEventListener("pointerdown", outside, true);
     win.addEventListener("resize", place);
     return () => {
-      win.removeEventListener("scroll", place, true);
+      win.removeEventListener("scroll", scrolled, true);
+      win.removeEventListener("pointerdown", outside, true);
       win.removeEventListener("resize", place);
     };
   });
@@ -793,6 +802,23 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
                 /* A header's ROW is the box its contents may not leave, not the
                    column: a label, a count or a chevron that outgrew its row. */
                 data-schedule-clip={`header ${header.kind}`}
+                data-fold={header.kind !== "lane" && header.group !== undefined ? "" : undefined}
+                /* The whole head folds for the pointer; the chevron is what the
+                   keyboard and a screen reader reach. */
+                onClick={
+                  header.kind !== "lane" && header.group !== undefined
+                    ? (event) => {
+                        /* A click in what the label opens elsewhere, on a control of its
+                           own, the second of a double click or one that ends a selection
+                           of the name is not this one's. */
+                        const target = event.target as Element;
+                        const control = target.closest(CONTROLS);
+                        if (!event.currentTarget.contains(target) || (control !== null && event.currentTarget.contains(control))) return;
+                        if (event.detail > 1 || window.getSelection()?.toString()) return;
+                        scene.toggleGroup(header.group!);
+                      }
+                    : undefined
+                }
                 /* For the whole run of a drag: the plot marks the lane, the
                    header its name. */
                 data-refused={header.lane !== undefined && refused.has(header.lane) ? "" : undefined}
@@ -847,7 +873,7 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
           onPointerMove={(event) => scene.pointerMove(event.nativeEvent)}
           onPointerUp={(event) => scene.pointerUp(event.nativeEvent)}
           onPointerCancel={(event) => scene.pointerCancel(event.nativeEvent)}
-          onPointerLeave={() => scene.pointerLeave()}
+          onPointerLeave={(event) => scene.pointerLeave(event.pointerType)}
           onContextMenu={(event) => scene.contextMenu(event.nativeEvent)}
           onDragOver={(event) => scene.dragOver(event.nativeEvent)}
           onDrop={(event) => scene.drop(event.nativeEvent)}
@@ -1025,6 +1051,9 @@ export function Schedule(props: ScheduleProps & { scene: ScheduleScene }): React
     </ScheduleContext>
   );
 }
+
+/** Whose click in a group's head is its own. A cut name is a tab stop, not a control. */
+const CONTROLS = "a[href], button, input, select, textarea, label, summary, [role=button], [contenteditable], [tabindex]:not([data-cut])";
 
 /* A lane's or group's name. Where the column cuts it, it is a tab stop and a
    tooltip carries the whole text, for the pointer, the keys and a held finger;

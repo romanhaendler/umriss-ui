@@ -947,7 +947,8 @@ export class ScheduleScene {
   pointerMove = (event: PointerEvent): void => this.gestures.pointerMove(event);
   pointerUp = (event: PointerEvent): void => this.gestures.pointerUp(event);
   pointerCancel = (event: PointerEvent): void => this.gestures.pointerCancel(event);
-  pointerLeave = (): void => this.gestures.pointerLeave();
+  pointerLeave = (pointerType?: string): void => this.gestures.pointerLeave(pointerType);
+  untap = (): void => this.gestures.untap();
   contextMenu = (event: MouseEvent): void => this.gestures.contextMenu(event);
   /** Over the open data table the wheel is the table's: the plot and the lanes
       it would move lie hidden behind it. */

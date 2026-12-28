@@ -99,6 +99,31 @@ describe("Evaluation", () => {
     expect(result).toMatchObject({ verdict: undefined, worst: "alarm" });
     expect(result.assessment).toEqual({ verdict: "ok", deviation: -3 });
   });
+
+  it("says no OK for a line that misses its target on the side its limits guard", () => {
+    const floor = [{ value: 1, side: "lower", severity: "alarm" }] as const;
+    const ceiling = [{ value: 20, side: "upper", severity: "alarm" }] as const;
+    const at = (target: number, limits: typeof floor | typeof ceiling) =>
+      run(
+        <Sum label="R" target={target} limits={limits}>
+          <Given label="a" value={10} />
+        </Sum>,
+      ).result.verdict;
+    expect(at(12, floor)).toBeUndefined();
+    expect(at(8, floor)).toBe("ok");
+    expect(at(8, ceiling)).toBeUndefined();
+    expect(at(12, ceiling)).toBe("ok");
+    expect(at(10, floor)).toBe("ok");
+  });
+
+  it("keeps the verdict of a broken limit beside a missed target", () => {
+    const { result } = run(
+      <Sum label="R" target={12} limits={[{ value: 11, side: "lower", severity: "warning" }]}>
+        <Given label="a" value={10} />
+      </Sum>,
+    );
+    expect(result.verdict).toBe("warning");
+  });
 });
 
 describe("Rounding the decimal value", () => {
