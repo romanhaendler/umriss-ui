@@ -1,6 +1,6 @@
 # The styles load themselves, and they touch nothing else
 
-Status: accepted, amended on 2026-10-24 (a build that lowers light-dark() gets light by default) and 2026-12-28 (a panel takes its anchor's color-scheme)
+Status: accepted, amended on 2026-10-24 (a build that lowers light-dark() gets light by default) and 2026-12-28 (a panel takes its anchor's color-scheme; paper is light)
 Date:   2026-09
 
 Until now a caller wrote two imports, and the second was not optional:
@@ -157,3 +157,9 @@ Lightning's dark switch is off on the root (a hidden probe with
 It checks after mount and again whenever the root's attributes change, and
 stops watching after the warning. An unlowered build never warns, a theme's
 `--u-color-bg` included.
+
+On paper the root is light: under `@media print`, and only there, core declares
+`color-scheme: light` on `:root`. A dark application's own ground and words
+follow the root, and a dark page costs ink and prints white words on nothing
+where the browser drops grounds. The stylesheet guard allows that one
+declaration.

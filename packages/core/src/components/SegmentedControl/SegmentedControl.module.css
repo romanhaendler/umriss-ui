@@ -53,9 +53,10 @@
 
   .segment {
     position: relative;
-    /* Important: a host framework's unlayered `label { display: … }` would
-       otherwise win, and the parts, sized as flex items, would collapse. */
+    /* Important: a host framework's unlayered `label { display: …; margin: … }`
+       would otherwise win, and the parts, sized as flex items, would collapse. */
     display: flex !important;
+    margin: 0 !important;
     align-items: center;
     min-inline-size: 0;
     font-size: var(--u-text-sm);

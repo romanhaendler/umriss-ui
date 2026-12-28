@@ -9,11 +9,8 @@
        the nearest positioned ancestor - in a popover the panel, past a list
        that scrolls - and the focus a click gives it scrolls the panel. */
     position: relative;
-    /* Important: a host framework's unlayered `label { display: … }` would
-       otherwise win, and the parts, sized as flex items, would collapse. */
-    display: inline-flex !important;
+    display: inline-flex;
     align-items: flex-start;
-    gap: var(--u-space-2);
     cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
@@ -37,9 +34,14 @@
     pointer-events: none;
   }
 
+  /* Each part holds its size and its distance by itself: a host framework's
+     unlayered `label { display: … }` takes the flex line away. Not
+     `!important` on the label, which would keep a caller's class from hiding
+     it. */
   .box {
     position: relative;
     display: inline-flex;
+    vertical-align: top;
     align-items: center;
     justify-content: center;
     width: 1rem;
@@ -146,6 +148,7 @@
   }
 
   .label {
+    margin-inline-start: var(--u-space-2);
     overflow-wrap: anywhere;
     font-size: var(--u-text-sm);
     line-height: var(--u-leading-tight);
