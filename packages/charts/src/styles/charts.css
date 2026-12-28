@@ -8,6 +8,15 @@
 
 @layer umriss.tokens, umriss.base, umriss.components;
 
+@layer umriss.tokens {
+  :root {
+    /* Lightning CSS's switches for a lowered light-dark(), as core's tokens declare them: without core
+       the light value holds. */
+    --lightningcss-light: initial;
+    --lightningcss-dark: ;
+  }
+}
+
 @layer umriss.components {
   .uc-root {
     --uc-color-axis: var(--u-edge-color-strong, rgba(23, 23, 23, 0.17));
