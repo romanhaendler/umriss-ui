@@ -113,7 +113,7 @@ stand as a deck; the oldest that leaves by itself gives way once the limit is re
 _Avoid_: notification, snackbar; **Alert** for the message that stays in the page
 
 **Interaction-state canon**:
-The settlement of **what** produces hover, active, focus and disabled — not how
+The settlement of **what** produces hover, active, focus, disabled and read-only — not how
 strongly. It holds across every component.
 _Avoid_: "state canon" on its own. **State** is the charts' word (ADR-0007), and
 an unqualified "state canon" reads as a canon of those.

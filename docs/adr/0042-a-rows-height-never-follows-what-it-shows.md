@@ -1,6 +1,6 @@
 # A row's height never follows what it shows
 
-Status: accepted, amended by ADR-0080 (in a filled frame the held height is the frame's) and on 2026-12-28 (what a schedule shows over nothing)
+Status: accepted, amended by ADR-0080 (in a filled frame the held height is the frame's) and on 2026-12-28 (what a schedule shows while it loads without work)
 Date:   2026-10
 
 A table's height moved with whatever it held. A row was 13 px type × a line of
@@ -114,4 +114,4 @@ over a short last page and an empty result.
 
 *Amended 2026-12-01:* the filler and the empty result hold a page's height up to the edge of the scroll area, never beyond it: where `maxHeight` or a frame bounds the area, it stands still by itself, and lines held past its edge would only be blank surface to scroll over.
 
-*Amended 2026-12-28:* a schedule with nothing drawn yet, lanes or none, stands a placeholder bar in each lane and dims nothing. Chart, table, alarm list and schedule say "nothing here" alike: one quiet line in the middle of the area.
+*Amended 2026-12-28:* a schedule with no subtask yet, lanes or none, stands a placeholder bar in each lane and dims nothing.
