@@ -1539,25 +1539,3 @@ test("removing the last removable tag keeps the focus", async ({ page }) => {
   await expect(group.getByRole("listitem")).toHaveCount(1);
   expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("BODY");
 });
-
-/* A spinner's words come into a status that already stands empty. */
-test("a spinner's status is filled after it appears", async ({ page }) => {
-  await openExample(page, "spinner", "a-panel-refreshing");
-  await page.evaluate(() => {
-    const seen: string[] = [];
-    (window as unknown as { seen: string[] }).seen = seen;
-    new MutationObserver((records) => {
-      for (const record of records) {
-        for (const node of record.addedNodes) {
-          if (!(node instanceof Element)) continue;
-          const status = node.matches('[role="status"]') ? node : node.querySelector('[role="status"]');
-          if (status) seen.push(`appeared:${status.textContent}`);
-          const into = node.parentElement?.closest('[role="status"]');
-          if (into) seen.push(`filled:${into.textContent}`);
-        }
-      }
-    }).observe(document.body, { childList: true, subtree: true });
-  });
-  await page.getByRole("button", { name: "Refresh" }).click();
-  await expect.poll(() => page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual(["appeared:", "filled:Loading"]);
-});

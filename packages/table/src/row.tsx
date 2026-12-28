@@ -382,6 +382,7 @@ function DetailRow({
 }) {
   const cell = useRef<HTMLTableCellElement>(null);
   useLayoutEffect(() => watchViewWidth(cell.current?.closest("table")?.parentElement), []);
+  useLayoutEffect(() => watchDetail(cell.current!.firstElementChild!), []);
   /* Where a tree's column begins: the rail hangs under its fold, wherever columns stand before it. */
   useLayoutEffect(() => {
     const own = cell.current;
@@ -397,7 +398,7 @@ function DetailRow({
         className={cx(styles.detailCell, entry && styles.treeDetail)}
         style={entry ? ({ "--_table-tree-level": entry.level } as CSSProperties) : undefined}
       >
-        <div ref={watchDetail} className={styles.detailView}>{entry ? <div className={styles.treeDetailRail}>{children}</div> : children}</div>
+        <div className={styles.detailView}>{entry ? <div className={styles.treeDetailRail}>{children}</div> : children}</div>
       </td>
     </tr>
   );
@@ -405,15 +406,30 @@ function DetailRow({
 
 /* A detail scrolls only while what it holds is wider than it: a scroll area
    cuts a menu or a suggestion list that reaches out below it. Asked when a size
-   changes, not when something opens over the detail. */
-function watchDetail(view: HTMLDivElement) {
-  if (typeof ResizeObserver === "undefined") return;
-  const observer = new ResizeObserver(() => {
+   or the content changes, not when something opens over the detail - and in the
+   next frame: the answer changes the detail's height, which inside the
+   observer's own call is an error event on the window. */
+function watchDetail(view: Element) {
+  const measure = () => {
     view.toggleAttribute("data-wide", false);
     view.toggleAttribute("data-wide", view.scrollWidth > view.clientWidth);
-  });
-  for (const element of [view, ...view.children]) observer.observe(element);
-  return () => observer.disconnect();
+  };
+  measure();
+  if (typeof ResizeObserver === "undefined") return;
+  let frame = 0;
+  const later = () => {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(measure);
+  };
+  const sizes = new ResizeObserver(later);
+  for (const element of [view, ...view.children]) sizes.observe(element);
+  const content = new MutationObserver(later);
+  content.observe(view, { childList: true, characterData: true, subtree: true });
+  return () => {
+    cancelAnimationFrame(frame);
+    sizes.disconnect();
+    content.disconnect();
+  };
 }
 
 function Cell({

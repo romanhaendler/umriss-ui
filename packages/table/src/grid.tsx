@@ -412,7 +412,15 @@ export function CellEditor({ entry, row, rowName, grid }: { entry: ColumnEntry; 
     /* A text the field cannot read is no number and no emptying: nothing of it is reported. An emptied field
        is a change even where the draft was empty before: a typed sign opens the editor on no number. */
     const unread = () => anchor.current!.querySelector("input")!.value.trim() !== "";
-    field = <NumberInput size="sm" value={typeof draft === "number" ? draft : null} onValueChange={(value) => grid.setDraft(id, value, value === null ? !unread() : undefined)} />;
+    field = (
+      <NumberInput
+        size="sm"
+        value={typeof draft === "number" ? draft : null}
+        onValueChange={(value) => grid.setDraft(id, value, value === null ? !unread() : undefined)}
+        // The field empties a sign left alone, and it was null while it stood: that emptying is told here.
+        onBlur={(event) => editing.row && /^[+\-\u2212]$/.test(event.target.value.trim()) && grid.setDraft(id, null, true)}
+      />
+    );
   } else if (spec.edit === "boolean") {
     /* A toggle is a decision: it commits - in a Row draft it is one of the row's, saved with it. */
     field = <Checkbox checked={draft === true} onCheckedChange={(checked) => (editing.row ? setDraft(checked) : grid.commit(id, checked))} />;

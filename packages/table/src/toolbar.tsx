@@ -29,6 +29,15 @@ import type { ToolbarSize } from "./toolbarSize";
 import type { Registry } from "./registry";
 import styles from "./Table.module.css";
 
+/* Something of the caller's that is drawn in the line - also in one wrapper with a tool, or in one without a box.
+   A search field is a tool with its frame, and a tool's popover takes no room in the line. */
+function isCallers(element: Element): boolean {
+  if (element.matches("[data-table-tool]") || element.querySelector(":scope > input[data-table-tool]")) return false;
+  if (["absolute", "fixed"].includes(getComputedStyle(element).position)) return false;
+  const within = Array.from(element.children);
+  return (!element.querySelector("[data-table-tool]") && element.getClientRects().length > 0) || within.some(isCallers);
+}
+
 /* Where the selection's line has no room beside the tools, it takes their
    place and the toolbar keeps the height it had without it: a line of its own
    would move the rows down under the finger that ticks the next one. A part
@@ -38,11 +47,7 @@ import styles from "./Table.module.css";
 function fitSelection(bar: HTMLElement) {
   bar.removeAttribute("data-selection-instead");
   bar.style.removeProperty("--_table-toolbar-held");
-  /* A tool's popover takes no room in the line and is nobody's control there. */
-  const callers = Array.from(bar.firstElementChild!.children).some(
-    (c) => !c.matches("[data-table-tool]") && !c.querySelector(":scope > [data-table-tool]") && !["absolute", "fixed"].includes(getComputedStyle(c).position) && c.getClientRects().length > 0,
-  );
-  if (callers) return;
+  if (Array.from(bar.firstElementChild!.children).some(isCallers)) return;
   const focused = document.activeElement;
   if (!bar.querySelector("[data-selection]") || (bar.contains(focused) && !focused!.closest("[data-selection]"))) return;
   bar.setAttribute("data-selection-instead", "asked");

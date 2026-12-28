@@ -138,13 +138,15 @@ export function contentWidth(cell: HTMLTableCellElement): number {
 }
 
 /** Sets every column of the table to the width of its content; the last `flex`
-    column keeps its share, so that the table goes on filling its frame. */
+    column keeps its share where its content has room in it, so that the table
+    goes on filling its frame. */
 export function fitAllColumns(table: HTMLTableElement | null, setWidth: (column: string, width: number) => void) {
   const heads = Array.from(table?.tHead?.querySelectorAll<HTMLTableCellElement>("th[data-column]") ?? []);
   const filling = heads.filter((th) => th.dataset.flex !== undefined).at(-1);
-  for (const cell of heads) {
-    if (cell === filling) continue;
-    const widest = contentWidth(cell);
-    if (widest > 0) setWidth(cell.dataset.column!, Math.max(48, widest + 1));
-  }
+  const fitted = heads.map((cell) => ({ cell, widest: contentWidth(cell) })).filter((f) => f.widest > 0).map(({ cell, widest }) => ({ cell, width: Math.max(48, widest + 1) }));
+  /* What the frame leaves the filling column once the others are fitted. */
+  const row = Array.from(filling?.parentElement?.children ?? []) as HTMLElement[];
+  const others = row.reduce((sum, th) => sum + (th === filling ? 0 : (fitted.find((f) => f.cell === th)?.width ?? th.offsetWidth)), 0);
+  const share = (table?.parentElement?.clientWidth ?? 0) - others;
+  for (const { cell, width } of fitted) if (cell !== filling || width > share) setWidth(cell.dataset.column!, width);
 }
