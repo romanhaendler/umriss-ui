@@ -7,7 +7,7 @@ import type { VirtualRows } from "@umriss-ui/core";
 import { cx, sideClass } from "./cx";
 import styles from "./Table.module.css";
 
-export function LoadingRows({ columns, sides = [], rows = 4 }: { columns: number; sides?: readonly ("start" | "center" | "end")[]; rows?: number }) {
+export function LoadingRows({ columns, sides = [], rows = 4, box }: { columns: number; sides?: readonly ("start" | "center" | "end")[]; rows?: number; /** The column a selection box will stand in. */ box?: number }) {
   const widths = [72, 48, 60, 40, 56, 64];
   return (
     <>
@@ -15,7 +15,11 @@ export function LoadingRows({ columns, sides = [], rows = 4 }: { columns: number
         <tr key={z} aria-hidden="true">
           {Array.from({ length: columns }, (_, s) => (
             <td key={s} className={cx(styles.td, sides[s] && sideClass(sides[s]!))}>
-              <span className={styles.skeleton} style={{ width: `${widths[(z + s) % widths.length]}%` }} />
+              {s === box ? (
+                <span className={cx(styles.skeleton, styles.skeletonBox)} />
+              ) : (
+                <span className={styles.skeleton} style={{ width: `${widths[(z + s) % widths.length]}%` }} />
+              )}
             </td>
           ))}
         </tr>

@@ -24,7 +24,7 @@
     position: absolute;
     inset-block: 0;
     inset-inline-start: 0;
-    width: 16px;
+    width: 1rem;
     height: 100%;
     margin: 0;
     opacity: 0;
@@ -40,8 +40,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 1rem;
+    height: 1rem;
     flex: none;
     border: none;
     border-radius: var(--u-radius-xs);
@@ -55,8 +55,8 @@
   }
 
   .check {
-    width: 10px;
-    height: 8px;
+    width: 0.625rem;
+    height: 0.5rem;
     opacity: 0;
   }
 
@@ -89,8 +89,8 @@
 
   .dash {
     position: absolute;
-    width: 8px;
-    height: 1.8px;
+    width: 0.5rem;
+    height: 0.1125rem;
     border-radius: var(--u-radius-full);
     background: currentColor;
     opacity: 0;
@@ -150,14 +150,14 @@
   }
 
   .wrapper:has(.label) .box {
-    margin-top: calc((var(--u-text-sm) * var(--u-leading-tight) - 16px) / 2);
+    margin-top: calc((var(--u-text-sm) * var(--u-leading-tight) - 1rem) / 2);
   }
 
   /* In a field the checkbox stands in a row of fields: as tall as a control,
      its first line - the label's, or the box alone - on the line a field's
      value stands on. Outside one it stays as compact as a list needs it. */
   .field {
-    --_line: 16px;
+    --_line: 1rem;
     --_control: var(--u-control-height);
     padding-block: calc((var(--_control) - var(--_line)) / 2);
   }
@@ -185,6 +185,12 @@
     .wrapper {
       min-width: 24px;
       min-height: 24px;
+    }
+
+    /* A box without a label stands in the middle of that square - and of the
+       row it is in. */
+    .wrapper:not(:has(.label)) {
+      align-items: center;
     }
   }
 }

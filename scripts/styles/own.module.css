@@ -43,6 +43,13 @@
     }
   }
 
+  /* Where a dense surface holds what the application put there - a row's
+     detail - the step is the one that stood around the surface, which the
+     surface keeps above itself in `--_table-control`. */
+  .undense {
+    --u-control-height-sm: var(--_table-control);
+  }
+
   /* What stands on ink - the tooltip's content - reads its three text colours
      turned round: a `Text` took the ink as its colour and stood black on
      black. The quieter tones are the page's ground let partly through, so

@@ -127,11 +127,18 @@
   }
 
   .body {
+    /* A body that pads its own content has no inset to hand on, a card inside it too. */
+    --_table-inset: initial;
+
     flex: 1 1 auto;
     padding: var(--u-space-4);
   }
 
   .flush {
+    /* The card's own inset, for content that draws its own edges: a table's
+       first and last column stand on it. */
+    --_table-inset: var(--u-space-4);
+
     padding: 0;
   }
 
