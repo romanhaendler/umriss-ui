@@ -144,7 +144,9 @@ export function onKeyDown(input: GridInput, actions: EditingActions, event: Reac
   if (grid.focus.resting === place.cell) {
     if (event.key in MOVES) grid.focus.resting = null;
     else if (event.key !== "Tab" && event.key !== "Escape") {
-      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() === "a") event.preventDefault();
+      /* Only what would type or act on the row is kept from the browser: F5, F12 and its shortcuts are its own. */
+      const acts = event.ctrlKey || event.metaKey ? event.key.toLowerCase() === "a" : event.key.length === 1 || ["Enter", "F2", "Delete", "Backspace"].includes(event.key);
+      if (acts) event.preventDefault();
       return;
     }
   }
@@ -348,5 +350,8 @@ export function onFocus({ grid, lines, ids }: GridInput, { save, refuse, away }:
    lands on the cell. An edit stays open - a date picker's panel lies
    outside, in a portal. */
 export function onBlur({ grid }: GridInput, event: ReactFocusEvent<HTMLTableElement>) {
-  if (!event.currentTarget.contains(event.relatedTarget as Node | null)) grid.setState((s) => (s.widget ? { ...s, widget: false } : s));
+  if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+  /* Coming back to the resting cell is on purpose. With the window alone the focus does not leave. */
+  if (document.activeElement !== event.target) grid.focus.resting = null;
+  grid.setState((s) => (s.widget ? { ...s, widget: false } : s));
 }

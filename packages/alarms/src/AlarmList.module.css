@@ -68,6 +68,17 @@
     color: var(--u-color-text-secondary);
   }
 
+  /* What is spoken while the figure beside it is already another one: for a reader's ears alone. */
+  .spoken {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* The alarm keeps a width a name reads in: every other column holds one
      line, and on a phone the table's surplus left it the width of its
      longest word - "Checkout / · p95 / latency / above / 300 ms". */

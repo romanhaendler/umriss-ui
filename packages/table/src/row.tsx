@@ -385,10 +385,23 @@ function DetailRow({
         className={cx(styles.detailCell, entry && styles.treeDetail)}
         style={entry ? ({ "--_table-tree-level": entry.level } as CSSProperties) : undefined}
       >
-        <div className={styles.detailView}>{entry ? <div className={styles.treeDetailRail}>{children}</div> : children}</div>
+        <div ref={watchDetail} className={styles.detailView}>{entry ? <div className={styles.treeDetailRail}>{children}</div> : children}</div>
       </td>
     </tr>
   );
+}
+
+/* A detail scrolls only while what it holds is wider than it: a scroll area
+   cuts a menu or a suggestion list that reaches out below it. Asked when a size
+   changes, not when something opens over the detail. */
+function watchDetail(view: HTMLDivElement) {
+  if (typeof ResizeObserver === "undefined") return;
+  const observer = new ResizeObserver(() => {
+    view.toggleAttribute("data-wide", false);
+    view.toggleAttribute("data-wide", view.scrollWidth > view.clientWidth);
+  });
+  for (const element of [view, ...view.children]) observer.observe(element);
+  return () => observer.disconnect();
 }
 
 function Cell({

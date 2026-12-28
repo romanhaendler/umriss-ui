@@ -137,8 +137,17 @@ export function RangeSlider(props: RangeSliderProps) {
 
   /* A press beside the thumbs moves the nearer one there, focuses it and drags
      it from there on; under a coarse pointer every press is one. A finger or a
-     pen within half of 24 px of a thumb's centre takes it where it stands. */
-  const along = useRef<{ end: 0 | 1 | null } | null>(null);
+     pen within half of 24 px of a thumb's centre takes it where it stands.
+     One drag per pointer: two fingers hold both thumbs. A finger that moves
+     more down than along scrolls the page and moves no thumb: until it is known
+     (`from`, where it went down), the thumb has neither the drag nor the focus. */
+  const along = useRef(new Map<number, { end: 0 | 1 | null; from: { x: number; y: number } | null }>());
+  const locked = () => lowThumb.current?.matches(":disabled");
+  /* A caller that acts on a press or a release hears it as one on the input, whose value it reads. */
+  const onThumb = (event: PointerEvent<HTMLDivElement>, end: 0 | 1 | null) => {
+    const input = { value: (end === 1 ? highThumb : lowThumb).current };
+    return Object.create(event, { currentTarget: input, target: input }) as PointerEvent<HTMLInputElement>;
+  };
   const trackAt = (event: PointerEvent<HTMLDivElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
     const thumb = 0.875 * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
@@ -148,7 +157,7 @@ export function RangeSlider(props: RangeSliderProps) {
   };
   const handleTrackPointer = (event: PointerEvent<HTMLDivElement>) => {
     // Asked of the thumb, not only of the prop: a `<fieldset disabled>` around it locks it too.
-    if (lowThumb.current?.matches(":disabled") || event.button !== 0 || event.target !== event.currentTarget) return;
+    if (locked() || event.button !== 0 || event.target !== event.currentTarget) return;
     const { value: at, off } = trackAt(event);
     const end = at <= from ? 0 : at >= to ? 1 : at - from < to - at ? 0 : 1;
     const finger = event.pointerType === "touch" || event.pointerType === "pen";
@@ -156,27 +165,30 @@ export function RangeSlider(props: RangeSliderProps) {
     event.preventDefault();
     if (!near) commit(end, at);
     // Of two thumbs on one value, the first movement says which is meant.
-    along.current = { end: near && from === to ? null : end };
+    along.current.set(event.pointerId, { end: from === to && (near || at === from) ? null : end, from: finger ? { x: event.clientX, y: event.clientY } : null });
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    // A caller that acts on release hears this press as one on the input.
-    rest.onPointerDown?.(event as unknown as PointerEvent<HTMLInputElement>);
-    (end === 0 ? lowThumb : highThumb).current?.focus();
+    rest.onPointerDown?.(onThumb(event, end));
+    if (!finger) (end === 0 ? lowThumb : highThumb).current?.focus();
   };
   const handleTrackMove = (event: PointerEvent<HTMLDivElement>) => {
-    const moving = along.current;
+    const moving = along.current.get(event.pointerId);
     if (!moving) return;
+    if (locked()) return void along.current.delete(event.pointerId);
+    const down = moving.from;
+    if (down && Math.abs(event.clientX - down.x) <= Math.abs(event.clientY - down.y)) return;
     const { value } = trackAt(event);
-    if (moving.end === null) {
-      if (value === from) return;
-      moving.end = value < from ? 0 : 1;
-      (moving.end === 0 ? lowThumb : highThumb).current?.focus();
-    }
+    if (moving.end === null && value === from) return;
+    moving.end ??= value < from ? 0 : 1;
+    moving.from = null;
+    (moving.end === 0 ? lowThumb : highThumb).current?.focus();
     commit(moving.end, value);
   };
   const leaveTrack = (event: PointerEvent<HTMLDivElement>) => {
-    if (!along.current) return;
-    along.current = null;
-    (event.type === "pointerup" ? rest.onPointerUp : rest.onPointerCancel)?.(event as unknown as PointerEvent<HTMLInputElement>);
+    const moving = along.current.get(event.pointerId);
+    if (!moving) return;
+    along.current.delete(event.pointerId);
+    if (event.type === "pointerup" && moving.from) (moving.end === 1 ? highThumb : lowThumb).current?.focus();
+    (event.type === "pointerup" ? rest.onPointerUp : rest.onPointerCancel)?.(onThumb(event, moving.end));
   };
 
   const thumb = (end: 0 | 1) => {

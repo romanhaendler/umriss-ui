@@ -120,7 +120,8 @@ export function useHeldColumnWidths(registry: Registry, tableRef: TableRef, load
      on them would hold their column when it is made narrower. */
   const held = useRef(new Map<HTMLTableCellElement, { own: string; set: string }>());
   useLayoutEffect(() => {
-    const body = tableRef.current?.tBodies[0];
+    /* The last body: a Row draft's line under the head is a body of its own before the rows. */
+    const body = Array.from(tableRef.current?.tBodies ?? []).at(-1);
     if (!body || !registry.server) return;
     if (!loading) {
       for (const [cell, { own, set }] of held.current) if (cell.style.width === set) cell.style.width = own;
@@ -155,7 +156,7 @@ export function useHeldWidthsWhenEmpty(tableRef: TableRef) {
     const lastHeadRow = table?.tHead?.rows?.[table.tHead.rows.length - 1];
     const heads = lastHeadRow ? Array.from(lastHeadRow.cells) : [];
     if (!table || heads.length === 0) return;
-    const empty = table.tBodies[0]?.querySelector(`:scope > tr > td.${styles.emptyCell}`) != null;
+    const empty = table.querySelector(`:scope > tbody > tr > td.${styles.emptyCell}`) != null;
     if (!empty) {
       for (const th of heads) {
         if (!th.dataset.held) continue;

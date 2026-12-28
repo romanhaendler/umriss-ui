@@ -31,7 +31,7 @@ const narrow = (text: string) => text.replace(/[\uff01-\uff5e]/g, (c) => String.
 /** The props of `NumberInput`: a native input's attributes, with the value a
     number or `null`. */
 export interface NumberInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange" | "size" | "prefix" | "type" | "name">, RefProp<HTMLInputElement>, FormPostProps<number> {
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "defaultValue" | "onChange" | "size" | "prefix" | "type" | "name" | "form">, RefProp<HTMLInputElement>, FormPostProps<number> {
   /** The number, or `null` (or `undefined`) for "not stated". An empty
       field is not zero: a quantity that was not measured is not a quantity
       of zero. With it the field is controlled; without it the field keeps
@@ -161,7 +161,11 @@ export function NumberInput(props: NumberInputProps) {
   const [entry, setEntry] = useState(() => ({ text: value === null ? "" : write(value), own: true }));
   const { text } = entry;
   /** What the field itself writes. */
-  const setText = (text: string) => setEntry({ text, own: true });
+  const written = useRef(text);
+  const setText = (text: string) => {
+    written.current = text;
+    setEntry((entry) => (entry.own && entry.text === text ? entry : { text, own: true }));
+  };
   // A minus where nothing below zero is allowed stays to be seen, marked, until leaving clamps it.
   const below = !negativeAllowed(min) && /^\s*[-\u2212]/.test(text);
   const isInvalid = (invalid ?? field?.invalid ?? false) || refused || unreadable || below;
@@ -221,6 +225,8 @@ export function NumberInput(props: NumberInputProps) {
     let end = 0;
     while (end < given.length - start && given[given.length - 1 - end] === before.text[before.text.length - 1 - end]) end++;
     const inserted = brought + given.slice(start, given.length - end);
+    // What the field wrote, come back by an undo or a corrected slip, and a paste that reads as grouped: the signs only group.
+    if (given === written.current || (brought && read(given, false) !== null && read(given, false) === read(given, true))) return { text: given, own: true };
     return { text: given, own: before.own && separators.group !== "" && !inserted.includes(separators.group) };
   };
 
@@ -355,6 +361,8 @@ export function NumberInput(props: NumberInputProps) {
         onPaste={(event) => {
           rest.onPaste?.(event);
           pasted.current = event.defaultPrevented ? null : (event.clipboardData?.getData("text") ?? "");
+          // The same text pasted over itself changes nothing, and must not count for the next key.
+          setTimeout(() => (pasted.current = null));
         }}
         onCompositionStart={(event) => {
           rest.onCompositionStart?.(event);

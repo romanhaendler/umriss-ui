@@ -363,11 +363,14 @@ export function Combobox<T extends string | number = string>(props: ComboboxProp
           onKeyDown={handleKeyDown}
           onBlur={(event) => {
             onBlur?.(event);
-            // A label typed in full is a choice made: leaving takes it, case and accents aside.
+            // A label typed in full is a choice made: leaving takes it, and case and accents aside where only one is meant.
             const named = foldedText(typed);
+            const alike = named ? options.filter((option) => !option.disabled && foldedText(option.label) === named) : [];
             // The chosen label stands: another option of the same name is not what the field showed.
             const match =
-              named && named !== foldedText(chosenLabel) && options.find((option) => !option.disabled && foldedText(option.label) === named);
+              typed === chosenLabel
+                ? undefined
+                : (alike.find((option) => option.label === typed) ?? (alike.length === 1 && named !== foldedText(chosenLabel) ? alike[0] : undefined));
             if (match && !readOnly && match.value !== value) onChange(match.value);
             closePanel();
           }}

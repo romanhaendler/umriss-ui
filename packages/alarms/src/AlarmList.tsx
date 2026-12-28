@@ -544,6 +544,7 @@ function Body({
   if (spoken.count !== waiting && (landed || first === undefined || Math.abs(viewAsOf - spoken.at) >= LIVE_INTERVAL_MS)) {
     setSpoken({ at: viewAsOf, count: waiting });
   }
+  const ahead = figure(waiting) !== "" && figure(waiting) !== figure(spoken.count);
 
   return (
     <div className={[styles.list, className].filter(Boolean).join(" ")} {...rest} onKeyDown={handleKeyDown}>
@@ -693,15 +694,16 @@ function Body({
       </div>
 
       {/* The figure on the screen is the rows' truth; what is spoken follows
-          at its own pace: polite, and exactly one number. */}
-      {figure(waiting) !== "" && (
+          at its own pace: polite, and exactly one number. While both are the
+          same it is one element, so that the words stand on the page once. */}
+      {ahead && (
         <div aria-hidden="true" className={styles.live}>
           {figure(waiting)}
         </div>
       )}
-      <VisuallyHidden aria-live="polite" aria-atomic="true">
+      <div aria-live="polite" aria-atomic="true" className={ahead || figure(spoken.count) === "" ? styles.spoken : styles.live}>
         {figure(spoken.count)}
-      </VisuallyHidden>
+      </div>
 
       <div ref={tableBox} className={styles.tableBox}>
       <Table

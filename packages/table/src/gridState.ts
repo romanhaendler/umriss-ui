@@ -74,6 +74,11 @@ class FocusWish {
     return typed;
   }
 
+  /** The resting cell is a cell like any other again: somebody came to it. */
+  wake() {
+    this.resting = null;
+  }
+
   restOn(cell: HTMLElement) {
     this.resting = cell;
     cell.focus({ preventScroll: true });

@@ -27,7 +27,7 @@ export interface TableView<K extends string = string> {
   pageSize?: number;
   hidden?: readonly K[];
   order?: readonly K[];
-  /** Column widths the user has dragged, in pixels. */
+  /** Column widths in pixels: the dragged one and those the drag held, or the fitted ones. */
   widths?: Readonly<Record<string, number>>;
   /** The columns and group keys the table is grouped by, the outermost first. */
   grouping?: readonly K[];

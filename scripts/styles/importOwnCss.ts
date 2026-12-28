@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
+import { asciiCss } from "./rules.ts";
 
 export function importOwnCss(entry: string, stylesheet: string): Plugin {
   return {
@@ -23,6 +24,8 @@ export function importOwnCss(entry: string, stylesheet: string): Plugin {
       if (!existsSync(join(dir, stylesheet))) {
         throw new Error(`${stylesheet} was not written - nothing for ${entry} to import`);
       }
+      const css = join(dir, stylesheet);
+      writeFileSync(css, asciiCss(readFileSync(css, "utf8")));
       const code = readFileSync(js, "utf8");
       const line = `import "./${stylesheet}";\n`;
       if (!code.startsWith(line)) writeFileSync(js, line + code);

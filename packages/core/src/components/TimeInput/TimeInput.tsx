@@ -17,7 +17,7 @@ import styles from "./TimeInput.module.css";
 
 /** The props of `TimeInput`. */
 export interface TimeInputProps
-  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "size" | "name" | "min" | "max" | "step">,
+  extends Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "onChange" | "size" | "name" | "form" | "min" | "max" | "step">,
     RefProp<HTMLInputElement>,
     FormPostProps<string> {
   /** Controlled: the time as `HH:mm`, or `HH:mm:ss` with `withSeconds`; `null` or `undefined` reads as empty. */

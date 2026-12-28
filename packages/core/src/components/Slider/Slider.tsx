@@ -157,23 +157,28 @@ export function Slider(props: SliderProps) {
 
   const strip = useRef<HTMLDivElement>(null);
   const hasStrip = !!placed && placed.length > 0;
+  const watch = useRef<ResizeObserver | null>(null);
+  const measured = useRef("");
   useLayoutEffect(() => {
     const element = strip.current;
     if (!element || typeof ResizeObserver !== "function") return;
     const place = () => placeLabels(element);
     const observer = new ResizeObserver(place);
     observer.observe(element);
+    watch.current = observer;
+    measured.current = "";
     // The web font arrives after the first layout and widens the words.
     void document.fonts?.ready.then(place);
     return () => observer.disconnect();
   }, [hasStrip]);
   // Measured again only when the marks drawn differ: a drag renders at every step.
-  const measured = useRef("");
   useLayoutEffect(() => {
     const element = strip.current;
     if (!element || element.innerHTML === measured.current) return;
     placeLabels(element);
     measured.current = element.innerHTML;
+    // Another type size changes the labels and not the strip.
+    for (const label of element.querySelectorAll("[data-label]")) watch.current?.observe(label);
   });
 
   const commit = (next: number) => {

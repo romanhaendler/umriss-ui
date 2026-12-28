@@ -208,6 +208,7 @@ export function Frame({
           grid.setState((s) => ({ ...s, widget: false, active: { line: rowLine(key), column, lineIndex, columnIndex } }));
           /* A cell that is open takes the focus into its editor: a key would be lost on the cell. */
           const open = grid.state.editing;
+          grid.focus.wake();
           grid.focus.want(open?.line === rowLine(key) && (open.row || open.column === column) ? "editor" : "cell");
         },
       }

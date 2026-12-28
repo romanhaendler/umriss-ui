@@ -1,11 +1,11 @@
-/* The fixture of features-table-t2.spec.ts: columns that are dragged, a verdict column without room,
+/* The fixture of features-cells-and-tools.spec.ts: columns that are dragged, a verdict column without room,
    a toolbar on a phone and a badge on a tinted row. */
 
 import "@umriss-ui/core/styles.css";
 import { createRoot } from "react-dom/client";
 import { Badge, Tag } from "@umriss-ui/core";
 import type { LimitSet } from "@umriss-ui/core";
-import { ColumnGroup, ColumnMenu, Search, Toolbar, useTable } from "../../src";
+import { ColumnGroup, ColumnMenu, Export, Search, Toolbar, useTable } from "../../src";
 
 const ROWS = [
   { id: "FP-1000", name: "North", load: 512.5, gain: -12 },
@@ -48,7 +48,7 @@ function Phone() {
       <Table aria-label="Phone" selectable>
         <Own>
           <Search />
-          <button type="button">Export</button>
+          <Export />
         </Own>
         <Column value="name" label="Depot" rowHeader />
         <Column value="load" label="Load" />

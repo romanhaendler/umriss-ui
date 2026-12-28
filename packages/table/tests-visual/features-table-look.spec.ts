@@ -1,39 +1,18 @@
 /* What the table looks like where features meet: stripes under a selection, a detail beside columns wider
-   than the view, a footer that sticks. The fixture is built in memory and served to the page. */
+   than the view, a footer that sticks. */
 
-import { fileURLToPath } from "node:url";
 import { test, expect } from "@playwright/test";
 import type { Locator, Page } from "@playwright/test";
-import { build } from "vite";
+import { fixtures } from "@umriss-ui/demo/checks/fixture";
 
 test.skip(({ colorScheme }) => colorScheme === "dark", "Layout only once (light)");
 
-const here = (path: string) => fileURLToPath(new URL(path, import.meta.url));
-const ORIGIN = "http://fixture.test";
-const files = new Map<string, string | Uint8Array>();
-
+const fixture = fixtures(import.meta.url);
+let open: Awaited<ReturnType<typeof fixture>>;
 test.beforeAll(async () => {
-  const built = await build({
-    configFile: here("../vite.demo.config.ts"),
-    root: here("fixtures"),
-    publicDir: false,
-    logLevel: "error",
-    build: { write: false, rollupOptions: { input: here("fixtures/table-look.html") } },
-  });
-  for (const file of (built as { output: { fileName: string; code?: string; source?: string | Uint8Array }[] }).output) {
-    files.set(`/${file.fileName}`, file.code ?? file.source!);
-  }
+  open = await fixture("table-look");
 });
-
-test.beforeEach(async ({ page }) => {
-  await page.route(`${ORIGIN}/**`, (route) => {
-    const path = new URL(route.request().url()).pathname;
-    const type = path.endsWith(".js") ? "text/javascript" : path.endsWith(".css") ? "text/css" : "text/html";
-    const body = files.get(path);
-    return body === undefined ? route.fulfill({ status: 404 }) : route.fulfill({ contentType: type, body: Buffer.from(body) });
-  });
-  await page.goto(`${ORIGIN}/table-look.html`);
-});
+test.beforeEach(({ page }) => open(page));
 
 const table = (page: Page, name: string) => page.getByRole("table", { name, exact: true });
 /* The rows of data, in order, and the grounds of their cells once their transitions have run. */
