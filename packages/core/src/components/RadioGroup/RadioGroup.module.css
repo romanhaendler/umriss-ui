@@ -32,7 +32,9 @@
     /* The frame of the input, as the checkbox's: in a scrolling panel a click
        would otherwise scroll the panel. */
     position: relative;
-    display: flex;
+    /* Important: a host framework's unlayered `label { display: … }` would
+       otherwise win, and the parts, sized as flex items, would collapse. */
+    display: flex !important;
     align-items: flex-start;
     gap: var(--u-space-2);
     cursor: pointer;
