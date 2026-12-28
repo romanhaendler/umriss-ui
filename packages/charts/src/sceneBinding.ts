@@ -204,7 +204,10 @@ export function frameNow(s: ChartScene): void {
   frame(s);
 }
 
-export function frame(s: ChartScene): void {
+/** All of a frame but the painting: size, material, layout and the hover. An
+    input that comes before the frame asks for it (scene.ts), or it would meet
+    a chart without points; what is due to be painted stays with the frame. */
+export function settle(s: ChartScene): void {
   applyPendingSize(s);
   if (s.theme === null && s.themeRoot !== null) {
     s.theme = resolveTheme(s.themeRoot);
@@ -232,6 +235,11 @@ export function frame(s: ChartScene): void {
       pointerMove(s, mouseX, mouseY);
     }
   }
+}
+
+export function frame(s: ChartScene): void {
+  settle(s);
+  if (s.cssWidth <= 0 || s.cssHeight <= 0) return;
   if (s.seriesDirty) {
     paintSeriesLayer(s);
     s.seriesDirty = false;

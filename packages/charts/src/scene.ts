@@ -104,6 +104,7 @@ import {
   rebindDprWatch,
   requestResize,
   frameNow,
+  settle,
   markSeriesDirty,
   markOverlayDirty,
   markLayoutDirty,
@@ -711,6 +712,8 @@ export class ChartScene {
   }
 
   pointerMove(x: number, y: number): void {
+    // Only for new material: a pan is laid out and reported once per frame, however many movements come.
+    if (this.materialsDirty) settle(this);
     pointerMove(this, x, y);
   }
 
@@ -750,6 +753,7 @@ export class ChartScene {
       pointer already stands somewhere. A pointer's focus - a click - does
       not start it. */
   focus(byKeyboard: boolean): void {
+    settle(this);
     focus(this, byKeyboard);
   }
 
@@ -789,6 +793,7 @@ export class ChartScene {
   /** A click on the plot: reports the hit under the pointer, once. The second
       click of a double click does not (that one resets the zoom). */
   click(event: MouseEvent): void {
+    settle(this);
     click(this, event);
   }
 
@@ -799,6 +804,7 @@ export class ChartScene {
 
   /** A key on the plot area; true where the chart took it. */
   key(event: KeyboardEvent): boolean {
+    settle(this);
     return key(this, event);
   }
 
