@@ -154,3 +154,12 @@ it("Slider builds one observer for its marks, however often it renders", () => {
   window.ResizeObserver = real;
   expect(observers).toBe(1);
 });
+
+it("FileInput takes a new file into a list that holds one file twice", () => {
+  const file = (name: string) => new File(["x"], name, { lastModified: 1 });
+  const a = file("a");
+  const onValueChange = vi.fn();
+  render(<FileInput multiple aria-label="f" value={[a, a]} onValueChange={onValueChange} />);
+  fireEvent.drop(screen.getByLabelText("f").closest("div")!, { dataTransfer: { files: [file("b")], types: ["Files"] } });
+  expect(onValueChange).toHaveBeenCalledTimes(1);
+});

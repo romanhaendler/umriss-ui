@@ -131,7 +131,9 @@ export function FileInput(props: FileInputProps) {
     if (taken.length === 0 && refused.length > 0) return;
     if (!multiple) return commit(taken.slice(0, 1));
     const all = new Map([...files, ...taken].map((file) => [identity(file), file]));
-    if (all.size > files.length) commit([...all.values()]);
+    // Not by size: the list given may hold one file twice.
+    const had = new Set(files.map(identity));
+    if (taken.some((file) => !had.has(identity(file)))) commit([...all.values()]);
   };
 
   /* Asked of the input, not of the prop: a `<fieldset disabled>` around it locks it too. */
