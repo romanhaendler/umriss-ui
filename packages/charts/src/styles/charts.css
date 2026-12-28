@@ -47,13 +47,14 @@
     --uc-color-alarm: var(--u-color-danger, #b13636);
     --uc-color-ok: var(--u-color-success, #217a4b);
 
-    --uc-series-1: var(--u-chart-1, #2563eb);
-    --uc-series-2: var(--u-chart-2, #db2777);
-    --uc-series-3: var(--u-chart-3, #059669);
-    --uc-series-4: var(--u-chart-4, #d97706);
-    /* Lighter on a dark ground, where the light violet falls short of 3:1. */
-    --uc-series-5: var(--u-chart-5, light-dark(#7c3aed, #8b5cf6));
-    --uc-series-6: var(--u-chart-6, #0891b2);
+    /* Told apart under deuteranopia, protanopia and tritanopia, by lightness as much as by hue; a test
+       computes it. A limit's red and amber are not among them. */
+    --uc-series-1: var(--u-chart-1, light-dark(#2563d9, #5488ec));
+    --uc-series-2: var(--u-chart-2, light-dark(#b65086, #ed8fb6));
+    --uc-series-3: var(--u-chart-3, light-dark(#12704a, #42a877));
+    --uc-series-4: var(--u-chart-4, light-dark(#d67a30, #e77c17));
+    --uc-series-5: var(--u-chart-5, light-dark(#50268c, #bfa7fb));
+    --uc-series-6: var(--u-chart-6, light-dark(#2a97ab, #8ddce6));
 
     --uc-size-tick: 0.71875rem;
     --uc-size-title: 0.75rem;
