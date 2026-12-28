@@ -6,7 +6,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, useEffect } from "react";
-import { Legend, LimitLine, Tooltip, useChart, type ChartParts } from "../src";
+import { DataTable, Legend, LimitLine, Tooltip, useChart, type ChartParts } from "../src";
 import { lineTexts } from "../src/picture";
 import { focusPlot, renderChart, sizePlot } from "./renderChart";
 
@@ -136,5 +136,43 @@ describe("toPng", () => {
     const held = parts!;
     view.unmount();
     await expect(held.toPng()).rejects.toThrow(Error);
+  });
+});
+
+describe("toPng of a chart whose plot is hidden or stale", () => {
+  it("paints the ticks under an open data table, and the limit label at full strength", async () => {
+    const painted: [string, number][] = [];
+    const target: Record<string, unknown> = { globalAlpha: 1 };
+    target.fillText = (t: string) => painted.push([t, target.globalAlpha as number]);
+    const ctx = new Proxy(target, { get: (t, k) => (k in t ? t[k as string] : () => undefined), set: (t, k, v) => ((t[k as string] = v), true) });
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
+    // The chart's own rules, as far as jsdom computes them.
+    const style = document.createElement("style");
+    style.textContent = ".uc-root:has(> .uc-data-panel):not([data-picture]) > .uc-plot { visibility: hidden } .uc-limit-label { opacity: 0.5 }";
+    document.head.appendChild(style);
+    function Held() {
+      const hook = useChart(rows);
+      useEffect(() => {
+        parts = hook;
+      });
+      const { Chart, XAxis, YAxis, Line } = hook;
+      return (
+        <Chart aria-label="Held">
+          <XAxis value="t" />
+          <YAxis label="Speed" />
+          <Line value="v" name="Speed" />
+          <LimitLine value={2.5} label="Too fast" />
+          <DataTable />
+        </Chart>
+      );
+    }
+    const view = await renderChart(<Held />);
+    unmount = view.unmount;
+    await act(async () => view.host.querySelector<HTMLButtonElement>(".uc-data-key")!.click());
+    await parts!.toPng();
+    style.remove();
+    expect(painted).toContainEqual(["Too fast", 1]);
+    expect(painted.map(([t]) => t)).toContain("Speed");
+    expect(view.host.querySelector("[data-picture]")).toBeNull();
   });
 });

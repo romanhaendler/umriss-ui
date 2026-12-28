@@ -156,4 +156,16 @@
       inset: -4px;
     }
   }
+
+  /* The ground is dropped, so an edge keeps the tag a tag; paper has nothing to press. */
+  @media print {
+    .tag {
+      outline: 1px solid var(--u-hairline-strong);
+      outline-offset: -1px;
+    }
+
+    .remove {
+      display: none;
+    }
+  }
 }

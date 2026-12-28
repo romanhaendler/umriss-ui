@@ -54,8 +54,10 @@
     transition: none;
   }
 
+  /* The wrapper dims the field; the browser's own dimming on top would make it paler than its neighbours. */
   .select:disabled {
     cursor: not-allowed;
+    opacity: 1;
   }
 
   /* The placeholder option (value "") reads as a placeholder, muted like the
@@ -181,5 +183,12 @@
   .clear svg {
     width: 0.5625rem;
     height: 0.5625rem;
+  }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .clear {
+      display: none;
+    }
   }
 }

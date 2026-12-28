@@ -87,3 +87,10 @@ for (const gap of [0, 20, 40, 60, 80]) {
     }
   });
 }
+
+test("a long table in a card prints every row and its total", async ({ page }) => {
+  await open(page, "?case=card&n=200&gap=700");
+  const { all } = await whole(page);
+  for (const n of [1001, 1100, 1199, 1200]) expect(all.match(new RegExp(`SH-${n}\\b`, "g"))).toHaveLength(3);
+  expect(all.match(/200,000/g)).toHaveLength(3);
+});

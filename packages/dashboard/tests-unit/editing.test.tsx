@@ -84,7 +84,7 @@ describe("the editing mode", () => {
     expect((screen.getByRole("menuitem", { name: "Move earlier" }) as HTMLButtonElement).disabled).toBe(true);
     expect((screen.getByRole("menuitem", { name: "Move later" }) as HTMLButtonElement).disabled).toBe(false);
     const sizes = screen.getAllByRole("menuitemradio").map((el) => el.getAttribute("aria-checked") + " " + el.textContent);
-    expect(sizes).toEqual(["true ✓Small, ¼ wide", "false Wide, ½ wide"]);
+    expect(sizes).toEqual(["true Small, ¼ wide", "false Wide, ½ wide"]);
     expect(screen.getByRole("menuitemradio", { name: "Small, ¼ wide" })).toBeTruthy();
   });
 

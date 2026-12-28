@@ -240,7 +240,7 @@ describe("the table says the whole plan", () => {
     const host = open(<Full />);
     expect(heads(host)).toEqual(["Group", "Lane", "Task", "Subtask", "From", "To", "Duration", "Follows", "State", "Findings"]);
     const rows = bodyRows(host).map(all);
-    expect(rows[0]).toEqual(["North hall / Metal", "Press", "Order 1", "Cutting", "17/03 08:00", "17/03 09:00", "1 hr", "", "fixed, 40 % done", ""]);
+    expect(rows[0]).toEqual(["North hall / Metal", "Press", "Order 1", "Cutting", "17/03 08:00", "17/03 09:00", "1 hr", "", "fixed, 40% done", ""]);
     expect(rows[1]!.slice(7, 9)).toEqual(["Cutting (30 min)", "provisional, muted, open end"]);
     /* A predecessor of another task is named with its task, also one out of view. */
     expect(rows[2]!.slice(0, 2)).toEqual(["North hall", "Booth"]);
@@ -276,7 +276,7 @@ describe("the table says the whole plan", () => {
     const { container } = render(<Full />);
     fireEvent.keyDown(container.querySelector("[role='application']")!, { key: "ArrowRight" });
     await act(() => new Promise<void>((resolve) => setTimeout(resolve, 200)));
-    expect(container.querySelector("[aria-live='polite']")!.textContent).toBe("Press, Order 1, Cutting, 17/03 08:00–09:00, fixed, 40 % done");
+    expect(container.querySelector("[aria-live='polite']")!.textContent).toBe("Press, Order 1, Cutting, 17/03 08:00–09:00, fixed, 40% done");
   });
 
   it("names blocked times in its caption", () => {

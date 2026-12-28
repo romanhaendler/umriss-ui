@@ -5,19 +5,21 @@ import { zoneFields } from "./zone";
 export interface FormPostProps<V> {
   /** Posts the value under this name in a `<form>` (a hidden input), as a native control would; empty posts `""`. */
   name?: string;
+  /** The `id` of the form the field belongs to, where it does not stand inside it. */
+  form?: string;
   /** Replaces the default text a value is posted as. It is called with each value that is set - for a
       `MultiSelect` once per entry, for a range picker once per end - never for an empty field. */
   formValue?: (value: V) => string;
 }
 
 /** Hidden inputs for the entries of a field; none without a name. A disabled field posts nothing, as a native one does. */
-export function FormPost({ entries, disabled }: { entries: readonly (readonly [name: string | undefined, text: string])[]; disabled?: boolean }): ReactElement | null {
+export function FormPost({ entries, disabled, form }: { entries: readonly (readonly [name: string | undefined, text: string])[]; disabled?: boolean; form?: string }): ReactElement | null {
   const named = entries.filter(([name]) => name !== undefined);
   if (named.length === 0) return null;
   return (
     <>
       {named.map(([name, text], index) => (
-        <input key={index} type="hidden" name={name} value={text} disabled={disabled} />
+        <input key={index} type="hidden" name={name} value={text} disabled={disabled} form={form} />
       ))}
     </>
   );

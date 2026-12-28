@@ -1221,12 +1221,6 @@ export function drawOverlayLayer(
     ctx.setLineDash([]);
     ctx.strokeStyle = theme.series[0] ?? theme.colorText;
     ctx.lineWidth = 1;
-    if (!theme.forced) {
-      ctx.globalAlpha = 0.15;
-      ctx.fillStyle = ctx.strokeStyle;
-      ctx.fillRect(x, plot.y, w, plot.height);
-      ctx.globalAlpha = 1;
-    }
     ctx.strokeRect(crisp(x), plot.y + 0.5, w, plot.height - 1);
     ctx.restore();
   }

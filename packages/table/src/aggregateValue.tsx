@@ -22,6 +22,13 @@ export function Absent({ wording }: { wording: Wording }) {
   );
 }
 
+/* Sum and average are drawn: the recommended mono face has neither character,
+   and the faces that stood in for it were two more. */
+const SIGN_PATHS: Partial<Record<string, string>> = {
+  sum: "M8 1.5H2L5.5 5 2 8.5h6",
+  avg: "M5 1.8a3.2 3.2 0 1 0 0 6.4 3.2 3.2 0 0 0 0-6.4zM1.5 8.5l7-7",
+};
+
 /* The sign before a footer aggregate, where the kind has one. A count, a range
    or an aggregate of one's own speaks only through its word. */
 const AGGREGATE_SIGN: Partial<Record<string, string>> = { sum: "Σ", avg: "⌀", min: "min", max: "max" };
@@ -146,7 +153,16 @@ export function AggregateValue({
       {signed && named && <span className={styles.footerKind}>{aggregateLabel} </span>}
       {signed && sign && (
         <span aria-hidden="true" className={styles.footerKind}>
-          {sign}
+          {SIGN_PATHS[kind] ? (
+            <>
+              <svg viewBox="0 0 10 10" aria-hidden="true">
+                <path d={SIGN_PATHS[kind]} fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{sign}</span>
+            </>
+          ) : (
+            sign
+          )}
         </span>
       )}
       {signed && !named && <VisuallyHidden>{aggregateWord(kind, wording)} </VisuallyHidden>}

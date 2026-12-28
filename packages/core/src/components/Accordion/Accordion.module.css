@@ -116,4 +116,16 @@
       opacity: 1;
     }
   }
+
+  @media print {
+    /* What is folded away stays off paper; the line between sections is a border there. */
+    .collapse.collapsed {
+      display: none;
+    }
+
+    .item + .item {
+      box-shadow: none;
+      border-top: 1px solid var(--u-hairline);
+    }
+  }
 }

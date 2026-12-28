@@ -955,4 +955,12 @@
       display: none;
     }
   }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .triggerClear,
+    .timeStepper {
+      display: none;
+    }
+  }
 }

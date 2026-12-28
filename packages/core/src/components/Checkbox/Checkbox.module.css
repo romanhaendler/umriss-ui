@@ -186,5 +186,19 @@
       min-width: 24px;
       min-height: 24px;
     }
+
+    /* A box without a label stands in the middle of that square - and of the
+       row it is in. */
+    .wrapper:not(:has(.label)) {
+      align-items: center;
+    }
+  }
+
+  /* The ground says the state: it stays on paper. */
+  @media print {
+    .box {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
   }
 }

@@ -127,11 +127,18 @@
   }
 
   .body {
+    /* A body that pads its own content has no inset to hand on, a card inside it too. */
+    --_table-inset: initial;
+
     flex: 1 1 auto;
     padding: var(--u-space-4);
   }
 
   .flush {
+    /* The card's own inset, for content that draws its own edges: a table's
+       first and last column stand on it. */
+    --_table-inset: var(--u-space-4);
+
     padding: 0;
   }
 
@@ -217,10 +224,32 @@
     }
   }
 
-  /* A card does not break across two sheets where it fits on one. */
   @media print {
+    /* A border, not the shadow: that lies outside the box, and a card moved to the next sheet
+       would leave its upper line on the sheet before. */
     .card {
+      border: 1px solid var(--u-edge-color);
+      box-shadow: none;
+    }
+
+    /* A card does not break across two sheets where it fits on one. One with a table or a list may
+       be longer than a sheet, and moving it whole would leave the sheet before nearly empty. */
+    .card:not(:has(table, ul, ol)) {
       break-inside: avoid;
+    }
+
+    /* Chromium fixes the height of a flex or grid box before it breaks it: a table's head repeated
+       on the next sheet would push its last rows out of the box, where they are clipped. */
+    .card:has(table),
+    .card:has(table) .collapse,
+    .card:has(table) .collapseInner {
+      display: block;
+    }
+
+    /* What is folded away stays off paper, and paper has nothing to press. */
+    .card .collapse.collapsed,
+    .collapseButton {
+      display: none;
     }
   }
 }

@@ -73,11 +73,12 @@
     user-select: none;
   }
 
-  /* Nothing but text: too long for the field it ends in an ellipsis, and the
-     value keeps room for two characters. */
+  /* Nothing but text: too long for the field it ends in an ellipsis, and gives
+     way before the value does, which keeps room for six characters (`--_keep`:
+     fewer where `chars` asks for fewer). */
   .slot:not(:has(*)) {
     display: block;
-    flex: 0 1 auto;
+    flex: 0 1000 auto;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -85,7 +86,7 @@
   }
 
   .wrapper:has(> .slot) > .inner {
-    min-width: calc(2ch + var(--u-space-3));
+    flex: 1 1 calc(var(--_keep, 6) * 1ch + var(--u-space-3));
   }
 
   .slotStart {
@@ -236,5 +237,12 @@
   .clear svg {
     width: 0.5625rem;
     height: 0.5625rem;
+  }
+
+  /* Paper has nothing to press. */
+  @media print {
+    .clear {
+      display: none;
+    }
   }
 }

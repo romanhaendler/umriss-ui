@@ -1,6 +1,7 @@
 /* The fixture of features-print.spec.ts: one table per `?case`. */
 
 import "@umriss-ui/core/styles.css";
+import { Card, CardBody, CardHeader } from "@umriss-ui/core";
 import { createRoot } from "react-dom/client";
 import { Pagination, useTable } from "../../src";
 
@@ -71,7 +72,23 @@ function Grouped() {
   );
 }
 
-const Case = name === "wide" ? Wide : name === "empty" ? Empty : name === "grouped" || name === "detail" ? Grouped : Plain;
+/* A long table in a card: plain, flush and folding. */
+function Cards() {
+  return (
+    <>
+      {[{ title: "Plain" }, { title: "Flush", flush: true }, { title: "Folding", collapsible: true }].map(({ title, flush, collapsible }) => (
+        <Card key={title} collapsible={collapsible}>
+          <CardHeader title={title} />
+          <CardBody flush={flush}>
+            <Plain />
+          </CardBody>
+        </Card>
+      ))}
+    </>
+  );
+}
+
+const Case = name === "card" ? Cards : name === "wide" ? Wide : name === "empty" ? Empty : name === "grouped" || name === "detail" ? Grouped : Plain;
 
 createRoot(document.getElementById("root")!).render(
   <>

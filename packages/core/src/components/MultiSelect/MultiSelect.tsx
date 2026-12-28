@@ -1,5 +1,6 @@
 import { fieldBlur } from "../../lib/fieldBlur";
 import { activeIn } from "../../lib/activeIn";
+import { keepFocus as keepFocusOn } from "../../lib/keepFocus";
 import { useShapeWarning, areOptions, NONE } from "../../lib/useShapeWarning";
 import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent as ReactKeyboardEvent, ReactNode, RefObject } from "react";
@@ -237,8 +238,13 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
      would leave the focus on the trigger. A touch takes no search, and so no
      keyboard over the list: the first enabled option takes the focus, or
      the trigger keeps it. */
+  const keeping = useRef<(() => void) | null>(null);
   const attachPanel = useCallback((node: HTMLDivElement | null) => {
+    keeping.current?.();
+    keeping.current = null;
     if (!node) return;
+    // An option that leaves with the focus hands it to the one in its place, else to the search.
+    keeping.current = keepFocusOn(node, '[role="option"]', undefined, () => searchRef.current);
     if (touchOpened.current && !listRef.current?.dataset.windowed) {
       listRef.current?.querySelector<HTMLElement>(REACHABLE)?.focus();
     } else {
@@ -477,7 +483,7 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
   return (
     <>
       {/* One entry per value under the one name; none chosen posts one empty entry. */}
-      <FormPost entries={(value.length ? value : [null]).map((v) => [name, posted(v, String, formValue)] as const)} disabled={disabled} />
+      <FormPost entries={(value.length ? value : [null]).map((v) => [name, posted(v, String, formValue)] as const)} disabled={disabled} form={props.form} />
       {/* The class and the style dress the field, the element that carries
           the ring; the ref and the rest belong to the button that takes the
           focus (principle 1). Its key handler runs before the field's own and
@@ -543,6 +549,9 @@ export function MultiSelect<T extends string | number = string>(props: MultiSele
                   +{formats.count(overflowCount)}
                 </button>
               )}
+            </span>
+            <span className={styles.printed} aria-hidden="true">
+              {[...selectedOptions.map((option) => option.label), ...(value.length > selectedOptions.length ? [`+${formats.count(value.length - selectedOptions.length)}`] : [])].join(", ")}
             </span>
             <span ref={measureRef} className={cx(styles.summary, styles.measure)} aria-hidden="true">
               {selectedOptions.slice(0, MEASURED_CHIPS).map((option) => (

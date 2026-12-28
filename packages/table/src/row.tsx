@@ -356,6 +356,13 @@ function DetailRow({
 }) {
   const cell = useRef<HTMLTableCellElement>(null);
   useLayoutEffect(() => watchViewWidth(cell.current?.closest("table")?.parentElement), []);
+  /* Where a tree's column begins: the rail hangs under its fold, wherever columns stand before it. */
+  useLayoutEffect(() => {
+    const own = cell.current;
+    const tree = own?.parentElement?.previousElementSibling?.querySelector(`.${styles.treeCell}`)?.closest("th, td");
+    if (!own || !(tree instanceof HTMLElement)) return;
+    own.style.setProperty("--_table-tree-at", `${tree.offsetLeft + parseFloat(getComputedStyle(tree).paddingLeft)}px`);
+  });
   return (
     <tr id={id} className={styles.detailRow} data-group={group} data-grid-line={gridLine} data-before-root={beforeRoot}>
       <td

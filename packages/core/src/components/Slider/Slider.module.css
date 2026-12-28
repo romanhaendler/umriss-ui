@@ -206,13 +206,26 @@
     height: var(--u-space-6);
   }
 
+  .markLabel[data-row="1"] {
+    top: calc(0.375rem + var(--u-text-xs) + var(--u-space-1));
+  }
+
+  .markLabel[data-row="none"] {
+    visibility: hidden;
+  }
+
+  .marks:has(.markLabel)[data-rows] {
+    height: calc(var(--u-space-6) + var(--u-text-xs) + var(--u-space-1));
+  }
+
   /* The value in mono, tabular and right-aligned, in the room of the longest
      value the slider can show (`--_room`, its count of characters), so that
      the track keeps its length while the figure changes. */
   .readout {
-    flex: none;
+    flex: 0 1 auto;
     margin-left: auto;
-    min-width: calc(var(--_room) * (1ch + var(--u-tracking-figures)));
+    /* Never wider than the slider: a pair of long figures takes two lines. */
+    min-width: min(100%, calc(var(--_room) * (1ch + var(--u-tracking-figures))));
     padding-top: 2px;
     text-align: right;
     font-family: var(--u-font-mono);
@@ -256,6 +269,14 @@
     .range {
       height: 24px;
       margin-block: -2px;
+    }
+  }
+
+  /* The ground is the value: it stays on paper. */
+  @media print {
+    .range {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
   }
 }

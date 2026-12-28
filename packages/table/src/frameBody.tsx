@@ -136,6 +136,7 @@ function loadingBody(ctx: BodyContext) {
            moves while the answer is on its way. */
         rows={ctx.pageSize ? ctx.heldLines || ctx.pageSize : undefined}
         sides={sides(ctx)}
+        box={ctx.selectable ? 0 : undefined}
       />
     </tbody>
   );
@@ -151,7 +152,7 @@ export function errorBody(ctx: BodyContext, message: string, retry: (() => void)
         <td
           colSpan={ctx.layout.columnCount}
           className={styles.emptyCell}
-          style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines), verticalAlign: "top" } : undefined}
+          style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines) } : undefined}
         >
           <div className={styles.empty}>
             <p role="alert" className={styles.emptyTitle}>
@@ -176,9 +177,8 @@ function emptyBody(ctx: BodyContext) {
         <td
           colSpan={layout.columnCount}
           className={styles.emptyCell}
-          /* The height the page last had; the message at its top, where the
-             rows began. */
-          style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines), verticalAlign: "top" } : undefined}
+          /* The height the page last had, the message in its middle. */
+          style={ctx.pageSize && ctx.heldLines ? { height: linesHeight(ctx.heldLines) } : undefined}
         >
           <div className={styles.empty}>
             {(snapshot.server || hook.admitted.length > 0) && layout.restricted ? (
@@ -302,7 +302,7 @@ export function renderBody(ctx: BodyContext, loading: boolean, stale: boolean): 
       body: (
         <tbody>
           {standing.map((row, i) => renderRow(ctx, row, i, i))}
-          <LoadingRows columns={layout.columnCount} rows={fresh} sides={sides(ctx)} />
+          <LoadingRows columns={layout.columnCount} rows={fresh} sides={sides(ctx)} box={ctx.selectable ? 0 : undefined} />
           {fresh ? null : ctx.filler}
         </tbody>
       ),

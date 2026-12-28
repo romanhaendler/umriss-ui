@@ -3,7 +3,7 @@ import type { LimitSet } from "../../../src";
 
 export const title = "Print the page";
 export const lead =
-  "Nothing to set: under `@media print` the page prints as a reader wants it. Overlays, toasts and the skip link stay off the sheet, cards keep a hard edge instead of a shadow, a dark application prints in the light theme, and a verdict keeps its word beside its colour. Press the button and look at the preview.";
+  "Nothing to set: under `@media print` the page prints as a reader wants it. Overlays, toasts and the skip link stay off the sheet, cards keep a hard edge instead of a shadow, a dark application prints in the light theme, page and all, what is closed stays closed, and a verdict keeps its word beside its colour. Press the button and look at the preview.";
 
 const P95: LimitSet = {
   limits: [

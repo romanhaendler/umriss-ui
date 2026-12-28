@@ -89,4 +89,12 @@
       --_color: CanvasText;
     }
   }
+
+  /* The line is a ground. */
+  @media print {
+    .divider {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

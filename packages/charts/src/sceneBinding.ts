@@ -8,6 +8,7 @@ import type { ChartScene } from "./scene";
 import { paintSeriesLayer, paintOverlayLayer } from "./sceneDraw";
 import { clearActive, pointerMove } from "./sceneHit";
 import { reapplyKey } from "./sceneKeys";
+import { listenEscape } from "./sceneHit";
 import { updateLayout } from "./sceneLayout";
 import { materialize } from "./sceneMaterial";
 import { endRange } from "./sceneView";
@@ -87,6 +88,7 @@ export function setWording(s: ChartScene, wording: ChartsWording): void {
 
 export function unbind(s: ChartScene): void {
   endRange(s);
+  listenEscape(s, false);
   if (s.frameHandle !== null && typeof cancelAnimationFrame === "function") {
     cancelAnimationFrame(s.frameHandle);
     s.frameHandle = null;

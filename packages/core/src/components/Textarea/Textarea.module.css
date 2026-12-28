@@ -44,9 +44,20 @@
 
   .sm {
     min-height: calc(var(--u-control-height-sm) * 2);
-    padding: var(--u-space-1) var(--u-space-2);
+    padding: var(--u-space-1) var(--u-space-3);
     border-radius: var(--u-radius-sm);
     font-size: var(--u-text-xs);
+  }
+
+  /* One row is a one-line field: as tall as an Input. */
+  .single {
+    min-height: 0;
+    padding-block: calc((var(--u-control-height) - 1em * var(--u-leading-normal)) / 2);
+  }
+
+  .sm.single {
+    min-height: 0;
+    padding-block: calc((var(--u-control-height-sm) - 1em * var(--u-leading-normal)) / 2);
   }
 
   .invalid {
@@ -76,7 +87,6 @@
   }
 
   .wrapperSm {
-    --_chrome: calc(2 * var(--u-space-2));
     font-size: var(--u-text-xs);
   }
 
@@ -103,5 +113,21 @@
   /* Exceeded: the number carries the message, not a second element. */
   .countOver {
     color: var(--u-color-danger-text);
+  }
+
+  @media print {
+    .textarea {
+      resize: none !important; /* over the inline `resize` */
+    }
+
+    /* Paper cannot scroll: the field is as tall as its text, where the engine can say so. */
+    @supports (field-sizing: content) {
+      .textarea {
+        field-sizing: content;
+        height: auto !important; /* over the height `autoGrow` wrote */
+        max-height: none;
+        overflow: visible !important;
+      }
+    }
   }
 }

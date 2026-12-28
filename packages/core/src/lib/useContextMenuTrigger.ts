@@ -12,7 +12,16 @@ export interface ContextMenuTriggerProps extends LongPressHandlers {
   style: CSSProperties;
 }
 
-const STYLE = { userSelect: "none", WebkitTouchCallout: "none" } as CSSProperties;
+const STYLE = { userSelect: "none", WebkitUserSelect: "none", WebkitTouchCallout: "none" } as CSSProperties;
+
+/* The presses a target has taken: with one target inside another, the event
+   reaches the inner one first, and it is that one's alone. */
+const taken = /* @__PURE__ */ new WeakSet<Event>();
+
+/* Not the target's: an event that bubbles to it through the React tree from a
+   portal - its own open menu, a dialog written inside it. */
+const outside = (event: { currentTarget: Element; target: EventTarget }) =>
+  !event.currentTarget.contains(event.target as Node);
 
 /**
  * Opens a `ContextMenu` the same way on every device: on a right-click (at the
@@ -28,7 +37,14 @@ export function useContextMenuTrigger(open: (position: { x: number; y: number })
   const { handlers, touching } = useLongPress(open);
   return {
     ...handlers,
+    onPointerDown: (event) => {
+      if (outside(event) || taken.has(event.nativeEvent)) return;
+      taken.add(event.nativeEvent);
+      handlers.onPointerDown(event);
+    },
     onContextMenu: (event) => {
+      /* Prevented already: a target inside this one has opened its menu. */
+      if (event.defaultPrevented || outside(event)) return;
       event.preventDefault();
       /* A finger's `contextmenu` (Android) is the press's; the press opens it. */
       if (touching()) return;
@@ -36,6 +52,7 @@ export function useContextMenuTrigger(open: (position: { x: number; y: number })
     },
     onKeyDown: (event) => {
       if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+      if (event.defaultPrevented || outside(event)) return;
       event.preventDefault();
       const box = event.currentTarget.getBoundingClientRect();
       open({ x: box.left, y: box.bottom });

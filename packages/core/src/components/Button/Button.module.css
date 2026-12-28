@@ -281,4 +281,12 @@
       outline-offset: 0;
     }
   }
+
+  /* Without its ground the primary button reads as a disabled one, its white label as pale grey. */
+  @media print {
+    .button {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
 }

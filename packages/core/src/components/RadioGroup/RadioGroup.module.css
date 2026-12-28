@@ -161,7 +161,8 @@
 
   /* ---- Small size ---- */
 
-  .sm {
+  /* A row keeps its own gap: as narrow as the dot's, a dot would belong to either word. */
+  .sm:not(.horizontal) {
     gap: var(--u-space-2);
   }
 
@@ -198,6 +199,14 @@
     .option {
       min-height: 24px;
       min-width: 24px;
+    }
+  }
+
+  /* The ground says the state: it stays on paper. */
+  @media print {
+    .dot {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
     }
   }
 }

@@ -102,6 +102,23 @@
     );
   }
 
+  /* A detail holds what the application puts there, a table of its own too:
+     the dense step and the card's inset are this table's, not that one's. */
+  .scroll {
+    --_table-control: var(--u-control-height-sm);
+  }
+
+  .detailCell {
+    composes: undense from "#own-styles";
+    --_table-inset: initial;
+  }
+
+  /* An open detail does not scroll with the columns: a fade would wash out its
+     edge, so while one is open there is none. */
+  .scroll:has(> .table > tbody > .detailRow) {
+    mask-image: none;
+  }
+
   .footerTarget {
     display: contents;
   }
@@ -127,6 +144,18 @@
     width: 100%;
     border-collapse: collapse;
     font-size: var(--u-text-sm);
+    --_table-text: var(--u-text-sm);
+  }
+
+  /* WebKit paints a collapsed border once for each of the two cells beside it,
+     and a translucent line came out twice as dark as everywhere else: there it
+     is painted at half its strength. Only Safari knows both of these.
+     shortcut: a browser switch, to go when WebKit paints a shared border once. */
+  @supports (font: -apple-system-body) and (hanging-punctuation: first) {
+    .table {
+      --_table-rule: color-mix(in srgb, var(--u-hairline) 52%, transparent);
+      --_table-rule-strong: color-mix(in srgb, var(--u-hairline-strong) 52%, transparent);
+    }
   }
 
   /* ---- Header ---------------------------------------------------------- */
@@ -138,7 +167,7 @@
     padding: 0 var(--u-space-2);
     line-height: var(--_table-line);
     background: var(--u-color-surface);
-    border-bottom: 1px solid var(--u-hairline-strong);
+    border-bottom: 1px solid var(--_table-rule-strong, var(--u-hairline-strong));
     text-align: left;
     font-size: var(--u-text-xs);
     font-weight: var(--u-weight-medium);
@@ -151,17 +180,18 @@
   /* A collapsed table's borders belong to its grid, not to a cell: the head's
      line would scroll away with the rows and leave them running out under the
      head with nothing between. The sticky head draws its line on the cell. */
-  .sticky .th {
+  .sticky > * > :where(tr) > .th {
     position: sticky;
     top: 0;
-    z-index: 1;
+    /* Above the pinned cells of the rows, whose shadow would lie across the head. */
+    z-index: 3;
     border-bottom-color: transparent;
   }
 
-  .sticky .th::after {
+  .sticky > * > :where(tr) > .th::after {
     content: "";
     position: absolute;
-    inset: auto 0 -1px;
+    inset: auto 0 -1px -1px;
     border-bottom: 1px solid var(--u-hairline-strong);
     /* The token is translucent: without a surface under it the rows would
        show through the line they scroll beneath. */
@@ -195,7 +225,7 @@
      cell's left edge: the engine snaps a border to whole device pixels, which
      a one-pixel background at a fractional position is not. */
   /* A head cell is positioned already and a pinned one sticks. */
-  .td.groupEdge:not(.pinned) {
+  .td:where(.groupEdge:not(.pinned)) {
     position: relative;
   }
 
@@ -209,7 +239,7 @@
     pointer-events: none;
   }
 
-  .sticky thead tr + tr .th {
+  .sticky > thead > tr + tr > .th {
     top: var(--_table-head-group-row, 0px);
   }
 
@@ -219,7 +249,7 @@
     height: var(--_table-pitch);
     padding: 0 var(--u-space-2);
     line-height: var(--_table-line);
-    border-bottom: 1px solid var(--u-hairline);
+    border-bottom: 1px solid var(--_table-rule, var(--u-hairline));
     color: var(--u-color-text);
     vertical-align: middle;
     text-align: left;
@@ -256,25 +286,25 @@
   }
 
   /* A row that leads to a page says so under the pointer. */
-  .table tbody tr[data-link] {
+  .table > tbody > tr[data-link] {
     cursor: pointer;
   }
 
-  .table tbody tr[data-link]:hover .rowLink {
+  .table > tbody > tr[data-link]:hover > :where(*) .rowLink {
     text-decoration: underline;
   }
 
   /* A new row stands in a body of its own above the rows: it is last there,
      but its line to the rows beneath stays. */
-  .table tbody tr:last-child:not([data-grid-line="new"]) .td {
+  .table > tbody > tr:last-child:not([data-grid-line="new"]) > .td {
     border-bottom: none;
   }
 
-  .table tbody tr {
+  .table > tbody > tr {
     transition: background-color var(--u-transition);
   }
 
-  .table tbody tr:hover .td {
+  .table > tbody > tr:hover > .td {
     background-color: var(--u-color-surface-sunken);
   }
 
@@ -285,31 +315,32 @@
     composes: dense from "#own-styles";
     --_table-line: round(up, calc(var(--u-text-xs) * 1.63), 1px);
     --_table-pad: var(--u-space-1);
+    --_table-text: var(--u-text-xs);
   }
 
-  .compact .td {
+  .compact > * > :where(tr) > .td {
     font-size: var(--u-text-xs);
   }
 
   /* A selected row carries the accent's quiet surface - selection is one of
      the three things the accent marks. Under the pointer it deepens, as any
      surface does. */
-  .table tbody tr[data-selected] > .td {
+  .table > tbody > tr[data-selected] > .td {
     background-color: var(--u-color-accent-subtle);
   }
 
-  .table tbody tr[data-selected]:hover > .td {
+  .table > tbody > tr[data-selected]:hover > .td {
     background-color: color-mix(in srgb, var(--u-color-accent-subtle) 70%, var(--u-color-surface-sunken));
   }
 
   /* The current row: an accent bar at the inline start of its first cell,
      drawn inside it so the row does not grow and a pinned or sticky first cell
      keeps it. It stands beside the selection's ground. */
-  .table tbody tr[data-current] > .td:not(.pinned, .spanCell):first-child {
+  .table > tbody > tr[data-current] > .td:not(.pinned, .spanCell):first-child {
     position: relative;
   }
 
-  .table tbody tr[data-current] > .td:first-child::after {
+  .table > tbody > tr[data-current] > .td:first-child::after {
     content: "";
     position: absolute;
     inset-block: 0;
@@ -321,12 +352,12 @@
 
   .th:first-child,
   .td:first-child {
-    padding-left: var(--u-space-3);
+    padding-left: var(--_table-inset, var(--u-space-3));
   }
 
   .th:last-child,
   .td:last-child {
-    padding-right: var(--u-space-3);
+    padding-right: var(--_table-inset, var(--u-space-3));
   }
 
   /* The side a column stands on, set on every cell of the column alike; the
@@ -344,6 +375,20 @@
     font-size: var(--u-text-mono);
     letter-spacing: var(--u-tracking-figures);
     font-variant-numeric: tabular-nums;
+  }
+
+  .compact > * > :where(tr) > .td.numeric {
+    font-size: var(--u-text-xs);
+  }
+
+  /* A figure stands on the words' baseline: the line carries a piece of the
+     words' face, which has no width. On text only - beside a block of the
+     application's own it would be a second line. */
+  .td.numeric .valueText::before {
+    content: "\200b";
+    font-family: var(--u-font-sans);
+    font-size: var(--_table-text);
+    letter-spacing: 0;
   }
 
   /* A cell's value: one line, whatever it is (ADR-0042). Nothing wraps, text
@@ -390,18 +435,18 @@
   .td:last-child > .value.sized,
   .td:first-child :is(.rowButton, .rowLink) > .value.sized,
   .td:last-child :is(.rowButton, .rowLink) > .value.sized {
-    contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--u-space-3));
+    contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--_table-inset, var(--u-space-3)));
   }
 
   /* Beside a tree's fold, whose indent and slot of 20 px are part of the
      column's width. */
   .treeCell .value.sized {
-    contain-intrinsic-inline-size: calc(var(--_table-width) - 2 * var(--u-space-2) - 20px - var(--_table-tree-level, 0) * var(--_table-tree-indent));
+    contain-intrinsic-inline-size: calc(var(--_table-width) - 2 * var(--u-space-2) - 1.25rem - var(--_table-tree-level, 0) * var(--_table-tree-indent));
   }
 
   .td:first-child .treeCell .value.sized,
   .td:last-child .treeCell .value.sized {
-    contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--u-space-3) - 20px - var(--_table-tree-level, 0) * var(--_table-tree-indent));
+    contain-intrinsic-inline-size: calc(var(--_table-width) - var(--u-space-2) - var(--_table-inset, var(--u-space-3)) - 1.25rem - var(--_table-tree-level, 0) * var(--_table-tree-indent));
   }
 
   /* The value stands in the cell itself, or in the row header's button or link
@@ -467,8 +512,8 @@
      above a pinned cell's own surface. A detail's line is not counted, so no
      row changes its shade when one opens. A virtual window says itself which
      of its rows are even. */
-  .striped :where(tbody:not(.virtualBody) tr:nth-child(even of :not(.detailRow))) .td,
-  .striped :where(.virtualBody tr[data-even]) .td {
+  .striped > :where(tbody:not(.virtualBody)) > :where(tr:nth-child(even of :not(.detailRow))) > .td,
+  .striped > :where(.virtualBody) > :where(tr[data-even]) > .td {
     background-color: color-mix(in srgb, var(--u-color-surface-sunken) 55%, var(--u-color-surface));
   }
 
@@ -483,7 +528,7 @@
      percentage width gets no surplus as long as other columns exist; `min-width` holds it at 34 px. */
   .control {
     width: 0.1%;
-    min-width: 34px;
+    min-width: 2.125rem;
     box-sizing: border-box;
     /* Room for the edge a box draws around itself: with type that widens the
        padding before it, the box fills the cell to its end. */
@@ -511,14 +556,26 @@
     background-clip: padding-box;
   }
 
-  /* Chromium paints the line of a pinned cell over the frame's surface, not
-     over the row's ground: on a selected row it takes the colour the line has
-     on that ground, or it reads as a gap. */
-  .table tbody tr[data-selected] > .td.pinned {
-    border-bottom-color: color-mix(in srgb, var(--u-color-text) 6%, var(--u-color-accent-subtle));
+  /* Chromium paints the line of a cell clipped to its padding box - pinned, at
+     a group's edge, being edited - over the frame's surface, not over the row's
+     ground: a selected row's line takes the colour it has on that ground, the
+     same in every cell. */
+  .table > tbody > tr[data-selected] > .td {
+    border-bottom-color: light-dark(
+      color-mix(in srgb, var(--u-color-text) 6%, var(--u-color-accent-subtle)),
+      color-mix(in srgb, var(--u-color-text) 10%, var(--u-color-accent-subtle))
+    );
   }
 
-  .sticky .th.pinned {
+  /* The same above a hovered row, whose ground the other cells' line lies on. */
+  .table > tbody > tr:has(+ tr:hover) > .td:is(.pinned, .groupEdge) {
+    border-bottom-color: light-dark(
+      color-mix(in srgb, var(--u-color-text) 6%, var(--u-color-surface-sunken)),
+      color-mix(in srgb, var(--u-color-text) 10%, var(--u-color-surface-sunken))
+    );
+  }
+
+  .sticky > * > :where(tr) > .th.pinned {
     z-index: 4;
   }
 
@@ -549,8 +606,8 @@
     background: linear-gradient(to left, var(--u-shadow-sticky), transparent);
   }
 
-  .scroll[data-under-start] .pinStartEdge::before,
-  .scroll[data-under-end] .pinEndEdge::before {
+  .scroll[data-under-start] > .table > * > :where(tr) > .pinStartEdge::before,
+  .scroll[data-under-end] > .table > * > :where(tr) > .pinEndEdge::before {
     visibility: visible;
   }
 
@@ -581,11 +638,11 @@
     background-position: left top;
   }
 
-  .scroll[data-under-start] .groupEdge.pinStartEdge::before {
+  .scroll[data-under-start] > .table > * > :where(tr) > .groupEdge.pinStartEdge::before {
     background-image: linear-gradient(to right, var(--u-shadow-sticky), transparent);
   }
 
-  .scroll[data-under-end] .groupEdge.pinEndEdge::before {
+  .scroll[data-under-end] > .table > * > :where(tr) > .groupEdge.pinEndEdge::before {
     background-image: linear-gradient(to left, var(--u-shadow-sticky), transparent);
   }
 
@@ -615,13 +672,13 @@
   }
 
   .th:first-child .sortButton {
-    margin-left: calc(-1 * var(--u-space-3));
-    padding-left: var(--u-space-3);
+    margin-left: calc(-1 * var(--_table-inset, var(--u-space-3)));
+    padding-left: var(--_table-inset, var(--u-space-3));
   }
 
   .th:last-child .sortButton {
-    margin-right: calc(-1 * var(--u-space-3));
-    padding-right: var(--u-space-3);
+    margin-right: calc(-1 * var(--_table-inset, var(--u-space-3)));
+    padding-right: var(--_table-inset, var(--u-space-3));
   }
 
   /* Beside a filter button it ends where that begins, not at the cell's edge. */
@@ -751,8 +808,8 @@
 
   /* ---- Footer row ------------------------------------------------------ */
 
-  .table tfoot .td {
-    border-top: 1px solid var(--u-hairline-strong);
+  .table > tfoot > tr > .td {
+    border-top: 1px solid var(--_table-rule-strong, var(--u-hairline-strong));
     border-bottom: none;
     background-color: var(--u-color-surface);
     font-weight: var(--u-weight-semibold);
@@ -762,8 +819,8 @@
   /* A footer in a filled frame without a page, and the footer of a table with a
      sticky head, stays at the scroll area's bottom edge while the rows scroll
      under it (above a pinned cell, which sticks too). */
-  .reaching tfoot .td,
-  .sticky tfoot .td {
+  .reaching > tfoot > :where(tr) > .td,
+  .sticky > tfoot > :where(tr) > .td {
     position: sticky;
     bottom: 0;
     z-index: 2;
@@ -771,24 +828,24 @@
 
   /* As under a sticky head: the collapsed border scrolls away with the table,
      so the cell that sticks draws the line itself. */
-  .reaching tfoot .td,
-  .sticky tfoot .td {
+  .reaching > tfoot > :where(tr) > .td,
+  .sticky > tfoot > :where(tr) > .td {
     border-top-color: transparent;
   }
 
-  .reaching tfoot .td::after,
-  .sticky tfoot .td::after {
+  .reaching > tfoot > :where(tr) > .td::after,
+  .sticky > tfoot > :where(tr) > .td::after {
     content: "";
     position: absolute;
-    inset: -1px 0 auto;
+    inset: -1px 0 auto -1px;
     border-top: 1px solid var(--u-hairline-strong);
     background: var(--u-color-surface);
     pointer-events: none;
   }
 
   /* A pinned footer cell stands above the footer cells that scroll under it. */
-  .reaching tfoot .td.pinned,
-  .sticky tfoot .td.pinned {
+  .reaching > tfoot > :where(tr) > .td.pinned,
+  .sticky > tfoot > :where(tr) > .td.pinned {
     z-index: 3;
   }
 
@@ -797,7 +854,18 @@
   .footerKind {
     margin-right: var(--u-space-1);
     color: var(--u-color-text-muted);
+    /* Words in the text face, whatever the column's: the signs are drawn. */
+    font-family: var(--u-font-sans);
     font-weight: var(--u-weight-regular);
+  }
+
+  .footerKind > svg {
+    width: 0.625rem;
+    height: 0.625rem;
+  }
+
+  .footerKind > span {
+    display: none;
   }
 
   /* ---- Empty and loading ----------------------------------------------- */
@@ -865,6 +933,12 @@
     animation: shimmer var(--u-duration-shimmer) var(--u-ease-swell) infinite;
   }
 
+  .skeletonBox {
+    width: 1rem;
+    height: 1rem;
+    border-radius: var(--u-radius-xs);
+  }
+
   @keyframes shimmer {
     from { background-position: 130% 0; }
     to { background-position: -70% 0; }
@@ -886,7 +960,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--u-space-2) var(--u-space-4);
-    padding: var(--u-space-2) var(--u-space-3);
+    padding: var(--u-space-2) var(--_table-inset, var(--u-space-3));
     border-bottom: 1px solid var(--u-hairline);
   }
 
@@ -939,7 +1013,7 @@
     align-items: center;
     flex-wrap: wrap;
     gap: var(--u-space-1) var(--u-space-2);
-    padding: var(--u-space-1) var(--u-space-3);
+    padding: var(--u-space-1) var(--_table-inset, var(--u-space-3));
     border-bottom: 1px solid var(--u-hairline);
     font-size: var(--u-text-sm);
   }
@@ -957,7 +1031,7 @@
     justify-content: space-between;
     flex-wrap: wrap;
     gap: var(--u-space-2) var(--u-space-4);
-    padding: var(--u-space-2) var(--u-space-3);
+    padding: var(--u-space-2) var(--_table-inset, var(--u-space-3));
     border-top: 1px solid var(--u-hairline);
     font-size: var(--u-text-sm);
     color: var(--u-color-text-secondary);
@@ -987,6 +1061,24 @@
 
   .turned {
     transform: rotate(180deg);
+  }
+
+  /* Where range, page size and steps do not fit one line but range and page
+     size do, those two keep the first and the steps take the second - not three
+     lines of one thing each. */
+  @container (min-width: 263px) and (max-width: 360px) {
+    .paginationControls {
+      display: contents;
+    }
+
+    .pageSize {
+      margin-right: 0;
+    }
+
+    .pageSteps {
+      flex-basis: 100%;
+      justify-content: center;
+    }
   }
 
   /* Where the four steps and the status (263 px under a finger) no longer fit
@@ -1019,6 +1111,11 @@
     }
   }
 
+  .paginationStatus[data-holds]::before {
+    content: attr(data-holds);
+    visibility: hidden;
+  }
+
   /* The type of the range beside it: figures that hold their width, not a
      face of their own. */
   .paginationStatus {
@@ -1034,8 +1131,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
     /* The browser's own padding would squeeze the glyph. */
     padding: 0;
     border: none;
@@ -1046,6 +1143,11 @@
     transition:
       background-color var(--u-transition),
       color var(--u-transition);
+  }
+
+  .filterButton svg {
+    width: 0.8125rem;
+    height: 0.8125rem;
   }
 
   .filterButton:hover {
@@ -1443,14 +1545,18 @@
     white-space: nowrap;
   }
 
-  .table tbody tr.groupHeader:first-child > .td {
+  .table > tbody > tr.groupHeader:first-child > .td {
     border-top: none;
   }
 
   /* Under a sticky header the group headers stick as well, each level below the one
      above it; the heights come from the table (parts.tsx, `--_table-head` and
      `--_table-group-header`). */
-  .sticky tbody tr.groupHeader > .td {
+  .striped > tbody > tr.groupHeader > .td {
+    background: none;
+  }
+
+  .sticky > tbody > tr.groupHeader > .td {
     background: var(--u-color-surface-sunken);
     position: sticky;
     top: calc(var(--_table-head, 0px) + var(--_table-header-level, 0) * var(--_table-group-header, 0px));
@@ -1460,7 +1566,7 @@
   /* The shadow step appears only while content lies beneath a group header - the
      table marks a group header that sticks (parts.tsx). A box-shadow on a cell of a
      collapsed table is not painted in Chromium; a gradient below the cell is. */
-  .sticky tbody tr.groupHeader[data-stuck] > .td::after {
+  .sticky > tbody > tr.groupHeader[data-stuck] > .td::after {
     content: "";
     position: absolute;
     left: 0;
@@ -1473,7 +1579,7 @@
 
   /* The span's value stays in view while its group scrolls, and the next
      group's first row lays itself over it. */
-  .sticky tbody tr[data-group-first] > .spanCell {
+  .sticky > tbody > tr[data-group-first] > .spanCell {
     /* A surface of its own: the next group's value slides over this one, and
        without it the two read through each other. */
     background: var(--u-color-surface);
@@ -1481,31 +1587,27 @@
     top: calc(var(--_table-head, 0px) + var(--_table-header-levels, 0) * var(--_table-group-header, 0px));
   }
 
-  .table tbody tr.groupHeader:hover > .td {
+  .table > tbody > tr.groupHeader:hover > .td {
     background: none;
   }
 
-  .striped tbody tr.groupHeader > .td {
-    background: none;
-  }
-
-  .sticky tbody tr.groupHeader:hover > .td {
+  .sticky > tbody > tr.groupHeader:hover > .td {
     background: var(--u-color-surface-sunken);
   }
 
   /* A pinned cell of a group header carries the header's tone itself - it
      needs a surface of its own, like a sticking one - and stands above the
      header's cells that scroll under it. */
-  .table tbody tr.groupHeader > .pinned,
-  .table tbody tr.groupHeader:hover > .pinned {
+  .table > tbody > tr.groupHeader > .pinned,
+  .table > tbody > tr.groupHeader:hover > .pinned {
     background-color: var(--u-color-surface-sunken);
   }
 
   /* One above the pinned cells of the rows it passes: they come later in the
      document and, at the same level, would be painted over the sticking line.
      The span cell of a group's first row sticks the same way. */
-  .sticky tbody tr.groupHeader > .pinned,
-  .sticky tbody tr[data-group-first] > .spanCell.pinned {
+  .sticky > tbody > tr.groupHeader > .pinned,
+  .sticky > tbody > tr[data-group-first] > .spanCell.pinned {
     z-index: 3;
   }
 
@@ -1516,27 +1618,27 @@
   /* Not while focused: the focus ring of a virtual line is an inset shadow as
      well, and this rule would take it off every cell between the ends - nor
      off a cell that is the Active one of a grid. */
-  .table tbody tr.groupHeader:not(:focus-visible) > .td:not(:focus-visible) {
+  .table > tbody > tr.groupHeader:not(:focus-visible) > .td:not(:focus-visible) {
     box-shadow: inset 0 1px 0 var(--u-hairline-strong);
   }
 
-  .table tbody tr.groupHeader:first-child > .td:not(:focus-visible) {
+  .table > tbody > tr.groupHeader:first-child > .td:not(:focus-visible) {
     box-shadow: none;
   }
 
   /* A span group begins with the strong hairline across the full width -
      except right under a group header, whose edge is boundary enough. */
-  .table tbody tr[data-group-first] > .td {
-    border-top: 1px solid var(--u-hairline-strong);
+  .table > tbody > tr[data-group-first] > .td {
+    border-top: 1px solid var(--_table-rule-strong, var(--u-hairline-strong));
   }
 
   /* The row before a group header gives up its own line: the group header's is the boundary. */
-  .table tbody tr:has(+ tr.groupHeader) > .td {
+  .table > tbody > tr:has(+ tr.groupHeader) > .td {
     border-bottom: none;
   }
 
-  .table tbody tr.groupHeader + tr[data-group-first] > .td,
-  .table tbody tr[data-group-first]:first-child > .td {
+  .table > tbody > tr.groupHeader + tr[data-group-first] > .td,
+  .table > tbody > tr[data-group-first]:first-child > .td {
     border-top: none;
   }
 
@@ -1550,11 +1652,11 @@
     box-shadow: inset -1px 0 0 var(--u-hairline);
   }
 
-  .table tbody tr:hover > .spanCell {
+  .table > tbody > tr:hover > .spanCell {
     background: var(--u-color-surface);
   }
 
-  .table tbody tr.groupFolded:hover > .spanCell {
+  .table > tbody > tr.groupFolded:hover > .spanCell {
     background: var(--u-color-surface-sunken);
   }
 
@@ -1606,21 +1708,21 @@
 
   /* Three levels: a hairline per level at the left, as in the tree view, so
      that the depth reads without a desert of indentation. */
-  .table[data-depth="3"] tbody tr.groupHeader[data-level="1"] > .td:not(.control),
-  .table[data-depth="3"] tbody tr:not(.groupHeader) > .spanCell {
+  .table[data-depth="3"] > tbody > tr.groupHeader[data-level="1"] > .td:not(.control),
+  .table[data-depth="3"] > tbody > tr:not(.groupHeader) > .spanCell {
     background-image: linear-gradient(var(--u-hairline-strong), var(--u-hairline-strong));
     background-repeat: no-repeat;
     background-size: 1px 100%;
-    background-position: calc(var(--u-space-3) + 7px) 0;
+    background-position: calc(var(--_table-inset, var(--u-space-3)) + 0.4375rem) 0;
   }
 
   /* The span of the third level steps in with the second, so that its fold
      does not sit on the guide. */
-  .table[data-depth="3"] tbody tr:not(.groupHeader) > .spanCell {
-    padding-left: calc(var(--u-space-3) + 20px);
+  .table[data-depth="3"] > tbody > tr:not(.groupHeader) > .spanCell {
+    padding-left: calc(var(--_table-inset, var(--u-space-3)) + 1.25rem);
   }
 
-  .table[data-depth="3"] tbody tr.groupHeader[data-level="1"] > .td:not(.control) ~ .td {
+  .table[data-depth="3"] > tbody > tr.groupHeader[data-level="1"] > .td:not(.control) ~ .td {
     background-image: none;
   }
 
@@ -1658,8 +1760,8 @@
 
   .foldSlot {
     flex: none;
-    width: 16px;
-    margin-right: 4px;
+    width: 1rem;
+    margin-right: 0.25rem;
   }
 
   /* How a branch reads: by weight, never
@@ -1678,11 +1780,11 @@
      stronger line. It is the colour of the last line before it, which the body
      marks: a colour moves nothing, where a border added above the root would
      shift the rows and is redrawn late in a collapsed table. */
-  .table tbody tr[data-before-root] > .td {
-    border-bottom-color: var(--u-hairline-strong);
+  .table > tbody > tr[data-before-root] > .td {
+    border-bottom-color: var(--_table-rule-strong, var(--u-hairline-strong));
   }
 
-  .table tbody tr[data-before-root] > .detailCell {
+  .table > tbody > tr[data-before-root] > .detailCell {
     box-shadow: inset 0 -1px 0 var(--u-hairline-strong);
   }
 
@@ -1695,9 +1797,9 @@
   /* One fold slot of 20 px on every level. */
   .fold {
     flex: none;
-    width: 16px;
-    height: 16px;
-    margin-right: 4px;
+    width: 1rem;
+    height: 1rem;
+    margin-right: 0.25rem;
     display: inline-grid;
     place-items: center;
     padding: 0;
@@ -1723,6 +1825,12 @@
   .fold:focus-visible {
     outline: 2px solid transparent;
     box-shadow: var(--u-focus-ring);
+  }
+
+  .fold svg,
+  .expander svg {
+    width: 0.625rem;
+    height: 0.625rem;
   }
 
   .fold svg {
@@ -1771,8 +1879,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 1.25rem;
+    height: 1.25rem;
     padding: 0;
     border: none;
     border-radius: var(--u-radius-xs);
@@ -1835,8 +1943,9 @@
   }
 
   .treeDetailRail {
-    /* Under the fold's centre: the cell's padding, the indent, half the fold. */
-    margin-left: calc(var(--u-space-2) + var(--_table-tree-level, 0) * var(--u-space-4) + 7.5px);
+    /* Under the fold's centre: where the tree's cell begins and its padding
+       (row.tsx - a selection column stands before it), the indent, half the fold. */
+    margin-left: calc(var(--_table-tree-at, var(--u-space-2)) + var(--_table-tree-level, 0) * var(--u-space-4) + 0.46875rem);
     padding-left: calc(var(--u-space-4) + 4px);
     border-left: 1px solid var(--u-hairline-strong);
   }
@@ -1894,8 +2003,8 @@
     transition: color var(--u-transition);
   }
 
-  tbody tr:hover .actions button:not(.toned):not(:disabled),
-  tbody tr:focus-within .actions button:not(.toned):not(:disabled) {
+  .table > tbody > tr:hover > td > .actions button:not(.toned):not(:disabled),
+  .table > tbody > tr:focus-within > td > .actions button:not(.toned):not(:disabled) {
     color: var(--u-color-accent-text);
   }
 
@@ -2058,8 +2167,8 @@
      detail's and the empty body's too, which carry no `.td`. */
   /* The outline paints nothing until forced colours drop the ring; drawn
      inside like the ring, so the scroll area does not clip it either. */
-  .grid td:focus-visible,
-  .grid th:focus-visible {
+  .grid > * > tr > td:focus-visible,
+  .grid > * > tr > th:focus-visible {
     outline: 2px solid transparent;
     outline-offset: -2px;
     box-shadow: inset var(--u-focus-ring);
@@ -2146,15 +2255,15 @@
      where one types, a pointer where one picks, and the edge a field shows
      under the pointer - drawn inside the cell, where the neighbours cannot
      paint over it. Nothing marks it at rest. */
-  .grid [data-edit="type"] {
+  .grid > tbody > tr > [data-edit="type"] {
     cursor: text;
   }
 
-  .grid [data-edit="pick"] {
+  .grid > tbody > tr > [data-edit="pick"] {
     cursor: pointer;
   }
 
-  .grid [data-edit]:not(.editing):not(:focus-visible):hover {
+  .grid > tbody > tr > [data-edit]:not(.editing):not(:focus-visible):hover {
     outline: 1px solid transparent;
     outline-offset: -1px;
     box-shadow: inset 0 0 0 1px var(--u-color-edge-hover);
@@ -2162,7 +2271,7 @@
 
   /* A Row draft: the row being worked on stands out of the rows around it
      while it is open - its ground is the one a hovered row has, held. */
-  .table tbody tr[data-draft] > .td {
+  .table > tbody > tr[data-draft] > .td {
     background-color: var(--u-color-surface-sunken);
   }
 
@@ -2288,13 +2397,18 @@
      colour, as a ring is. The unpositioned cells are positioned for it; a
      pinned or a span cell already sticks, and stays so. */
   @media (forced-colors: active) {
-    .table tbody tr[data-selected] > .td:not(.pinned, .spanCell),
-    .table tbody tr.virtualRow:focus-visible > .td:not(.pinned, .spanCell) {
+    /* A group's header is its ground, which forced colours repaint: a line. */
+    .table > tbody > tr.groupHeader.groupHeader > .td {
+      border-bottom: 1px solid CanvasText;
+    }
+
+    .table > tbody > tr[data-selected] > .td:not(.pinned, .spanCell),
+    .table > tbody > tr.virtualRow:focus-visible > .td:not(.pinned, .spanCell) {
       position: relative;
     }
 
-    .table tbody tr[data-selected] > .td::after,
-    .table tbody tr.virtualRow:focus-visible > .td::after {
+    .table > tbody > tr[data-selected] > .td::after,
+    .table > tbody > tr.virtualRow:focus-visible > .td::after {
       content: "";
       position: absolute;
       inset: 0;
@@ -2305,24 +2419,24 @@
       pointer-events: none;
     }
 
-    .table tbody tr.virtualRow:focus-visible > .td::after {
+    .table > tbody > tr.virtualRow:focus-visible > .td::after {
       border-color: CanvasText;
     }
 
-    .table tbody tr[data-selected] > .td:first-child::after,
-    .table tbody tr.virtualRow:focus-visible > .td:first-child::after {
+    .table > tbody > tr[data-selected] > .td:first-child::after,
+    .table > tbody > tr.virtualRow:focus-visible > .td:first-child::after {
       border-inline-start-width: 2px;
     }
 
-    .table tbody tr[data-selected] > .td:last-child::after,
-    .table tbody tr.virtualRow:focus-visible > .td:last-child::after {
+    .table > tbody > tr[data-selected] > .td:last-child::after,
+    .table > tbody > tr.virtualRow:focus-visible > .td:last-child::after {
       border-inline-end-width: 2px;
     }
 
     /* The current row's bar is a thicker line in the link colour, which the
        selection's Highlight lines are not; on a row that is both it replaces
        the selection's start line. */
-    .table tbody tr[data-current] > .td:first-child::after {
+    .table > tbody > tr[data-current] > .td:first-child::after {
       inset: 0;
       width: auto;
       height: auto;
@@ -2331,11 +2445,11 @@
       border-inline-start: 5px solid LinkText;
     }
 
-    .table tbody tr[data-current][data-selected] > .td:first-child::after {
+    .table > tbody > tr[data-current][data-selected] > .td:first-child::after {
       border-block-width: 2px;
     }
 
-    .table tbody tr[data-current][data-selected] > .td:last-child:first-child::after {
+    .table > tbody > tr[data-current][data-selected] > .td:last-child:first-child::after {
       border-inline-end-width: 2px;
     }
 
