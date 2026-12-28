@@ -10,7 +10,7 @@ import { createRoot } from "react-dom/client";
 import css from "../../src/styles/tokens.css?inline";
 import "../../src/styles/tokens.css";
 import {
-  Button, Checkbox, Combobox, CommandPalette, ContextMenu, Drawer, DrawerProps, FormField, Input, Menu, MenuItem, Modal, ModalBody,
+  Button, Checkbox, Combobox, CommandPalette, ContextMenu, Drawer, type DrawerProps, FormField, Input, Menu, MenuItem, Modal, ModalBody,
   ModalFooter, ModalHeader, RadioGroup, RangeSlider, SegmentedControl, Slider, Switch, ToastProvider, Tooltip, UmrissProvider, useToast,
 } from "../../src";
 

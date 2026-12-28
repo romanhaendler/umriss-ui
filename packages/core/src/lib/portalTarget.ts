@@ -190,6 +190,8 @@ export function useTopmostModalDialog(configured: () => HTMLElement | null, item
 
   useEffect(() => {
     const target = configured();
+    /* Deliberate: where the target stands is read from the DOM, after the commit. */
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setRoot((target?.isConnected ? target.getRootNode() : document) as Document | ShadowRoot);
   }, [configured, items]);
 
