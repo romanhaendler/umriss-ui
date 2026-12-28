@@ -86,7 +86,7 @@ export const builtFrom = [
   { name: "Stat", page: "@umriss-ui/core#stat" },
 ];
 
-/* Over budget by 3 % is worth a question, by 8 % an explanation; 10 % under
+/* Over budget by 3% is worth a question, by 8% an explanation; 10% under
    means money planned and not spent. */
 const VARIANCE: LimitSet = {
   target: 0,
